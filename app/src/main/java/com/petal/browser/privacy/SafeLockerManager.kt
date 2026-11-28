@@ -1,6 +1,5 @@
 /*
  * SafeLockerManager.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Biometric Safe Locker Manager for Petal Browser.
  * Securely stores private files in isolated app storage protected by
  * hardware-backed Biometric authentication (Fingerprint, Face, Device PIN).

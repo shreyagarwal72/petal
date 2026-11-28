@@ -37,7 +37,6 @@ import org.mozilla.geckoview.GeckoRuntime
 
 /**
  * PetalCrashHandlerService
- * ─────────────────────────────────────────────────────────────────────────────
  * Out-of-process crash handler service for Mozilla GeckoView.
  * Registered in AndroidManifest.xml (`android:process=":gecko_crash"`, `android:exported="false"`)
  * and configured via GeckoRuntimeSettings.Builder.crashHandler(PetalCrashHandlerService::class.java).

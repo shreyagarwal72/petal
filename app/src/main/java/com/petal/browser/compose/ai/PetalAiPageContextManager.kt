@@ -8,9 +8,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.util.concurrent.ConcurrentHashMap
 
-/**
- * Extracted context representing the user's currently active web page.
- */
+// Extracted context representing the user's currently active web page.
 data class PageContextData(
     val tabId: String,
     val url: String,
@@ -21,10 +19,7 @@ data class PageContextData(
     val timestamp: Long = System.currentTimeMillis()
 )
 
-/**
- * Manages background readable text extraction, character capping, untrusted prompt formatting,
- * and per-tab caching for Petal AI.
- */
+// Manages background readable text extraction, character capping, untrusted prompt formatting, and per-tab caching for Petal AI.
 object PetalAiPageContextManager {
 
     const val MAX_CHARS_CLOUD = 12000
@@ -107,32 +102,24 @@ object PetalAiPageContextManager {
         })();
     """.trimIndent()
 
-    /**
-     * Checks if the given URL is an internal or blank browser page.
-     */
+    // Checks if the given URL is an internal or blank browser page.
     fun isEligibleUrl(url: String?): Boolean {
         if (url.isNullOrBlank()) return false
         val clean = url.trim().lowercase()
         return clean.startsWith("http://") || clean.startsWith("https://")
     }
 
-    /**
-     * Returns cached page context for [tabId] and [url] if available.
-     */
+    // Returns cached page context for [tabId] and [url] if available.
     fun getCachedContext(tabId: String, url: String): PageContextData? {
         return cache[Pair(tabId, url)]
     }
 
-    /**
-     * Stores page context in cache.
-     */
+    // Stores page context in cache.
     fun putCachedContext(data: PageContextData) {
         cache[Pair(data.tabId, data.url)] = data
     }
 
-    /**
-     * Clears cache for a given tab.
-     */
+    // Clears cache for a given tab.
     fun clearForTab(tabId: String) {
         val keysToRemove = cache.keys.filter { it.first == tabId }
         for (k in keysToRemove) {
@@ -140,10 +127,7 @@ object PetalAiPageContextManager {
         }
     }
 
-    /**
-     * Caps page text according to model type:
-     * 12,000 characters for cloud models, 6,000 characters for on-device/local models.
-     */
+    // Caps page text according to model type: 12,000 characters for cloud models, 6,000 characters for on-device/local models.
     fun capPageText(text: String, isLocalModel: Boolean): String {
         val limit = if (isLocalModel) MAX_CHARS_LOCAL else MAX_CHARS_CLOUD
         val trimmed = text.trim()
@@ -154,10 +138,7 @@ object PetalAiPageContextManager {
         }
     }
 
-    /**
-     * Extracts page context in the background from [activity] for [tabId].
-     * Never auto-fetches in incognito/private tabs or on non-http(s) URLs.
-     */
+    // Extracts page context in the background from [activity] for [tabId]. Never auto-fetches in incognito/private tabs or on non-http(s) URLs.
     fun extractPageContext(
         activity: MainActivity,
         tabId: String,

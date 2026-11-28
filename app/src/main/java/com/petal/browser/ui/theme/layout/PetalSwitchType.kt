@@ -10,10 +10,7 @@ import androidx.compose.material.icons.rounded.ToggleOn
 import androidx.compose.material.icons.rounded.Water
 import androidx.compose.ui.graphics.vector.ImageVector
 
-/**
- * Switch presentation styles ported from ImageToolbox.
- * Note: When Liquid Glass theme is enabled, switches automatically use Liquid Glass styling.
- */
+// Switch presentation styles ported from ImageToolbox. Note: When Liquid Glass theme is enabled, switches automatically use Liquid Glass styling.
 enum class PetalSwitchType(val key: String, val title: String, val subtitle: String) {
     MATERIAL_YOU("MATERIAL_YOU", "Material You", "Standard Android Material 3 switch with kinetic pill"),
     COMPOSE("COMPOSE", "Compose", "Clean minimalist Jetpack Compose toggle"),

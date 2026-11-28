@@ -19,7 +19,7 @@ class PetalSpeedMeter(
     private val samples = java.util.ArrayDeque<LongArray>() // [timeMs, totalBytes]
     private var smoothed = 0.0
 
-    /** Records the cumulative [totalBytes] seen at [nowMs] and returns smoothed bytes/second. */
+    // Records the cumulative [totalBytes] seen at [nowMs] and returns smoothed bytes/second.
     @Synchronized
     fun update(nowMs: Long, totalBytes: Long): Long {
         val last = samples.peekLast()
@@ -51,7 +51,7 @@ class PetalSpeedMeter(
     companion object {
         private const val MIN_SPAN_MS = 400L
 
-        /** Seconds left at [bytesPerSecond]; 0 when it cannot be estimated yet. */
+        // Seconds left at [bytesPerSecond]; 0 when it cannot be estimated yet.
         @JvmStatic
         fun etaSeconds(remainingBytes: Long, bytesPerSecond: Long): Long =
             if (remainingBytes > 0L && bytesPerSecond > 0L) remainingBytes / bytesPerSecond else 0L

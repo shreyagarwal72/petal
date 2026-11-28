@@ -1,6 +1,5 @@
 /*
  * PetalSettingsScreen.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Main Material 3 Settings Screen for Petal Browser.
  * Fully migrated to Hilt ViewModel architecture & RvSystem-Monitor visual style.
  */

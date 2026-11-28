@@ -39,10 +39,7 @@ fun rememberRefractionTuning(
 
 const val PREF_GLASS_BLUR = "sp_liquid_glass_blur"
 
-/**
- * User blur strength in dp (0..32), a Gaussian radius. Null means Auto: each surface keeps
- * its own tuned blur. Same live-update contract as [rememberGlassSheen].
- */
+// User blur strength in dp (0..32), a Gaussian radius. Null means Auto: each surface keeps its own tuned blur. Same live-update contract as [rememberGlassSheen].
 fun readGlassBlurDp(sp: android.content.SharedPreferences): Float? =
     sp.getFloat(PREF_GLASS_BLUR, -1f).takeIf { it >= 0f }?.coerceAtMost(32f)
 
@@ -62,7 +59,7 @@ fun rememberGlassSheen(enabled: Boolean = true, default: Float = 0.60f): Float {
     return sp.getFloat(PREF_GLASS_SHEEN, default).coerceIn(0f, 1f)
 }
 
-/** Live translucency value (0.10..0.95); same live-update contract as [rememberGlassSheen]. */
+// Live translucency value (0.10..0.95); same live-update contract as [rememberGlassSheen].
 @Composable
 fun rememberGlassAlpha(default: Float = 0.70f): Float {
     LocalPetalGlassRevision.current

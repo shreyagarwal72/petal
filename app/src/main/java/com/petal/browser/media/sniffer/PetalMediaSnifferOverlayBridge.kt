@@ -18,11 +18,11 @@ import com.petal.browser.ui.theme.PetalExpressiveTheme
 
 object PetalMediaSnifferOverlayBridge {
 
-    /** The URL of the currently visible page — updated by MainActivity on every navigation. */
+    // The URL of the currently visible page — updated by MainActivity on every navigation.
     @JvmStatic
     val currentPageUrl = mutableStateOf("")
 
-    /** Mutable flag to force the media sniffer sheet to open from external controls (like the address bar button). */
+    // Mutable flag to force the media sniffer sheet to open from external controls (like the address bar button).
     @JvmStatic
     val isSheetForcedOpen = mutableStateOf(false)
 
@@ -31,7 +31,7 @@ object PetalMediaSnifferOverlayBridge {
         isSheetForcedOpen.value = true
     }
 
-    /** Call from MainActivity (or tab switch events) to keep the Social Download section current. */
+    // Call from MainActivity (or tab switch events) to keep the Social Download section current.
     @JvmStatic
     fun setCurrentPageUrl(url: String) {
         currentPageUrl.value = url
@@ -71,7 +71,7 @@ object PetalMediaSnifferOverlayBridge {
         }
     }
 
-    /** Opens the in-app media player for [request], handing over playback state from the page video. */
+    // Opens the in-app media player for [request], handing over playback state from the page video.
     @JvmStatic
     fun openPlayer(activity: ComponentActivity, request: MediaInterceptor.MediaPlaybackRequest) {
         val act = activity as? com.petal.browser.activity.MainActivity

@@ -72,9 +72,7 @@ object PetalAiProviderFallback {
         val failedProvider: AiProvider? = null
     )
 
-    /**
-     * Executes streaming chat with automatic one-retry backoff and multi-provider fallback.
-     */
+    // Executes streaming chat with automatic one-retry backoff and multi-provider fallback.
     fun streamWithFallback(
         context: Context,
         messages: List<AiChatMessage>,

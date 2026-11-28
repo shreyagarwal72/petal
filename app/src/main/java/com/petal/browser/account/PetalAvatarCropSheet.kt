@@ -243,10 +243,7 @@ fun PetalAvatarCropSheet(
     }
 }
 
-/**
- * Accurate bitmap crop calculation taking into account user pan offset, scale zoom, rotation angle,
- * and preview canvas coordinate mapping.
- */
+// Accurate bitmap crop calculation taking into account user pan offset, scale zoom, rotation angle, and preview canvas coordinate mapping.
 private fun cropBitmap(
     source: Bitmap,
     scale: Float,

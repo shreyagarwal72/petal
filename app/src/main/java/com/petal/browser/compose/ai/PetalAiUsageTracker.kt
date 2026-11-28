@@ -36,26 +36,20 @@ object PetalAiUsageTracker {
         return SimpleDateFormat("yyyyMM", Locale.US).format(Date())
     }
 
-    /**
-     * Estimates tokens from character count if exact tokens are unavailable (~4 chars/token).
-     */
+    // Estimates tokens from character count if exact tokens are unavailable (~4 chars/token).
     fun estimateTokens(chars: Int): Int {
         if (chars <= 0) return 0
         return (chars + 3) / 4
     }
 
-    /**
-     * Estimates input tokens for [messages], adding [TOKENS_PER_IMAGE] for every image part sent.
-     */
+    // Estimates input tokens for [messages], adding [TOKENS_PER_IMAGE] for every image part sent.
     fun estimateInputTokens(messages: List<AiChatMessage>): Int {
         val textChars = messages.sumOf { it.textContent.length }
         val imageParts = messages.sumOf { msg -> msg.parts.count { it is AiMessagePart.Image } }
         return estimateTokens(textChars) + (imageParts * TOKENS_PER_IMAGE)
     }
 
-    /**
-     * Records token usage from estimated or exact token counts.
-     */
+    // Records token usage from estimated or exact token counts.
     fun recordUsage(
         context: Context,
         inputTokens: Int,
@@ -72,9 +66,7 @@ object PetalAiUsageTracker {
         )
     }
 
-    /**
-     * Records token usage for a completed chat response.
-     */
+    // Records token usage for a completed chat response.
     @Synchronized
     fun recordUsage(
         context: Context,
@@ -111,9 +103,7 @@ object PetalAiUsageTracker {
             .apply()
     }
 
-    /**
-     * Gets total tokens consumed today across all providers or for a specific [providerId].
-     */
+    // Gets total tokens consumed today across all providers or for a specific [providerId].
     fun getTodayTokens(context: Context, providerId: String? = null): Long {
         val sp = prefs(context)
         val today = todayKey()
@@ -124,9 +114,7 @@ object PetalAiUsageTracker {
         }
     }
 
-    /**
-     * Gets total tokens consumed this month across all providers or for a specific [providerId].
-     */
+    // Gets total tokens consumed this month across all providers or for a specific [providerId].
     fun getMonthTokens(context: Context, providerId: String? = null): Long {
         val sp = prefs(context)
         val month = monthKey()
@@ -137,9 +125,7 @@ object PetalAiUsageTracker {
         }
     }
 
-    /**
-     * Checks if today's token consumption exceeds the configured soft daily limit.
-     */
+    // Checks if today's token consumption exceeds the configured soft daily limit.
     fun isDailyLimitExceeded(context: Context): Boolean {
         val limit = getDailyLimit(context)
         if (limit <= 0L) return false
@@ -156,9 +142,7 @@ object PetalAiUsageTracker {
         sp.edit().putLong(KEY_DAILY_LIMIT, limit).apply()
     }
 
-    /**
-     * Clears all recorded usage statistics.
-     */
+    // Clears all recorded usage statistics.
     @Synchronized
     fun resetUsage(context: Context) {
         prefs(context).edit().clear().apply()

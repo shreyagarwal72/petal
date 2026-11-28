@@ -94,7 +94,7 @@ enum class AppearanceSubPage(val title: String, val subtitle: String, val icon: 
     LANGUAGE("App Language", "Display language and website language", Icons.Rounded.Translate);
 
     companion object {
-        /** True for ids that live on the nested Advanced colors page (reached through Theme & Colors). */
+        // True for ids that live on the nested Advanced colors page (reached through Theme & Colors).
         fun isAdvancedColorsId(id: String?): Boolean {
             val k = id?.trim()?.lowercase().orEmpty()
             return k.contains("advanced_color") || k.contains("mix") || k.contains("custom_palette")

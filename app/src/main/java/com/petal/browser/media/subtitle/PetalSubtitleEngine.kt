@@ -10,19 +10,14 @@ import java.io.InputStream
 import java.io.InputStreamReader
 import java.util.regex.Pattern
 
-/**
- * Data model for a single subtitle caption entry.
- */
+// Data model for a single subtitle caption entry.
 data class SubtitleCue(
     val startMs: Long,
     val endMs: Long,
     val text: String
 )
 
-/**
- * Petal Subtitle Model & Parser
- * Supports WebVTT (.vtt) and SubRip (.srt) formats with time offset shift.
- */
+// Petal Subtitle Model & Parser Supports WebVTT (.vtt) and SubRip (.srt) formats with time offset shift.
 object PetalSubtitleEngine {
     private const val TAG = "PetalSubtitleEngine"
 
@@ -143,9 +138,7 @@ object PetalSubtitleEngine {
         return input.replace(Regex("<[^>]*>"), "")
     }
 
-    /**
-     * Find active cue for current playback timestamp taking offsetMs into account.
-     */
+    // Find active cue for current playback timestamp taking offsetMs into account.
     fun getActiveCue(cues: List<SubtitleCue>, currentMs: Long, offsetMs: Long): SubtitleCue? {
         val shiftedMs = currentMs - offsetMs
         return cues.firstOrNull { shiftedMs in it.startMs..it.endMs }

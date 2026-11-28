@@ -24,7 +24,6 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * PetalSitePermissionsBridge
- * ─────────────────────────────────────────────────────────────────────────────
  * Official Mozilla Android Components 159.0.1 Site Permissions integration.
  * Connects [OnDiskSitePermissionsStorage] and [SitePermissionsRules] with Petal's
  * Material 3 Expressive and Live Liquid Glass permission prompter sheets.

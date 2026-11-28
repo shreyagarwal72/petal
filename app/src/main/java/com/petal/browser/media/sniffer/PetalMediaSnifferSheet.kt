@@ -257,7 +257,7 @@ private fun PetalMediaSheet(
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // ── Section 1: Passive sniffer streams ────────────────────────
+            // Section 1: Passive sniffer streams
             if (media.isNotEmpty()) {
                 item {
                     val directItems = remember(media) {

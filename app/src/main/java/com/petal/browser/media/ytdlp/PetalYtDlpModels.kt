@@ -1,15 +1,15 @@
 package com.petal.browser.media.ytdlp
 
-/** One downloadable choice shown in the grabber sheet. */
+// One downloadable choice shown in the grabber sheet.
 data class YtDlpOption(
     val id: String,
     val label: String,
     val detail: String,
     val isAudio: Boolean,
-    /** yt-dlp `-f` selector. */
+    // yt-dlp `-f` selector.
     val selector: String,
     val sizeBytes: Long?,
-    /** Container yt-dlp is asked to produce. */
+    // Container yt-dlp is asked to produce.
     val extension: String
 )
 
@@ -30,7 +30,7 @@ sealed class YtDlpEngineState {
     data class Failed(val message: String) : YtDlpEngineState()
 }
 
-/** Plain format description decoupled from the library's VideoFormat so option building is unit-testable. */
+// Plain format description decoupled from the library's VideoFormat so option building is unit-testable.
 data class YtDlpRawFormat(
     val formatId: String,
     val ext: String?,
@@ -117,7 +117,7 @@ object YtDlpOptionBuilder {
 
     private val PROGRESS_SPEED = Regex("""at\s+([0-9.]+)\s*([KMG]i?B)/s""", RegexOption.IGNORE_CASE)
 
-    /** Parses the speed out of a yt-dlp progress line, in bytes per second (0 when absent). */
+    // Parses the speed out of a yt-dlp progress line, in bytes per second (0 when absent).
     fun parseSpeed(line: String): Long {
         val m = PROGRESS_SPEED.find(line) ?: return 0L
         val value = m.groupValues[1].toDoubleOrNull() ?: return 0L
@@ -131,7 +131,7 @@ object YtDlpOptionBuilder {
     }
 }
 
-/** Hosts yt-dlp is known to handle, so the grabber button shows even before the sniffer has captured anything. */
+// Hosts yt-dlp is known to handle, so the grabber button shows even before the sniffer has captured anything.
 object YtDlpSites {
     private val HOSTS = listOf(
         "youtube.com", "youtu.be", "vimeo.com", "dailymotion.com", "twitter.com", "x.com",

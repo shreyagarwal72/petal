@@ -22,10 +22,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-/**
- * Custom Application class for Petal Browser written in Kotlin.
- * Initializes predictive junctions and Gecko runtime during early app process launch.
- */
+// Custom Application class for Petal Browser written in Kotlin. Initializes predictive junctions and Gecko runtime during early app process launch.
 @HiltAndroidApp
 class PetalApplication : Application(), androidx.work.Configuration.Provider {
 

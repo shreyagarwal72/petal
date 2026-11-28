@@ -38,7 +38,7 @@ object PetalSiteColorScheme {
         editor.apply()
     }
 
-    /** Gecko color scheme constant for [value], or null when the tab should follow the global setting. */
+    // Gecko color scheme constant for [value], or null when the tab should follow the global setting.
     fun toGecko(value: String): Int? = when (value) {
         DARK -> GeckoRuntimeSettings.COLOR_SCHEME_DARK
         LIGHT -> GeckoRuntimeSettings.COLOR_SCHEME_LIGHT

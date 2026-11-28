@@ -17,10 +17,10 @@ enum class PetalGroupRole { Primary, Secondary, Tertiary }
 
 @Immutable
 data class PetalRoleColors(
-    /** Soft fill (selected segment, tonal button). */
+    // Soft fill (selected segment, tonal button).
     val container: Color,
     val onContainer: Color,
-    /** Strong fill (filled button). */
+    // Strong fill (filled button).
     val solid: Color,
     val onSolid: Color,
 )

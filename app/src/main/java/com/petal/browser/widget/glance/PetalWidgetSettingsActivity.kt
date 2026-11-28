@@ -206,7 +206,7 @@ private fun PetalWidgetSettingsScreen(
         }
     ) { inner ->
         Column(modifier = Modifier.fillMaxSize().padding(inner)) {
-            // ── Live preview, pinned ──
+            // Live preview, pinned
             Column(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -235,7 +235,7 @@ private fun PetalWidgetSettingsScreen(
                 }
             }
 
-            // ── Tabs ──
+            // Tabs
             Row(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -282,7 +282,7 @@ private fun pinWidget(context: Context, kind: PetalWidgetKind) {
     }
 }
 
-// ───────────────────────────── tabs ─────────────────────────────
+// tabs
 
 @Composable
 private fun StyleTab(cfg: PetalWidgetConfig, onChange: (PetalWidgetConfig) -> Unit) {
@@ -474,7 +474,7 @@ private fun ShapeTab(cfg: PetalWidgetConfig, onChange: (PetalWidgetConfig) -> Un
 
 }
 
-// ───────────────────────────── preview ─────────────────────────────
+// preview
 
 @Composable
 private fun PreviewBackdrop(width: Float, height: Float, content: @Composable () -> Unit) {
@@ -496,7 +496,7 @@ private fun PreviewBackdrop(width: Float, height: Float, content: @Composable ()
 @Composable
 private fun rememberPolygonShape(shape: PetalWidgetShape): Shape = remember(shape) { shape.polygon().toShape() }
 
-/** A cookie (or any expressive shape) with an icon, as the widget bitmaps draw them. */
+// A cookie (or any expressive shape) with an icon, as the widget bitmaps draw them.
 @Composable
 private fun CookieIcon(shape: PetalWidgetShape, size: Int, tone: PetalTone, iconRes: Int, rotation: Float = 0f, iconScale: Float = 0.56f) {
     val composeShape = rememberPolygonShape(shape)
@@ -623,7 +623,7 @@ private fun PreviewSearchRow(cfg: PetalWidgetConfig, pal: PetalWidgetPalette, pl
     }
 }
 
-// ───────────────────────────── controls ─────────────────────────────
+// controls
 
 @Composable
 private fun SectionCard(title: String, subtitle: String? = null, content: @Composable ColumnScope.() -> Unit) {
@@ -680,7 +680,7 @@ private fun LabeledSlider(
     }
 }
 
-/** A slider whose track shows the colors it picks between (hue spectrum, saturation ramp...). */
+// A slider whose track shows the colors it picks between (hue spectrum, saturation ramp...).
 @Composable
 private fun GradientSliderRow(
     title: String,
@@ -748,7 +748,7 @@ private val SWATCHES = listOf(
     0xFF1E88E5, 0xFF5E35B1, 0xFFD81B60, 0xFF6D4C41, 0xFF546E7A, 0xFFFFFFFF, 0xFF1B1B1F
 ).map { it.toInt() }
 
-/** A row of color swatches: Theme (0), presets, and a "+" that opens the full picker. */
+// A row of color swatches: Theme (0), presets, and a "+" that opens the full picker.
 @Composable
 private fun ColorRow(
     title: String,

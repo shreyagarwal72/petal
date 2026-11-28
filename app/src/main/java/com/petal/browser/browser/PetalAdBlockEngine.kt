@@ -1,6 +1,5 @@
 /*
  * PetalAdBlockEngine.kt
- * ─────────────────────────────────────────────────────────────────────────
  * uBlock Origin & AdGuard-grade Ad & Tracker Blocker Engine for Petal Browser.
  * Features:
  * 1. Trie / Bloom filter network request interceptor for shouldInterceptRequest

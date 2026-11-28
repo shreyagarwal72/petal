@@ -12,15 +12,15 @@ import androidx.compose.runtime.setValue
  */
 object BarMetrics {
 
-    /** Top container: status bar / cutout gap + optional desktop tab strip + a top address bar. 0 until measured. */
+    // Top container: status bar / cutout gap + optional desktop tab strip + a top address bar. 0 until measured.
     var topBarPx by mutableIntStateOf(0)
         private set
 
-    /** The address bar when it sits at the bottom (includes its own gesture inset when no nav is shown). */
+    // The address bar when it sits at the bottom (includes its own gesture inset when no nav is shown).
     var bottomAddressPx by mutableIntStateOf(0)
         private set
 
-    /** The bottom nav including its gesture inset and floating margin. 0 while not shown. */
+    // The bottom nav including its gesture inset and floating margin. 0 while not shown.
     var bottomNavPx by mutableIntStateOf(0)
         private set
 
@@ -34,13 +34,13 @@ object BarMetrics {
     fun reportBottomAddress(px: Int) { if (px > 0 && settled()) bottomAddressPx = px }
     fun reportBottomNav(px: Int) { if (px > 0 && settled()) bottomNavPx = px }
 
-    /** The nav was removed (overlay open, merge style on a page): it reserves nothing. */
+    // The nav was removed (overlay open, merge style on a page): it reserves nothing.
     fun clearBottomNav() { bottomNavPx = 0 }
 
-    /** The bottom address bar is not used (it is at the top, or not on a page). */
+    // The bottom address bar is not used (it is at the top, or not on a page).
     fun clearBottomAddress() { bottomAddressPx = 0 }
 
-    /** Page insets in pixels. */
+    // Page insets in pixels.
     data class PagePadding(val top: Int, val bottom: Int)
 
     /**

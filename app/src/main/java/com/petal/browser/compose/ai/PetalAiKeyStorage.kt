@@ -71,9 +71,7 @@ object PetalAiKeyStorage {
         }
     }
 
-    /**
-     * Retrieves the decrypted API key for [providerId], performing migration if needed.
-     */
+    // Retrieves the decrypted API key for [providerId], performing migration if needed.
     @Synchronized
     fun getKey(context: Context, providerId: String): String {
         migratePlainKeysIfNeeded(context)
@@ -81,18 +79,14 @@ object PetalAiKeyStorage {
         return getKeyFromPrefs(prefs, providerId)
     }
 
-    /**
-     * Encrypts and securely saves the API key for [providerId].
-     */
+    // Encrypts and securely saves the API key for [providerId].
     @Synchronized
     fun setKey(context: Context, providerId: String, key: String) {
         val prefs = getVaultPrefs(context)
         setKeyInPrefs(prefs, providerId, key)
     }
 
-    /**
-     * Retrieves and decrypts the API key for [providerId] from the specified [vaultPrefs].
-     */
+    // Retrieves and decrypts the API key for [providerId] from the specified [vaultPrefs].
     fun getKeyFromPrefs(vaultPrefs: SharedPreferences, providerId: String): String {
         val encryptedBase64 = vaultPrefs.getString("enc_key_$providerId", null) ?: return ""
         return try {
@@ -110,9 +104,7 @@ object PetalAiKeyStorage {
         }
     }
 
-    /**
-     * Encrypts and saves the API key for [providerId] into [vaultPrefs].
-     */
+    // Encrypts and saves the API key for [providerId] into [vaultPrefs].
     fun setKeyInPrefs(vaultPrefs: SharedPreferences, providerId: String, key: String) {
         val trimmed = key.trim()
         if (trimmed.isEmpty()) {
@@ -133,10 +125,7 @@ object PetalAiKeyStorage {
         }
     }
 
-    /**
-     * One-time migration: moves any existing plain API keys from default SharedPreferences
-     * into the encrypted vault and immediately deletes the plain copies.
-     */
+    // One-time migration: moves any existing plain API keys from default SharedPreferences into the encrypted vault and immediately deletes the plain copies.
     @Synchronized
     fun migratePlainKeysIfNeeded(context: Context) {
         val vaultPrefs = getVaultPrefs(context)
@@ -147,9 +136,7 @@ object PetalAiKeyStorage {
         migratePlainKeys(defaultSp, vaultPrefs)
     }
 
-    /**
-     * Executes the one-time migration between [defaultSp] and [vaultPrefs].
-     */
+    // Executes the one-time migration between [defaultSp] and [vaultPrefs].
     fun migratePlainKeys(defaultSp: SharedPreferences, vaultPrefs: SharedPreferences) {
         if (vaultPrefs.getBoolean(KEY_MIGRATED, false)) {
             return

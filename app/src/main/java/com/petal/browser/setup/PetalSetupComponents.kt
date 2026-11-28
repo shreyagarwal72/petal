@@ -48,7 +48,7 @@ import com.petal.browser.ui.theme.PetalMaterialShapes
 import com.petal.browser.ui.theme.PetalPalette
 import com.petal.browser.ui.theme.toShape
 
-/** Segmented step indicator: the active segment stretches, finished ones fill with the primary colour. */
+// Segmented step indicator: the active segment stretches, finished ones fill with the primary colour.
 @Composable
 internal fun SetupProgressBar(stage: Int, count: Int, modifier: Modifier = Modifier) {
     Row(
@@ -77,7 +77,7 @@ internal fun SetupProgressBar(stage: Int, count: Int, modifier: Modifier = Modif
     }
 }
 
-/** Shaped icon badge + title + body used at the top of every page after the welcome page. */
+// Shaped icon badge + title + body used at the top of every page after the welcome page.
 @Composable
 internal fun SetupPageHeader(
     icon: ImageVector,
@@ -125,7 +125,7 @@ internal fun SetupSectionLabel(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** Colour swatch that morphs from a circle to a cookie when selected. */
+// Colour swatch that morphs from a circle to a cookie when selected.
 @Composable
 internal fun PaletteSwatch(
     palette: PetalPalette,
@@ -171,7 +171,7 @@ internal fun PaletteSwatch(
     }
 }
 
-/** Tiny schematic of the browser chrome, used for the address-bar position picker. */
+// Tiny schematic of the browser chrome, used for the address-bar position picker.
 @Composable
 internal fun AddressBarSchematic(atBottom: Boolean, selected: Boolean) {
     val bar = MaterialTheme.colorScheme.primary
@@ -189,7 +189,7 @@ internal fun AddressBarSchematic(atBottom: Boolean, selected: Boolean) {
     }
 }
 
-/** Live mini-browser. Reflects theme, address-bar side, floating dock and ad-blocker choices as they change. */
+// Live mini-browser. Reflects theme, address-bar side, floating dock and ad-blocker choices as they change.
 @Composable
 internal fun MiniBrowserPreview(
     addressAtBottom: Boolean,

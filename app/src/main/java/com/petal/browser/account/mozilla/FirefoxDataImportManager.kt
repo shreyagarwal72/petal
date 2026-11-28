@@ -7,7 +7,7 @@ import com.petal.browser.database.Record
 import org.json.JSONArray
 import java.util.regex.Pattern
 
-/** Imports Firefox bookmark HTML exports and simple history JSON exports into Petal. */
+// Imports Firefox bookmark HTML exports and simple history JSON exports into Petal.
 object FirefoxDataImportManager {
     fun importFile(context: Context, uri: Uri): Int {
         val text = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } ?: return 0

@@ -44,10 +44,7 @@ import com.petal.browser.ui.glass.rememberGlassSheen
 import com.petal.browser.ui.theme.PetalText
 import androidx.compose.material3.Icon
 
-/**
- * ImageToolbox-style EnhancedSliderItem.
- * Container card with title, icon, value chip pill, reset action, and the expressive PetalSlider.
- */
+// ImageToolbox-style EnhancedSliderItem. Container card with title, icon, value chip pill, reset action, and the expressive PetalSlider.
 @Composable
 fun EnhancedSliderItem(
     value: Float,

@@ -35,9 +35,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
 
-/**
- * Customizable link context menu dialog component styled with RvSystemMonitor containment principles.
- */
+// Customizable link context menu dialog component styled with RvSystemMonitor containment principles.
 @Composable
 fun PetalLinkContextMenuDialog(
     title: String,
@@ -105,7 +103,7 @@ fun PetalLinkContextMenuDialog(
                             .verticalScroll(rememberScrollState())
                             .padding(bottom = 8.dp)
                     ) {
-                        // ── Header Section ───────────────────────────────────
+                        // Header Section
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
@@ -159,7 +157,7 @@ fun PetalLinkContextMenuDialog(
                             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
                         )
 
-                        // ── Menu Options ──────────────────────────
+                        // Menu Options
                         val actions = listOf(
                             Triple(Icons.Rounded.Tab, "Open in new tab") { onOpenInNewTab(); onDismiss() },
                             Triple(Icons.Rounded.TabUnselected, "Open in new tab in group") { onOpenInNewTabGroup(); onDismiss() },

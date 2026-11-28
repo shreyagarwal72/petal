@@ -75,7 +75,7 @@ enum class PetalPermissionType(
     val title: String,
     val description: String,
     val icon: ImageVector,
-    /** Kept for other callers (recording indicators). The dialog itself uses theme colours. */
+    // Kept for other callers (recording indicators). The dialog itself uses theme colours.
     val accentColor: Color
 ) {
     LOCATION(
@@ -140,7 +140,7 @@ enum class PetalPermissionType(
     )
 }
 
-/** Theme-driven colours for each permission type, so the dialog follows the app palette. */
+// Theme-driven colours for each permission type, so the dialog follows the app palette.
 private data class PermissionAccent(val container: Color, val onContainer: Color, val strong: Color)
 
 @Composable
@@ -158,7 +158,7 @@ private fun PetalPermissionType.accent(): PermissionAccent {
     }
 }
 
-/** "Allow <host> ..." split around the host so the host can be highlighted. */
+// "Allow <host> ..." split around the host so the host can be highlighted.
 private fun PetalPermissionType.titleSuffix(): String = when (this) {
     PetalPermissionType.LOCATION -> " to use your location?"
     PetalPermissionType.CAMERA -> " to use your camera?"
@@ -172,7 +172,7 @@ private fun PetalPermissionType.titleSuffix(): String = when (this) {
     PetalPermissionType.TRACKING -> " to track your browsing across sites?"
 }
 
-/** A softly scalloped circle: the expressive "cookie" badge shape. */
+// A softly scalloped circle: the expressive "cookie" badge shape.
 internal class ScallopShape(private val bumps: Int = 9, private val amplitude: Float = 0.055f) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
         val path = Path()
@@ -442,7 +442,7 @@ fun PetalPermissionDialog(
     }
 }
 
-/** Pill button whose corners tighten while pressed (Material 3 Expressive press morph). */
+// Pill button whose corners tighten while pressed (Material 3 Expressive press morph).
 @Composable
 internal fun PermissionActionButton(
     text: String,
@@ -491,9 +491,7 @@ internal fun PermissionActionButton(
     }
 }
 
-/**
- * Java interop: shows the permission prompt in its own transparent, centred window.
- */
+// Java interop: shows the permission prompt in its own transparent, centred window.
 object PetalPermissionDialogBridge {
 
     @JvmStatic

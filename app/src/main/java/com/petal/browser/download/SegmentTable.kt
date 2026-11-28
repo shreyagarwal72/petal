@@ -14,7 +14,7 @@ internal class SegmentTable(val start: Long, val total: Long, private val firstS
 
     class Seg(val from: Long, to: Long) {
         @Volatile var to: Long = to
-        /** Next byte the owning worker will read. */
+        // Next byte the owning worker will read.
         @Volatile var pos: Long = from
         @Volatile var inFlight: Boolean = false
         val length: Long get() = to - from + 1
@@ -37,7 +37,7 @@ internal class SegmentTable(val start: Long, val total: Long, private val firstS
     @get:Synchronized val allAssigned: Boolean get() = assignedEnd >= total
     @get:Synchronized val assignedEndOffset: Long get() = assignedEnd
 
-    /** Cuts the in-flight segment with the most unread bytes; returns the new tail (already in flight), or null. */
+    // Cuts the in-flight segment with the most unread bytes; returns the new tail (already in flight), or null.
     @Synchronized fun splitSlowest(minTail: Long): Seg? {
         var best: Seg? = null
         var bestRemaining = 0L
@@ -55,7 +55,7 @@ internal class SegmentTable(val start: Long, val total: Long, private val firstS
         return tail
     }
 
-    /** Marks [seg] as no longer being read and returns its final length (stable from here on). */
+    // Marks [seg] as no longer being read and returns its final length (stable from here on).
     @Synchronized fun finish(seg: Seg): Long {
         seg.inFlight = false
         return seg.length
@@ -73,10 +73,10 @@ internal class SegmentTable(val start: Long, val total: Long, private val firstS
         const val MIN_SEGMENT = 512L * 1024
         const val MAX_SEGMENT = 8L * 1024 * 1024
         const val DEFAULT_SEGMENT = 2L * 1024 * 1024
-        /** Target time one segment should take, so slow links get small segments and fast links big ones. */
+        // Target time one segment should take, so slow links get small segments and fast links big ones.
         const val TARGET_SEGMENT_SECONDS = 2.0
 
-        /** Segment size for a connection moving [perConnectionBytesPerSec]; <= 0 means "not measured yet". */
+        // Segment size for a connection moving [perConnectionBytesPerSec]; <= 0 means "not measured yet".
         @JvmStatic
         fun adaptiveSize(perConnectionBytesPerSec: Double): Long {
             if (perConnectionBytesPerSec <= 0.0) return DEFAULT_SEGMENT

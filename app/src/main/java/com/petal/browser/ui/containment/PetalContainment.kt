@@ -125,10 +125,7 @@ enum class PetalGroupPosition { SINGLE, TOP, MIDDLE, BOTTOM }
 
 val LocalPetalSectionHighlighted = compositionLocalOf { false }
 
-/**
- * Direct non-composable check for Liquid Glass UI enabled status.
- * Safe to use from Android Dialog windows, callbacks, and non-Compose contexts.
- */
+// Direct non-composable check for Liquid Glass UI enabled status. Safe to use from Android Dialog windows, callbacks, and non-Compose contexts.
 fun isLiquidGlassMaster(sp: android.content.SharedPreferences): Boolean {
     return sp.getBoolean("sp_liquid_glass_enabled", false) ||
         sp.getString("sp_ui_experience", null) == com.petal.browser.ui.theme.layout.UiExperience.LIQUID_GLASS.key
@@ -146,9 +143,7 @@ fun isLiquidGlassDirect(context: android.content.Context, componentKey: String =
     return isLiquidGlassMaster(sp) && sp.getBoolean(componentKey, defaultGlassComponentValue(context, componentKey))
 }
 
-/**
- * Checks whether Liquid Glass UI is enabled system-wide.
- */
+// Checks whether Liquid Glass UI is enabled system-wide.
 @Composable
 fun isLiquidGlassEnabled(componentKey: String = "sp_liquid_glass_containments"): Boolean {
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -169,9 +164,7 @@ fun isLiquidGlassEnabled(componentKey: String = "sp_liquid_glass_containments"):
     return enabled
 }
 
-/**
- * Specular highlight, frosted refraction gradient, and chromatic reflection border for Liquid Glass containments.
- */
+// Specular highlight, frosted refraction gradient, and chromatic reflection border for Liquid Glass containments.
 @Composable
 fun Modifier.liquidGlassChrome(
     shape: Shape,
@@ -186,7 +179,7 @@ fun Modifier.liquidGlassChrome(
     sheenOverride: Float? = null,
     refractionOverride: Float? = null,
     refractionWidthOverride: Float? = null,
-    /** Kyant's press effects (swell + a light under the finger) for tappable glass. */
+    // Kyant's press effects (swell + a light under the finger) for tappable glass.
     pressFx: Boolean = false
 ): Modifier {
     val fx = com.petal.browser.ui.glass.rememberGlassFx()
@@ -270,7 +263,7 @@ private fun Modifier.liquidGlassChromeBase(
         .liquidGlassSheen(shape, effectiveSheen, tintColor)
 }
 
-/** Specular highlight + rim stroke only (the original Petal "glass" look). */
+// Specular highlight + rim stroke only (the original Petal "glass" look).
 private fun Modifier.liquidGlassSheen(
     shape: Shape,
     sheenIntensity: Float,
@@ -401,7 +394,7 @@ fun petalContainmentShape(radius: Dp): androidx.compose.foundation.shape.CornerB
     )
 }
 
-/** Shape for chips and other small containment controls (14dp base radius). */
+// Shape for chips and other small containment controls (14dp base radius).
 fun petalChipShape(): Shape = petalContainmentShape(14.dp)
 
 /**
@@ -814,13 +807,13 @@ fun PetalSettingsToggleRow(
     enabled: Boolean = true,
     position: PetalGroupPosition = PetalGroupPosition.SINGLE,
     modifier: Modifier = Modifier,
-    /** When set, the badge uses this variant's colours (like the Settings hub / Account rows) instead of the on/off colours. */
+    // When set, the badge uses this variant's colours (like the Settings hub / Account rows) instead of the on/off colours.
     variant: PetalBadgeVariant? = null,
-    /** Optional small label drawn right after the title (for example a "Beta" badge). */
+    // Optional small label drawn right after the title (for example a "Beta" badge).
     titleSuffix: (@Composable () -> Unit)? = null,
-    /** Optional custom shape (such as an animated morph shape) for the leading icon badge. */
+    // Optional custom shape (such as an animated morph shape) for the leading icon badge.
     badgeShape: Shape? = null,
-    /** Controls whether Liquid Glass chrome & translucent surface are active for this row. */
+    // Controls whether Liquid Glass chrome & translucent surface are active for this row.
     enableLiquidGlass: Boolean = isLiquidGlassEnabled("sp_liquid_glass_containments"),
 ) {
     val source = remember { MutableInteractionSource() }

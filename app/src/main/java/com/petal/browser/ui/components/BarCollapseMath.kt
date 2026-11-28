@@ -13,10 +13,10 @@ package com.petal.browser.ui.components
  */
 object BarCollapseMath {
 
-    /** Below this slide fraction a HIDE bar is still on screen; at or above it is fully gone. */
+    // Below this slide fraction a HIDE bar is still on screen; at or above it is fully gone.
     const val HIDDEN_AT = 0.999f
 
-    /** Disjoint handoff point in PILL mode between full bar exit and minimized pill entrance. */
+    // Disjoint handoff point in PILL mode between full bar exit and minimized pill entrance.
     const val PILL_HANDOFF = 0.42f
 
     data class Visuals(
@@ -32,10 +32,10 @@ object BarCollapseMath {
         val pillScale: Float,
         val pillTranslationDp: Float,
         val outerBgAlpha: Float,
-        /** 0..1 share of its own height the bar is slid away. Only non-zero in HIDE mode. */
+        // 0..1 share of its own height the bar is slid away. Only non-zero in HIDE mode.
         val slideFraction: Float,
         val showPill: Boolean,
-        /** False once the bar is invisible, so it stops swallowing touches meant for the page. */
+        // False once the bar is invisible, so it stops swallowing touches meant for the page.
         val barVisible: Boolean,
         val navAlpha: Float = fullBarAlpha,
         val navScale: Float = 0.92f + 0.08f * fullBarAlpha,

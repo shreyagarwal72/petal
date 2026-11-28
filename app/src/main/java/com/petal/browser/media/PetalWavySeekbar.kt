@@ -1,6 +1,5 @@
 /*
  * PetalWavySeekbar.kt
- * ──────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive Wavy Seekbar adopted from PixelPlayer
  * (com.theveloper.pixelplay.presentation.components.WavySliderExpressive).
  * Features:
@@ -102,10 +101,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
-/**
- * PixelPlayer-Derived Wavy Slider Expressive.
- * Pure Material 3 Expressive linear wavy progress bar with morphing thumb.
- */
+// PixelPlayer-Derived Wavy Slider Expressive. Pure Material 3 Expressive linear wavy progress bar with morphing thumb.
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun WavySliderExpressive(
@@ -390,10 +386,7 @@ fun WavySliderExpressive(
     }
 }
 
-/**
- * Pixel Player Seekbar with Timers and Floating Scrub Tooltip.
- * Compatible wrapper used across Petal video player, website player, and audio player.
- */
+// Pixel Player Seekbar with Timers and Floating Scrub Tooltip. Compatible wrapper used across Petal video player, website player, and audio player.
 @Composable
 fun PetalSeekbarWithTimers(
     positionMs: Long,
@@ -571,9 +564,7 @@ fun PetalSeekbarWithTimers(
     }
 }
 
-/**
- * Backward-compatible mapper for PetalSquigglySeekbar.
- */
+// Backward-compatible mapper for PetalSquigglySeekbar.
 @Composable
 fun PetalSquigglySeekbar(
     position: Float,

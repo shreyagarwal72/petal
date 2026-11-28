@@ -27,7 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 
 object PetalMotion {
-    /** Live "Motion Duration Scale" (set by the theme). 2.0 = twice as slow, 0.5 = twice as fast. */
+    // Live "Motion Duration Scale" (set by the theme). 2.0 = twice as slow, 0.5 = twice as fast.
     @Volatile
     var timeScale: Float = 1f
 

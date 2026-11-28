@@ -175,9 +175,7 @@ class OpenAiSseParser {
     }
 
     companion object {
-        /**
-         * Maps HTTP error status codes and error response bodies to typed [AiBackendException]s.
-         */
+        // Maps HTTP error status codes and error response bodies to typed [AiBackendException]s.
         fun parseHttpError(code: Int, body: String, fallbackMessage: String? = null): AiBackendException {
             val parsedMessage = try {
                 val json = JSONObject(body)

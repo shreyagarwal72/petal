@@ -56,7 +56,7 @@ import com.petal.browser.ui.containment.isLiquidGlassEnabled
 import com.petal.browser.ui.containment.liquidGlassChrome
 import com.petal.browser.ui.containment.petalGroupSurfaceColor
 
-/** Recent searches kept per screen in SharedPreferences. Newest first, capped at [MAX]. */
+// Recent searches kept per screen in SharedPreferences. Newest first, capped at [MAX].
 object PetalRecentSearches {
     const val MAX = 10
     private const val FILE = "petal_recent_searches"
@@ -73,7 +73,7 @@ object PetalRecentSearches {
             .edit().putString(screenKey, list.joinToString("\n")).apply()
     }
 
-    /** Returns the new list. Does nothing (returns [current]) for blank input or in incognito. */
+    // Returns the new list. Does nothing (returns [current]) for blank input or in incognito.
     fun add(context: Context, screenKey: String, current: List<String>, query: String, incognito: Boolean): List<String> {
         val q = query.trim().replace('\n', ' ')
         if (q.isEmpty() || incognito) return current
@@ -91,7 +91,7 @@ object PetalRecentSearches {
     fun clear(context: Context, screenKey: String) = save(context, screenKey, emptyList())
 }
 
-/** The collapsed search bar: a pill that opens [PetalSearchOverlay] when tapped. Shows the live query if any. */
+// The collapsed search bar: a pill that opens [PetalSearchOverlay] when tapped. Shows the live query if any.
 @Composable
 fun PetalSearchPill(
     query: String,

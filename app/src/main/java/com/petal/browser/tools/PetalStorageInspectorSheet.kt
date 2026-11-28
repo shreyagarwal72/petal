@@ -38,7 +38,6 @@ import com.petal.browser.ui.containment.petalGroupPositionFor
 
 /**
  * StorageItem
- * ─────────────────────────────────────────────────────────────────────────
  * Represents an inspected Cookie or WebStorage key-value item.
  */
 data class StorageItem(
@@ -58,7 +57,6 @@ enum class StorageType(val label: String) {
 
 /**
  * PetalStorageInspectorSheet
- * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive Site Data & Cookie Inspector.
  * Lets users inspect, copy, filter, and purge cookies and local storage
  * per site directly from mobile.

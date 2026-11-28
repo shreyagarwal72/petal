@@ -27,18 +27,17 @@ import java.util.UUID
 
 /**
  * PetalSessionRestoreManager
- * ─────────────────────────────────────────────────────────────────────────
  * Official Mozilla Android Components SessionStorage persistence and restore
  * orchestrator for Petal Browser.
  *
  * BrowserStore in [PetalEngineStore] is the single source of truth for in-memory tab state.
  * Persistence to disk is handled by SessionStorage write on onStop/onPause.
  */
-/** Pure plan for restoring the saved session into a store that may already hold tabs. */
+// Pure plan for restoring the saved session into a store that may already hold tabs.
 data class SessionMergePlan(val restoreIds: List<String>, val selectId: String?, val restoreBefore: Boolean)
 
 object SessionMerge {
-    /** Saved tabs already present are skipped; the intent-created selection stays selected. */
+    // Saved tabs already present are skipped; the intent-created selection stays selected.
     @JvmStatic
     fun plan(
         existingIds: List<String>,
@@ -104,7 +103,7 @@ object PetalSessionRestoreManager {
         }
     }
 
-    /** Serializes a Gecko [EngineSessionState] to JSON for closed-tab recovery & duplication. */
+    // Serializes a Gecko [EngineSessionState] to JSON for closed-tab recovery & duplication.
     @JvmStatic
     fun serializeEngineState(state: mozilla.components.concept.engine.EngineSessionState?): String? {
         if (state == null) return null
@@ -124,7 +123,7 @@ object PetalSessionRestoreManager {
         }
     }
 
-    /** Deserializes a previously captured Gecko session JSON string back into [EngineSessionState]. */
+    // Deserializes a previously captured Gecko session JSON string back into [EngineSessionState].
     @JvmStatic
     fun deserializeEngineState(serialized: String?): mozilla.components.concept.engine.EngineSessionState? {
         if (serialized.isNullOrBlank()) return null
@@ -197,10 +196,7 @@ object PetalSessionRestoreManager {
                 clean.startsWith("file:///android_asset/")
     }
 
-    /**
-     * Checks if a legacy session store exists and migrates it once into Mozilla SessionStorage,
-     * then permanently deletes the old data.
-     */
+    // Checks if a legacy session store exists and migrates it once into Mozilla SessionStorage, then permanently deletes the old data.
     fun performLegacyMigrationIfNeeded(context: Context) {
         val appContext = context.applicationContext
         val sessionFile = File(appContext.filesDir, "mozilla_components_session_storage_gecko.json")
@@ -441,9 +437,7 @@ object PetalSessionRestoreManager {
         }
     }
 
-    /**
-     * Exports session data and sidecar metadata for JSON backups.
-     */
+    // Exports session data and sidecar metadata for JSON backups.
     @JvmStatic
     fun exportSessionForBackup(context: Context): String? {
         return try {
@@ -464,9 +458,7 @@ object PetalSessionRestoreManager {
         }
     }
 
-    /**
-     * Imports session data and sidecar metadata from JSON backups.
-     */
+    // Imports session data and sidecar metadata from JSON backups.
     @JvmStatic
     fun importSessionFromBackup(context: Context, payload: String?) {
         if (payload.isNullOrBlank()) return
@@ -525,9 +517,7 @@ object PetalSessionRestoreManager {
         }
     }
 
-    /**
-     * Clears persisted tab session storage and sidecar metadata.
-     */
+    // Clears persisted tab session storage and sidecar metadata.
     @JvmStatic
     fun clearSession(context: Context?) {
         if (context == null) return

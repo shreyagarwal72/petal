@@ -7,7 +7,6 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * PetalGeckoCookieBridge
- * ─────────────────────────────────────────────────────────────────────────────
  * Authoritative cookie provider for Petal downloads, media extractors, yt-dlp,
  * and external managers.
  *
@@ -22,7 +21,7 @@ import java.util.concurrent.ConcurrentHashMap
  */
 object PetalGeckoCookieBridge {
 
-    /** Captured cookies are a snapshot of what the page could see; they go stale, so they expire. */
+    // Captured cookies are a snapshot of what the page could see; they go stale, so they expire.
     private const val TTL_MS = 30 * 60 * 1000L
 
     internal class Cached(val value: String, val at: Long)
@@ -30,7 +29,7 @@ object PetalGeckoCookieBridge {
     private val standardCookieCache = ConcurrentHashMap<String, Cached>()
     private val privateCookieCache = ConcurrentHashMap<String, Cached>()
 
-    /** Test hook: swap the clock. */
+    // Test hook: swap the clock.
     @Volatile internal var clock: () -> Long = System::currentTimeMillis
 
     @JvmStatic

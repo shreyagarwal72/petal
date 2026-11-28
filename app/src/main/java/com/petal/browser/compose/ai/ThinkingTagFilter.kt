@@ -16,9 +16,7 @@ class ThinkingTagFilter {
 
     private val supportedTags = listOf("think", "thought")
 
-    /**
-     * Filters thinking tags out of [chunk] and returns only visible text.
-     */
+    // Filters thinking tags out of [chunk] and returns only visible text.
     fun filter(chunk: String): String {
         if (chunk.isEmpty()) return ""
 
@@ -72,9 +70,7 @@ class ThinkingTagFilter {
         return output.toString()
     }
 
-    /**
-     * Flushes any remaining characters buffered at the end of stream if not inside a thinking tag.
-     */
+    // Flushes any remaining characters buffered at the end of stream if not inside a thinking tag.
     fun finish(): String {
         val remaining = if (activeTagName == null && tagBuffer.isNotEmpty()) {
             tagBuffer.toString()

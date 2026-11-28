@@ -1,6 +1,5 @@
 /*
  * PetalAppLockConfigScreen.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Dedicated App & Profile Lock configuration screen for Petal Browser.
  * Allows user to enable/disable App Lock and select authentication method:
  * 1. Fingerprint (Biometric / Device Lock)
@@ -243,7 +242,7 @@ fun PetalAppLockConfigScreen(
                         .padding(start = 16.dp, end = 16.dp, top = topInset + 12.dp, bottom = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                        // ── Status hero ──
+                        // Status hero
                         PetalStatusHeroCard(
                             title = if (isLockEnabled) "Petal is protected" else "Lock is turned off",
                             subtitle = if (isLockEnabled) {
@@ -266,7 +265,7 @@ fun PetalAppLockConfigScreen(
                             onActionClick = if (isLockEnabled) null else ({ handleLockToggle(true) })
                         )
 
-                        // ── Master switch ──
+                        // Master switch
                         PetalSettingsSection(
                             title = "Startup protection",
                             icon = shieldIcon
@@ -280,7 +279,7 @@ fun PetalAppLockConfigScreen(
                             )
                         }
 
-                        // ── Method selection ──
+                        // Method selection
                         PetalSettingsSection(
                             title = stringResource(R.string.ui_choose_authentication_method),
                             icon = shieldIcon
@@ -321,7 +320,7 @@ fun PetalAppLockConfigScreen(
                             }
                         }
 
-                        // ── Passcode management (only for passcode lock) ──
+                        // Passcode management (only for passcode lock)
                         AnimatedVisibility(
                             visible = selectedLockType == "PASSWORD",
                             enter = fadeIn(PetalSpring.calm()) + expandVertically(PetalSpring.calm()),

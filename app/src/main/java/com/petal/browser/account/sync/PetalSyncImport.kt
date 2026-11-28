@@ -33,7 +33,7 @@ object PetalSyncImport {
     private const val MAX_BYTES = 100L * 1024 * 1024
     private val LISTS = listOf("bookmarks", "history", "start_sites", "saved_sites", "trusted_sites", "protected_sites")
 
-    /** True when the intent data is a Petal sync file, by type, by name, or by the provider's display name. */
+    // True when the intent data is a Petal sync file, by type, by name, or by the provider's display name.
     fun isSyncFile(context: Context, uri: Uri, type: String?): Boolean {
         if (uri.scheme != "content" && uri.scheme != "file") return false
         if (type == MIME) return true

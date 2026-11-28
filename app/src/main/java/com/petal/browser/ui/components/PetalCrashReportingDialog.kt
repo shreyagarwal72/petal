@@ -69,7 +69,7 @@ import com.petal.browser.R
 
 /**
  * Material 3 Expressive Crash Recovery Dialog for Petal Browser.
- * Appears seamlessly on startup when a crash from the previous session is detected.
+ * Appears smoothly on startup when a crash from the previous session is detected.
  * Provides instant options to view the trace, export full diagnostic logs (.zip),
  * and report directly on GitHub.
  */

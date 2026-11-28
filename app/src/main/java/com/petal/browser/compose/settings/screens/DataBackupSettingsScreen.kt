@@ -86,7 +86,7 @@ fun DataBackupSettingsScreen(
         }
     }
 
-    // ── Passwords: always password-encrypted (AES-GCM via PetalCredentialVault), never plain text ──
+    // Passwords: always password-encrypted (AES-GCM via PetalCredentialVault), never plain text
     var showPasswordsDialog by remember { mutableStateOf(false) }
     var vaultPassword by remember { mutableStateOf("") }
     var pendingVaultExport by remember { mutableStateOf<String?>(null) }

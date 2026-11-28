@@ -1,6 +1,5 @@
 /*
  * PetalPipController.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Universal Picture-in-Picture (PiP) Controller for Petal Browser.
  * Unified architecture supporting:
  *   - Standalone Video Player (PetalVideoPlayerScreen / MediaPlayerActivity)
@@ -54,9 +53,7 @@ object PetalPipController {
         fun onSkip(deltaSeconds: Int)
     }
 
-    /**
-     * Registers a broadcast receiver to handle PiP window remote action taps.
-     */
+    // Registers a broadcast receiver to handle PiP window remote action taps.
     fun registerPipReceiver(activity: Activity, callback: PipActionCallback) {
         activeCallback = callback
         if (pipReceiver == null) {
@@ -80,9 +77,7 @@ object PetalPipController {
         }
     }
 
-    /**
-     * Unregisters the PiP remote action receiver.
-     */
+    // Unregisters the PiP remote action receiver.
     fun unregisterPipReceiver(activity: Activity) {
         pipReceiver?.let {
             try {
@@ -93,25 +88,19 @@ object PetalPipController {
         activeCallback = null
     }
 
-    /**
-     * Checks if Picture-in-Picture is supported by the device hardware.
-     */
+    // Checks if Picture-in-Picture is supported by the device hardware.
     fun isPipSupported(context: Context): Boolean {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE)
     }
 
-    /**
-     * Checks if Auto-PiP is enabled in user settings.
-     */
+    // Checks if Auto-PiP is enabled in user settings.
     fun isAutoPipEnabled(context: Context): Boolean {
         val sp = PreferenceManager.getDefaultSharedPreferences(context)
         return sp.getBoolean("sp_auto_pip", true)
     }
 
-    /**
-     * Clamps aspect ratio within Android PiP permissible limits [0.418f..2.39f].
-     */
+    // Clamps aspect ratio within Android PiP permissible limits [0.418f..2.39f].
     fun clampAspectRatio(ratio: Rational): Rational {
         val f = ratio.toFloat()
         return when {
@@ -121,9 +110,7 @@ object PetalPipController {
         }
     }
 
-    /**
-     * Calculates letterboxed / pillarboxed source rect hint for smooth morphing animation.
-     */
+    // Calculates letterboxed / pillarboxed source rect hint for smooth morphing animation.
     fun calculateSourceRect(view: View, aspectRatio: Rational): Rect {
         val viewWidth = view.width.toFloat()
         val viewHeight = view.height.toFloat()
@@ -152,9 +139,7 @@ object PetalPipController {
         return localRect
     }
 
-    /**
-     * Builds PictureInPictureParams with remote actions, aspect ratio, and optional auto-enter.
-     */
+    // Builds PictureInPictureParams with remote actions, aspect ratio, and optional auto-enter.
     fun buildPipParams(
         activity: Activity,
         isPlaying: Boolean,
@@ -167,7 +152,7 @@ object PetalPipController {
         val pipBuilder = PictureInPictureParams.Builder()
         val autoPipPref = isAutoPipEnabled(activity)
 
-        // Android 12+ (API 31+) seamless gesture auto-enter
+        // Android 12+ (API 31+) smooth gesture auto-enter
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             pipBuilder.setAutoEnterEnabled(autoPipPref && enableAutoEnter)
         }
@@ -176,7 +161,7 @@ object PetalPipController {
         val finalRatio = clampAspectRatio(aspectRatio ?: Rational(16, 9))
         pipBuilder.setAspectRatio(finalRatio)
 
-        // Source Rect Hint for seamless transform
+        // Source Rect Hint for smooth transform
         if (sourceView != null && sourceView.width > 0 && sourceView.height > 0) {
             pipBuilder.setSourceRectHint(calculateSourceRect(sourceView, finalRatio))
         }
@@ -190,9 +175,7 @@ object PetalPipController {
         return pipBuilder.build()
     }
 
-    /**
-     * Updates PiP parameters on the activity dynamically.
-     */
+    // Updates PiP parameters on the activity dynamically.
     fun updatePipParams(
         activity: Activity,
         isPlaying: Boolean,
@@ -210,9 +193,7 @@ object PetalPipController {
         }
     }
 
-    /**
-     * Triggers Picture-in-Picture mode on the activity.
-     */
+    // Triggers Picture-in-Picture mode on the activity.
     fun enterPip(
         activity: Activity,
         isPlaying: Boolean,

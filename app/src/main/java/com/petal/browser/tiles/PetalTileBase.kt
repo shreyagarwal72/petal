@@ -21,10 +21,7 @@ import androidx.preference.PreferenceManager
  */
 abstract class PetalTileBase : TileService() {
 
-    /**
-     * Preference keys to monitor for changes while this tile is listening.
-     * When any of these change, [refreshTileState] is called and listening state is requested.
-     */
+    // Preference keys to monitor for changes while this tile is listening. When any of these change, [refreshTileState] is called and listening state is requested.
     open val observedPrefKeys: Set<String>
         get() = emptySet()
 
@@ -58,15 +55,10 @@ abstract class PetalTileBase : TileService() {
         super.onStopListening()
     }
 
-    /**
-     * Re-read live state from preferences/system and update [qsTile].
-     * Must never rely on cached state.
-     */
+    // Re-read live state from preferences/system and update [qsTile]. Must never rely on cached state.
     abstract fun refreshTileState()
 
-    /**
-     * Updates label, subtitle (API 29+ only), icon and state on [qsTile] in one call.
-     */
+    // Updates label, subtitle (API 29+ only), icon and state on [qsTile] in one call.
     fun updateTileState(
         state: Int,
         label: CharSequence? = null,

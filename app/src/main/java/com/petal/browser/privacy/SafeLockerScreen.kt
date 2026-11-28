@@ -1,6 +1,5 @@
 /*
  * SafeLockerScreen.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Full-page Material 3 Expressive Biometric Safe Locker Screen for Petal Browser.
  * Built with Predictive Back support, hardware-backed Biometric Authentication
  * (gated like official Firefox for Android logins/vault workflow), categorization,

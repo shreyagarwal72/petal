@@ -5,10 +5,7 @@ import java.io.InputStream
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 
-/**
- * Checksum support: read the expected hash from `Digest` / `Content-MD5` response headers or a
- * hash the user pastes, hash the finished file and report the result.
- */
+// Checksum support: read the expected hash from `Digest` / `Content-MD5` response headers or a hash the user pastes, hash the finished file and report the result.
 object PetalChecksum {
 
     enum class Algo(val jca: String, val hexLength: Int) {
@@ -56,7 +53,7 @@ object PetalChecksum {
         return null
     }
 
-    /** Parses a pasted hash: bare hex (algorithm by length) or `sha256:<hex>` / `SHA-256 <hex>`. */
+    // Parses a pasted hash: bare hex (algorithm by length) or `sha256:<hex>` / `SHA-256 <hex>`.
     @JvmStatic
     fun parseUserHash(text: String?): Expected? {
         val t = text?.trim().orEmpty()
@@ -108,7 +105,7 @@ object PetalChecksum {
     }
 }
 
-/** Expected hashes seen in response headers (by URL) and results (by download id). */
+// Expected hashes seen in response headers (by URL) and results (by download id).
 object PetalChecksumStore {
     private val expectedByUrl = ConcurrentHashMap<String, PetalChecksum.Expected>()
     private val userExpected = ConcurrentHashMap<String, PetalChecksum.Expected>()
@@ -131,7 +128,7 @@ object PetalChecksumStore {
     fun resultFor(downloadId: String): PetalChecksum.Result? = results[downloadId]
     fun forget(downloadId: String) { results.remove(downloadId); userExpected.remove(downloadId) }
 
-    /** Short label for the download row, or null when there is nothing to say. */
+    // Short label for the download row, or null when there is nothing to say.
     fun label(downloadId: String): String? = when (val r = results[downloadId]) {
         is PetalChecksum.Result.Verified -> "Checksum verified"
         is PetalChecksum.Result.Mismatch -> "Checksum mismatch (${r.algo.jca})"

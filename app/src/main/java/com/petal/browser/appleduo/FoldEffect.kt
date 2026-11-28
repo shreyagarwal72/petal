@@ -26,10 +26,7 @@ import androidx.compose.ui.platform.LocalDensity
 
 private const val FALLBACK_PX_PER_MM = 6f
 
-/**
- * Applies the Apple Duo (BETA) frosted-glass fold effect to this layout subtree.
- * Gracefully degrades on Android versions below API 33 (Tiramisu).
- */
+// Applies the Apple Duo (BETA) frosted-glass fold effect to this layout subtree. Gracefully degrades on Android versions below API 33 (Tiramisu).
 fun Modifier.appleDuoFoldEffect(
     isWebsite: Boolean = false,
     parameters: FoldParameters? = null

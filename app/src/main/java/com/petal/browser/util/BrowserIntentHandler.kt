@@ -26,10 +26,7 @@ import java.io.InputStreamReader
 import java.util.Arrays
 import java.util.Objects
 
-/**
- * Kotlin utility handler encapsulating Intent dispatching, file URI opening,
- * deep link routing, and widget actions for MainActivity.
- */
+// Kotlin utility handler encapsulating Intent dispatching, file URI opening, deep link routing, and widget actions for MainActivity.
 object BrowserIntentHandler {
 
     private const val TAG = "BrowserIntentHandler"

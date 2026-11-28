@@ -51,10 +51,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * Petal Lens Sheet: allows scanning with camera or selecting images from device gallery
- * to decode barcodes / QR codes directly using Petal's local scanner.
- */
+// Petal Lens Sheet: allows scanning with camera or selecting images from device gallery to decode barcodes / QR codes directly using Petal's local scanner.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PetalLensBottomSheet(

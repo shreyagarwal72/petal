@@ -1,6 +1,5 @@
 /*
  * PetalFilePickerScreen.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Built-in native Material 3 Expressive File Selector & Browser for Petal Browser.
  * Inspired by Morphe-Manager's file browser and enhanced with:
  *   • Pure Material 3 Expressive design (rounded pill chips, fluid animations, liquid glass chrome header)
@@ -127,9 +126,7 @@ private val DOC_EXTENSIONS = setOf("pdf", "docx", "doc", "xlsx", "xls", "pptx", 
 private val apkPackageInfoCache = LruCache<String, PackageInfo>(100)
 private val imageThumbnailCache = LruCache<String, ImageBitmap>(50)
 
-/**
- * Returns external storage roots as (Label to Root File) pairs.
- */
+// Returns external storage roots as (Label to Root File) pairs.
 fun getStorageRoots(context: Context): List<Pair<String, File>> {
     val roots = mutableListOf<Pair<String, File>>()
     val primary = Environment.getExternalStorageDirectory()
@@ -177,9 +174,7 @@ fun hasStoragePermission(context: Context): Boolean {
     }
 }
 
-/**
- * Fullscreen Material 3 Expressive Built-in File Picker & Selector.
- */
+// Fullscreen Material 3 Expressive Built-in File Picker & Selector.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PetalFilePickerScreen(

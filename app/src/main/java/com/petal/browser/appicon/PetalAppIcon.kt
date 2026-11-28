@@ -24,10 +24,10 @@ enum class PetalAppIcon(
     val aliasName: String,
     @StringRes val labelRes: Int,
     @StringRes val descriptionRes: Int,
-    /** Adaptive launcher icon (also used for the in-app picker preview). */
+    // Adaptive launcher icon (also used for the in-app picker preview).
     val launcherRes: Int,
     @StyleRes val splashTheme: Int,
-    /** Animated launch mark; the same drawable the system splash plays. */
+    // Animated launch mark; the same drawable the system splash plays.
     @DrawableRes val introRes: Int,
 ) {
     BLOOM(
@@ -77,20 +77,20 @@ enum class PetalAppIcon(
     );
 
     companion object {
-        /** Flat Bloom is the default and the only alias that is enabled in the manifest. */
+        // Flat Bloom is the default and the only alias that is enabled in the manifest.
         val DEFAULT = BLOOM
 
         fun fromId(id: String?): PetalAppIcon = values().firstOrNull { it.id == id } ?: DEFAULT
     }
 }
 
-/** Reads and switches the launcher icon, and keeps the launch (splash) animation in step with it. */
+// Reads and switches the launcher icon, and keeps the launch (splash) animation in step with it.
 object PetalAppIcons {
 
     private const val PREF_SPLASH_SYNCED = "sp_app_icon_splash_synced"
     private const val PREF_SPLASH_VERSION = "sp_app_icon_splash_version"
     const val PREF_PENDING_APP_ICON = "sp_pending_app_icon"
-    /** Bump to force every install to re-apply the splash theme once after an update. */
+    // Bump to force every install to re-apply the splash theme once after an update.
     private const val SPLASH_VERSION = 2
 
     private fun component(context: Context, icon: PetalAppIcon) =
@@ -169,10 +169,7 @@ object PetalAppIcons {
         )
     }
 
-    /**
-     * The icon that is currently enabled. PackageManager is the source of truth (not a preference), so
-     * this stays correct after backups, restores and reinstalls.
-     */
+    // The icon that is currently enabled. PackageManager is the source of truth (not a preference), so this stays correct after backups, restores and reinstalls.
     @JvmStatic
     fun current(context: Context): PetalAppIcon {
         val pm = context.packageManager

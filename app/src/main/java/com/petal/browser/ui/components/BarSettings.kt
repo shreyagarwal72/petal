@@ -10,13 +10,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.preference.PreferenceManager
 
-/** Address bar height. Stored as the raw [pref] string so existing preferences and backups keep working. */
+// Address bar height. Stored as the raw [pref] string so existing preferences and backups keep working.
 enum class AddressBarHeight(val pref: String, val barDp: Int, val cornerDp: Int, val verticalMarginDp: Int) {
     COMPACT("COMPACT", 50, 24, 3),
     STANDARD("STANDARD", 56, 28, 5);
 
     companion object {
-        /** The single default for every consumer (bars, settings, root layout). */
+        // The single default for every consumer (bars, settings, root layout).
         val DEFAULT = COMPACT
 
         @JvmStatic
@@ -231,7 +231,7 @@ object BarSettings {
     }
 }
 
-/** Attaches the shared listener once and returns the observable settings. */
+// Attaches the shared listener once and returns the observable settings.
 @Composable
 fun rememberBarSettings(): BarSettings {
     val context = LocalContext.current

@@ -16,7 +16,6 @@ import java.util.concurrent.TimeUnit
 
 /**
  * DownloadFileNameResolver
- * ─────────────────────────────────────────────────────────────────────────
  * Context-menu download actions (save image / save link / save video / save
  * audio) only ever have a raw URL in hand - unlike [org.mozilla.geckoview.WebResponse]
  * from GeckoView's onExternalResponse, there is no live HTTP response object

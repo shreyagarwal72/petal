@@ -316,7 +316,7 @@ fun PetalAiSearchResultSheet(
                 )
             }
 
-            // ── Header ──
+            // Header
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -369,7 +369,7 @@ fun PetalAiSearchResultSheet(
                 }
             }
 
-            // ── Search pill ──
+            // Search pill
             Surface(
                 shape = pillShape,
                 color = if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -462,7 +462,7 @@ fun PetalAiSearchResultSheet(
                 }
             }
 
-            // ── Search settings ──
+            // Search settings
             PetalSettingsSection(title = "Search settings", icon = Icons.Rounded.Tune) {
                 PetalGroup(rowCount = 3) { index, position ->
                     when (index) {
@@ -538,7 +538,7 @@ fun PetalAiSearchResultSheet(
                 }
             }
 
-            // ── State container: loading / error / result / suggestions ──
+            // State container: loading / error / result / suggestions
             AnimatedContent(
                 targetState = Triple(isLoading, errorMessage, responseResult),
                 transitionSpec = {

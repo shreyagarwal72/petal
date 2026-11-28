@@ -141,7 +141,7 @@ object PetalLiveAlertManager {
         dismissLive(context, downloadId)
     }
 
-    /** Cancels this manager's notification for [downloadId] and forgets everything tracked for it. */
+    // Cancels this manager's notification for [downloadId] and forgets everything tracked for it.
     private fun dismissLive(context: Context, downloadId: Long) {
         liveNotifiedIds.remove(downloadId)
         lastNotifTimeMap.remove(downloadId)
@@ -363,7 +363,6 @@ object PetalLiveAlertManager {
     }
 
 
-
     @JvmStatic
     fun trackOfflinePage(context: Context, title: String, url: String, filePath: String) {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
@@ -393,7 +392,7 @@ object PetalLiveAlertManager {
         nm.notify(filePath.hashCode(), builder.build())
     }
 
-    // ── Formatting helpers ────────────────────────────────────────────────
+    // Formatting helpers
 
     private fun formatBytes(bytes: Long): String {
         if (bytes < 1024) return "$bytes B"

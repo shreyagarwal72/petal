@@ -15,7 +15,6 @@ import mozilla.components.concept.engine.webextension.WebExtensionDelegate
 
 /**
  * PetalWebExtensionDelegate
- * ─────────────────────────────────────────────────────────────────────────
  * Petal's Mozilla Android Components [WebExtensionDelegate].
  *
  * It is registered through [PetalEngineStore.getStore], next to `WebExtensionSupport`, so every
@@ -46,7 +45,7 @@ class PetalWebExtensionDelegate(private val context: Context) : WebExtensionDele
     private fun nameOf(extension: WebExtension): String? =
         try { extension.getMetadata()?.name } catch (_: Throwable) { null }
 
-    // ── Lifecycle ────────────────────────────────────────────────────────────
+    // Lifecycle
 
     override fun onInstalled(extension: WebExtension) {
         Log.i(TAG, "Extension installed: ${extension.id}")
@@ -72,12 +71,9 @@ class PetalWebExtensionDelegate(private val context: Context) : WebExtensionDele
         PetalExtensionManager.refresh()
     }
 
-    // ── Tabs ─────────────────────────────────────────────────────────────────
+    // Tabs
 
-    /**
-     * Adopts [engineSession] as a new store tab and returns its id. Body of
-     * `WebExtensionSupport`'s `onNewTabOverride`.
-     */
+    // Adopts [engineSession] as a new store tab and returns its id. Body of `WebExtensionSupport`'s `onNewTabOverride`.
     fun openExtensionTab(
         extension: WebExtension?,
         engineSession: EngineSession,
@@ -108,13 +104,13 @@ class PetalWebExtensionDelegate(private val context: Context) : WebExtensionDele
         return tabId
     }
 
-    /** Selects [tabId] in the store and tells the activity's view model so the visible tab follows. */
+    // Selects [tabId] in the store and tells the activity's view model so the visible tab follows.
     fun selectInUi(tabId: String) {
         PetalEngineStore.selectTab(context, tabId)
         findMainActivity()?.let { act -> act.runOnUiThread { act.viewModel.selectTab(tabId) } }
     }
 
-    /** Closes the store tab with [tabId] (`browser.tabs.remove` on an existing tab). */
+    // Closes the store tab with [tabId] (`browser.tabs.remove` on an existing tab).
     fun closeTabById(tabId: String) {
         mainHandler.post {
             try {
@@ -126,7 +122,7 @@ class PetalWebExtensionDelegate(private val context: Context) : WebExtensionDele
         }
     }
 
-    // ── Permission prompts (Petal Compose dialogs) ───────────────────────────
+    // Permission prompts (Petal Compose dialogs)
 
     override fun onInstallPermissionRequest(
         extension: WebExtension,
@@ -167,7 +163,7 @@ class PetalWebExtensionDelegate(private val context: Context) : WebExtensionDele
         )
     }
 
-    // ── Actions and popups ───────────────────────────────────────────────────
+    // Actions and popups
 
     override fun onBrowserActionDefined(extension: WebExtension, action: Action) {
         // BrowserState.extensions already holds the action; PetalExtensionManager publishes it per tab.
@@ -196,7 +192,7 @@ class PetalWebExtensionDelegate(private val context: Context) : WebExtensionDele
         return PetalExtensionManager.createPopupEngineSession(extension.id, nameOf(extension), allowedInPrivate)
     }
 
-    /** `runtime.openOptionsPage()`: opens the settings page in a browser tab, gated on user intent. */
+    // `runtime.openOptionsPage()`: opens the settings page in a browser tab, gated on user intent.
     override fun onOpenOptionsPage(extension: WebExtension) {
         if (!PetalExtensionManager.isUserInitiatedOpen(extension.id)) {
             Log.i(TAG, "Suppressed non-user runtime.openOptionsPage() from ${extension.id}")

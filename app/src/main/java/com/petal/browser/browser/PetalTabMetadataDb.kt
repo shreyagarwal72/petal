@@ -12,7 +12,7 @@ import androidx.room.Transaction
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 
-/** One row per tab, keyed by tabId. Mirrors [PetalTabMetadata]. */
+// One row per tab, keyed by tabId. Mirrors [PetalTabMetadata].
 @Entity(tableName = "tab_metadata")
 data class PetalTabMetadataEntity(
     @PrimaryKey val tabId: String,
@@ -49,7 +49,7 @@ interface PetalTabMetadataDao {
     @Query("DELETE FROM tab_metadata")
     fun deleteAll()
 
-    /** Atomically makes the table equal to [rows]. */
+    // Atomically makes the table equal to [rows].
     @Transaction
     fun replaceAll(rows: List<PetalTabMetadataEntity>) {
         deleteAll()
@@ -76,12 +76,9 @@ abstract class PetalTabMetadataDatabase : RoomDatabase() {
     }
 }
 
-/**
- * One-time import of the old SharedPreferences JSON blob (key "tab_metadata_map") into Room.
- * Kept free of Android types so it can be unit-tested on the JVM.
- */
+// One-time import of the old SharedPreferences JSON blob (key "tab_metadata_map") into Room. Kept free of Android types so it can be unit-tested on the JVM.
 object PetalTabMetadataMigration {
-    /** Parses the legacy map; returns empty on blank/corrupt input (never throws). */
+    // Parses the legacy map; returns empty on blank/corrupt input (never throws).
     @JvmStatic
     fun parseLegacyJson(json: String?): Map<String, PetalTabMetadata> {
         if (json.isNullOrBlank()) return emptyMap()

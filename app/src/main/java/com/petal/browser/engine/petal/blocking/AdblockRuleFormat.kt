@@ -2,10 +2,7 @@ package com.petal.browser.engine.petal.blocking
 
 import java.util.Locale
 
-/**
- * Safe, intentionally small importer for ABP/EasyList/uBlock static-filter syntax.
- * Unsupported semantics are reported and skipped; they are never approximated.
- */
+// Safe, intentionally small importer for ABP/EasyList/uBlock static-filter syntax. Unsupported semantics are reported and skipped; they are never approximated.
 object PetalRuleImport {
     fun parse(text: String): PetalRulePreview {
         val contentLines = text.lineSequence()

@@ -33,7 +33,7 @@ object PetalText {
         @ReadOnlyComposable
         get() = LocalPetalFontAccent.current
 
-    /** Heavy, wide rounded headline tier for list/settings row titles. */
+    // Heavy, wide rounded headline tier for list/settings row titles.
     val rowTitle: TextStyle
         @Composable
         @ReadOnlyComposable
@@ -41,7 +41,7 @@ object PetalText {
             fontWeight = FontWeight.Bold
         )
 
-    /** Supporting subtitle below [rowTitle] with extra breathing room for multi-line wrapping. */
+    // Supporting subtitle below [rowTitle] with extra breathing room for multi-line wrapping.
     val rowSubtitle: TextStyle
         @Composable
         @ReadOnlyComposable
@@ -49,7 +49,7 @@ object PetalText {
             .withTallerLineHeight(2f)
             .copy(color = accent.bodyOr(MaterialTheme.colorScheme.onSurfaceVariant))
 
-    /** Section category label above grouped containment cards. */
+    // Section category label above grouped containment cards.
     val sectionHeader: TextStyle
         @Composable
         @ReadOnlyComposable
@@ -58,7 +58,7 @@ object PetalText {
             color = accent.headingOr(MaterialTheme.colorScheme.primary)
         )
 
-    /** Top app bar / screen header title (matching Zenith's headlineSmall ExtraBold). */
+    // Top app bar / screen header title (matching Zenith's headlineSmall ExtraBold).
     val pageTitle: TextStyle
         @Composable
         @ReadOnlyComposable
@@ -67,7 +67,7 @@ object PetalText {
             color = accent.headingOr(MaterialTheme.colorScheme.onSurface)
         )
 
-    /** Supporting subtitle in page headers / hero subheaders. */
+    // Supporting subtitle in page headers / hero subheaders.
     val pageSubtitle: TextStyle
         @Composable
         @ReadOnlyComposable
@@ -75,7 +75,7 @@ object PetalText {
             .withTallerLineHeight(2f)
             .copy(color = accent.bodyOr(MaterialTheme.colorScheme.onSurfaceVariant))
 
-    /** Card / feature tile heading. */
+    // Card / feature tile heading.
     val cardTitle: TextStyle
         @Composable
         @ReadOnlyComposable
@@ -83,7 +83,7 @@ object PetalText {
             fontWeight = FontWeight.Bold
         )
 
-    /** Card descriptive body copy. */
+    // Card descriptive body copy.
     val cardBody: TextStyle
         @Composable
         @ReadOnlyComposable
@@ -91,7 +91,7 @@ object PetalText {
             .withTallerLineHeight(2f)
             .copy(color = accent.bodyOr(MaterialTheme.colorScheme.onSurfaceVariant))
 
-    /** Alert/modal dialog heading. */
+    // Alert/modal dialog heading.
     val dialogTitle: TextStyle
         @Composable
         @ReadOnlyComposable
@@ -99,7 +99,7 @@ object PetalText {
             fontWeight = FontWeight.Bold
         )
 
-    /** Alert/modal dialog supporting body text. */
+    // Alert/modal dialog supporting body text.
     val dialogBody: TextStyle
         @Composable
         @ReadOnlyComposable
@@ -107,7 +107,7 @@ object PetalText {
             .withTallerLineHeight(2f)
             .copy(color = accent.bodyOr(MaterialTheme.colorScheme.onSurfaceVariant))
 
-    /** Bottom sheet header title. */
+    // Bottom sheet header title.
     val sheetTitle: TextStyle
         @Composable
         @ReadOnlyComposable
@@ -115,7 +115,7 @@ object PetalText {
             fontWeight = FontWeight.Bold
         )
 
-    /** Compact, normal-width heading for bottom sheet headers holding filenames, hosts, or URLs. */
+    // Compact, normal-width heading for bottom sheet headers holding filenames, hosts, or URLs.
     val sheetTitleCompact: TextStyle
         @Composable
         @ReadOnlyComposable
@@ -125,7 +125,7 @@ object PetalText {
             letterSpacing = 0.sp
         )
 
-    /** Compact URL text based on bodySmall with normal width and zero extra letter spacing. */
+    // Compact URL text based on bodySmall with normal width and zero extra letter spacing.
     val urlText: TextStyle
         @Composable
         @ReadOnlyComposable
@@ -135,7 +135,7 @@ object PetalText {
             color = accent.bodyOr(MaterialTheme.colorScheme.onSurfaceVariant)
         )
 
-    /** List item primary title (bookmarks, history, downloads, tabs, files, extensions). */
+    // List item primary title (bookmarks, history, downloads, tabs, files, extensions).
     val listItemTitle: TextStyle
         @Composable
         @ReadOnlyComposable
@@ -143,7 +143,7 @@ object PetalText {
             fontWeight = FontWeight.Bold
         )
 
-    /** List item secondary metadata (timestamps, sizes, URLs, domains). */
+    // List item secondary metadata (timestamps, sizes, URLs, domains).
     val listItemMeta: TextStyle
         @Composable
         @ReadOnlyComposable
@@ -151,7 +151,7 @@ object PetalText {
             .withTallerLineHeight(2f)
             .copy(color = accent.bodyOr(MaterialTheme.colorScheme.onSurfaceVariant))
 
-    /** Filter / assist / suggestion / input chip labels (inherits chip contentColor). */
+    // Filter / assist / suggestion / input chip labels (inherits chip contentColor).
     val chip: TextStyle
         @Composable
         @ReadOnlyComposable
@@ -160,7 +160,7 @@ object PetalText {
             color = Color.Unspecified
         )
 
-    /** Primary / tonal / outlined / text button labels (inherits button contentColor). */
+    // Primary / tonal / outlined / text button labels (inherits button contentColor).
     val button: TextStyle
         @Composable
         @ReadOnlyComposable
@@ -169,7 +169,7 @@ object PetalText {
             color = Color.Unspecified
         )
 
-    /** Tab strip / segmented switcher labels (inherits tab contentColor). */
+    // Tab strip / segmented switcher labels (inherits tab contentColor).
     val tabLabel: TextStyle
         @Composable
         @ReadOnlyComposable
@@ -178,7 +178,7 @@ object PetalText {
             color = Color.Unspecified
         )
 
-    /** Small status pills, beta tags, and counter badges (inherits badge contentColor). */
+    // Small status pills, beta tags, and counter badges (inherits badge contentColor).
     val badge: TextStyle
         @Composable
         @ReadOnlyComposable
@@ -187,7 +187,7 @@ object PetalText {
             color = Color.Unspecified
         )
 
-    /** Trailing numeric or selected-state values in rows and sliders. */
+    // Trailing numeric or selected-state values in rows and sliders.
     val value: TextStyle
         @Composable
         @ReadOnlyComposable
@@ -196,7 +196,7 @@ object PetalText {
             color = accent.labelOr(MaterialTheme.colorScheme.primary)
         )
 
-    /** Helper captions, timestamps, and footnotes. */
+    // Helper captions, timestamps, and footnotes.
     val caption: TextStyle
         @Composable
         @ReadOnlyComposable
@@ -204,7 +204,7 @@ object PetalText {
             .withTallerLineHeight(2f)
             .copy(color = accent.labelOr(MaterialTheme.colorScheme.onSurfaceVariant))
 
-    /** Empty state headlines (empty bookmarks, history, downloads, search, tabs). */
+    // Empty state headlines (empty bookmarks, history, downloads, search, tabs).
     val emptyState: TextStyle
         @Composable
         @ReadOnlyComposable

@@ -76,7 +76,7 @@ private fun tint(color: Int): ColorFilter = ColorFilter.tint(ColorProvider(Color
 
 private fun provider(color: Int): ColorProvider = ColorProvider(Color(color))
 
-// ───────────────────────────── widgets ─────────────────────────────
+// widgets
 
 abstract class PetalBaseWidget(private val kind: PetalWidgetKind) : GlanceAppWidget() {
 
@@ -134,9 +134,9 @@ private fun PetalWidgetRoot(
     }
 }
 
-// ───────────────────────────── surfaces ─────────────────────────────
+// surfaces
 
-/** A tinted shape-drawable surface with [content] stacked on top. Works on every API level. */
+// A tinted shape-drawable surface with [content] stacked on top. Works on every API level.
 @Composable
 private fun Surface(
     @androidx.annotation.DrawableRes res: Int,
@@ -156,9 +156,7 @@ private fun Surface(
     }
 }
 
-/**
- * The widget outer card: a tinted rounded fill plus an optional outline ring.
- */
+// The widget outer card: a tinted rounded fill plus an optional outline ring.
 @Composable
 private fun PetalWidgetCard(
     appWidgetId: Int,
@@ -190,7 +188,7 @@ private fun PetalWidgetCard(
     }
 }
 
-// ───────────────────────────── building blocks ─────────────────────────────
+// building blocks
 
 @Composable
 private fun Hint(cfg: PetalWidgetConfig, plan: PetalLayoutPlan, color: Int, modifier: GlanceModifier) {
@@ -223,7 +221,7 @@ private fun Hint(cfg: PetalWidgetConfig, plan: PetalLayoutPlan, color: Int, modi
     }
 }
 
-/** The cookie "P" badge. The whole [PetalLayoutPlan.badgeSize] box is the touch target. */
+// The cookie "P" badge. The whole [PetalLayoutPlan.badgeSize] box is the touch target.
 @Composable
 private fun Badge(cfg: PetalWidgetConfig, pal: PetalWidgetPalette, plan: PetalLayoutPlan, action: Action) {
     val context = LocalContext.current
@@ -248,7 +246,7 @@ private fun Badge(cfg: PetalWidgetConfig, pal: PetalWidgetPalette, plan: PetalLa
     }
 }
 
-/** A cookie-shaped icon button; the touch target is [PetalLayoutPlan.buttonTouch], at least 36dp. */
+// A cookie-shaped icon button; the touch target is [PetalLayoutPlan.buttonTouch], at least 36dp.
 @Composable
 private fun CookieButton(
     cfg: PetalWidgetConfig,
@@ -277,7 +275,7 @@ private fun CookieButton(
     }
 }
 
-/** A shortcut tile: a big cookie with the icon, and the label underneath when there's room. */
+// A shortcut tile: a big cookie with the icon, and the label underneath when there's room.
 @Composable
 private fun CookieTile(
     cfg: PetalWidgetConfig,
@@ -337,7 +335,7 @@ private fun CookieTile(
     }
 }
 
-// ───────────────────────────── Petal #1 ─────────────────────────────
+// Petal #1
 
 @Composable
 private fun Petal1Content(cfg: PetalWidgetConfig, pal: PetalWidgetPalette, plan: PetalLayoutPlan) {
@@ -385,7 +383,7 @@ private fun Petal1Content(cfg: PetalWidgetConfig, pal: PetalWidgetPalette, plan:
     }
 }
 
-/** Badge, hint and the cookie buttons that fit: the content of Petal #1's bar and of its nested field. */
+// Badge, hint and the cookie buttons that fit: the content of Petal #1's bar and of its nested field.
 @Composable
 private fun SearchRow(
     cfg: PetalWidgetConfig,
@@ -415,7 +413,7 @@ private fun SearchRow(
     }
 }
 
-// ───────────────────────────── Petal #2 ─────────────────────────────
+// Petal #2
 
 @Composable
 private fun Petal2Content(cfg: PetalWidgetConfig, pal: PetalWidgetPalette, plan: PetalLayoutPlan) {
@@ -455,7 +453,7 @@ private fun Petal2Content(cfg: PetalWidgetConfig, pal: PetalWidgetPalette, plan:
     }
 }
 
-// ───────────────────────────── Petal #3 ─────────────────────────────
+// Petal #3
 
 @Composable
 private fun Petal3Content(cfg: PetalWidgetConfig, pal: PetalWidgetPalette, plan: PetalLayoutPlan) {

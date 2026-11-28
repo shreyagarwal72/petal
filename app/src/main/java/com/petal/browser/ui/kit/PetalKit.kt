@@ -87,7 +87,7 @@ import androidx.compose.material3.Icon
  */
 val LocalPetalKitGlass = compositionLocalOf { true }
 
-/** Live liquid-glass state for kit controls (same switch containments use). */
+// Live liquid-glass state for kit controls (same switch containments use).
 @Composable
 private fun kitGlass(requested: Boolean): Boolean =
     requested && LocalPetalKitGlass.current && isLiquidGlassEnabled("sp_liquid_glass_containments")
@@ -123,7 +123,7 @@ private fun morphingShape(
     }
 }
 
-/** Container for a filled kit control: glass surface when liquid glass is on, otherwise the given colour. */
+// Container for a filled kit control: glass surface when liquid glass is on, otherwise the given colour.
 @Composable
 private fun glassContainer(glass: Boolean, normal: Color): Color =
     if (glass) petalGroupSurfaceColor() else normal
@@ -254,7 +254,7 @@ fun TextButton(
     )
 }
 
-/** Circular icon button that squircles on press (M3 Expressive icon-button feel). */
+// Circular icon button that squircles on press (M3 Expressive icon-button feel).
 @Composable
 fun IconButton(
     onClick: () -> Unit,
@@ -291,7 +291,7 @@ fun IconButton(
     }
 }
 
-/** Filter chip with the expressive 12dp shape and an automatic check mark when selected. */
+// Filter chip with the expressive 12dp shape and an automatic check mark when selected.
 @Composable
 fun FilterChip(
     selected: Boolean,
@@ -307,7 +307,7 @@ fun FilterChip(
     border: BorderStroke? = FilterChipDefaults.filterChipBorder(enabled, selected),
     interactionSource: MutableInteractionSource? = null,
     glass: Boolean = true,
-    /** Design-system color role of the selected state (Primary / Secondary / Tertiary). */
+    // Design-system color role of the selected state (Primary / Secondary / Tertiary).
     role: com.petal.browser.ui.components.PetalGroupRole = com.petal.browser.ui.components.PetalGroupRole.Primary,
 ) {
     val useGlass = kitGlass(glass)
@@ -344,9 +344,9 @@ fun FilterChip(
     )
 }
 
-// ── Text fields ─────────────────────────────────────────────────────────────────────────────
+// Text fields
 
-/** Expressive filled field: 16dp shape, no indicator line, tonal container. Callers may override. */
+// Expressive filled field: 16dp shape, no indicator line, tonal container. Callers may override.
 @Composable
 fun petalTextFieldColors(glass: Boolean = true): TextFieldColors {
     val useGlass = kitGlass(glass)
@@ -438,7 +438,7 @@ fun TextField(
     )
 }
 
-// ── Cards ───────────────────────────────────────────────────────────────────────────────────
+// Cards
 
 @Composable
 fun Card(

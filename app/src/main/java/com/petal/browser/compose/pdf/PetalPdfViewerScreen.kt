@@ -1,6 +1,5 @@
 /*
  * PetalPdfViewerScreen.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Built-in native Material 3 Expressive PDF viewer & editor for Petal Browser.
  * Features:
  *   • Smooth multi-page continuous vertical viewing with LazyColumn
@@ -131,7 +130,7 @@ import java.util.Locale
 import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
 
-// ─── Annotation Data Models ──────────────────────────────────────────────────
+// Annotation Data Models
 
 enum class AnnotationTool {
     NONE, PEN, HIGHLIGHTER, TEXT, ERASER
@@ -164,7 +163,7 @@ data class PageAnnotations(
     val strokes: MutableList<StrokePath> = mutableListOf(),
     val textNotes: MutableList<TextAnnotation> = mutableListOf()
 ) {
-    /** Deep copy used for undo snapshots — the live lists must not be aliased. */
+    // Deep copy used for undo snapshots — the live lists must not be aliased.
     fun snapshot(): PageAnnotations = PageAnnotations(
         strokes = strokes.toMutableList(),
         textNotes = textNotes.toMutableList()
@@ -182,7 +181,7 @@ private data class AnnotationUndoStep(
     val previousState: PageAnnotations
 )
 
-// ─── Java-Callable Bridge Entry Point ────────────────────────────────────────
+// Java-Callable Bridge Entry Point
 
 object PetalPdfViewerBridge {
 
@@ -231,7 +230,7 @@ object PetalPdfViewerBridge {
     }
 }
 
-// ─── Main PDF Viewer Screen Composable ───────────────────────────────────────
+// Main PDF Viewer Screen Composable
 
 @Composable
 fun PetalPdfViewerScreen(
@@ -318,7 +317,7 @@ private fun PetalPdfViewerScreenImpl(
         }
     }
 
-    // ── Universal PDF text editing (real embedded text, via PDFBox) ──
+    // Universal PDF text editing (real embedded text, via PDFBox)
     // Separate mode from the draw/annotate mode above: this edits the
     // document's actual text content, not an overlay drawn on top.
     var isTextEditMode by remember { mutableStateOf(false) }
@@ -805,7 +804,7 @@ private fun PetalPdfViewerScreenImpl(
                 }
 
                 else -> {
-                    // ── Multi-Page Lazy Column with Interactive Zoom & Pan ──
+                    // Multi-Page Lazy Column with Interactive Zoom & Pan
                     val gestureModifier = if (!isEditMode && !isTextEditMode) {
                         Modifier
                             .fillMaxSize()
@@ -967,7 +966,7 @@ private fun PetalPdfViewerScreenImpl(
                         }
                     }
 
-                    // ── Top App Bar (M3 Expressive Floating Surface) ──
+                    // Top App Bar (M3 Expressive Floating Surface)
                     AnimatedVisibility(
                         visible = controlsVisible && !showFindBar && !isEditMode && !isTextEditMode,
                         modifier = Modifier.align(Alignment.TopCenter),
@@ -997,7 +996,7 @@ private fun PetalPdfViewerScreenImpl(
                         )
                     }
 
-                    // ── Find in Document Floating Island ──
+                    // Find in Document Floating Island
                     AnimatedVisibility(
                         visible = showFindBar,
                         modifier = Modifier.align(Alignment.TopCenter),
@@ -1050,7 +1049,7 @@ private fun PetalPdfViewerScreenImpl(
                         )
                     }
 
-                    // ── Document Edit & Annotation Floating Toolbar ──
+                    // Document Edit & Annotation Floating Toolbar
                     AnimatedVisibility(
                         visible = isEditMode,
                         modifier = Modifier.align(Alignment.TopCenter),
@@ -1078,7 +1077,7 @@ private fun PetalPdfViewerScreenImpl(
                         )
                     }
 
-                    // ── Universal Text Edit Mode Top Bar ──
+                    // Universal Text Edit Mode Top Bar
                     AnimatedVisibility(
                         visible = isTextEditMode,
                         modifier = Modifier.align(Alignment.TopCenter),
@@ -1097,7 +1096,7 @@ private fun PetalPdfViewerScreenImpl(
                         )
                     }
 
-                    // ── Bottom Floating Pill Action Bar ──
+                    // Bottom Floating Pill Action Bar
                     AnimatedVisibility(
                         visible = controlsVisible && !isEditMode && !isTextEditMode,
                         modifier = Modifier.align(Alignment.BottomCenter),
@@ -1146,7 +1145,7 @@ private fun PetalPdfViewerScreenImpl(
     }
             }
 
-    // ── Jump to Page Dialog ──
+    // Jump to Page Dialog
     if (showJumpDialog && pageCount > 0) {
         PdfJumpToPageDialog(
             currentPage = currentVisiblePage.value + 1,
@@ -1165,7 +1164,7 @@ private fun PetalPdfViewerScreenImpl(
         )
     }
 
-    // ── Reading Options Sheet (Petal sheet language, M3 Expressive / Liquid Glass / background blur) ──
+    // Reading Options Sheet (Petal sheet language, M3 Expressive / Liquid Glass / background blur)
     if (showReadingToneDialog) {
         PdfReadingOptionsSheet(
             viewMode = viewMode,
@@ -1185,7 +1184,7 @@ private fun PetalPdfViewerScreenImpl(
         )
     }
 
-    // ── Add Text Note Dialog ──
+    // Add Text Note Dialog
     if (showAddNoteDialog) {
         var noteInput by remember { mutableStateOf("") }
         com.petal.browser.ui.containment.PetalMaterialAlertDialog(
@@ -1255,7 +1254,7 @@ private fun PetalPdfViewerScreenImpl(
         )
     }
 
-    // ── Thumbnail Grid Skimmer Bottom Sheet ──
+    // Thumbnail Grid Skimmer Bottom Sheet
     if (showThumbnailSheet && pdfRenderer != null && pageCount > 0) {
         PdfThumbnailSheet(
             renderer = pdfRenderer!!,
@@ -1271,7 +1270,7 @@ private fun PetalPdfViewerScreenImpl(
         )
     }
 
-    // ── Document Info Bottom Sheet ──
+    // Document Info Bottom Sheet
     if (showInfoSheet) {
         PdfInfoBottomSheet(
             uri = pdfUri,
@@ -1281,7 +1280,7 @@ private fun PetalPdfViewerScreenImpl(
         )
     }
 
-    // ── Edit Text Line Dialog (Universal PDF Text Edit) ──
+    // Edit Text Line Dialog (Universal PDF Text Edit)
     val lineBeingEdited = selectedTextLine
     if (lineBeingEdited != null) {
         var editedText by remember(lineBeingEdited) { mutableStateOf(lineBeingEdited.text) }
@@ -1359,7 +1358,7 @@ private fun PetalPdfViewerScreenImpl(
     }
 }
 
-// ─── Single Page Renderer View with Drawing Layer ────────────────────────────
+// Single Page Renderer View with Drawing Layer
 
 @Composable
 private fun PdfPageView(
@@ -1373,7 +1372,7 @@ private fun PdfPageView(
     pageAnnotations: PageAnnotations? = null,
     onAddTextNoteRequest: () -> Unit = {},
     onBeforeMutate: () -> Unit = {},
-    /** Bump this to force the page bitmap to re-render, e.g. after PDFBox edits the file on disk. */
+    // Bump this to force the page bitmap to re-render, e.g. after PDFBox edits the file on disk.
     bitmapRefreshKey: Int = 0,
     isTextEditMode: Boolean = false,
     textLines: List<PdfTextLine> = emptyList(),
@@ -1658,7 +1657,7 @@ private fun PdfPageView(
     }
 }
 
-// ─── Universal Text Edit Mode Top Bar ─────────────────────────────────────────
+// Universal Text Edit Mode Top Bar
 
 @Composable
 private fun PdfTextEditTopBar(
@@ -1743,7 +1742,7 @@ private fun PdfTextEditTopBar(
     }
 }
 
-// ─── Expressive Top Bar ──────────────────────────────────────────────────────
+// Expressive Top Bar
 
 @Composable
 private fun PdfViewerTopBar(
@@ -1898,7 +1897,7 @@ private fun PdfViewerTopBar(
     }
 }
 
-// ─── Find Text Bar (Material 3 Expressive Search Island) ─────────────────────
+// Find Text Bar (Material 3 Expressive Search Island)
 
 @Composable
 private fun PdfFindBar(
@@ -1998,7 +1997,7 @@ private fun PdfFindBar(
     }
 }
 
-// ─── Document Edit & Annotation Floating Toolbar ─────────────────────────────
+// Document Edit & Annotation Floating Toolbar
 
 @Composable
 private fun PdfEditTopBar(
@@ -2158,7 +2157,7 @@ private fun PdfEditTopBar(
     }
 }
 
-// ─── Expressive Floating Bottom Bar with Zoom In / Out ───────────────────────
+// Expressive Floating Bottom Bar with Zoom In / Out
 
 @Composable
 private fun PdfViewerBottomBar(
@@ -2379,7 +2378,7 @@ private fun PdfViewerBottomBar(
     }
 }
 
-// ─── Jump to Page Dialog ─────────────────────────────────────────────────────
+// Jump to Page Dialog
 
 @Composable
 private fun PdfJumpToPageDialog(
@@ -2485,7 +2484,7 @@ private fun PdfJumpToPageDialog(
     )
 }
 
-// ─── Thumbnail Skimmer Bottom Sheet ──────────────────────────────────────────
+// Thumbnail Skimmer Bottom Sheet
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -2615,7 +2614,7 @@ private fun PdfThumbnailItem(
     }
 }
 
-// ─── Document Info Bottom Sheet ──────────────────────────────────────────────
+// Document Info Bottom Sheet
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -2708,7 +2707,7 @@ private fun PdfInfoRow(label: String, value: String) {
     }
 }
 
-// ─── Helpers: Print, Share, File Formatting ──────────────────────────────────
+// Helpers: Print, Share, File Formatting
 
 private fun printPdfDocument(context: Context, uri: Uri, title: String) {
     try {

@@ -15,14 +15,13 @@ import com.petal.browser.ui.theme.layout.pillShape
 
 /**
  * PetalShapes
- * ─────────────────────────────────────────────────────────────────────────────
  * Authoritative Single Source of Truth for all Design System Shapes and Surfaces
  * in Petal Browser. Unifies Material 3 Expressive shapes, squircle continuous-curvature
  * surfaces, dynamic corner models (Cut, Scoop, Notch, Squircle), and button presets.
  */
 object PetalShapes {
 
-    // ── Continuous Curvature ("Squircle") Surfaces ─────────────────────────
+    // Continuous Curvature ("Squircle") Surfaces
     val Card: Shape get() = PetalSmoothShapes.Card
     val CardHero: Shape get() = PetalSmoothShapes.CardHero
     val CardPressed: Shape get() = PetalSmoothShapes.CardPressed
@@ -36,7 +35,7 @@ object PetalShapes {
     val MenuSurface: Shape get() = PetalSmoothShapes.MenuSurface
     val QuickActions: Shape get() = PetalSmoothShapes.QuickActions
 
-    // ── Standard Geometric Primitives ──────────────────────────────────────
+    // Standard Geometric Primitives
     val Pill: CornerBasedShape = RoundedCornerShape(50)
     val Circle: CornerBasedShape = RoundedCornerShape(50)
     val RoundedSmall: CornerBasedShape = RoundedCornerShape(12.dp)
@@ -44,11 +43,11 @@ object PetalShapes {
     val RoundedLarge: CornerBasedShape = RoundedCornerShape(28.dp)
     val RoundedExtraLarge: CornerBasedShape = RoundedCornerShape(36.dp)
 
-    // ── Material 3 Expressive 35 Shapes Catalog ────────────────────────────
+    // Material 3 Expressive 35 Shapes Catalog
     val M3 get() = PetalMaterialShapes
     val allM3Shapes get() = PetalMaterialShapes.allShapes
 
-    // ── Dynamic Dynamic Corner Factory ─────────────────────────────────────
+    // Dynamic Dynamic Corner Factory
     fun dynamic(
         type: PetalShapeType = PetalShapeType.SMOOTH,
         radius: Dp = 20.dp,
@@ -58,7 +57,7 @@ object PetalShapes {
     fun dynamicPill(type: PetalShapeType = PetalShapeType.SMOOTH): CornerBasedShape =
         type.pillShape()
 
-    // ── Squircle Helper ───────────────────────────────────────────────────
+    // Squircle Helper
     fun squircle(radius: Dp): Shape = SmoothRoundedShape(radius)
     fun squircle(
         topStart: Dp = 0.dp,
@@ -68,7 +67,5 @@ object PetalShapes {
     ): Shape = SmoothRoundedShape(topStart, topEnd, bottomEnd, bottomStart)
 }
 
-/**
- * CompositionLocal for active PetalShapes.
- */
+// CompositionLocal for active PetalShapes.
 val LocalPetalShapes = staticCompositionLocalOf { PetalShapes }

@@ -50,7 +50,7 @@ enum class SplitButtonVariant {
  * - Morphing inner & outer corners between compact connected mode and separated state
  * - Smooth spring-animated drop-down arrow rotation
  * - Micro-interaction press scale feedback
- * - Seamless icon visibility transitions
+ * - smooth icon visibility transitions
  */
 @Composable
 fun ExpressiveSplitButton(
@@ -65,9 +65,9 @@ fun ExpressiveSplitButton(
     enabled: Boolean = true,
     containerColorOverride: Color? = null,
     contentColorOverride: Color? = null,
-    /** Design-system role for the fill (FILLED = solid role color, TONAL = role container). */
+    // Design-system role for the fill (FILLED = solid role color, TONAL = role container).
     role: PetalGroupRole? = null,
-    /** When set, the menu button switches to this role while the menu is open. */
+    // When set, the menu button switches to this role while the menu is open.
     menuExpandedRole: PetalGroupRole? = null,
 ) {
     val pillRadius = height / 2

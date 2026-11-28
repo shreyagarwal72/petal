@@ -1,6 +1,5 @@
 /*
  * PetalQueueBottomSheet.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive Playback Queue Bottom Sheet.
  * Faithfully redesigned with UI/UX, physics, and animations from PixelPlayer:
  *   - Current track highlighting with animated equalizer bars
@@ -156,7 +155,7 @@ fun PetalQueueBottomSheet(
                         .fillMaxSize()
                         .padding(top = 8.dp)
                 ) {
-            // ── Header: "Up Next", count badge, Add & Clear actions, Dismiss ──
+            // Header: "Up Next", count badge, Add & Clear actions, Dismiss
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -234,7 +233,7 @@ fun PetalQueueBottomSheet(
                 color = audioPalette.onSurface.copy(alpha = 0.08f)
             )
 
-            // ── Queue List ──
+            // Queue List
             LazyColumn(
                 modifier = Modifier
                     .weight(1f)
@@ -344,9 +343,7 @@ fun PetalQueueBottomSheet(
     }
 }
 
-/**
- * PixelPlayer-grade 3-bar animated equalizer wave icon
- */
+// PixelPlayer-grade 3-bar animated equalizer wave icon
 @Composable
 fun PlayingEqualizerBars(
     tint: Color,

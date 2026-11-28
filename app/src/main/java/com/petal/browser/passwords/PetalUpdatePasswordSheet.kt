@@ -49,7 +49,7 @@ import kotlinx.coroutines.delay
  * PetalUpdatePasswordSheet
  *
  * Material 3 Expressive bottom sheet shown when a user changes their password on a site,
- * featuring seamless morphing transitions directly into Petal NowBar with spring physics.
+ * featuring smooth morphing transitions directly into Petal NowBar with spring physics.
  */
 object PetalUpdatePasswordSheet {
 

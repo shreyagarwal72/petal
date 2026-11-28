@@ -66,10 +66,10 @@ import androidx.compose.material3.Icon
 import com.petal.browser.ui.theme.PetalText
 
 private val NavOrder4 = listOf(PetalNavTab.HOME, PetalNavTab.AI, PetalNavTab.NEW_TAB, PetalNavTab.TABS, PetalNavTab.MENU)
-/** Off the home page: no AI tab. */
+// Off the home page: no AI tab.
 private val NavOrder4NoAi = listOf(PetalNavTab.HOME, PetalNavTab.NEW_TAB, PetalNavTab.TABS, PetalNavTab.MENU)
 private val NavOrder5NoAi = listOf(PetalNavTab.HOME, PetalNavTab.NEW_TAB, PetalNavTab.SEARCH, PetalNavTab.TABS, PetalNavTab.MENU)
-/** With search in the centre. */
+// With search in the centre.
 private val NavOrder5 = listOf(PetalNavTab.HOME, PetalNavTab.AI, PetalNavTab.NEW_TAB, PetalNavTab.SEARCH, PetalNavTab.TABS, PetalNavTab.MENU)
 
 /**
@@ -78,7 +78,7 @@ private val NavOrder5 = listOf(PetalNavTab.HOME, PetalNavTab.AI, PetalNavTab.NEW
  */
 private val NAV_FIXED_WIDTH = (4 * 52 + 3 * 4 + 20 + 8).dp
 
-/** Same, when the bar shares the row with the separate search button: tighter item padding. */
+// Same, when the bar shares the row with the separate search button: tighter item padding.
 private val NAV_FIXED_WIDTH_COMPACT = (3 * 38 + 24 + 16 + 3 * 2 + 12 + 6).dp
 private val NAV_FIXED_WIDTH_COMPACT5 = (4 * 38 + 24 + 16 + 4 * 2 + 12 + 6).dp
 

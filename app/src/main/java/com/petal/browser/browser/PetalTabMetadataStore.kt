@@ -5,9 +5,7 @@ import android.util.Log
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 
-/**
- * Data model for tab sidecar metadata (tab groups, custom titles, Zen workspaces, and pinned state).
- */
+// Data model for tab sidecar metadata (tab groups, custom titles, Zen workspaces, and pinned state).
 data class PetalTabMetadata(
     val tabId: String,
     val tabGroupId: String? = null,
@@ -40,7 +38,7 @@ object PetalTabMetadataStore {
     private val writer: java.util.concurrent.ExecutorService =
         java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "petal-tabmeta-writer") }
 
-    /** Loads Room (and migrates the legacy prefs blob once). Blocks only on the very first access. */
+    // Loads Room (and migrates the legacy prefs blob once). Blocks only on the very first access.
     @Synchronized
     private fun ensureLoaded(context: Context) {
         if (isLoaded) return
@@ -68,14 +66,14 @@ object PetalTabMetadataStore {
         }
     }
 
-    /** Warm the cache off the main thread (call from Application/Activity start). */
+    // Warm the cache off the main thread (call from Application/Activity start).
     @JvmStatic
     fun preload(context: Context) {
         val app = context.applicationContext
         Thread({ try { ensureLoaded(app) } catch (_: Throwable) {} }, "petal-tabmeta-preload").start()
     }
 
-    /** Snapshot the cache and write it to Room on the writer thread; never touches the caller's thread. */
+    // Snapshot the cache and write it to Room on the writer thread; never touches the caller's thread.
     @Synchronized
     private fun persist(context: Context) {
         val app = context.applicationContext
@@ -245,7 +243,7 @@ object PetalTabMetadataStore {
         }
     }
 
-    /** Batch removal executing at most a single Room persistence transaction. */
+    // Batch removal executing at most a single Room persistence transaction.
     @JvmStatic
     @Synchronized
     fun removeAll(context: Context, tabIds: Collection<String>) {
@@ -260,9 +258,7 @@ object PetalTabMetadataStore {
         if (changed) persist(context)
     }
 
-    /**
-     * Prunes metadata for tabs that no longer exist in the store.
-     */
+    // Prunes metadata for tabs that no longer exist in the store.
     @JvmStatic
     @Synchronized
     fun prune(context: Context, activeTabIds: Collection<String>) {
@@ -286,7 +282,7 @@ object PetalTabMetadataStore {
         prune(context, keep)
     }
 
-    /** Ids whose metadata survives a prune, or null when pruning must be skipped (empty live list). */
+    // Ids whose metadata survives a prune, or null when pruning must be skipped (empty live list).
     @JvmStatic
     fun retainedIds(liveTabIds: Collection<String>, recentlyClosedIds: Collection<String>): Set<String>? =
         if (liveTabIds.isEmpty()) null else liveTabIds.toSet() + recentlyClosedIds.toSet()

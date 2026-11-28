@@ -39,7 +39,7 @@ object PetalSyncCrypto {
         return MAGIC + salt + iv + cipher.doFinal(plain)
     }
 
-    /** Cheap check that [blob] looks like a Petal sync file (right header and a plausible size). */
+    // Cheap check that [blob] looks like a Petal sync file (right header and a plausible size).
     fun isPetalFile(blob: ByteArray): Boolean =
         blob.size > MAGIC.size + SALT_LEN + IV_LEN + 16 && blob.copyOfRange(0, MAGIC.size).contentEquals(MAGIC)
 
@@ -77,10 +77,7 @@ object PetalSyncCrypto {
     }
 }
 
-/**
- * Keeps the sync passphrase on this device only, encrypted with a non-exportable Android Keystore key.
- * It is never written to backups or to the sync folder.
- */
+// Keeps the sync passphrase on this device only, encrypted with a non-exportable Android Keystore key. It is never written to backups or to the sync folder.
 object PetalSyncVault {
     private const val PREFS = "petal_sync_vault"
     private const val KEY_BLOB = "passphrase_blob"

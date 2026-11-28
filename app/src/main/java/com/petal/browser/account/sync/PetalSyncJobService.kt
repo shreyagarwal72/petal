@@ -3,7 +3,7 @@ package com.petal.browser.account.sync
 import android.app.job.JobParameters
 import android.app.job.JobService
 
-/** Runs the periodic background sync scheduled by [PetalFolderSync]. */
+// Runs the periodic background sync scheduled by [PetalFolderSync].
 class PetalSyncJobService : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         PetalFolderSync.init(applicationContext)

@@ -13,10 +13,7 @@ import com.petal.browser.unit.PetalAndroidUtils
 import com.petal.browser.unit.PetalBrowserUtils
 import com.petal.browser.view.PetalToast
 
-/**
- * Kotlin delegate handling navigation, overview tab switching, and
- * Material 3 Expressive overflow menu actions for MainActivity.
- */
+// Kotlin delegate handling navigation, overview tab switching, and Material 3 Expressive overflow menu actions for MainActivity.
 object BrowserNavigationDelegate {
 
     @JvmStatic

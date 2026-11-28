@@ -2,10 +2,7 @@ package com.petal.browser.download
 
 import java.util.Locale
 
-/**
- * Extracts downloadable links from pasted text / a text file for the batch-import sheet.
- * Pure Kotlin (no Android types) so it is unit-testable.
- */
+// Extracts downloadable links from pasted text / a text file for the batch-import sheet. Pure Kotlin (no Android types) so it is unit-testable.
 object PetalLinkImport {
 
     enum class Kind { FILE, MEDIA, MAGNET }
@@ -20,7 +17,7 @@ object PetalLinkImport {
         "mp3", "flac", "wav", "ogg", "m4a", "opus", "aac"
     )
 
-    /** Links in order of first appearance, de-duplicated after normalisation. */
+    // Links in order of first appearance, de-duplicated after normalisation.
     @JvmStatic
     fun extract(text: String?, maxLinks: Int = 500): List<ImportLink> {
         if (text.isNullOrBlank()) return emptyList()
@@ -53,7 +50,7 @@ object PetalLinkImport {
         return PetalDownloadRouter.normalizeDownloadUrl(raw)
     }
 
-    /** Case-insensitive on scheme+host, ignores a trailing slash and the fragment. */
+    // Case-insensitive on scheme+host, ignores a trailing slash and the fragment.
     private fun dedupeKey(url: String): String {
         if (url.startsWith("magnet:", ignoreCase = true)) {
             val hash = Regex("""(?i)xt=urn:bt(?:ih|mh):([^&]+)""").find(url)?.groupValues?.get(1)

@@ -128,7 +128,7 @@ fun PetalAiChatSheet(
     var inputText by rememberSaveable { mutableStateOf("") }
     val listState = rememberLazyListState()
 
-    // ── Context & Attachment States ──
+    // Context & Attachment States
     var pageContext by remember { mutableStateOf<PageContextData?>(null) }
     var isPageChipAttached by rememberSaveable { mutableStateOf(true) }
     var previousUrl by rememberSaveable { mutableStateOf(activeUrl) }
@@ -372,7 +372,7 @@ fun PetalAiChatSheet(
                     .fillMaxSize()
                     .padding(bottom = 8.dp)
             ) {
-                // ── Drag Handle & Header Row ──
+                // Drag Handle & Header Row
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -597,7 +597,7 @@ fun PetalAiChatSheet(
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
 
-                // ── Body: Empty State or Messages ──
+                // Body: Empty State or Messages
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -944,7 +944,7 @@ fun PetalAiChatSheet(
                     }
                 }
 
-                // ── Privacy / Password Notices ──
+                // Privacy / Password Notices
                 if (isPrivate) {
                     Row(
                         modifier = Modifier
@@ -987,7 +987,7 @@ fun PetalAiChatSheet(
                     }
                 }
 
-                // ── Pill-Shaped Input Container with Chips ──
+                // Pill-Shaped Input Container with Chips
                 Surface(
                     shape = RoundedCornerShape(28.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -1000,7 +1000,7 @@ fun PetalAiChatSheet(
                             .fillMaxWidth()
                             .padding(vertical = 4.dp)
                     ) {
-                        // ── Chips Row: Page Context, Quoted Selection, Extra Tabs, Images, Transcripts ──
+                        // Chips Row: Page Context, Quoted Selection, Extra Tabs, Images, Transcripts
                         val hasAnyChip = (isPageChipAttached && pageContext != null && !pageContext!!.hasPasswordInput && !isPrivate) ||
                                 !attachedQuote.isNullOrBlank() ||
                                 attachedTabs.isNotEmpty() ||
@@ -1229,7 +1229,7 @@ fun PetalAiChatSheet(
                             }
                         }
 
-                        // ── Input Row: [+] Attach Menu, TextField, Mic, Send/Stop ──
+                        // Input Row: [+] Attach Menu, TextField, Mic, Send/Stop
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1485,7 +1485,7 @@ fun PetalAiChatSheet(
             }
         }
 
-        // ── First-Run Cloud Consent Dialog ──
+        // First-Run Cloud Consent Dialog
         if (showCloudConsentDialog) {
             PetalMaterialAlertDialog(
                 onDismissRequest = {
@@ -1515,7 +1515,7 @@ fun PetalAiChatSheet(
             )
         }
 
-        // ── Daily Token Limit Soft Warning Dialog ──
+        // Daily Token Limit Soft Warning Dialog
         if (showDailyLimitWarning) {
             PetalMaterialAlertDialog(
                 onDismissRequest = {
@@ -1544,7 +1544,7 @@ fun PetalAiChatSheet(
             )
         }
 
-        // ── Attach Open Tab Dialog ──
+        // Attach Open Tab Dialog
         if (showTabPickerDialog) {
             val allTabs by viewModel.tabItems.collectAsStateWithLifecycle()
             val candidateTabs = allTabs.filter { tab ->
@@ -1628,7 +1628,7 @@ fun PetalAiChatSheet(
             )
         }
 
-        // ── Translate Page Language Dialog ──
+        // Translate Page Language Dialog
         if (showTranslateDialog) {
             val languages = listOf(
                 "English", "Spanish", "French", "German", "Italian",
@@ -1673,7 +1673,7 @@ fun PetalAiChatSheet(
             )
         }
 
-        // ── Chat History Viewer Dialog ──
+        // Chat History Viewer Dialog
         if (showChatHistoryDialog) {
             var historySearchQuery by remember { mutableStateOf("") }
             val sessions = remember(historySearchQuery) {

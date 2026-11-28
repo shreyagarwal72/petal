@@ -169,7 +169,7 @@ fun PetalAiResearchSheet(
                 .verticalScroll(scrollState),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // ── Header ──
+            // Header
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -217,7 +217,7 @@ fun PetalAiResearchSheet(
                 }
             }
 
-            // ── Page context + provider status ──
+            // Page context + provider status
             PetalStatusHeroCard(
                 title = pageTitle.ifBlank { domainName }.take(90),
                 subtitle = domainName,
@@ -232,7 +232,7 @@ fun PetalAiResearchSheet(
                 onActionClick = { showApiKeyConfig = !showApiKeyConfig }
             )
 
-            // ── Model selection ──
+            // Model selection
             PetalSettingsSection(title = "Model", icon = Icons.Rounded.Psychology) {
                 PetalGroup(rowCount = 2) { index, position ->
                     when {
@@ -346,7 +346,7 @@ fun PetalAiResearchSheet(
                 }
             }
 
-            // ── Inline API key setup ──
+            // Inline API key setup
             AnimatedVisibility(
                 visible = showApiKeyConfig,
                 enter = fadeIn(animationSpec = androidx.compose.material3.MaterialTheme.motionScheme.defaultEffectsSpec()) + expandVertically(animationSpec = androidx.compose.material3.MaterialTheme.motionScheme.defaultSpatialSpec()),
@@ -442,7 +442,7 @@ fun PetalAiResearchSheet(
                 }
             }
 
-            // ── Research mode ──
+            // Research mode
             PetalSettingsSection(title = stringResource(R.string.ui_research_mode), icon = Icons.Rounded.Tune) {
                 PetalGroup(rowCount = modeOptions.size) { index, position ->
                     val option = modeOptions[index]
@@ -470,7 +470,7 @@ fun PetalAiResearchSheet(
                 }
             }
 
-            // ── Custom question ──
+            // Custom question
             Column {
                 PetalSectionLabel("Ask your own question")
                 val askGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
@@ -539,7 +539,7 @@ fun PetalAiResearchSheet(
                 }
             }
 
-            // ── Primary action ──
+            // Primary action
             var modeSplitMenuExpanded by remember { mutableStateOf(false) }
 
             Box(modifier = Modifier.fillMaxWidth()) {
@@ -591,7 +591,7 @@ fun PetalAiResearchSheet(
                 }
             }
 
-            // ── Loading ──
+            // Loading
             AnimatedVisibility(
                 visible = isLoading,
                 enter = fadeIn(animationSpec = androidx.compose.material3.MaterialTheme.motionScheme.defaultEffectsSpec()) + expandVertically(animationSpec = androidx.compose.material3.MaterialTheme.motionScheme.defaultSpatialSpec()),
@@ -622,7 +622,7 @@ fun PetalAiResearchSheet(
                 }
             }
 
-            // ── Error ──
+            // Error
             AnimatedVisibility(
                 visible = errorMessage != null,
                 enter = fadeIn(animationSpec = PetalSpring.calm()) + expandVertically(animationSpec = PetalSpring.calm()),
@@ -665,7 +665,7 @@ fun PetalAiResearchSheet(
                 }
             }
 
-            // ── Result ──
+            // Result
             AnimatedVisibility(
                 visible = responseResult != null,
                 enter = fadeIn(animationSpec = androidx.compose.material3.MaterialTheme.motionScheme.defaultEffectsSpec()) + expandVertically(animationSpec = androidx.compose.material3.MaterialTheme.motionScheme.defaultSpatialSpec()),
@@ -773,7 +773,7 @@ private fun aiFieldColors(): TextFieldColors {
     )
 }
 
-/** Grouped-container host for form fields so they line up with the other containment rows. */
+// Grouped-container host for form fields so they line up with the other containment rows.
 @Composable
 private fun AiFieldRow(
     position: PetalGroupPosition,

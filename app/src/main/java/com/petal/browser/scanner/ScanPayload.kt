@@ -4,10 +4,7 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
 
-/**
- * Sealed representation of scanned barcode / QR code payloads.
- * Pure-Kotlin, lightweight, and completely decoupled from Android framework APIs.
- */
+// Sealed representation of scanned barcode / QR code payloads. Pure-Kotlin, lightweight, and completely decoupled from Android framework APIs.
 sealed class ScanPayload {
 
     data class Url(
@@ -82,9 +79,7 @@ sealed class ScanPayload {
     ) : ScanPayload()
 }
 
-/**
- * Pure Kotlin parser that inspects raw barcode content and converts it into a typed [ScanPayload].
- */
+// Pure Kotlin parser that inspects raw barcode content and converts it into a typed [ScanPayload].
 object ScanParser {
 
     private val BARE_EMAIL_REGEX = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")

@@ -1,6 +1,5 @@
 /*
  * PetalAutoScrollOverlay.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Floating Material 3 Auto-Scroll Reader Pill with speed controls.
  *
  * Copyright (c) 2026 Petal Browser

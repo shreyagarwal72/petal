@@ -144,9 +144,7 @@ object PetalRecentlyClosedManager {
         }
     }
 
-    /**
-     * Enforces the retention policy: removes records older than the configured threshold.
-     */
+    // Enforces the retention policy: removes records older than the configured threshold.
     @Synchronized
     fun pruneExpiredTabs(context: Context) {
         val sp = PreferenceManager.getDefaultSharedPreferences(context)
@@ -322,10 +320,7 @@ object PetalRecentlyClosedManager {
         return !stored.isNullOrBlank()
     }
 
-    /**
-     * Resets the vault lock by removing the stored passcode hash, reverting lock type to 'none',
-     * and erasing all closed tabs records for security.
-     */
+    // Resets the vault lock by removing the stored passcode hash, reverting lock type to 'none', and erasing all closed tabs records for security.
     @JvmStatic
     @Synchronized
     fun resetLockAndClearData(context: Context) {

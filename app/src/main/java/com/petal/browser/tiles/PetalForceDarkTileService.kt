@@ -6,9 +6,7 @@ import androidx.preference.PreferenceManager
 import com.petal.browser.R
 import com.petal.browser.engine.gecko.PetalGeckoRuntime
 
-/**
- * Quick Settings Toggle Tile for Web Page Force Dark Mode.
- */
+// Quick Settings Toggle Tile for Web Page Force Dark Mode.
 class PetalForceDarkTileService : PetalTileBase() {
 
     override val observedPrefKeys: Set<String> = setOf("sp_force_dark_mode")

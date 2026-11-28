@@ -72,7 +72,7 @@ fun PetalAccountScreen(
     backgroundSnapshot: androidx.compose.ui.graphics.ImageBitmap? = null,
     onBack: () -> Unit = {},
     modifier: Modifier = Modifier,
-    /** False when hosted inside Settings, whose container owns the single predictive-back surface. */
+    // False when hosted inside Settings, whose container owns the single predictive-back surface.
     wrapPredictive: Boolean = true
 ) {
     val context = LocalContext.current
@@ -81,7 +81,7 @@ fun PetalAccountScreen(
     val sp = remember { PreferenceManager.getDefaultSharedPreferences(context) }
     fun say(msg: String) { scope.launch { snackbar.showSnackbar(msg) } }
 
-    // ── identity and sync state ──
+    // identity and sync state
     val profile = PetalUserProfileManager.currentProfile
     val configured by PetalFolderSync.configured.collectAsStateWithLifecycle()
     val folderName by PetalFolderSync.folderName.collectAsStateWithLifecycle()
@@ -102,7 +102,7 @@ fun PetalAccountScreen(
     }
     LaunchedEffect(syncError) { syncError?.let { snackbar.showSnackbar(it); PetalFolderSync.clearError() } }
 
-    // ── sync preferences ──
+    // sync preferences
     var bookmarksOn by remember { mutableStateOf(PetalFolderSync.isOn(context, PetalFolderSync.KEY_BOOKMARKS)) }
     var historyOn by remember { mutableStateOf(PetalFolderSync.isOn(context, PetalFolderSync.KEY_HISTORY)) }
     var shortcutsOn by remember { mutableStateOf(PetalFolderSync.isOn(context, PetalFolderSync.KEY_SHORTCUTS)) }
@@ -113,7 +113,7 @@ fun PetalAccountScreen(
     var autoOn by remember { mutableStateOf(PetalFolderSync.isOn(context, PetalFolderSync.KEY_AUTO)) }
     var syncExpanded by remember { mutableStateOf(false) }
 
-    // ── security prefs (live) ──
+    // security prefs (live)
     var appLockOn by remember { mutableStateOf(sp.getBoolean("sp_app_lock_enabled", false)) }
     var appLockType by remember { mutableStateOf(sp.getString("sp_app_lock_type", "FINGERPRINT") ?: "FINGERPRINT") }
     var clearOnExit by remember { mutableStateOf(sp.getBoolean("sp_clear_quit", false) || sp.getBoolean("sp_clear_on_exit", false)) }
@@ -138,7 +138,7 @@ fun PetalAccountScreen(
         onDispose { sp.unregisterOnSharedPreferenceChangeListener(l) }
     }
 
-    // ── ui state ──
+    // ui state
     var showNameDialog by remember { mutableStateOf(false) }
     var showBioDialog by remember { mutableStateOf(false) }
     var showAccentDialog by remember { mutableStateOf(false) }
@@ -233,7 +233,7 @@ fun PetalAccountScreen(
                         ),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        // ── identity hero ──
+                        // identity hero
                         item {
                             PetalHeroCard(Modifier.fillMaxWidth()) {
                                 Column(
@@ -314,7 +314,7 @@ fun PetalAccountScreen(
                             }
                         }
 
-                        // ── tabs other devices sent here (only when there are any) ──
+                        // tabs other devices sent here (only when there are any)
                         if (receivedTabs.isNotEmpty()) {
                             item {
                                 Column {
@@ -340,7 +340,7 @@ fun PetalAccountScreen(
                             }
                         }
 
-                        // ── personalise ──
+                        // personalise
                         item {
                             Column {
                                 PetalSectionLabel("Personalise")
@@ -379,7 +379,7 @@ fun PetalAccountScreen(
                             }
                         }
 
-                        // ── sync through your own storage (collapsed by default) ──
+                        // sync through your own storage (collapsed by default)
                         item {
                             Column {
                                 PetalSectionLabel("Sync")
@@ -562,7 +562,7 @@ fun PetalAccountScreen(
                             }
                         }
 
-                        // ── security & privacy ──
+                        // security & privacy
                         item {
                             Column {
                                 PetalSectionLabel("Security & privacy")
@@ -606,7 +606,7 @@ fun PetalAccountScreen(
                             }
                         }
 
-                        // ── data & backup ──
+                        // data & backup
                         item {
                             Column {
                                 PetalSectionLabel("Data & backup")
@@ -641,7 +641,7 @@ fun PetalAccountScreen(
             }
     }
 
-    // ═══ dialogs & sheets ═══
+    // dialogs & sheets
 
     if (showNameDialog) {
         var input by remember { mutableStateOf(profile.displayName) }
@@ -947,7 +947,7 @@ fun PetalAccountScreen(
     }
 }
 
-/** Copies a picked image into cache so the cropper can always read it, falling back to the original Uri. */
+// Copies a picked image into cache so the cropper can always read it, falling back to the original Uri.
 private fun cacheForCrop(context: android.content.Context, uri: Uri): Uri {
     return try {
         val temp = java.io.File(context.cacheDir, "temp_avatar_crop.png")

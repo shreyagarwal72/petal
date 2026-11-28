@@ -27,7 +27,7 @@ import mozilla.components.feature.session.SwipeRefreshFeature
 import mozilla.components.feature.tabs.TabsUseCases
 import kotlinx.coroutines.launch
 
-/** How long after a pull-to-refresh the spinner may stay up while the tab is not loading. */
+// How long after a pull-to-refresh the spinner may stay up while the tab is not loading.
 private const val REFRESH_WATCHDOG_MS = 5_000L
 
 /**
@@ -103,7 +103,7 @@ class PetalTabViewController private constructor(
     private var navIndex = -1
     private var navFallbackEligible = false
 
-    /** Pending restored history is only trusted briefly; afterwards the URL trail takes over. */
+    // Pending restored history is only trusted briefly; afterwards the URL trail takes over.
     private fun isHistoryPending(): Boolean =
         historyPending && android.os.SystemClock.uptimeMillis() - historyPendingSince < 15000L
 
@@ -123,13 +123,13 @@ class PetalTabViewController private constructor(
         }
     }
 
-    /** Snapshot of the URL trail (oldest first, current page last) for persistence. */
+    // Snapshot of the URL trail (oldest first, current page last) for persistence.
     fun captureNavUrls(): List<String>? {
         if (isIncognito() || navUrls.size < 2) return null
         return ArrayList(navUrls)
     }
 
-    /** Re-installs a persisted URL trail. Call right after bindTab, before loading/restoring. */
+    // Re-installs a persisted URL trail. Call right after bindTab, before loading/restoring.
     @MainThread
     fun restoreNavTrail(urls: List<String>, currentUrl: String) {
         navUrls.clear()
@@ -249,7 +249,7 @@ class PetalTabViewController private constructor(
     private var lastRecordedHistoryUrl: String? = null
     private var lastRecordedHistoryTitle: String? = null
 
-    /** Receives browser-relevant session updates without coupling the activity to GeckoView. */
+    // Receives browser-relevant session updates without coupling the activity to GeckoView.
     var onBrowserStateChanged: ((State) -> Unit)? = null
         set(value) {
             field = value
@@ -543,7 +543,7 @@ class PetalTabViewController private constructor(
         preferences.registerOnSharedPreferenceChangeListener(prefChangeListener)
     }
 
-    /** Bind this view to a tab already owned by BrowserStore. */
+    // Bind this view to a tab already owned by BrowserStore.
     @MainThread
     fun bindTab(tab: TabSessionState) {
         dismissCrashErrorState()
@@ -1297,13 +1297,13 @@ class PetalTabViewController private constructor(
         com.petal.browser.engine.gecko.PetalGeckoRuntime.setSiteColorScheme(id, null, preferences)
     }
 
-    /** Called by the site sheet after sp_force_dark_$domain changed: re-apply, then reload the page. */
+    // Called by the site sheet after sp_force_dark_$domain changed: re-apply, then reload the page.
     fun onSiteColorSchemeChanged() {
         applySiteColorScheme(pageUrl)
         reload()
     }
 
-    /** Jumps to [index] in this tab's Gecko back/forward list (see [PetalTabHistoryState]). */
+    // Jumps to [index] in this tab's Gecko back/forward list (see [PetalTabHistoryState]).
     fun gotoHistoryIndex(index: Int) {
         try {
             getGeckoSession()?.gotoHistoryIndex(index)
@@ -1333,10 +1333,10 @@ class PetalTabViewController private constructor(
         attachedLifecycle?.addObserver(engineLifecycleObserver)
     }
 
-    /** Returns true while the session is actively restoring its history from saved engine state. */
+    // Returns true while the session is actively restoring its history from saved engine state.
     fun isHistoryRestoring(): Boolean = historyPending
 
-    /** Same source Mozilla's SessionFeature.onBackPressed uses: the store's canGoBack, plus our live flag. */
+    // Same source Mozilla's SessionFeature.onBackPressed uses: the store's canGoBack, plus our live flag.
     private fun hasBackHistory(): Boolean {
         if (backAvailable || historyPending) return true
         val id = boundTabId ?: return false
@@ -1417,7 +1417,7 @@ class PetalTabViewController private constructor(
         }
     }
 
-    /** Let page-owned modal UI consume Back before the browser traverses tab history. */
+    // Let page-owned modal UI consume Back before the browser traverses tab history.
     fun processBackPressed(onUnhandled: () -> Unit) {
         val session = observedSession ?: run {
             // Engine session not yet bound (e.g. still restoring after process kill).
@@ -1483,7 +1483,7 @@ class PetalTabViewController private constructor(
         return browserStore.state.tabs.firstOrNull { it.id == id }?.content?.firstContentfulPaint == true
     }
 
-    /** Bounded retry used while the compositor has not painted yet or returned a blank frame. */
+    // Bounded retry used while the compositor has not painted yet or returned a blank frame.
     private fun schedulePreviewRetry() {
         if (previewRetryCount >= 5) return
         previewRetryCount++
@@ -1673,7 +1673,7 @@ class PetalTabViewController private constructor(
         try { engineView.setVerticalClipping(clippingHeight) } catch (_: Throwable) {}
     }
 
-    /** GeckoView-only integration point used for WebExtension delegates. */
+    // GeckoView-only integration point used for WebExtension delegates.
     fun getGeckoSession(): org.mozilla.geckoview.GeckoSession? =
         com.petal.browser.engine.gecko.PetalEngineBridge.getEngineGeckoSession(observedSession)
 
@@ -1779,9 +1779,7 @@ class PetalTabViewController private constructor(
         }
     }
 
-    /**
-     * Returns true if this tab has a restored real URL but has not yet navigated to or loaded it.
-     */
+    // Returns true if this tab has a restored real URL but has not yet navigated to or loaded it.
     fun needsReloadOrRecovery(): Boolean {
         return !restoreLocationSeen && pageUrl.isNotBlank() && !com.petal.browser.unit.PetalBrowserUtils.isHomePage(pageUrl) && !pageUrl.equals("about:blank", ignoreCase = true)
     }
@@ -1806,7 +1804,7 @@ class PetalTabViewController private constructor(
     private var offlineGameUrl: String? = null
     private var offlineGameShownAt = 0L
 
-    /** Called by [PetalOfflineGameRegistry] from the engine's error-page interceptor. */
+    // Called by [PetalOfflineGameRegistry] from the engine's error-page interceptor.
     fun onEngineLoadError(failedUrl: String?, errorName: String) {
         post { showOfflineGame(failedUrl, errorName) }
     }
@@ -1831,7 +1829,7 @@ class PetalTabViewController private constructor(
         offlineGameUrl = null
     }
 
-    /** The error page itself (and the failed URL it reports) must not tear the game down. */
+    // The error page itself (and the failed URL it reports) must not tear the game down.
     private fun maybeDismissOfflineGame(newUrl: String) {
         if (offlineGameView == null) return
         // The error page's own location events arrive right after the error; never react to those.
@@ -1950,7 +1948,7 @@ class PetalTabViewController private constructor(
         }
     }
 
-    /** False only when the saved state clearly holds a single entry; unknown formats count as "has history". */
+    // False only when the saved state clearly holds a single entry; unknown formats count as "has history".
     private fun restoredStateHasHistory(serialized: String): Boolean {
         return try {
             val root = org.json.JSONObject(serialized)
@@ -2046,7 +2044,7 @@ class PetalTabViewController private constructor(
         State(it.id, pageUrl, pageTitle, progress, loading, backAvailable, forwardAvailable, isSecure, it.content.private)
     }
 
-    /** Same rule as Mozilla's SwipeRefreshFeature.canChildScrollUp (inverted): page at top and not handling the touch. */
+    // Same rule as Mozilla's SwipeRefreshFeature.canChildScrollUp (inverted): page at top and not handling the touch.
     fun canOverscrollTop(): Boolean {
         // Same as Firefox's SwipeRefreshFeature.canChildScrollUp: trust Gecko's input result only.
         // The old currentScrollY check went stale across navigations and blocked valid pulls.
@@ -2153,10 +2151,7 @@ class PetalTabViewController private constructor(
         mozilla.components.browser.state.state.BrowserState,
         mozilla.components.browser.state.action.BrowserAction>? = null
 
-    /**
-     * Same flow as Mozilla's ContextMenuFeature, minus its UI: watch the selected tab's
-     * HitResult in the BrowserStore, consume it, and show Petal's own Compose menu.
-     */
+    // Same flow as Mozilla's ContextMenuFeature, minus its UI: watch the selected tab's HitResult in the BrowserStore, consume it, and show Petal's own Compose menu.
     private fun startContextMenuObserver() {
         if (contextMenuSubscription != null) return
         contextMenuSubscription = browserStore.observeManually { state ->
@@ -2238,7 +2233,7 @@ class PetalTabViewController private constructor(
 
     override val isIncognito: Boolean get() = tab?.content?.private ?: false
 
-    /** Permanently closes the tab: removes it from BrowserStore and deletes its thumbnail. */
+    // Permanently closes the tab: removes it from BrowserStore and deletes its thumbnail.
     override fun destroy() = destroy(keepThumbnail = false)
 
     /**

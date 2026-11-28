@@ -24,9 +24,7 @@ object PetalOnDeviceLlmEngine {
     @Volatile private var loadedModelPath: String? = null
     private var nativeEngineHandle: Any? = null
 
-    /**
-     * Checks RAM and unloads active native inference engine.
-     */
+    // Checks RAM and unloads active native inference engine.
     @Synchronized
     fun unload() {
         if (!isLoaded) return
@@ -43,9 +41,7 @@ object PetalOnDeviceLlmEngine {
         System.gc()
     }
 
-    /**
-     * Ensures model file is loaded and verifies available RAM before inference.
-     */
+    // Ensures model file is loaded and verifies available RAM before inference.
     @Synchronized
     fun ensureLoaded(context: Context, modelFile: File) {
         if (isLoaded && loadedModelPath == modelFile.absolutePath) {
@@ -86,9 +82,7 @@ object PetalOnDeviceLlmEngine {
         }
     }
 
-    /**
-     * Streams inference tokens for the provided conversation history.
-     */
+    // Streams inference tokens for the provided conversation history.
     fun streamChat(
         context: Context,
         messages: List<AiChatMessage>,

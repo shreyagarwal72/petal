@@ -1,6 +1,5 @@
 /*
  * PetalQueueManager.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Media Queue & Playlist State Manager for Petal Browser.
  * Inspired by PixelPlayer's queue architecture:
  *   - Current playlist queue items with active index

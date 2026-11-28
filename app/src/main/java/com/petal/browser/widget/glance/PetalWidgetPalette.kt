@@ -19,7 +19,7 @@ import com.petal.browser.ui.theme.isDynamicColorSupported
 import com.petal.browser.ui.theme.paletteById
 import kotlin.math.roundToInt
 
-/** A background and the color its content is drawn in. */
+// A background and the color its content is drawn in.
 internal class PetalTone(val bg: Int, val fg: Int)
 
 /**
@@ -29,10 +29,10 @@ internal class PetalTone(val bg: Int, val fg: Int)
  */
 internal class PetalWidgetPalette(
     val isDark: Boolean,
-    /** The bar's fill, with the Transparency setting already applied. */
+    // The bar's fill, with the Transparency setting already applied.
     val bar: Int,
     val ring: Int,
-    /** The nested search field's fill; always visibly different from [bar]. */
+    // The nested search field's fill; always visibly different from [bar].
     val field: Int,
     val onBar: Int,
     val onBarMuted: Int,
@@ -114,7 +114,7 @@ private fun withAlpha(color: Int, alpha: Float): Int =
 
 private fun opaque(color: Int): Int = color or (0xFF shl 24)
 
-/** [preferred] if it reads on [bg] (WCAG AA, 4.5:1), otherwise whichever of black or white does. */
+// [preferred] if it reads on [bg] (WCAG AA, 4.5:1), otherwise whichever of black or white does.
 private fun readable(preferred: Int, bg: Int): Int {
     val solid = opaque(bg)
     if (ColorUtils.calculateContrast(opaque(preferred), solid) >= 4.5) return opaque(preferred)
@@ -128,7 +128,7 @@ private fun toneOf(bg: Int, preferredFg: Int): PetalTone {
     return PetalTone(solid, readable(preferredFg, solid))
 }
 
-/** A user-picked color as a tone; the text on it is whichever of dark or light reads. */
+// A user-picked color as a tone; the text on it is whichever of dark or light reads.
 private fun customTone(color: Int): PetalTone = toneOf(color, if (ColorUtils.calculateLuminance(opaque(color)) > 0.5) 0xFF1B1B1F.toInt() else 0xFFFFFFFF.toInt())
 
 internal fun buildPalette(context: Context, cfg: PetalWidgetConfig): PetalWidgetPalette {

@@ -1,6 +1,5 @@
 /*
  * PetalFloatingStatusCard.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Reusable persistent animated floating status card for Petal Browser.
  *
  * Design & Motion Specifications:
@@ -87,9 +86,7 @@ import com.petal.browser.R
 import com.petal.browser.ui.containment.liquidGlassChrome
 import androidx.compose.material3.Icon
 
-/**
- * Data specification for configuring a [PetalFloatingStatusCard].
- */
+// Data specification for configuring a [PetalFloatingStatusCard].
 data class PetalFloatingStatusCardData(
     val title: String,
     val subtitle: String? = null,
@@ -101,10 +98,7 @@ data class PetalFloatingStatusCardData(
     val onPrimaryAction: (() -> Unit)? = null,
     val secondaryActionLabel: String? = null,
     val onSecondaryAction: (() -> Unit)? = null,
-    /**
-     * Measurable progress value between 0.0f and 1.0f.
-     * When null, no progress indicator is shown unless [isIndeterminateProgress] is true.
-     */
+    // Measurable progress value between 0.0f and 1.0f. When null, no progress indicator is shown unless [isIndeterminateProgress] is true.
     val progress: Float? = null,
     val isIndeterminateProgress: Boolean = false,
     val useWavyProgress: Boolean = true,

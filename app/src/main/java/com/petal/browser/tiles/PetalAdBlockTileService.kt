@@ -8,10 +8,7 @@ import com.petal.browser.R
 import com.petal.browser.browser.PetalAdBlockEngine
 import com.petal.browser.browser.PetalAdBlockMode
 
-/**
- * Quick Settings Toggle Tile for Petal Ad & Tracker Blocker.
- * Cycles through: Off -> Standard -> Aggressive -> Off.
- */
+// Quick Settings Toggle Tile for Petal Ad & Tracker Blocker. Cycles through: Off -> Standard -> Aggressive -> Off.
 class PetalAdBlockTileService : PetalTileBase() {
 
     override val observedPrefKeys: Set<String> = setOf("sp_ad_block", "sp_adblock_protection_mode")

@@ -27,7 +27,7 @@ object PetalSetupGate {
 
     private var evaluated = false
 
-    /** Call once from the root composable. Safe to call on every recomposition. */
+    // Call once from the root composable. Safe to call on every recomposition.
     fun evaluate(context: Context) {
         if (evaluated) return
         evaluated = true
@@ -41,7 +41,7 @@ object PetalSetupGate {
         }
     }
 
-    /** Re-open the guided setup on demand (e.g. from Settings). */
+    // Re-open the guided setup on demand (e.g. from Settings).
     fun show() {
         evaluated = true
         visible = true

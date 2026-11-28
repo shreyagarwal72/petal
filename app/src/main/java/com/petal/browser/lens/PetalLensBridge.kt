@@ -119,10 +119,7 @@ object PetalLensBridge {
         }
     }
 
-    /**
-     * Opens the Petal Camera Scanner directly without the Lens sheet.
-     * Used by Quick Tools, Widgets, and Omnibox "QR Scanner" action.
-     */
+    // Opens the Petal Camera Scanner directly without the Lens sheet. Used by Quick Tools, Widgets, and Omnibox "QR Scanner" action.
     @JvmStatic
     fun showPetalScannerDirectly(activity: ComponentActivity) {
         val intent = android.content.Intent(activity, PetalScannerActivity::class.java).apply {

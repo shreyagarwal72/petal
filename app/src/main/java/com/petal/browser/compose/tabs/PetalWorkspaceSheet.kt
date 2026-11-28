@@ -64,10 +64,7 @@ import com.petal.browser.ui.containment.PetalSheet
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 
-/**
- * Zen Browser-style Workspace Sheet.
- * Bottom sheet interface for creating and customizing workspaces (name, accent color, and vector icon).
- */
+// Zen Browser-style Workspace Sheet. Bottom sheet interface for creating and customizing workspaces (name, accent color, and vector icon).
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun PetalWorkspaceSheet(

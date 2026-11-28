@@ -39,7 +39,7 @@ object PetalUpdateManager {
     private const val PREF_KEY_UPDATE_FILE_PATH = "sp_active_update_file_path"
     private const val PREF_KEY_UPDATE_VERSION = "sp_active_update_version"
     private const val PREF_KEY_UPDATE_URL = "sp_active_update_download_url"
-    /** Every download id ever started by the updater, so rows keep their UPDATE tag after a restart. */
+    // Every download id ever started by the updater, so rows keep their UPDATE tag after a restart.
     private const val PREF_KEY_UPDATE_IDS = "sp_update_download_ids"
 
     private const val UPDATE_REFERRER = "https://github.com/shreyagarwal72/petal"
@@ -72,7 +72,7 @@ object PetalUpdateManager {
     @Volatile private var isInitialized = false
     @Volatile private var isObserving = false
 
-    /** True when [downloadId] (Mozilla's UUID) was started by the updater. Used by the bridge for tagging. */
+    // True when [downloadId] (Mozilla's UUID) was started by the updater. Used by the bridge for tagging.
     @JvmStatic
     fun isUpdateDownload(context: Context, downloadId: String): Boolean {
         if (downloadId.isBlank()) return false

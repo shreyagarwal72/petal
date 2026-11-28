@@ -20,11 +20,11 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** Selectable predictive back animation. [index] is the slider position. */
+// Selectable predictive back animation. [index] is the slider position.
 enum class PetalBackStyle(
     val key: String,
     val index: Int,
-    /** Commit settle length. Ignored by [Petal], which keeps its original spring. */
+    // Commit settle length. Ignored by [Petal], which keeps its original spring.
     val commitDurationMs: Int,
     val commitEasing: Easing,
 ) {
@@ -45,7 +45,7 @@ enum class PetalBackStyle(
     }
 }
 
-/** Which way the page leaves in the [PetalBackStyle.Scale] style. */
+// Which way the page leaves in the [PetalBackStyle.Scale] style.
 enum class PetalBackExitDirection(val key: String) {
     FollowGesture("follow_gesture"),
     AlwaysRight("always_right"),
@@ -58,9 +58,9 @@ enum class PetalBackExitDirection(val key: String) {
     }
 }
 
-/** Everything a style needs to place both layers for one frame. */
+// Everything a style needs to place both layers for one frame.
 data class PetalBackInput(
-    /** Gesture progress while the finger is down; the settled progress during commit/cancel. */
+    // Gesture progress while the finger is down; the settled progress during commit/cancel.
     val progress: Float,
     val swipeEdge: Int,
     val touchY: Float,
@@ -70,11 +70,11 @@ data class PetalBackInput(
     val density: Float,
     val blurEnabled: Boolean,
     val committing: Boolean = false,
-    /** Progress at the moment the finger lifted (commit only). */
+    // Progress at the moment the finger lifted (commit only).
     val releaseProgress: Float = 0f,
-    /** Progress units per second at release (commit only). */
+    // Progress units per second at release (commit only).
     val releaseVelocity: Float = 0f,
-    /** Linear 0..1 position inside the commit settle (commit only). */
+    // Linear 0..1 position inside the commit settle (commit only).
     val settleTime: Float = 0f,
     val exitDirection: PetalBackExitDirection = PetalBackExitDirection.AlwaysRight,
 )
@@ -91,13 +91,13 @@ data class PetalBackLayer(
 )
 
 data class PetalBackFrame(
-    /** The screen being dismissed. */
+    // The screen being dismissed.
     val top: PetalBackLayer,
-    /** The screen being revealed. */
+    // The screen being revealed.
     val behind: PetalBackLayer,
-    /** Alpha of the black dim drawn over [behind]. */
+    // Alpha of the black dim drawn over [behind].
     val behindDim: Float,
-    /** Depth-blur radius on [behind], 0 when the blur effect is off. */
+    // Depth-blur radius on [behind], 0 when the blur effect is off.
     val behindBlurDp: Float,
 )
 
@@ -133,7 +133,7 @@ object PetalBackMotion {
         PetalBackStyle.Classic -> classic(i)
     }
 
-    /** Java-friendly: behind-layer values for the live underlay (scale, tx, ty, dim, blurDp). */
+    // Java-friendly: behind-layer values for the live underlay (scale, tx, ty, dim, blurDp).
     @JvmStatic
     fun behindValues(frame: PetalBackFrame): FloatArray = floatArrayOf(
         frame.behind.scale,
@@ -148,15 +148,15 @@ object PetalBackMotion {
     private fun blurFor(i: PetalBackInput, fraction: Float) =
         if (i.blurEnabled) DEPTH_BLUR_DP * fraction.coerceIn(0f, 1f) else 0f
 
-    /** +1 when the page leaves to the right (left-edge swipe), -1 for a right-edge swipe. */
+    // +1 when the page leaves to the right (left-edge swipe), -1 for a right-edge swipe.
     private fun edgeSign(i: PetalBackInput) = if (i.swipeEdge == BackEventCompat.EDGE_RIGHT) -1f else 1f
 
-    /** How far the commit settle has travelled, 0 while the finger is down. */
+    // How far the commit settle has travelled, 0 while the finger is down.
     private fun post(i: PetalBackInput): Float =
         if (!i.committing) 0f
         else ((i.progress - i.releaseProgress) / (1f - i.releaseProgress).coerceAtLeast(0.01f)).coerceIn(0f, 1f)
 
-    /** Scrim that stays full while dragging and fades out as the commit settles. */
+    // Scrim that stays full while dragging and fades out as the commit settles.
     private fun heldScrim(i: PetalBackInput) = if (i.committing) (1f - i.settleTime).coerceIn(0f, 1f) else 1f
 
     // ---------------------------------------------------------------------------------------

@@ -329,7 +329,7 @@ fun PetalRecentlyClosedVault(
         }
     }
 
-    // ── Forgot Lock / Reset Vault Dialog ──
+    // Forgot Lock / Reset Vault Dialog
     if (showForgotLockDialog) {
         PetalAlertDialog(
             onDismissRequest = { showForgotLockDialog = false },
@@ -352,7 +352,7 @@ fun PetalRecentlyClosedVault(
         )
     }
 
-    // ── Clear All Confirmation Dialog ──
+    // Clear All Confirmation Dialog
     if (showClearAllConfirm) {
         PetalAlertDialog(
             onDismissRequest = { showClearAllConfirm = false },
@@ -373,9 +373,7 @@ fun PetalRecentlyClosedVault(
 
 private enum class VaultPage { LOCKED, TABS, SETTINGS }
 
-/**
- * Animated Material 3 Expressive Lock View with spring morphing and shaped passcode input.
- */
+// Animated Material 3 Expressive Lock View with spring morphing and shaped passcode input.
 @Composable
 private fun LockScreenContent(
     lockType: String,
@@ -518,9 +516,7 @@ private fun LockScreenContent(
     }
 }
 
-/**
- * Unlocked Vault tab records view.
- */
+// Unlocked Vault tab records view.
 @Composable
 private fun UnlockedVaultContent(
     records: List<ClosedTabRecord>,
@@ -926,7 +922,7 @@ private fun VaultSettingsPage(
     }
 }
 
-/** Single-choice row in the containment style: tonal badge, label, and a check when selected. */
+// Single-choice row in the containment style: tonal badge, label, and a check when selected.
 @Composable
 private fun VaultChoiceRow(
     title: String,

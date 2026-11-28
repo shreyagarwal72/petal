@@ -99,9 +99,9 @@ import com.petal.browser.ui.theme.isDynamicColorSupported
 import com.petal.browser.ui.theme.toShape
 import com.petal.browser.unit.PetalLanguages
 
-// ─────────────────────────────────────────────────────────────────────────────────────────────────
+
 // Page 0 · Welcome
-// ─────────────────────────────────────────────────────────────────────────────────────────────────
+
 
 @Composable
 internal fun WelcomePage(language: String, onLanguage: (String) -> Unit) {
@@ -275,9 +275,9 @@ private fun LanguageSheet(language: String, onLanguage: (String) -> Unit, onDism
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────────────────────────
+
 // Page 1 · Look
-// ─────────────────────────────────────────────────────────────────────────────────────────────────
+
 
 internal data class SetupTheme(
     val paletteId: String,
@@ -460,11 +460,11 @@ private fun paletteLabelRes(id: String): Int? = when (id) {
 private fun paletteLabel(id: String, fallback: String): String =
     paletteLabelRes(id)?.let { stringResource(it) } ?: fallback
 
-// ─────────────────────────────────────────────────────────────────────────────────────────────────
-// Page 2 · Privacy
-// ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** Curated, correctly-labelled built-ins. (Previously every unmapped extension was labelled "Password Manager".) */
+// Page 2 · Privacy
+
+
+// Curated, correctly-labelled built-ins. (Previously every unmapped extension was labelled "Password Manager".)
 private data class SetupExtension(val prefKey: String, val title: Int?, val reason: Int?, val icon: androidx.compose.ui.graphics.vector.ImageVector)
 
 private val setupExtensions = listOf(
@@ -562,9 +562,9 @@ internal fun PrivacyPage(sp: SharedPreferences, adBlock: Boolean, onAdBlock: (Bo
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────────────────────────
+
 // Page 3 · Access (permissions)
-// ─────────────────────────────────────────────────────────────────────────────────────────────────
+
 
 internal data class SetupPermission(
     val id: String,
@@ -710,9 +710,9 @@ internal fun AccessPage(activity: ComponentActivity, sp: SharedPreferences, item
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────────────────────────
+
 // Page 4 · Search & AI
-// ─────────────────────────────────────────────────────────────────────────────────────────────────
+
 
 @Composable
 internal fun SearchPage(
@@ -820,9 +820,9 @@ internal fun SearchPage(
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────────────────────────
+
 // Page 5 · Ready
-// ─────────────────────────────────────────────────────────────────────────────────────────────────
+
 
 internal data class SetupSummary(
     val language: String,

@@ -52,9 +52,7 @@ object PetalAiChatHistoryStore {
         }
     }
 
-    /**
-     * Saves a conversation session. Strictly refuses to save if [isPrivate] is true.
-     */
+    // Saves a conversation session. Strictly refuses to save if [isPrivate] is true.
     @Synchronized
     fun saveSession(
         context: Context,

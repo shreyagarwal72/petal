@@ -67,7 +67,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import androidx.compose.material3.Icon
 
-/** The values the Appearance sliders are driving, passed in live (unsaved) from the sliders. */
+// The values the Appearance sliders are driving, passed in live (unsaved) from the sliders.
 @Immutable
 data class GlassLabTuning(
     val opacity: Float,
@@ -315,7 +315,7 @@ private fun Modifier.labGlass(
     )
 }
 
-/** Colour that moves, with fine lines that make bending obvious. This is the backdrop source. */
+// Colour that moves, with fine lines that make bending obvious. This is the backdrop source.
 @Composable
 private fun LabScene(modifier: Modifier) {
     val animActive = com.petal.browser.ui.components.rememberAnimationActive()

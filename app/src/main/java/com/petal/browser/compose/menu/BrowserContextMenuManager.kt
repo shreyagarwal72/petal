@@ -47,9 +47,7 @@ object BrowserContextMenuManager {
         }
     }
 
-    /**
-     * Resolves external app handler for [targetUrl] or opens the system intent chooser.
-     */
+    // Resolves external app handler for [targetUrl] or opens the system intent chooser.
     private fun openInExternalApp(activity: MainActivity, targetUrl: String) {
         try {
             val uri = Uri.parse(targetUrl)
@@ -69,9 +67,7 @@ object BrowserContextMenuManager {
         }
     }
 
-    /**
-     * Forwards audio/video to an external player application via ACTION_VIEW.
-     */
+    // Forwards audio/video to an external player application via ACTION_VIEW.
     private fun openInExternalPlayer(activity: MainActivity, mediaUrl: String, mimeType: String) {
         try {
             val intent = Intent(Intent.ACTION_VIEW).apply {

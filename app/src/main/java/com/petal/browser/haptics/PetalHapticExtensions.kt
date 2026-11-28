@@ -12,18 +12,14 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 
-/**
- * Performs custom haptic feedback using PetalHapticEngine, mapped from RvSystem-Monitor.
- */
+// Performs custom haptic feedback using PetalHapticEngine, mapped from RvSystem-Monitor.
 @Suppress("UNUSED_PARAMETER")
 private fun performRvHapticFeedback(context: Context, intensity: VibrationIntensity) {
     // Plain taps and value ticks are silent by design (state-change haptics only). Use
     // PetalHapticEngine.selectionChanged / thresholdCrossed at real state changes instead.
 }
 
-/**
- * A helper to provide consistent haptic feedback when an onClick event occurs.
- */
+// A helper to provide consistent haptic feedback when an onClick event occurs.
 @Composable
 fun rememberHapticOnClick(onClick: () -> Unit): () -> Unit {
     val context = LocalContext.current
@@ -39,9 +35,7 @@ fun rememberHapticOnClick(onClick: () -> Unit): () -> Unit {
     }
 }
 
-/**
- * A helper to provide haptic feedback when a value changes (e.g., Slider steps).
- */
+// A helper to provide haptic feedback when a value changes (e.g., Slider steps).
 @Composable
 fun <T> rememberHapticOnValueChange(onValueChange: (T) -> Unit): (T) -> Unit {
     val context = LocalContext.current
@@ -57,10 +51,7 @@ fun <T> rememberHapticOnValueChange(onValueChange: (T) -> Unit): (T) -> Unit {
     }
 }
 
-/**
- * A custom modifier that provides haptic feedback along with standard clickable behavior,
- * ported seamlessly from RvSystem-Monitor.
- */
+// A custom modifier that provides haptic feedback along with standard clickable behavior, ported smoothly from RvSystem-Monitor.
 fun Modifier.hapticClickable(
     enabled: Boolean = true,
     ripple: Boolean = true,

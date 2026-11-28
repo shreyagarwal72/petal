@@ -15,7 +15,6 @@ import java.lang.ref.WeakReference
 
 /**
  * PetalGeckoRuntime
- * ─────────────────────────────────────────────────────────────────────────
  * Thread-safe process-wide singleton managing Mozilla GeckoView's GeckoRuntime.
  * Configures tracking protection, ad & content blocking, cookie policies,
  * hardware acceleration, and process priority.
@@ -322,9 +321,7 @@ object PetalGeckoRuntime {
         }
     }
 
-    /**
-     * Handles system onLowMemory callback by purging only volatile image cache.
-     */
+    // Handles system onLowMemory callback by purging only volatile image cache.
     @JvmStatic
     fun onLowMemory(context: Context) {
         onTrimMemory(context, android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW)
@@ -366,7 +363,7 @@ object PetalGeckoRuntime {
         }
     }
 
-    /** Fingerprint of the last applied runtime settings; avoids re-writing ~15 Gecko prefs on every navigation. */
+    // Fingerprint of the last applied runtime settings; avoids re-writing ~15 Gecko prefs on every navigation.
     @Volatile
     private var lastSyncFingerprint: String? = null
 
@@ -487,7 +484,7 @@ object PetalGeckoRuntime {
         }
     }
 
-    /** Sets a Gecko pref at runtime via GeckoPreferenceController (reflection keeps older engines safe). */
+    // Sets a Gecko pref at runtime via GeckoPreferenceController (reflection keeps older engines safe).
     private fun setGeckoPref(name: String, value: Any) {
         try {
             val cls = Class.forName("org.mozilla.geckoview.GeckoPreferenceController")
@@ -509,10 +506,7 @@ object PetalGeckoRuntime {
         }
     }
 
-    /**
-     * Applies APZ/scroll and WebRender/decode tuning prefs via [setGeckoPref], each behind an
-     * explicit preference flag and scaled using [isLowRamDeviceFlag].
-     */
+    // Applies APZ/scroll and WebRender/decode tuning prefs via [setGeckoPref], each behind an explicit preference flag and scaled using [isLowRamDeviceFlag].
     private fun applyScrollAndRenderingPrefs(sp: SharedPreferences) {
         val lowRam = isLowRamDeviceFlag
         if (sp.getBoolean(PREF_GECKO_SCROLL_TUNING, true)) {

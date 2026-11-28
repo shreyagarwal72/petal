@@ -54,7 +54,6 @@ private const val UNDO_SNAPSHOT_MAX = 25
 
 /**
  * PetalBrowserViewModel
- * ─────────────────────────────────────────────────────────────────────────────
  * Unidirectional Reactive ViewModel bridging Mozilla's [BrowserStore] into
  * pure Jetpack Compose UI surfaces for Petal Browser.
  *
@@ -70,7 +69,7 @@ class PetalBrowserViewModel @Inject constructor(
     private val tabsUseCases = TabsUseCases(browserStore)
     private val sessionUseCases = SessionUseCases(browserStore)
 
-    // ── Primary Browser State Flow ──────────────────────────────────────────
+    // Primary Browser State Flow
     private val _browserState = MutableStateFlow(browserStore.state)
     val browserState: StateFlow<BrowserState> = _browserState.asStateFlow()
 
@@ -78,7 +77,7 @@ class PetalBrowserViewModel @Inject constructor(
         _browserState.value = state
     }.also { it.resume() }
 
-    // ── Derived Active Tab State ────────────────────────────────────────────
+    // Derived Active Tab State
     val activeTab: StateFlow<TabSessionState?> = browserState.map { state ->
         state.selectedTabId?.let { id -> state.tabs.firstOrNull { it.id == id } }
             ?: state.tabs.firstOrNull()
@@ -92,7 +91,7 @@ class PetalBrowserViewModel @Inject constructor(
             .coerceAtLeast(1)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 1)
 
-    /** Total open non-ephemeral tabs across both standard and private containers. */
+    // Total open non-ephemeral tabs across both standard and private containers.
     val totalTabCount: StateFlow<Int> = browserState.map { state ->
         state.tabs.count { !PetalEngineStore.isEphemeralTabId(it.id) }
             .coerceAtLeast(1)
@@ -163,7 +162,7 @@ class PetalBrowserViewModel @Inject constructor(
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    // ── Overlays & Sheets Navigation State ──────────────────────────────────
+    // Overlays & Sheets Navigation State
     private val _isTabSwitcherOpen = MutableStateFlow(false)
     val isTabSwitcherOpen: StateFlow<Boolean> = _isTabSwitcherOpen.asStateFlow()
 
@@ -264,7 +263,7 @@ class PetalBrowserViewModel @Inject constructor(
     private val _isOmniboxOpen = MutableStateFlow(false)
     val isOmniboxOpen: StateFlow<Boolean> = _isOmniboxOpen.asStateFlow()
 
-    /** Lets the activity capture the visible tab's thumbnail right before the tab manager opens. */
+    // Lets the activity capture the visible tab's thumbnail right before the tab manager opens.
     @Volatile
     var onBeforeTabSwitcherOpen: (() -> Unit)? = null
 
@@ -351,7 +350,7 @@ class PetalBrowserViewModel @Inject constructor(
         }
     }
 
-    // ── Core Navigation Actions ─────────────────────────────────────────────
+    // Core Navigation Actions
 
     fun loadUrl(url: String) {
         val trimmed = url.trim()
@@ -509,7 +508,7 @@ class PetalBrowserViewModel @Inject constructor(
         }
     }
 
-    // ── Closed-tab undo ────────────────────────────────────────────────────────────────────
+    // Closed-tab undo
     // Same idea as Mozilla's UndoMiddleware: keep the tab's full state (engine session state with
     // back/forward history and scroll, container, timestamps) plus its thumbnail and sidecar
     // metadata for a short while, so Undo brings back the SAME tab instead of a fresh one that only
@@ -546,7 +545,7 @@ class PetalBrowserViewModel @Inject constructor(
         }
     }
 
-    /** Re-adds a just-closed tab exactly as it was (including group, workspace, and thumbnail). */
+    // Re-adds a just-closed tab exactly as it was (including group, workspace, and thumbnail).
     private fun restoreFromSnapshot(tabId: String, selectTab: Boolean = false): Boolean {
         val snap = closedSnapshots.take(tabId) ?: return false
         if (browserStore.state.tabs.any { it.id == tabId }) {
@@ -639,7 +638,7 @@ class PetalBrowserViewModel @Inject constructor(
         notifyMetadataChanged()
     }
 
-    /** Moves tabs untouched for the configured number of days into Recently Closed. Returns the count. */
+    // Moves tabs untouched for the configured number of days into Recently Closed. Returns the count.
     fun archiveStaleTabs(now: Long = System.currentTimeMillis()): Int {
         val days = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
             .getString(com.petal.browser.browser.PetalTabArchiver.PREF_AUTO_ARCHIVE_DAYS, "0")?.toIntOrNull() ?: 0
@@ -1134,7 +1133,7 @@ class PetalBrowserViewModel @Inject constructor(
         }
     }
 
-    /** Back found nothing to go back to although the engine said it could: leave the page for Home. */
+    // Back found nothing to go back to although the engine said it could: leave the page for Home.
     fun goHomeFromStuckBack() {
         val tab = activeTab.value ?: return
         val effectiveHome = if (tab.content.private) "about:home" else PetalBrowserUtils.getEffectiveHomepageUrl(context)
@@ -1171,7 +1170,7 @@ class PetalBrowserViewModel @Inject constructor(
         selectTab(tabs[prevIndex].id)
     }
 
-    // ── Overlay / Modal Toggles ─────────────────────────────────────────────
+    // Overlay / Modal Toggles
 
     fun toggleTabSwitcher() {
         setTabSwitcherOpen(!_isTabSwitcherOpen.value)
@@ -1193,7 +1192,7 @@ class PetalBrowserViewModel @Inject constructor(
         _isMenuOpen.value = open
     }
 
-    /** Closes all open UI overlays so incoming navigation or a new fullscreen overlay never stacks invisibly. */
+    // Closes all open UI overlays so incoming navigation or a new fullscreen overlay never stacks invisibly.
     fun dismissAllOverlays() {
         _isMenuOpen.value = false
         _isOmniboxOpen.value = false
@@ -1457,7 +1456,7 @@ class PetalBrowserViewModel @Inject constructor(
         _findInPageQuery.value = query
     }
 
-    /** Live find-in-page result: "current of total" (1-based current), from Gecko's FinderResult. */
+    // Live find-in-page result: "current of total" (1-based current), from Gecko's FinderResult.
     data class FindUiState(val current: Int = 0, val total: Int = 0, val searched: Boolean = false)
 
     private val _findState = MutableStateFlow(FindUiState())
@@ -1468,7 +1467,7 @@ class PetalBrowserViewModel @Inject constructor(
     val findWholeWord: StateFlow<Boolean> = _findWholeWord.asStateFlow()
 
     private var findSeq = 0
-    /** Session the current search ran on, so finder.clear() hits it even after a tab switch. */
+    // Session the current search ran on, so finder.clear() hits it even after a tab switch.
     private var findSessionRef: org.mozilla.geckoview.GeckoSession? = null
 
     private fun finderFlags(backwards: Boolean): Int {
@@ -1479,7 +1478,7 @@ class PetalBrowserViewModel @Inject constructor(
         return flags
     }
 
-    /** Runs finder.find(text, flags); text == null continues the previous search (next/previous). */
+    // Runs finder.find(text, flags); text == null continues the previous search (next/previous).
     private fun runFind(text: String?, backwards: Boolean) {
         val gs = findSessionRef?.takeIf { text == null }
             ?: com.petal.browser.engine.gecko.PetalEngineBridge.getEngineGeckoSession(

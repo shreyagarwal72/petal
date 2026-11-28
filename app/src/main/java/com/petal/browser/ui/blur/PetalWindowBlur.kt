@@ -83,7 +83,7 @@ enum class PetalBlurSurface(val key: String) {
     MEDIA("sp_blur_media"),
 }
 
-/** What the user picked in settings. */
+// What the user picked in settings.
 enum class PetalBlurMethod(val id: String) {
     AUTO("auto"),
     SYSTEM("system"),
@@ -94,7 +94,7 @@ enum class PetalBlurMethod(val id: String) {
     }
 }
 
-/** What is actually running for a surface right now. */
+// What is actually running for a surface right now.
 enum class PetalBlurMode { SYSTEM, IN_APP, NONE }
 
 object PetalBlurPrefs {
@@ -104,7 +104,7 @@ object PetalBlurPrefs {
     const val KEY_METHOD = "sp_blur_method"
     const val PREFIX = "sp_blur_"
 
-    /** Pre-rework per-surface key for the overflow menu. Read once as a fallback, never written. */
+    // Pre-rework per-surface key for the overflow menu. Read once as a fallback, never written.
     private const val LEGACY_OVERFLOW_KEY = "sp_overflow_menu_blur_bg"
 
     const val DEFAULT_STRENGTH_DP = 24f
@@ -112,7 +112,7 @@ object PetalBlurPrefs {
     const val MAX_STRENGTH_DP = 60f
     const val MAX_DIM = 0.5f
 
-    /** Hard cap on the radius handed to the compositor, in px. */
+    // Hard cap on the radius handed to the compositor, in px.
     private const val MAX_RADIUS_PX = 200
 
     private fun surfaceDefault(sp: SharedPreferences, surface: PetalBlurSurface): Boolean =
@@ -126,7 +126,7 @@ object PetalBlurPrefs {
         return sp.getBoolean(surface.key, surfaceDefault(sp, surface))
     }
 
-    /** Value shown by the settings toggle for [surface] (ignores the master switch). */
+    // Value shown by the settings toggle for [surface] (ignores the master switch).
     @JvmStatic
     fun surfaceToggle(sp: SharedPreferences, surface: PetalBlurSurface): Boolean =
         sp.getBoolean(surface.key, surfaceDefault(sp, surface))
@@ -143,7 +143,7 @@ object PetalBlurPrefs {
     fun method(sp: SharedPreferences): PetalBlurMethod =
         PetalBlurMethod.fromId(sp.getString(KEY_METHOD, PetalBlurMethod.AUTO.id))
 
-    /** True when the OS can blur behind windows right now (Android 12+, not disabled by policy or battery saver). */
+    // True when the OS can blur behind windows right now (Android 12+, not disabled by policy or battery saver).
     @JvmStatic
     fun isOsBlurAvailable(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
@@ -222,7 +222,7 @@ private fun findActivity(context: Context): Activity? {
     return null
 }
 
-/** Compose Dialog wrappers reset the window background to transparent; never clobber a blur backdrop. */
+// Compose Dialog wrappers reset the window background to transparent; never clobber a blur backdrop.
 fun keepTransparentWindowBackground(window: Window) {
     if (window.decorView.background !is PetalBackdropDrawable) {
         window.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
@@ -233,9 +233,9 @@ fun keepTransparentWindowBackground(window: Window) {
 // SYSTEM engine targets
 // ---------------------------------------------------------------------------------------------
 
-/** Where the OS blur is written: a real [Window] (Dialog) or a view added straight to the window manager. */
+// Where the OS blur is written: a real [Window] (Dialog) or a view added straight to the window manager.
 internal interface PetalBlurTarget {
-    /** [dim] null leaves the window's own dim untouched. */
+    // [dim] null leaves the window's own dim untouched.
     fun set(radiusPx: Int, dim: Float?)
     fun reset()
 }
@@ -273,7 +273,7 @@ private class WindowBlurTarget(private val window: Window) : PetalBlurTarget {
     }
 }
 
-/** For windows Compose adds as a bare view (Material3 ModalBottomSheet in 1.5), which have no [Window]. */
+// For windows Compose adds as a bare view (Material3 ModalBottomSheet in 1.5), which have no [Window].
 private class ViewBlurTarget(private val view: View) : PetalBlurTarget {
     private fun apply(radiusPx: Int, dim: Float?) {
         try {
@@ -304,7 +304,7 @@ private class ViewBlurTarget(private val view: View) : PetalBlurTarget {
 // IN_APP engine: PixelCopy -> low-res box blur -> window background
 // ---------------------------------------------------------------------------------------------
 
-/** Background drawable that shows the latest blurred frame stretched over the whole window. */
+// Background drawable that shows the latest blurred frame stretched over the whole window.
 class PetalBackdropDrawable : Drawable() {
     @Volatile
     var bitmap: Bitmap? = null
@@ -339,7 +339,7 @@ private object PetalBackdropThread {
     }
 }
 
-/** Captures the host activity window at low resolution, blurs it, and feeds [drawable]. Main thread API. */
+// Captures the host activity window at low resolution, blurs it, and feeds [drawable]. Main thread API.
 internal class PetalBackdropCapturer(
     private val hostWindow: () -> Window?,
     private val drawable: PetalBackdropDrawable,
@@ -457,7 +457,7 @@ internal class PetalBackdropCapturer(
         }
     }
 
-    /** Runs on the blur thread. Falls back to the window capture alone when the surface has no frame. */
+    // Runs on the blur thread. Falls back to the window capture alone when the surface has no frame.
     private fun copySurfaceView(sv: SurfaceView, rect: Rect, windowCopy: Bitmap) {
         try {
             val rw = max(1, rect.width())
@@ -504,7 +504,7 @@ internal class PetalBackdropCapturer(
         return null
     }
 
-    /** Runs on the blur thread. */
+    // Runs on the blur thread.
     private fun process(src: Bitmap) {
         try {
             val w = src.width
@@ -544,12 +544,12 @@ internal class PetalBackdropCapturer(
         const val FRAME_INTERVAL_MS = 50L // ~20 fps
         const val DOWNSCALE = 6
         const val MIN_SIDE = 48
-        /** Window blur radius to Gaussian sigma, in full-resolution px. Tuned by eye, adjust on device. */
+        // Window blur radius to Gaussian sigma, in full-resolution px. Tuned by eye, adjust on device.
         const val SIGMA_PER_RADIUS = 0.6f
     }
 }
 
-/** Three box-blur passes (about a Gaussian) on both axes. Returns the array holding the result. */
+// Three box-blur passes (about a Gaussian) on both axes. Returns the array holding the result.
 private fun boxBlur3(a: IntArray, b: IntArray, w: Int, h: Int, r: Int): IntArray {
     var src = a
     var dst = b
@@ -608,7 +608,7 @@ internal class PetalBlurController(
     private var drawable: PetalBackdropDrawable? = null
     private var capturer: PetalBackdropCapturer? = null
 
-    /** [fallbackDim] null leaves the window's own dim alone while blur is not running. */
+    // [fallbackDim] null leaves the window's own dim alone while blur is not running.
     fun update(mode: PetalBlurMode, visible: Boolean, radiusPx: Int, blurDim: Float, fallbackDim: Float?) {
         if (released) return
         switchMode(mode)
@@ -704,7 +704,7 @@ internal class PetalBlurController(
 // Compose and View entry points
 // ---------------------------------------------------------------------------------------------
 
-/** Live blur settings for [surface], re-evaluated when a preference or the OS blur switch changes. */
+// Live blur settings for [surface], re-evaluated when a preference or the OS blur switch changes.
 @Composable
 fun rememberPetalBlurState(surface: PetalBlurSurface): PetalBlurState {
     val context = LocalContext.current
@@ -877,7 +877,7 @@ fun rememberPetalSheetScrim(surface: PetalBlurSurface): androidx.compose.ui.grap
     else androidx.compose.material3.BottomSheetDefaults.ScrimColor
 }
 
-/** Put this first inside a raw `ModalBottomSheet { }` to blur behind that sheet's window. */
+// Put this first inside a raw `ModalBottomSheet { }` to blur behind that sheet's window.
 @Composable
 fun PetalSheetBlur(surface: PetalBlurSurface) {
     PetalWindowBlurEffect(

@@ -97,7 +97,7 @@ fun AddressPill(
     onMediaClick: () -> Unit = {},
     onSwipeNextTab: () -> Unit = {},
     onSwipePrevTab: () -> Unit = {},
-    /** Swipe up on the bar opens the tab switcher. */
+    // Swipe up on the bar opens the tab switcher.
     onSwipeUp: () -> Unit = {},
     onPasteAndGo: (String) -> Unit = {},
     onHardRefresh: () -> Unit = {},
@@ -894,7 +894,7 @@ private class PillChipEntry(
     val renderVisual: @Composable (androidx.compose.ui.unit.Dp) -> Unit
 )
 
-/** Small lock (HTTPS) or "Not secure" label (HTTP). Punycode lookalike hosts add a warning glyph. */
+// Small lock (HTTPS) or "Not secure" label (HTTP). Punycode lookalike hosts add a warning glyph.
 @Composable
 private fun SecurityIndicator(isHttps: Boolean, isPunycode: Boolean, compact: Boolean = false) {
     val secureDesc = stringResource(R.string.bar_secure_connection)
@@ -937,9 +937,7 @@ private fun SecurityIndicator(isHttps: Boolean, isPunycode: Boolean, compact: Bo
     }
 }
 
-/**
- * Strips common tracking / telemetry parameters from query string.
- */
+// Strips common tracking / telemetry parameters from query string.
 private fun sanitizeTrackingParameters(rawUrl: String): String {
     try {
         val uri = Uri.parse(rawUrl)

@@ -1,6 +1,5 @@
 /*
  * PetalAccessibilityEngine.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Comprehensive Accessibility & Browser Engine backend for Petal Browser.
  * Provides:
  * 1. Per-site Zoom Level storage & retrieval via SharedPreferences
@@ -44,7 +43,7 @@ object PetalAccessibilityEngine {
         }
     }
 
-    // ── Master Accessibility Hook for Tab Controllers ────────────────────────
+    // Master Accessibility Hook for Tab Controllers
 
     @JvmStatic
     fun applyAccessibilitySettings(controller: PetalTabSurface?) {
@@ -65,7 +64,7 @@ object PetalAccessibilityEngine {
         }
     }
 
-    // ── 1. Per-Site Zoom Management ──────────────────────────────────────────
+    // 1. Per-Site Zoom Management
 
     @JvmStatic
     fun getSiteZoom(context: Context, url: String?): Int {
@@ -136,7 +135,7 @@ object PetalAccessibilityEngine {
         }
     }
 
-    // ── 2. Force Viewport Zoom Override ──────────────────────────────────────
+    // 2. Force Viewport Zoom Override
 
     @JvmStatic
     fun isForceZoomEnabled(context: Context): Boolean {
@@ -177,7 +176,7 @@ object PetalAccessibilityEngine {
         }
     }
 
-    // ── 3. Reader Mode / Simplified View Detection ──────────────────────────
+    // 3. Reader Mode / Simplified View Detection
 
     @JvmStatic
     fun isReaderModeDetectionEnabled(context: Context): Boolean {
@@ -211,7 +210,7 @@ object PetalAccessibilityEngine {
         webView.evaluateJavascript(js, null)
     }
 
-    // ── 4. Caret Browsing (with F7 Keyboard Support) ─────────────────────────
+    // 4. Caret Browsing (with F7 Keyboard Support)
 
     @JvmStatic
     fun isCaretBrowsingEnabled(context: Context): Boolean {
@@ -247,7 +246,7 @@ object PetalAccessibilityEngine {
         evaluateJavascript(controller, js)
     }
 
-    // ── 5. System Caption Settings Launcher ─────────────────────────────────
+    // 5. System Caption Settings Launcher
 
     @JvmStatic
     fun launchCaptionSettings(context: Context) {
@@ -266,7 +265,7 @@ object PetalAccessibilityEngine {
         }
     }
 
-    // ── 6. Two-Finger Touchpad Swipe for History Navigation ──────────────────
+    // 6. Two-Finger Touchpad Swipe for History Navigation
 
     private var lastSwipeTime = 0L
 
@@ -313,7 +312,7 @@ object PetalAccessibilityEngine {
         return false
     }
 
-    // ── 7. JS Interface for Accessibility ────────────────────────────────────
+    // 7. JS Interface for Accessibility
 
     class AccessibilityJavascriptInterface(
         private val onReaderAvailable: (String) -> Unit

@@ -2,9 +2,7 @@ package com.petal.browser.compose.ai
 
 import kotlinx.coroutines.flow.Flow
 
-/**
- * Roles for AI chat messages.
- */
+// Roles for AI chat messages.
 enum class AiRole(val wireName: String) {
     SYSTEM("system"),
     USER("user"),
@@ -17,10 +15,7 @@ enum class AiRole(val wireName: String) {
     }
 }
 
-/**
- * Content part of an [AiChatMessage].
- * Supports text now and image parts for future multimodal capabilities.
- */
+// Content part of an [AiChatMessage]. Supports text now and image parts for future multimodal capabilities.
 sealed class AiMessagePart {
     data class Text(val text: String) : AiMessagePart()
 
@@ -51,9 +46,7 @@ sealed class AiMessagePart {
     }
 }
 
-/**
- * Chat message model holding a role and a list of parts.
- */
+// Chat message model holding a role and a list of parts.
 data class AiChatMessage(
     val role: AiRole,
     val parts: List<AiMessagePart> = emptyList()
@@ -76,9 +69,7 @@ data class AiChatMessage(
     }
 }
 
-/**
- * Typed exceptions reported by [AiBackend] implementations.
- */
+// Typed exceptions reported by [AiBackend] implementations.
 sealed class AiBackendException(
     message: String,
     cause: Throwable? = null
@@ -129,9 +120,7 @@ sealed class AiBackendException(
     ) : AiBackendException(message)
 }
 
-/**
- * Common streaming backend interface for Petal AI.
- */
+// Common streaming backend interface for Petal AI.
 interface AiBackend {
     /**
      * Executes a streaming chat completion call.

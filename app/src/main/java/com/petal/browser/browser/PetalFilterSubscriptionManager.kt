@@ -1,6 +1,5 @@
 /*
  * PetalFilterSubscriptionManager.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Filter List Subscription & Custom Choice Manager for Petal Browser (Cromite-style).
  * Manages curated lists (EasyList, EasyPrivacy, Fanboy, uBlock, Peter Lowe) and user custom URLs.
  */
@@ -492,7 +491,7 @@ object PetalFilterSubscriptionManager {
 
     private val DOMAIN_REGEX = Regex("^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$")
 
-    /** Request-type / party options that do not narrow a rule to specific sites. */
+    // Request-type / party options that do not narrow a rule to specific sites.
     private val SAFE_RULE_OPTIONS = setOf(
         "third-party", "3p", "important", "all", "script", "image", "xmlhttprequest", "xhr",
         "subdocument", "media", "ping", "other", "font", "stylesheet", "popup"
@@ -533,7 +532,7 @@ object PetalFilterSubscriptionManager {
         return if (DOMAIN_REGEX.matches(candidate)) candidate else null
     }
 
-    /** True when [url] refers to the same list as an existing subscription. */
+    // True when [url] refers to the same list as an existing subscription.
     private fun sameListUrl(a: String, b: String): Boolean =
         a.trim().trimEnd('/').equals(b.trim().trimEnd('/'), ignoreCase = true)
 

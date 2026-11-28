@@ -1,6 +1,5 @@
 /*
  * PetalExtensionsMenuSheet.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Official Firefox/Fenix-grade in-browser Extensions Menu sheet for Petal Browser.
  *
  * Displays active Firefox WebExtensions on the current webpage, complete with live
@@ -216,7 +215,7 @@ private fun ExtensionsMenuSheetContent(
     val scope = rememberCoroutineScope()
     val maxBody = (LocalConfiguration.current.screenHeightDp * 0.5f).dp
 
-    /** Animate the sheet away, remove the host view, then run [then]. */
+    // Animate the sheet away, remove the host view, then run [then].
     fun closeThen(then: (() -> Unit)? = null) {
         scope.launch { sheetState.hide() }.invokeOnCompletion {
             onClosed()

@@ -11,9 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 
-/**
- * Result of scaling and encoding an image for multimodal AI chat requests.
- */
+// Result of scaling and encoding an image for multimodal AI chat requests.
 data class EncodedAiImage(
     val bitmap: Bitmap,
     val base64: String,
@@ -78,10 +76,7 @@ object PetalAiImageEncoder {
         )
     }
 
-    /**
-     * Scales [bitmap] so its longest side does not exceed [maxDim] and encodes it as JPEG Base64
-     * on [Dispatchers.IO].
-     */
+    // Scales [bitmap] so its longest side does not exceed [maxDim] and encodes it as JPEG Base64 on [Dispatchers.IO].
     suspend fun encodeBitmap(
         bitmap: Bitmap,
         maxDim: Int = DEFAULT_MAX_DIMENSION,

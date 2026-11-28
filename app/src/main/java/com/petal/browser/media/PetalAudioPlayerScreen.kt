@@ -1,6 +1,5 @@
 /*
  * PetalAudioPlayerScreen.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive Standalone Music / Audio Player screen.
  * Faithfully redesigned with UI/UX, physics, and animations from PixelPlayer:
  * - Dynamic blurred ambient mesh gradient background
@@ -172,7 +171,7 @@ fun PetalAudioPlayerScreen(
 ) {
     val context = LocalContext.current
 
-    // ── Media3 ExoPlayer Instance ──
+    // Media3 ExoPlayer Instance
     val exoPlayer = remember(mediaUri) {
         androidx.media3.exoplayer.ExoPlayer.Builder(context).build().apply {
             val item = MediaItem.fromUri(mediaUri)
@@ -229,7 +228,7 @@ fun PetalAudioPlayerScreen(
         sleepTimerSeconds = s - 1L
     }
 
-    // ── PixelPlayer-style smooth progress wiring ──────────────────────────────
+    // PixelPlayer-style smooth progress wiring
     // currentPositionProvider is a lambda so WavySliderExpressive reads it
     // on every draw frame — no snapshot recomposition per tick.
     val currentPositionProvider: () -> Long = remember(exoPlayer) { { exoPlayer.currentPosition } }
@@ -433,7 +432,7 @@ fun PetalAudioPlayerScreen(
         }
     }
 
-    // ── PixelPlayer-style position sampler ────────────────────────────────────
+    // PixelPlayer-style position sampler
     // When paused: polls slowly (every 500 ms) waiting for resume, saving CPU.
     // When playing: samples every ~180 ms (matches PixelPlayer's cadence).
     // Skips sampledPositionMs update while user is dragging (sliderDragValue != null).
@@ -601,7 +600,7 @@ fun PetalAudioPlayerScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    // ── 1. Top Navigation Bar (PixelPlayer Header) ──
+                    // 1. Top Navigation Bar (PixelPlayer Header)
                     PetalPlayerHeaderTopBar(
                         onCollapse = onClose,
                         onQueueClick = {
@@ -618,7 +617,7 @@ fun PetalAudioPlayerScreen(
 
                     Spacer(modifier = Modifier.weight(0.3f))
 
-                    // ── 2. Album Artwork: PixelPlayer Squircle continuous rounded art (32dp) ──
+                    // 2. Album Artwork: PixelPlayer Squircle continuous rounded art (32dp)
                     val artShape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(32.dp)
 
                     if (!isVinylMode) {
@@ -734,7 +733,7 @@ fun PetalAudioPlayerScreen(
 
                     Spacer(modifier = Modifier.weight(0.35f))
 
-                    // ── 3. Metadata Row & Action Buttons (PixelPlayer Layout) ──
+                    // 3. Metadata Row & Action Buttons (PixelPlayer Layout)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -824,7 +823,7 @@ fun PetalAudioPlayerScreen(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // ── 4. Wavy Seekbar & Specs Badge Row (PixelPlayer Wiring) ──
+                    // 4. Wavy Seekbar & Specs Badge Row (PixelPlayer Wiring)
                     Column(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally
@@ -895,7 +894,7 @@ fun PetalAudioPlayerScreen(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // ── 5. M3 Expressive Morphing Playback Controls Triad (PixelPlayer) ──
+                    // 5. M3 Expressive Morphing Playback Controls Triad (PixelPlayer)
                     PetalAnimatedPlaybackControls(
                         isPlayingProvider = { isPlaying },
                         onPrevious = {
@@ -948,7 +947,7 @@ fun PetalAudioPlayerScreen(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // ── 6. Bottom Connected Segmented Compartment Pill Bar ──
+                    // 6. Bottom Connected Segmented Compartment Pill Bar
                     PetalBottomToggleRow(
                         isShuffleEnabled = isShuffleEnabled,
                         repeatMode = repeatMode,
@@ -979,7 +978,7 @@ fun PetalAudioPlayerScreen(
                     )
                 }
 
-                // ── More Options Modal Bottom Sheet ──
+                // More Options Modal Bottom Sheet
                 if (showMoreBottomSheet) {
                     com.petal.browser.ui.containment.PetalSheet(
                         onDismissRequest = { showMoreBottomSheet = false },
@@ -1112,7 +1111,7 @@ fun PetalAudioPlayerScreen(
                     }
                 }
 
-                // ── Lyrics Sheet (PixelPlayer Karaoke View) ──
+                // Lyrics Sheet (PixelPlayer Karaoke View)
                 if (showLyricsSheet) {
                     PetalLyricsSheet(
                         lyrics = lyrics,
@@ -1144,7 +1143,7 @@ fun PetalAudioPlayerScreen(
                     )
                 }
 
-                // ── Queue & Playlist Sheet ──
+                // Queue & Playlist Sheet
                 if (showQueueSheet) {
                     PetalQueueBottomSheet(
                         queueManager = queueManager,
@@ -1159,7 +1158,7 @@ fun PetalAudioPlayerScreen(
                     )
                 }
 
-                // ── Sleep Timer Sheet ──
+                // Sleep Timer Sheet
                 if (showSleepTimerSheet) {
                     PetalSleepTimerSheet(
                         remainingSeconds = sleepTimerSeconds,
@@ -1176,7 +1175,7 @@ fun PetalAudioPlayerScreen(
                     )
                 }
 
-                // ── Track Info Sheet ──
+                // Track Info Sheet
                 if (showSongInfoSheet) {
                     PetalSongInfoSheet(
                         metadata = metadata,
@@ -1187,7 +1186,7 @@ fun PetalAudioPlayerScreen(
                     )
                 }
 
-                // ── Speed Selector Sheet ──
+                // Speed Selector Sheet
                 if (showSpeedSheet) {
                     PetalSpeedSelectorSheet(
                         currentSpeed = playbackSpeed,
@@ -1200,7 +1199,7 @@ fun PetalAudioPlayerScreen(
                     )
                 }
 
-                // ── Audio Route Sheet ──
+                // Audio Route Sheet
                 if (showAudioRouteSheet) {
                     PetalAudioRouteSheet(
                         audioPalette = audioPalette,

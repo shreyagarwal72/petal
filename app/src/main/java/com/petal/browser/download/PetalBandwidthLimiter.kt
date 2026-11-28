@@ -35,7 +35,7 @@ object PetalBandwidthLimiter {
     @JvmStatic
     fun limitBytesPerSecond(): Long = bytesPerSecond
 
-    /** Blocks until [bytes] may be consumed. Throws InterruptedException if the worker is cancelled. */
+    // Blocks until [bytes] may be consumed. Throws InterruptedException if the worker is cancelled.
     @JvmStatic
     @Throws(InterruptedException::class)
     fun acquire(bytes: Int) {

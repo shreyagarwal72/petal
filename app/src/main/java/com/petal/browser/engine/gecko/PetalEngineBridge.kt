@@ -40,17 +40,16 @@ import java.util.UUID
 
 /**
  * PetalEngineBridge
- * ─────────────────────────────────────────────────────────────────────────────
  * Centralizes browser engine delegates, download routing, intent dispatching,
  * profile resolution, session reflection extraction, and user agent helpers.
  */
 object PetalEngineBridge {
     private const val TAG = "PetalEngineBridge"
 
-    /** Canonical desktop site preference key. */
+    // Canonical desktop site preference key.
     const val PREF_DESKTOP_SITE = "sp_desktop_site"
 
-    /** One-time migration from legacy sp_desktop and ${profile}_desktop to sp_desktop_site. */
+    // One-time migration from legacy sp_desktop and ${profile}_desktop to sp_desktop_site.
     @JvmStatic
     fun migrateDesktopKeys(sp: SharedPreferences) {
         if (!sp.contains(PREF_DESKTOP_SITE)) {
@@ -61,10 +60,7 @@ object PetalEngineBridge {
         }
     }
 
-    /**
-     * Unified GeckoSessionSettings builder for popup, extension-popup, and PWA sessions.
-     * Prevents divergence across session types.
-     */
+    // Unified GeckoSessionSettings builder for popup, extension-popup, and PWA sessions. Prevents divergence across session types.
     @JvmStatic
     @JvmOverloads
     fun createSessionSettings(
@@ -1130,7 +1126,7 @@ object PetalEngineBridge {
                     return geckoResult
                 }
 
-                // ─────────────────────────────────────────────────────────────────
+
                 // Autofill Gaps: Credit Card, Address & FedCM (Identity-Credential)
                 // Note: Credit card autofill, physical address autofill, and FedCM
                 // (Federated Credential Management) prompts are currently not supported in Petal Browser.
@@ -1146,7 +1142,7 @@ object PetalEngineBridge {
                 // 3. FedCM (Identity Credential):
                 //    - Material 3 Expressive provider and account chooser sheets.
                 //    - Privacy policy sheet and consent flow.
-                // ─────────────────────────────────────────────────────────────────
+
 
                 override fun onCreditCardSave(
                     session: GeckoSession,

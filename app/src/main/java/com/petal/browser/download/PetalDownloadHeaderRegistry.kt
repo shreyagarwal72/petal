@@ -13,7 +13,6 @@ import java.util.concurrent.Executors
 
 /**
  * PetalDownloadHeaderRegistry
- * ─────────────────────────────────────────────────────────────────────────────
  * Header cache for download requests (Referer, Accept-Language, signed-URL headers, ...).
  *
  * Lifetime rules:
@@ -59,7 +58,7 @@ object PetalDownloadHeaderRegistry {
         return dbHelper
     }
 
-    /** Headers that are safe to write to disk. */
+    // Headers that are safe to write to disk.
     @JvmStatic
     fun persistable(headers: Map<String, String>): Map<String, String> =
         headers.filterKeys { it.lowercase() !in SECRET_HEADERS }
@@ -118,7 +117,7 @@ object PetalDownloadHeaderRegistry {
         return disk
     }
 
-    /** Called when a download reaches a terminal state or is removed. */
+    // Called when a download reaches a terminal state or is removed.
     @JvmStatic
     fun release(downloadId: String?, url: String? = null) = remove(url = url, downloadId = downloadId)
 
@@ -160,10 +159,7 @@ object PetalDownloadHeaderRegistry {
         }
     }
 
-    /**
-     * Startup sweep: drop every download-bound entry whose download no longer exists in the store,
-     * and expired URL-only rows.
-     */
+    // Startup sweep: drop every download-bound entry whose download no longer exists in the store, and expired URL-only rows.
     @JvmStatic
     fun retainDownloads(liveDownloadIds: Set<String>) {
         diskExecutor.execute {

@@ -47,18 +47,14 @@ import kotlinx.coroutines.launch
 import com.petal.browser.ui.containment.liquidGlassChrome
 import com.petal.browser.ui.containment.petalGroupSurfaceColor
 
-/**
- * Message types for PetalSnackbar specifying visual accent and leading icon.
- */
+// Message types for PetalSnackbar specifying visual accent and leading icon.
 enum class PetalSnackbarType {
     INFO,
     SUCCESS,
     WARNING
 }
 
-/**
- * Visual payload for [PetalSnackbar].
- */
+// Visual payload for [PetalSnackbar].
 data class PetalSnackbarData(
     val message: String,
     val type: PetalSnackbarType = PetalSnackbarType.INFO,
@@ -67,19 +63,14 @@ data class PetalSnackbarData(
     val onAction: (() -> Unit)? = null
 )
 
-/**
- * Global singleton dispatcher managing transient [PetalSnackbar] notifications across the app.
- */
+// Global singleton dispatcher managing transient [PetalSnackbar] notifications across the app.
 object PetalSnackbarDispatcher {
     private val _currentSnackbar = MutableStateFlow<PetalSnackbarData?>(null)
     val currentSnackbar = _currentSnackbar.asStateFlow()
 
     private var dismissJob: Job? = null
 
-    /**
-     * Posts a transient message to be rendered as an Expressive [PetalSnackbar].
-     * Can be invoked from any thread safely.
-     */
+    // Posts a transient message to be rendered as an Expressive [PetalSnackbar]. Can be invoked from any thread safely.
     fun show(
         message: String,
         type: PetalSnackbarType = PetalSnackbarType.INFO,
@@ -129,9 +120,7 @@ object PetalSnackbarDispatcher {
         }
     }
 
-    /**
-     * Attaches and binds a dedicated ComposeView in activity_main or any layout.
-     */
+    // Attaches and binds a dedicated ComposeView in activity_main or any layout.
     fun attachComposeView(activity: androidx.activity.ComponentActivity, composeView: ComposeView) {
         composeView.setViewTreeLifecycleOwner(activity)
         composeView.setViewTreeViewModelStoreOwner(activity)
@@ -144,9 +133,7 @@ object PetalSnackbarDispatcher {
         }
     }
 
-    /**
-     * Attaches the top-level persistent PetalSnackbarHost ComposeView into the Activity's decor or root view.
-     */
+    // Attaches the top-level persistent PetalSnackbarHost ComposeView into the Activity's decor or root view.
     fun attachToActivity(activity: Activity) {
         val decor = activity.window?.decorView as? ViewGroup ?: return
         val existing = decor.findViewWithTag<ComposeView>("petal_snackbar_decor_host")

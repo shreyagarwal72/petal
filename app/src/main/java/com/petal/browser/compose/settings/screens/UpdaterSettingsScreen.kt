@@ -156,7 +156,7 @@ fun UpdaterSettingsScreenContent(
                     .padding(start = 16.dp, end = 16.dp, top = topInset + 12.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // ── Section 1: Inbuilt Update Engine & Tracker ──
+                // Section 1: Inbuilt Update Engine & Tracker
                 PetalSettingsSection(
                     title = stringResource(R.string.ui_update_tracker_releases),
                     iconRes = com.petal.browser.R.drawable.update_rounded,
@@ -535,7 +535,7 @@ fun UpdaterSettingsScreenContent(
                     }
                 }
 
-                // ── Section 2: Crash Reporting & Diagnostic Tracker (Inspired by Essentials) ──
+                // Section 2: Crash Reporting & Diagnostic Tracker (Inspired by Essentials)
                 PetalSettingsSection(
                     title = stringResource(R.string.ui_crash_reporting_diagnostics),
                     icon = Icons.Rounded.BugReport,

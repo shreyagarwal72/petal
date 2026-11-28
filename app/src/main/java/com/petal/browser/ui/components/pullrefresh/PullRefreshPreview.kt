@@ -40,7 +40,7 @@ import com.petal.browser.ui.theme.layout.PetalPullRefreshStyle
 import com.petal.browser.ui.theme.PetalText
 import kotlinx.coroutines.delay
 
-/** Previews must not buzz the phone every loop. */
+// Previews must not buzz the phone every loop.
 private object SilentHaptics : HapticFeedback {
     override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) = Unit
 }

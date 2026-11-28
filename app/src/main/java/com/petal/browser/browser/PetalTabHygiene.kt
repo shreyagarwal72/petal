@@ -1,6 +1,6 @@
 package com.petal.browser.browser
 
-/** Minimal tab view used by the pure hygiene rules below (keeps them JVM-testable). */
+// Minimal tab view used by the pure hygiene rules below (keeps them JVM-testable).
 data class HygieneTab(
     val id: String,
     val url: String,
@@ -11,9 +11,9 @@ data class HygieneTab(
     val hasActiveMedia: Boolean = false
 )
 
-/** Duplicate-tab detection for the tab manager's "Close duplicates" action. */
+// Duplicate-tab detection for the tab manager's "Close duplicates" action.
 object PetalTabDuplicates {
-    /** Normalises a URL for comparison: scheme/host case, fragment and trailing slash ignored. */
+    // Normalises a URL for comparison: scheme/host case, fragment and trailing slash ignored.
     @JvmStatic
     fun normalize(url: String): String? {
         val u = url.trim()
@@ -53,7 +53,7 @@ object PetalTabDuplicates {
     }
 }
 
-/** Scheduled auto-archive: stale tabs move into Recently Closed (never deleted outright). */
+// Scheduled auto-archive: stale tabs move into Recently Closed (never deleted outright).
 object PetalTabArchiver {
     const val PREF_AUTO_ARCHIVE_DAYS = "sp_tab_auto_archive_days" // "0" = off (default)
     private const val DAY_MS = 24L * 60 * 60 * 1000

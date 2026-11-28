@@ -65,10 +65,7 @@ object PetalViewThemeBridge {
         surfaceContainerHigh, surfaceContainerHighest
     )
 
-    /**
-     * Called from [PetalExpressiveTheme] every time the final scheme is resolved.
-     * Cheap when nothing changed.
-     */
+    // Called from [PetalExpressiveTheme] every time the final scheme is resolved. Cheap when nothing changed.
     @JvmStatic
     fun publish(context: Context, scheme: ColorScheme) {
         val flat = scheme.toColorList().map { it.toArgb() }.toIntArray()
@@ -140,7 +137,7 @@ object PetalViewThemeBridge {
         return if (i in colors.indices) colors[i] else null
     }
 
-    /** True once a scheme has been published or restored from disk. */
+    // True once a scheme has been published or restored from disk.
     @JvmStatic
     fun hasScheme(context: Context): Boolean = load(context) != null
 }

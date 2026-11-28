@@ -16,7 +16,7 @@ object BarInsets {
 
     const val PREF_GLASS_PAGE_UNDER_BARS = "sp_glass_page_under_bars"
 
-    /** Pixel insets for the page area. [top]/[bottom] with the bars shown, hidden* minimized. */
+    // Pixel insets for the page area. [top]/[bottom] with the bars shown, hidden* minimized.
     data class Result(val top: Int, val bottom: Int, val hiddenTop: Int, val hiddenBottom: Int)
 
     @JvmStatic

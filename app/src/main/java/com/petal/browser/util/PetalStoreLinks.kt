@@ -28,14 +28,14 @@ object PetalStoreLinks {
         false
     }
 
-    /** Opens this app's (or [packageName]'s) listing straight in the Play Store app. */
+    // Opens this app's (or [packageName]'s) listing straight in the Play Store app.
     @JvmStatic
     @JvmOverloads
     fun openPlayStore(context: Context, packageName: String = context.packageName): Boolean =
         start(context, "market://details?id=$packageName", PLAY_STORE_PACKAGE) ||
             start(context, "https://play.google.com/store/apps/details?id=$packageName", PLAY_STORE_PACKAGE)
 
-    /** Opens a github.com URL (repo, releases, issues...) straight in the GitHub app. */
+    // Opens a github.com URL (repo, releases, issues...) straight in the GitHub app.
     @JvmStatic
     fun openGitHub(context: Context, url: String): Boolean =
         isGitHubUrl(url) && start(context, url, GITHUB_PACKAGE)

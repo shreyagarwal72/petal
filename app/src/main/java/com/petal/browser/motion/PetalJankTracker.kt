@@ -14,7 +14,6 @@ import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * PetalJankTracker
- * ─────────────────────────────────────────────────────────────────────────────
  * Tracks and logs janky frames per transition name, backed by Android's FrameMetrics
  * (JankStats architecture). Active when [BuildConfig.DEBUG] is true or when the debug
  * preference "sp_motion_jank_stats_enabled" is set.

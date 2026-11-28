@@ -67,10 +67,10 @@ class PetalHopEngine(private val events: Events) {
         private set
     var playerOnGround = true
         private set
-    /** Squash (<0) / stretch (>0) driven by a damped spring. */
+    // Squash (<0) / stretch (>0) driven by a damped spring.
     var squash = 0f
         private set
-    /** 0 = petal (flower) shape, 1 = airborne (cookie) shape. */
+    // 0 = petal (flower) shape, 1 = airborne (cookie) shape.
     var airMorph = 0f
         private set
     var rotation = 0f
@@ -89,7 +89,7 @@ class PetalHopEngine(private val events: Events) {
     val obstacleX = FloatArray(MAX_OBSTACLES)
     val obstacleW = FloatArray(MAX_OBSTACLES)
     val obstacleH = FloatArray(MAX_OBSTACLES)
-    /** Center Y. */
+    // Center Y.
     val obstacleY = FloatArray(MAX_OBSTACLES)
 
     private var sinceSpawn = 0f
@@ -162,7 +162,7 @@ class PetalHopEngine(private val events: Events) {
     }
 
     // --- Stepping ----------------------------------------------------------------------------
-    /** Advance by [dt] seconds using a fixed internal timestep. */
+    // Advance by [dt] seconds using a fixed internal timestep.
     fun advance(dt: Float) {
         accumulator += min(dt, 0.05f)
         var steps = 0

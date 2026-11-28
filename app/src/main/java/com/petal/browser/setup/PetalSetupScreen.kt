@@ -97,7 +97,7 @@ fun PetalSetupFlow(activity: ComponentActivity, onFinished: () -> Unit) {
     val state: PetalSetupState = viewModel(viewModelStoreOwner = activity)
     val sp = remember { PreferenceManager.getDefaultSharedPreferences(activity) }
 
-    // ── Live theme state (pages write SharedPreferences immediately; this drives the local preview) ──
+    // Live theme state (pages write SharedPreferences immediately; this drives the local preview)
     val initialTheme = remember {
         SetupTheme(
             paletteId = sp.getString("sp_palette_id", defaultPaletteId) ?: defaultPaletteId,
@@ -233,7 +233,7 @@ private fun SetupScaffold(
             com.petal.browser.ui.components.PetalPageBackground(pageKey = "petal_setup")
 
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
-                // ── Top: step label, skip, progress ──
+                // Top: step label, skip, progress
                 Column(
                     Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 10.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -255,7 +255,7 @@ private fun SetupScaffold(
                     SetupProgressBar(stage = stage, count = PetalSetupState.STAGE_COUNT)
                 }
 
-                // ── Page ──
+                // Page
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     AnimatedContent(
                         targetState = stage,
@@ -307,7 +307,7 @@ private fun SetupScaffold(
                     }
                 }
 
-                // ── Bottom actions ──
+                // Bottom actions
                 Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 4.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (stage == PetalSetupState.STAGE_WELCOME) {
                         PrimaryAction(stringResource(R.string.petal_setup_get_started), onClick = { state.next() })

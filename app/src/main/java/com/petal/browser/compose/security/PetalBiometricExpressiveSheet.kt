@@ -1,6 +1,5 @@
 /*
  * PetalBiometricExpressiveSheet.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive Biometric Authentication Dialog/Overlay for Petal Browser.
  * Enhances the system biometric unlock experience with:
  * - Material 3 Expressive dynamic container styling & variable background
@@ -311,9 +310,7 @@ fun PetalBiometricExpressiveSheet(
 
 object PetalBiometricOverlayBridge {
 
-    /**
-     * Shows the Material 3 Expressive Biometric overlay sheet over the provided Activity.
-     */
+    // Shows the Material 3 Expressive Biometric overlay sheet over the provided Activity.
     @JvmStatic
     @JvmOverloads
     fun show(

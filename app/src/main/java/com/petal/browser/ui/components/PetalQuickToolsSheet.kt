@@ -1,6 +1,5 @@
 /*
  * PetalQuickToolsSheet.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive Quick Tools Bottom Sheet matching Omni Browser
  * architecture and Firefox GeckoView engine capabilities.
  *

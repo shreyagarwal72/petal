@@ -176,7 +176,7 @@ object TabThumbnailCapture {
         }
     }
 
-    /** Computes the content-area rect (excluding status bar, address bar, and bottom nav) cropped to 0.68. */
+    // Computes the content-area rect (excluding status bar, address bar, and bottom nav) cropped to 0.68.
     private fun computeContentCropRect(rootView: View, isHome: Boolean): Rect? {
         val w = rootView.width
         val h = rootView.height

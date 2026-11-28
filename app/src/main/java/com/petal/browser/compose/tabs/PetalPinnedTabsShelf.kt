@@ -46,10 +46,7 @@ import com.petal.browser.ui.containment.isLiquidGlassEnabled
 import com.petal.browser.ui.containment.liquidGlassChrome
 import androidx.compose.material3.Icon
 
-/**
- * Zen Essentials / Pinned Tabs Shelf.
- * Provides a high-speed pinned tabs dock above the tab grid switcher.
- */
+// Zen Essentials / Pinned Tabs Shelf. Provides a high-speed pinned tabs dock above the tab grid switcher.
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PetalPinnedTabsShelf(

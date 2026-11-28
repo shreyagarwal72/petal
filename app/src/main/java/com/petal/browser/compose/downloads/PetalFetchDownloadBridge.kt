@@ -1,6 +1,5 @@
 /*
  * PetalFetchDownloadBridge.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Single entry point and state bridge for Petal downloads.
  *
  * HTTP downloads (browser, media sniffer, in-app updater) run on Mozilla's official download
@@ -45,7 +44,7 @@ import mozilla.components.browser.state.state.content.DownloadState
 import mozilla.components.feature.downloads.manager.FetchDownloadManager
 import mozilla.components.support.base.android.NotificationsDelegate
 
-/** Why a download could not be started. Each case has a message that is shown to the user. */
+// Why a download could not be started. Each case has a message that is shown to the user.
 enum class DownloadFailure(val userMessage: String) {
     INVALID_URL("This link can't be downloaded (blocked or unsupported URL)."),
     NO_NETWORK("No network connection. Check your connection and try again."),
@@ -187,7 +186,7 @@ object PetalFetchDownloadBridge {
         }
     }
 
-    // ── Starting downloads ────────────────────────────────────────────────
+    // Starting downloads
 
     private class StartResult(val id: String?, val failure: DownloadFailure?)
 
@@ -210,7 +209,7 @@ object PetalFetchDownloadBridge {
         true // never block a download because the connectivity probe itself failed
     }
 
-    /** Shows [failure] to the user (toast on the main thread). */
+    // Shows [failure] to the user (toast on the main thread).
     @JvmStatic
     fun notifyFailure(context: Context, failure: DownloadFailure) = notifyMessage(context, failure.userMessage)
 
@@ -349,7 +348,7 @@ object PetalFetchDownloadBridge {
         }
     }
 
-    /** True when [id] belongs to a download owned by Mozilla's service (and its notifications). */
+    // True when [id] belongs to a download owned by Mozilla's service (and its notifications).
     @JvmStatic
     fun isMozillaOwned(id: Long): Boolean = synchronized(downloadRepository) {
         downloadRepository.values.any { it.id == id && it.source.isMozillaOwned }
@@ -514,9 +513,9 @@ object PetalFetchDownloadBridge {
         )
     }
 
-    // ── Local rows (yt-dlp, blob:/data:) ──────────────────────────────────
+    // Local rows (yt-dlp, blob:/data:)
 
-    /** Creates or updates a Petal-owned row. [key] is the caller's stable task key. */
+    // Creates or updates a Petal-owned row. [key] is the caller's stable task key.
     @JvmStatic
     @JvmOverloads
     fun updateLocalRow(
@@ -558,7 +557,7 @@ object PetalFetchDownloadBridge {
         publish()
     }
 
-    /** Registers what the Cancel/Retry buttons of a local row do. Either may be null. */
+    // Registers what the Cancel/Retry buttons of a local row do. Either may be null.
     @JvmStatic
     fun setLocalHandlers(key: String, onCancel: (() -> Unit)?, onRetry: (() -> Unit)?) {
         if (onCancel != null) localCancel[key] = onCancel else localCancel.remove(key)
@@ -579,7 +578,7 @@ object PetalFetchDownloadBridge {
         return synchronized(localRows) { localRows.values.firstOrNull { it.id == id } }
     }
 
-    // ── Controls ──────────────────────────────────────────────────────────
+    // Controls
 
     @JvmStatic
     fun refresh(context: Context) {
@@ -587,7 +586,7 @@ object PetalFetchDownloadBridge {
         publish()
     }
 
-    /** Returns an up-to-date snapshot of all download items (bypasses the 250ms UI debounce). */
+    // Returns an up-to-date snapshot of all download items (bypasses the 250ms UI debounce).
     @JvmStatic
     fun currentItemsSnapshot(context: Context): List<DownloadItem> {
         ensureInitialized(context)
@@ -654,13 +653,13 @@ object PetalFetchDownloadBridge {
         publish()
     }
 
-    /** Store ids of Mozilla downloads that are moving bytes right now. */
+    // Store ids of Mozilla downloads that are moving bytes right now.
     @JvmStatic
     fun runningMozillaIds(): List<String> = synchronized(downloadRepository) {
         downloadRepository.values.filter { it.status == DownloadStatus.STATUS_RUNNING }.map { it.downloadId }
     }
 
-    /** Store ids of Mozilla downloads that failed due to transport/network errors (never user cancellations). */
+    // Store ids of Mozilla downloads that failed due to transport/network errors (never user cancellations).
     @JvmStatic
     fun failedNetworkMozillaIds(): List<String> = synchronized(downloadRepository) {
         downloadRepository.values.filter {
@@ -702,7 +701,7 @@ object PetalFetchDownloadBridge {
         ids.forEach { resumeByUuid(context, it) }
     }
 
-    /** Restarts one interrupted download by its store id (used by the deferred resume path). */
+    // Restarts one interrupted download by its store id (used by the deferred resume path).
     @JvmStatic
     fun resumeByUuid(context: Context, uuid: String) {
         ensureInitialized(context)
@@ -790,7 +789,7 @@ object PetalFetchDownloadBridge {
         publish()
     }
 
-    /** Cancels the service job, dismisses Mozilla's notification, drops the store row, and removes files only after stopping. */
+    // Cancels the service job, dismisses Mozilla's notification, drops the store row, and removes files only after stopping.
     private fun removeMozillaDownload(
         appContext: Context,
         uuid: String,
@@ -860,7 +859,7 @@ object PetalFetchDownloadBridge {
         }
     }
 
-    /** Cancels (if active) and permanently deletes the download + its partial/complete file. */
+    // Cancels (if active) and permanently deletes the download + its partial/complete file.
     @JvmStatic
     fun deleteDownload(context: Context, item: DownloadItem, deleteFile: Boolean = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getBoolean("sp_delete_download_file", false)) {
         ensureInitialized(context)
@@ -920,7 +919,7 @@ object PetalFetchDownloadBridge {
         }
     }
 
-    /** Renames both the underlying file/MediaStore entry and the tracked download row. */
+    // Renames both the underlying file/MediaStore entry and the tracked download row.
     @JvmStatic
     fun renameDownload(context: Context, item: DownloadItem, rawNewName: String): Boolean {
         ensureInitialized(context)
@@ -1005,7 +1004,7 @@ object PetalFetchDownloadBridge {
         items.forEach { deleteDownload(context, it, deleteFile) }
     }
 
-    /** Removes every finished row from the list (files stay on disk unless [deleteFile]). */
+    // Removes every finished row from the list (files stay on disk unless [deleteFile]).
     @JvmStatic
     fun clearCompleted(context: Context, deleteFile: Boolean = false) {
         ensureInitialized(context)
@@ -1013,7 +1012,7 @@ object PetalFetchDownloadBridge {
         deleteDownloads(context, done, deleteFile)
     }
 
-    // ── Publishing ────────────────────────────────────────────────────────
+    // Publishing
 
     private val seenActiveIds = java.util.Collections.synchronizedSet(HashSet<Long>())
     private val announcedDoneIds = java.util.Collections.synchronizedSet(HashSet<Long>())
@@ -1259,7 +1258,7 @@ object PetalFetchDownloadBridge {
         }
     }
 
-    /** Mirrors Android Components' global BrowserStore download map into Petal's existing UI model. */
+    // Mirrors Android Components' global BrowserStore download map into Petal's existing UI model.
     private fun refreshMozillaDownloads() {
         val context = applicationContext ?: return
         try {

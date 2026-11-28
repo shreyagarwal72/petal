@@ -64,7 +64,7 @@ private fun frostEffect(density: androidx.compose.ui.unit.Density, blurDp: Float
     } catch (_: Throwable) { null }
 }
 
-/** Stride/Vyxel's shared wallpaper: frost once, then refract only each card's patch. */
+// Stride/Vyxel's shared wallpaper: frost once, then refract only each card's patch.
 class PetalGlassWallpaper(val sharp: GraphicsLayer, val frosted: GraphicsLayer) {
     /**
      * Live layout coordinates of the node that records this wallpaper. Glass panels measure their
@@ -106,7 +106,7 @@ fun rememberPetalGlassWallpaper(): PetalGlassWallpaper {
     return wp
 }
 
-/** Apply only to the background sibling, never to a container holding glass cards. */
+// Apply only to the background sibling, never to a container holding glass cards.
 fun Modifier.captureGlassWallpaper(wallpaper: PetalGlassWallpaper): Modifier =
     onGloballyPositioned {
         try {

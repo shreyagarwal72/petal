@@ -29,10 +29,7 @@ fun looksLikeFileName(text: String): Boolean {
     return ext !in COMMON_WEB_TLDS
 }
 
-/**
- * Middle-truncates long file names so both the leading identifier and trailing file extension
- * (e.g. `.apk`) remain readable inside compact sheets and dialogs.
- */
+// Middle-truncates long file names so both the leading identifier and trailing file extension (e.g. `.apk`) remain readable inside compact sheets and dialogs.
 fun formatMiddleEllipsisFileName(fileName: String, maxChars: Int = 30): String {
     val trimmed = fileName.trim()
     if (trimmed.length <= maxChars || maxChars < 10) return trimmed

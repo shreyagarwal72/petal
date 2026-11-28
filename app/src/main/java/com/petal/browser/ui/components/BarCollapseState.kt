@@ -91,10 +91,10 @@ class ViewportSettleTracker(private val nowMs: () -> Long = { SystemClock.uptime
  */
 object BarCollapseState {
 
-    /** 0f = fully open bar, 1f = fully collapsed into 36dp pill. */
+    // 0f = fully open bar, 1f = fully collapsed into 36dp pill.
     var collapsedFraction by mutableFloatStateOf(0f)
 
-    /** Boolean flag tracking whether the bars are currently collapsed. */
+    // Boolean flag tracking whether the bars are currently collapsed.
     var isCollapsed by mutableStateOf(false)
         private set
 
@@ -123,7 +123,7 @@ object BarCollapseState {
      */
     var isPageScrolling by mutableStateOf(false)
 
-    /** The one decision-maker for scroll-driven collapse / expand. See [BarScrollDecider]. */
+    // The one decision-maker for scroll-driven collapse / expand. See [BarScrollDecider].
     @JvmField
     val scrollDecider = BarScrollDecider()
 
@@ -176,16 +176,16 @@ object BarCollapseState {
     @JvmStatic
     fun isViewportSettling(): Boolean = settleTracker.isSettling()
 
-    /** Extracted domain of the active web page (e.g. "google.com", "wikipedia.org"). */
+    // Extracted domain of the active web page (e.g. "google.com", "wikipedia.org").
     var currentDomain by mutableStateOf("")
 
-    /** True if active page is loaded over HTTPS. */
+    // True if active page is loaded over HTTPS.
     var isHttps by mutableStateOf(true)
 
-    /** True if active tab is in Incognito mode. */
+    // True if active tab is in Incognito mode.
     var isIncognito by mutableStateOf(false)
 
-    /** Callback invoked when the user taps or swipes on the minimized pill to expand the bar. */
+    // Callback invoked when the user taps or swipes on the minimized pill to expand the bar.
     var onExpandRequested: (() -> Unit)? = null
 
     @JvmStatic

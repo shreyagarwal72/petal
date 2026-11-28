@@ -12,9 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.petal.browser.ui.theme.PetalText
 
-/**
- * AnimatedCounterBadge renders M3 Expressive animated flip numbers for open tabs & download counts.
- */
+// AnimatedCounterBadge renders M3 Expressive animated flip numbers for open tabs & download counts.
 @OptIn(ExperimentalAnimationApi::class)
 @Composable
 fun AnimatedCounterBadge(

@@ -8,10 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/**
- * Material 3 Expressive Loading Indicator.
- * Delegates to official [androidx.compose.material3.LoadingIndicator].
- */
+// Material 3 Expressive Loading Indicator. Delegates to official [androidx.compose.material3.LoadingIndicator].
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun FancyCircularOrbLoader(

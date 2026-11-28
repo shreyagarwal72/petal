@@ -160,9 +160,7 @@ object WebVideoSourceResolver {
                lower.contains("googlevideo.com/videoplayback")
     }
 
-    /**
-     * Checks if a URL is an individual media segment or fragment rather than a playable manifest.
-     */
+    // Checks if a URL is an individual media segment or fragment rather than a playable manifest.
     fun isMediaSegment(url: String): Boolean {
         val lower = url.lowercase()
         val path = try {

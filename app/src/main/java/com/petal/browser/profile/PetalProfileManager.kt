@@ -1,6 +1,5 @@
 /*
  * PetalProfileManager.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Singleton managing user browsing profiles in Petal Browser (Issue #23).
  * Provides thread-safe profile creation, switching, editing, deletion,
  * and scoped preference keys.
@@ -127,10 +126,7 @@ object PetalProfileManager {
             .apply()
     }
 
-    /**
-     * Returns a profile-scoped preferences key, ensuring shortcuts and history
-     * stay distinct per profile.
-     */
+    // Returns a profile-scoped preferences key, ensuring shortcuts and history stay distinct per profile.
     fun getScopedKey(baseKey: String): String {
         return if (activeProfile.isDefault) baseKey else "${baseKey}_${activeProfile.id}"
     }

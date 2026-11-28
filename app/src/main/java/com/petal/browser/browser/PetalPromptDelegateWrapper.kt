@@ -8,7 +8,6 @@ import org.mozilla.geckoview.GeckoSession
 
 /**
  * PetalPromptDelegateWrapper
- * ──────────────────────────────────────────────────────────────────────────────
  * Wraps Petal's prompt UI with the same re-bind pattern as PetalContentDelegateWrapper.
  *
  * GeckoEngineSession (android-components) does NOT install a promptDelegate — the slot
@@ -30,7 +29,7 @@ internal class PetalPromptDelegateWrapper(
     @Volatile private var activityProvider: () -> android.app.Activity?
 ) : GeckoSession.PromptDelegate, PetalOwnedDelegate {
 
-    /** Update the live-context suppliers when the host Activity is recreated. */
+    // Update the live-context suppliers when the host Activity is recreated.
     fun rebind(
         newIncognitoProvider: () -> Boolean,
         newActivityProvider: () -> android.app.Activity?

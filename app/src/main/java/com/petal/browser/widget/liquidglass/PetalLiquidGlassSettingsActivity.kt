@@ -325,7 +325,7 @@ private fun LiquidGlassSettingsScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            // ── Live preview (real renderer) ──
+            // Live preview (real renderer)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 GlassPreview(draft, wallpaperRevision, previewIsPill)
                 if (configuringWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
@@ -344,7 +344,7 @@ private fun LiquidGlassSettingsScreen(
                 }
             }
 
-            // ── Setup ──
+            // Setup
             PetalSettingsSection(title = "Setup") {
                 val rows = if (hasCustomPhoto) 5 else 4
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -420,7 +420,7 @@ private fun LiquidGlassSettingsScreen(
                 }
             }
 
-            // ── Glass optics ──
+            // Glass optics
             PetalSettingsSection(title = "Glass optics") {
                 val rows = 5
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -437,7 +437,7 @@ private fun LiquidGlassSettingsScreen(
                 }
             }
 
-            // ── Tone ──
+            // Tone
             PetalSettingsSection(title = "Tint and tone") {
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     GlassContainer(petalGroupPositionFor(0, if (darkLightMode != PetalBlurConfig.DARK_LIGHT_OFF) 2 else 1)) {
@@ -482,7 +482,7 @@ private fun LiquidGlassSettingsScreen(
     }
 }
 
-/** One glass/M3E containment card in a Petal group: same surface, corners and glass chrome as every settings row. */
+// One glass/M3E containment card in a Petal group: same surface, corners and glass chrome as every settings row.
 @Composable
 private fun GlassContainer(position: PetalGroupPosition, content: @Composable () -> Unit) {
     val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")

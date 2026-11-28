@@ -32,9 +32,7 @@ class PetalUpdateInstallerReceiver : BroadcastReceiver() {
         const val KEY_UPDATE_FILE_PATH = "sp_active_update_file_path"
         const val KEY_UPDATE_VERSION = "sp_active_update_version"
 
-        /**
-         * Downloads update APK using Petal Download Manager engine with live progress callbacks.
-         */
+        // Downloads update APK using Petal Download Manager engine with live progress callbacks.
         @JvmStatic
         suspend fun downloadAndInstallApk(
             context: Context,
@@ -56,9 +54,7 @@ class PetalUpdateInstallerReceiver : BroadcastReceiver() {
             return PetalUpdateManager.startUpdateDownload(context, downloadUrl, version)
         }
 
-        /**
-         * Backward compatibility stub delegating to Petal Download Manager.
-         */
+        // Backward compatibility stub delegating to Petal Download Manager.
         @JvmStatic
         fun enqueueSystemUpdateDownload(context: Context, downloadUrl: String, version: String): Long {
             return enqueuePetalUpdateDownload(context, downloadUrl, version)

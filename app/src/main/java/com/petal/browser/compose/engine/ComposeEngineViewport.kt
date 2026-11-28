@@ -75,7 +75,6 @@ import org.mozilla.geckoview.GeckoView
 
 /**
  * ComposeEngineViewport
- * ─────────────────────────────────────────────────────────────────────────────
  * Modern Jetpack Compose wrapper hosting Mozilla's [EngineView] (GeckoView 161).
  *
  * Provides direct GPU compositing for Petal's Liquid Glass and Material 3
@@ -181,7 +180,7 @@ fun ComposeEngineViewport(
         }
     }
 
-    // ── Context Menu Observer ──────────────────────────────────────────────────
+    // Context Menu Observer
     // Listens to BrowserStore HitResult emissions from GeckoEngineSession for the active tab,
     // consumes the result atomically, and surfaces Petal's Material 3 Expressive / Liquid Glass context menu.
     DisposableEffect(tab?.id) {
@@ -939,7 +938,7 @@ private fun findGeckoView(root: View?): GeckoView? {
     return null
 }
 
-/** Hook used by MainActivity to capture the Compose-hosted tab just before the tab manager opens. */
+// Hook used by MainActivity to capture the Compose-hosted tab just before the tab manager opens.
 object PetalViewportThumbnailer {
     @Volatile
     @JvmField

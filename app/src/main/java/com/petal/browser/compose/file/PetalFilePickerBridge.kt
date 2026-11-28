@@ -1,6 +1,5 @@
 /*
  * PetalFilePickerBridge.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Java-friendly and Kotlin bridge for launching Petal's built-in Material 3
  * Expressive File Picker dialog & bottom sheet.
  *
@@ -38,9 +37,7 @@ object PetalFilePickerBridge {
     private var activeDialog: Dialog? = null
     private var activeComposeView: ComposeView? = null
 
-    /**
-     * Presents the full-featured Petal File Picker as a modal sheet or screen.
-     */
+    // Presents the full-featured Petal File Picker as a modal sheet or screen.
     @JvmStatic
     @JvmOverloads
     fun showFilePicker(
@@ -219,9 +216,7 @@ object PetalFilePickerBridge {
         }
     }
 
-    /**
-     * WebChromeClient FileChooser integration bridge.
-     */
+    // WebChromeClient FileChooser integration bridge.
     @JvmStatic
     fun handleFileChooser(
         activity: ComponentActivity,

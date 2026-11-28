@@ -764,10 +764,7 @@ fun PetalBottomNavBar(
     }
 }
 
-/**
- * Chrome Android style live tab counter badge (bordered box with the current tab
- * count), reused as the icon slot for the Tabs item in both bar styles.
- */
+// Chrome Android style live tab counter badge (bordered box with the current tab count), reused as the icon slot for the Tabs item in both bar styles.
 @Composable
 internal fun TabCountBadge(color: Color, count: Int, scale: Float = 1f) {
     Box(

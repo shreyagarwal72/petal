@@ -35,7 +35,7 @@ object BookmarkChanges {
         } catch (_: Exception) { false }
     }
 
-    /** Toggles and returns the NEW state, or null on failure. */
+    // Toggles and returns the NEW state, or null on failure.
     suspend fun toggle(context: Context, url: String, title: String, currentlyBookmarked: Boolean): Boolean? =
         withContext(Dispatchers.IO) {
             try {
@@ -54,7 +54,7 @@ object BookmarkChanges {
         }
 }
 
-/** Observable bookmark state for [url]; initial value false until the background query returns. */
+// Observable bookmark state for [url]; initial value false until the background query returns.
 @Composable
 fun rememberIsBookmarked(url: String): State<Boolean> {
     val context = LocalContext.current

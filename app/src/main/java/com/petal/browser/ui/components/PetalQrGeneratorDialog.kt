@@ -1,6 +1,5 @@
 /*
  * PetalQrGeneratorDialog.kt
- * ─────────────────────────────────────────────────────────────────────────
  * On-device QR Code generator with signature Petal Material 3 Expressive styling:
  * - Rounded organic squircle / pebble card geometry with M3 elevation & tonal surface.
  * - Every data module is a soft rounded squircle rendered in Petal's teal
@@ -286,9 +285,7 @@ fun PetalQrGeneratorDialog(
         }
     }
 
-/**
- * Saves generated QR bitmap to app cache and launches Android system share sheet with image URI.
- */
+// Saves generated QR bitmap to app cache and launches Android system share sheet with image URI.
 private fun shareQrImage(context: Context, bitmap: Bitmap, title: String) {
     try {
         val cachePath = java.io.File(context.cacheDir, "images")

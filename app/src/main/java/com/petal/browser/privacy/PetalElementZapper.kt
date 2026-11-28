@@ -5,7 +5,6 @@ import com.petal.browser.browser.PetalTabViewController
 
 /**
  * PetalElementZapper
- * ─────────────────────────────────────────────────────────────────────────
  * Waterfox-grade Interactive Element Picker ("Zapper").
  * Injects a touch-based interactive overlay allowing users to select
  * and permanently zap any element on the current web page.

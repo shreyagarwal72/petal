@@ -82,7 +82,7 @@ fun Modifier.petalSheetSurface(
     return if (onClick != null) styled.clickable(role = role, onClick = onClick) else styled
 }
 
-/** Rounded card container for grouped content (pickers, info rows, lists). */
+// Rounded card container for grouped content (pickers, info rows, lists).
 @Composable
 fun PetalSheetCard(
     modifier: Modifier = Modifier,
@@ -101,7 +101,7 @@ fun PetalSheetCard(
     )
 }
 
-/** Small uppercase-free section label used above groups of actions. */
+// Small uppercase-free section label used above groups of actions.
 @Composable
 fun PetalSheetSectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
@@ -164,7 +164,7 @@ fun PetalSheetListRow(
     }
 }
 
-/** Colour roles for [PetalSheetPill] / [PetalSheetIconPill]. */
+// Colour roles for [PetalSheetPill] / [PetalSheetIconPill].
 enum class PetalSheetTone { Primary, Secondary, Tertiary, TertiaryStrong, Neutral, Danger }
 
 @Composable
@@ -187,7 +187,7 @@ private fun PetalSheetTone.content(): Color = when (this) {
     PetalSheetTone.Danger -> MaterialTheme.colorScheme.onErrorContainer
 }
 
-/** Wide pill action: icon + label, 66dp tall, fully rounded. Live glass when liquid glass is on. */
+// Wide pill action: icon + label, 66dp tall, fully rounded. Live glass when liquid glass is on.
 @Composable
 fun PetalSheetPill(
     text: String,
@@ -217,7 +217,7 @@ fun PetalSheetPill(
     }
 }
 
-/** Circular icon action that sits next to a wide pill (favourite / share style). */
+// Circular icon action that sits next to a wide pill (favourite / share style).
 @Composable
 fun PetalSheetIconPill(
     icon: ImageVector,
@@ -246,7 +246,7 @@ fun PetalSheetIconPill(
     }
 }
 
-/** Sheet header: rounded 80dp visual, light large title, optional subtitle and trailing action. */
+// Sheet header: rounded 80dp visual, light large title, optional subtitle and trailing action.
 @Composable
 fun PetalSheetHeader(
     title: String,
@@ -279,7 +279,7 @@ fun PetalSheetHeader(
     }
 }
 
-/** One segment of [PetalSheetSegmentedBar]. */
+// One segment of [PetalSheetSegmentedBar].
 data class PetalSheetSegment(val label: String, val icon: ImageVector)
 
 /**
@@ -333,7 +333,7 @@ fun PetalSheetSegmentedBar(
     }
 }
 
-/** Convenience row that lays pills out with the 10dp rhythm used in PixelMusic. */
+// Convenience row that lays pills out with the 10dp rhythm used in PixelMusic.
 @Composable
 fun PetalSheetActionRow(content: @Composable RowScope.() -> Unit) {
     Row(
@@ -344,7 +344,7 @@ fun PetalSheetActionRow(content: @Composable RowScope.() -> Unit) {
     )
 }
 
-/** Cookie-shaped check badge shown on a selected [PetalSheetChoicePill] / row. */
+// Cookie-shaped check badge shown on a selected [PetalSheetChoicePill] / row.
 @Composable
 fun PetalSheetCheckBadge(modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary, checkColor: Color = MaterialTheme.colorScheme.onPrimary) {
     Box(

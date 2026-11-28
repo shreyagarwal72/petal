@@ -12,9 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/**
- * Snapshot of user-facing scanner preferences shown in [PetalScannerSettingsScreen].
- */
+// Snapshot of user-facing scanner preferences shown in [PetalScannerSettingsScreen].
 @Immutable
 data class PetalScannerSettingsUiState(
     val autoOpen: Boolean = false,
@@ -25,9 +23,7 @@ data class PetalScannerSettingsUiState(
     val defaultUrlAction: String = "ASK",
 )
 
-/**
- * Settings configuration for Petal Scanner.
- */
+// Settings configuration for Petal Scanner.
 object PetalScannerSettings {
 
     const val PREF_AUTO_OPEN = "sp_scanner_auto_open"

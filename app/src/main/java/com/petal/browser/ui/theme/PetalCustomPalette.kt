@@ -24,7 +24,7 @@ import com.google.android.material.color.utilities.SchemeTonalSpot
 import com.google.android.material.color.utilities.SchemeVibrant
 import com.google.android.material.color.utilities.TonalPalette
 
-/** Palette id stored in "sp_palette_id" when the user picks their own colors. */
+// Palette id stored in "sp_palette_id" when the user picks their own colors.
 const val CUSTOM_PALETTE_ID = "custom"
 
 /**
@@ -43,7 +43,7 @@ object PetalCustomPalette {
 
     val DEFAULT_SEED: Int = 0xFFD81B60.toInt()
 
-    /** A secondary / tertiary value of 0 means "derive it from the seed". */
+    // A secondary / tertiary value of 0 means "derive it from the seed".
     data class Spec(val seed: Int, val secondary: Int = 0, val tertiary: Int = 0)
 
     @Volatile private var cachedSpec = Spec(DEFAULT_SEED)
@@ -61,7 +61,7 @@ object PetalCustomPalette {
 
     fun spec(context: Context): Spec = read(PreferenceManager.getDefaultSharedPreferences(context))
 
-    /** Keeps the cached spec fresh so non-Compose callers (widgets, paletteById) see new colours. */
+    // Keeps the cached spec fresh so non-Compose callers (widgets, paletteById) see new colours.
     fun install(context: Context) {
         val sp = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
         cachedSpec = read(sp)
@@ -74,7 +74,7 @@ object PetalCustomPalette {
         }
     }
 
-    /** The palette handed out by paletteById(CUSTOM_PALETTE_ID). */
+    // The palette handed out by paletteById(CUSTOM_PALETTE_ID).
     fun currentPalette(): PetalPalette = palette(cachedSpec, cachedStyle)
 
     fun palette(spec: Spec, style: ColorStyle): PetalPalette = PetalPalette(
@@ -85,7 +85,7 @@ object PetalCustomPalette {
         dark = scheme(spec, style, dark = true)
     )
 
-    /** Builds (and memoises) a full Compose ColorScheme. Falls back to a plain scheme on any failure. */
+    // Builds (and memoises) a full Compose ColorScheme. Falls back to a plain scheme on any failure.
     fun scheme(spec: Spec, style: ColorStyle, dark: Boolean, contrast: Double = 0.0): ColorScheme {
         val key = "${spec.seed}|${spec.secondary}|${spec.tertiary}|${style.name}|$dark|$contrast"
         synchronized(cache) { cache[key]?.let { return it } }
@@ -212,7 +212,7 @@ object PetalThemePrefs {
             }
     }
 
-    /** Synchronously bumps theme revision to trigger instantaneous recomposition in Compose. */
+    // Synchronously bumps theme revision to trigger instantaneous recomposition in Compose.
     fun bump() {
         revision++
     }

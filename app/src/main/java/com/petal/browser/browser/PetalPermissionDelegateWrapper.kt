@@ -6,7 +6,6 @@ import org.mozilla.geckoview.GeckoSession
 
 /**
  * PetalPermissionDelegateWrapper
- * ──────────────────────────────────────────────────────────────────────────────
  * Thin re-bindable wrapper around [com.petal.browser.engine.gecko.PetalSitePermissionsBridge].
  *
  * Like [PetalPromptDelegateWrapper], GeckoEngineSession (android-components) does NOT install
@@ -26,7 +25,7 @@ internal class PetalPermissionDelegateWrapper(
     @Volatile private var isPrivateProvider: () -> Boolean = { false }
 ) : GeckoSession.PermissionDelegate, PetalOwnedDelegate {
 
-    /** Update the live-context supplier when the host Activity is recreated. */
+    // Update the live-context supplier when the host Activity is recreated.
     fun rebind(
         newActivitySupplier: () -> android.app.Activity?,
         newIsPrivateProvider: () -> Boolean = isPrivateProvider

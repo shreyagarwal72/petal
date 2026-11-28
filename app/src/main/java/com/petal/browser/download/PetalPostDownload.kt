@@ -18,7 +18,7 @@ object PetalPostDownload {
 
     enum class Action { UNZIP, MOVE_TO_CATEGORY, MEDIA_SCAN, OPEN }
 
-    /** [category] is a [PetalSmartDownloadRouter.Category] name or "ANY". Actions run in the order given. */
+    // [category] is a [PetalSmartDownloadRouter.Category] name or "ANY". Actions run in the order given.
     data class Rule(val category: String, val actions: List<Action>)
 
     @JvmStatic
@@ -49,13 +49,13 @@ object PetalPostDownload {
         }
     }.toString()
 
-    /** Actions to run for a file of [category]: rules for ANY first, then the category's own, no duplicates. */
+    // Actions to run for a file of [category]: rules for ANY first, then the category's own, no duplicates.
     @JvmStatic
     fun actionsFor(rules: List<Rule>, category: PetalSmartDownloadRouter.Category): List<Action> =
         (rules.filter { it.category == "ANY" } + rules.filter { it.category == category.name })
             .flatMap { it.actions }.distinct()
 
-    /** Strips `..`, absolute paths and drive prefixes from a zip entry name; null if nothing safe is left. */
+    // Strips `..`, absolute paths and drive prefixes from a zip entry name; null if nothing safe is left.
     @JvmStatic
     fun safeEntryPath(name: String): String? {
         val parts = name.replace('\\', '/').split('/').filter { it.isNotEmpty() && it != "." }
@@ -88,7 +88,7 @@ object PetalPostDownload {
         }
     }
 
-    /** Extracts into `Download/<zip name>/…` through the shared writer, with zip-slip and zip-bomb limits. */
+    // Extracts into `Download/<zip name>/…` through the shared writer, with zip-slip and zip-bomb limits.
     @Throws(IOException::class)
     private fun unzip(app: Context, zip: File, name: String) {
         val folder = name.substringBeforeLast('.').ifBlank { "extracted" }

@@ -1,6 +1,5 @@
 /*
  * PetalSpoofIdentityDialog.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Quick User-Agent & Client Hints Identity Spoofing Dialog.
  *
  * Copyright (c) 2026 Petal Browser

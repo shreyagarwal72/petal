@@ -134,7 +134,7 @@ import androidx.compose.material3.Icon
  * - Speed indicator pill with jumping spring text animation
  */
 
-// ── 1. Animated Double-Tap Seek Arrows ──────────────────────────────────────
+// 1. Animated Double-Tap Seek Arrows
 
 @Composable
 fun PetalDoubleTapSeekTriangles(
@@ -185,7 +185,7 @@ fun PetalDoubleTapSeekTriangles(
     }
 }
 
-// ── 2. Vertical HUD Slider (Spring Animated 22dp -> 32dp) ───────────────────
+// 2. Vertical HUD Slider (Spring Animated 22dp -> 32dp)
 
 @Composable
 fun PetalVerticalSlider(
@@ -363,7 +363,7 @@ fun PetalVolumeHud(
     }
 }
 
-// ── 3. Slide to Unlock Pill (REX-Player Pattern) ─────────────────────────────
+// 3. Slide to Unlock Pill (REX-Player Pattern)
 
 @Composable
 fun PetalSlideToUnlock(
@@ -466,7 +466,7 @@ fun PetalSlideToUnlock(
     }
 }
 
-// ── 4. Playback Speed Jumping Capsule (REX-Player Pattern) ───────────────────
+// 4. Playback Speed Jumping Capsule (REX-Player Pattern)
 
 @Composable
 fun PetalSpeedCapsule(
@@ -538,7 +538,7 @@ fun PetalSpeedCapsule(
     }
 }
 
-// ── 5. PixelPlayer-Powered Animated Playback Controls ───────────────────────
+// 5. PixelPlayer-Powered Animated Playback Controls
 
 enum class PetalPlaybackButtonType { NONE, PREVIOUS, PLAY_PAUSE, NEXT }
 
@@ -647,7 +647,7 @@ fun PetalAnimatedPlaybackControls(
                 else -> compressionWeight
             }
 
-            // ── Previous / Rewind Button ──
+            // Previous / Rewind Button
             val prevWeight by animateFloatAsState(
                 targetValue = weightFor(PetalPlaybackButtonType.PREVIOUS),
                 animationSpec = pressAnimationSpec,
@@ -690,7 +690,7 @@ fun PetalAnimatedPlaybackControls(
                 )
             }
 
-            // ── Play / Pause Corner-Morphing Button ──
+            // Play / Pause Corner-Morphing Button
             val playWeight by animateFloatAsState(
                 targetValue = weightFor(PetalPlaybackButtonType.PLAY_PAUSE),
                 animationSpec = pressAnimationSpec,
@@ -736,7 +736,7 @@ fun PetalAnimatedPlaybackControls(
                 }
             }
 
-            // ── Next / Forward Button ──
+            // Next / Forward Button
             val nextWeight by animateFloatAsState(
                 targetValue = weightFor(PetalPlaybackButtonType.NEXT),
                 animationSpec = pressAnimationSpec,
@@ -782,7 +782,7 @@ fun PetalAnimatedPlaybackControls(
     }
 }
 
-// ── 6. Standalone Pixel Morphing Play/Pause Button ───────────────────────────
+// 6. Standalone Pixel Morphing Play/Pause Button
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -840,7 +840,7 @@ fun PetalPixelPlayPauseButton(
     }
 }
 
-// ── 7. Standalone Pixel Expressive Control Button ────────────────────────────
+// 7. Standalone Pixel Expressive Control Button
 
 @Composable
 fun PetalPixelControlButton(
@@ -884,7 +884,7 @@ fun PetalPixelControlButton(
     }
 }
 
-// ── 8. Pixel-Style Audio Meta Badge ──────────────────────────────────────────
+// 8. Pixel-Style Audio Meta Badge
 
 @Composable
 fun PetalAudioMetaBadge(
@@ -920,7 +920,7 @@ fun PetalAudioMetaBadge(
     }
 }
 
-// ── 9. Segmented Compartment Button & Bottom Toggle Row ──────────────────────
+// 9. Segmented Compartment Button & Bottom Toggle Row
 
 @Composable
 fun PetalToggleSegmentButton(
@@ -1106,7 +1106,7 @@ fun PetalBottomToggleRow(
     }
 }
 
-// ── 10. Pixel-Style Player Header Top Bar ────────────────────────────────────
+// 10. Pixel-Style Player Header Top Bar
 
 /**
  * Top Navigation Bar matching the PixelPlayer screenshot:
@@ -1298,7 +1298,7 @@ fun PetalPlayerHeaderTopBar(
     }
 }
 
-// ── 11. Pixel-Style Metadata & Timing Helpers ───────────────────────────────
+// 11. Pixel-Style Metadata & Timing Helpers
 
 fun formatAudioMetaLabel(mimeType: String?, bitrate: Int?, sampleRate: Int?): String? {
     val formatLabel = when {
@@ -1327,10 +1327,7 @@ fun formatAudioMetaLabel(mimeType: String?, bitrate: Int?, sampleRate: Int?): St
     return parts.takeIf { it.isNotEmpty() }?.joinToString(" • ")
 }
 
-/**
- * PixelPlayer-style Efficient Time Labels row with centered audio spec badge:
- * Elapsed Time (00:11)  |  [ 48 kHz • 135 kbps • OPUS ]  |  Total Time (03:57)
- */
+// PixelPlayer-style Efficient Time Labels row with centered audio spec badge: Elapsed Time (00:11)  |  [ 48 kHz • 135 kbps • OPUS ]  |  Total Time (03:57)
 @Composable
 fun PetalExpressiveTimeLabels(
     currentPositionMs: Long,

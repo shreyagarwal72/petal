@@ -35,7 +35,6 @@ import org.mozilla.geckoview.WebExtension
 
 /**
  * PetalExtensionManager
- * ─────────────────────────────────────────────────────────────────────────
  * Thin, app-facing adapter over Mozilla Android Components' add-on stack.
  *
  *  - Install / uninstall / enable / disable / private-browsing / update all go through
@@ -55,7 +54,7 @@ object PetalExtensionManager {
 
     private const val TAG = "PetalExtensionManager"
 
-    /** A permission confirmation the UI must resolve before install/update proceeds. */
+    // A permission confirmation the UI must resolve before install/update proceeds.
     data class PendingPrompt(
         val extensionId: String,
         val displayName: String,
@@ -65,18 +64,18 @@ object PetalExtensionManager {
         val respond: (granted: Boolean) -> Unit
     )
 
-    /** A request from an extension to show its browser/page action popup. */
+    // A request from an extension to show its browser/page action popup.
     data class PendingPopup(
         val extensionId: String,
         val extensionName: String,
         val session: GeckoSession,
-        /** The real browsing tab that opened this popup, when Gecko supplied one. */
+        // The real browsing tab that opened this popup, when Gecko supplied one.
         val sourceSession: GeckoSession? = null,
-        /** The Android Components session that owns [session]; handed back to Gecko as the popup target. */
+        // The Android Components session that owns [session]; handed back to Gecko as the popup target.
         val engineSession: EngineSession? = null
     )
 
-    /** State of an extension's browser or page action for the active tab (badge, icon, enabled). */
+    // State of an extension's browser or page action for the active tab (badge, icon, enabled).
     data class ExtensionActionState(
         val title: String? = null,
         val badgeText: String? = null,
@@ -100,11 +99,11 @@ object PetalExtensionManager {
         val supportsPopup: Boolean,
         val icon: Bitmap?,
         val raw: WebExtension,
-        /** Mozilla [Addon] for this extension when the AMO listing has been resolved (may be null offline). */
+        // Mozilla [Addon] for this extension when the AMO listing has been resolved (may be null offline).
         val addon: Addon? = null
     )
 
-    /** Small curated set of well-known, Android-compatible extensions from addons.mozilla.org. */
+    // Small curated set of well-known, Android-compatible extensions from addons.mozilla.org.
     data class CatalogEntry(
         val id: String,
         val name: String,
@@ -482,7 +481,7 @@ object PetalExtensionManager {
         )
     )
 
-        /** AMO's Android extensions catalog - opened by "Find more extensions". */
+        // AMO's Android extensions catalog - opened by "Find more extensions".
     const val amoAndroidBrowseUrl = "https://addons.mozilla.org/en-US/android/"
 
 
@@ -491,7 +490,7 @@ object PetalExtensionManager {
     private val _extensions = MutableStateFlow<List<InstalledExtension>>(emptyList())
     val extensions: StateFlow<List<InstalledExtension>> = _extensions.asStateFlow()
 
-    /** Installed and available [Addon]s from `AddonManager.getAddons` (AMO featured list merged with installed). */
+    // Installed and available [Addon]s from `AddonManager.getAddons` (AMO featured list merged with installed).
     private val _addons = MutableStateFlow<List<Addon>>(emptyList())
     val addons: StateFlow<List<Addon>> = _addons.asStateFlow()
 
@@ -508,7 +507,7 @@ object PetalExtensionManager {
     val lastError: StateFlow<String?> = _lastError.asStateFlow()
 
     private val _activeTabActionStates = MutableStateFlow<Map<String, ExtensionActionState>>(emptyMap())
-    /** Reactive map of extension ID -> [ExtensionActionState] for the selected tab, read from the BrowserStore. */
+    // Reactive map of extension ID -> [ExtensionActionState] for the selected tab, read from the BrowserStore.
     val activeTabActionStates: StateFlow<Map<String, ExtensionActionState>> = _activeTabActionStates.asStateFlow()
 
     @Volatile private var attached = false
@@ -516,25 +515,25 @@ object PetalExtensionManager {
 
     private val trustedOneTapExtensionIds = setOf("adguardadblocker@adguard.com")
 
-    /** Tracks pending installs explicitly started with 1-tap autoConfirm = true. */
+    // Tracks pending installs explicitly started with 1-tap autoConfirm = true.
     private val autoConfirmInstallUris = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<String, Boolean>())
 
-    /** Extension ids already registered with DefaultAddonUpdater's periodic work. */
+    // Extension ids already registered with DefaultAddonUpdater's periodic work.
     private val updateRegistered = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<String, Boolean>())
 
-    // ── Popup lifecycle helpers ──────────────────────────────────────────────
+    // Popup lifecycle helpers
     private val popupLock = Any()
     @Volatile private var lastPopupOpenUptimeMs = 0L
     private const val POPUP_REOPEN_DEBOUNCE_MS = 450L
 
-    /** Atomically takes the pending popup (if any) and clears it, so a close can never run twice. */
+    // Atomically takes the pending popup (if any) and clears it, so a close can never run twice.
     private fun takePendingPopup(): PendingPopup? = synchronized(popupLock) {
         val current = _pendingPopup.value
         _pendingPopup.value = null
         current
     }
 
-    /** Same extension tapped again within the debounce window: reuse the popup that is already up. */
+    // Same extension tapped again within the debounce window: reuse the popup that is already up.
     private fun recentPopupFor(extensionId: String): PendingPopup? {
         val current = _pendingPopup.value ?: return null
         val age = android.os.SystemClock.uptimeMillis() - lastPopupOpenUptimeMs
@@ -567,7 +566,7 @@ object PetalExtensionManager {
         }
     }
 
-    // ── TEMPORARY diagnostics: main-thread watchdog while a popup is up ──────
+    // TEMPORARY diagnostics: main-thread watchdog while a popup is up
     // Logs the main thread's stack if it stops answering for more than 1.5 s. Remove once the
     // popup hang is confirmed fixed on the affected phone. Filter logcat with tag "PetalExtensionManager".
     private val watchdogMain = Handler(Looper.getMainLooper())
@@ -628,7 +627,7 @@ object PetalExtensionManager {
     }
 
 
-    // ── Per-tab action state, read from the BrowserStore ─────────────────────
+    // Per-tab action state, read from the BrowserStore
     // WebExtensionSupport mirrors every extension's default browser/page action into
     // BrowserState.extensions and every per-tab override into TabSessionState.extensionState, so
     // no GeckoSession bookkeeping is needed here.
@@ -687,7 +686,7 @@ object PetalExtensionManager {
         _activeTabActionStates.value = result
     }
 
-    /** The merged action of [extensionId] for the selected tab, or null when it has none. */
+    // The merged action of [extensionId] for the selected tab, or null when it has none.
     private fun currentAction(ctx: Context, extensionId: String): mozilla.components.concept.engine.webextension.Action? {
         val state = PetalEngineStore.getStore(ctx).state
         val base = state.extensions[extensionId]?.let { it.browserAction ?: it.pageAction } ?: return null
@@ -696,7 +695,7 @@ object PetalExtensionManager {
         return try { base.copyWithOverride(override) } catch (_: Throwable) { override }
     }
 
-    // ── User-intent gate ───────────────────────────────────────────────────────────────────
+    // User-intent gate
     // Firefox only lets an extension open its popup / options page / own pages in response to a
     // user gesture (toolbar tap, extensions menu, a click inside the extension's own UI) or right
     // after install. Background scripts and content scripts that fire on ordinary websites must
@@ -725,7 +724,7 @@ object PetalExtensionManager {
         return android.os.SystemClock.uptimeMillis() - t < INSTALL_INTENT_WINDOW_MS
     }
 
-    /** True while the user is looking at a page/popup that belongs to this extension. */
+    // True while the user is looking at a page/popup that belongs to this extension.
     private fun userIsInsideExtensionUi(extensionId: String): Boolean {
         if (_pendingPopup.value?.extensionId == extensionId) return true
         val ctx = appContext ?: return false
@@ -737,7 +736,7 @@ object PetalExtensionManager {
         return url != null && url.startsWith(base)
     }
 
-    /** An extension-initiated open is allowed only for a user gesture, the extension's own UI, or a fresh install. */
+    // An extension-initiated open is allowed only for a user gesture, the extension's own UI, or a fresh install.
     @JvmStatic
     fun isUserInitiatedOpen(extensionId: String): Boolean = allowExtensionInitiatedOpen(extensionId)
 
@@ -745,7 +744,7 @@ object PetalExtensionManager {
         hasRecentUserIntent() || hasRecentInstall(extensionId) || userIsInsideExtensionUi(extensionId)
 
 
-    /** Idempotent - safe to call from every Activity#onCreate. */
+    // Idempotent - safe to call from every Activity#onCreate.
     @JvmStatic
     @Synchronized
     fun attach(context: Context) {
@@ -761,7 +760,7 @@ object PetalExtensionManager {
         refresh()
     }
 
-    /** Re-reads the installed extensions from the engine and republishes [extensions]. */
+    // Re-reads the installed extensions from the engine and republishes [extensions].
     fun refresh() {
         val ctx = appContext ?: return
         try {
@@ -812,7 +811,7 @@ object PetalExtensionManager {
 
     @Volatile private var lastEnrichUptimeMs = 0L
 
-    /** Resolves the Mozilla [Addon] listing for installed extensions (network, throttled, offline-safe). */
+    // Resolves the Mozilla [Addon] listing for installed extensions (network, throttled, offline-safe).
     private fun enrichAddons(ctx: Context, force: Boolean) {
         val now = android.os.SystemClock.uptimeMillis()
         if (!force && now - lastEnrichUptimeMs < 60_000L) return
@@ -831,7 +830,7 @@ object PetalExtensionManager {
         }
     }
 
-    /** AMO browse: featured/available add-ons merged with the installed ones, via AddonManager. */
+    // AMO browse: featured/available add-ons merged with the installed ones, via AddonManager.
     suspend fun browseAddons(forceRefresh: Boolean = false): List<Addon> {
         val ctx = appContext ?: return emptyList()
         return try {
@@ -846,7 +845,7 @@ object PetalExtensionManager {
         }
     }
 
-    /** Minimal [Addon] handle for AddonManager operations that address an add-on by id. */
+    // Minimal [Addon] handle for AddonManager operations that address an add-on by id.
     private fun addonFor(id: String): Addon =
         _extensions.value.firstOrNull { it.id == id }?.addon ?: Addon(id = id)
 
@@ -857,14 +856,14 @@ object PetalExtensionManager {
             addon.translatableName.values.firstOrNull() ?: addon.id
         }
 
-    // ── Hooks called by PetalWebExtensionDelegate ────────────────────────────
+    // Hooks called by PetalWebExtensionDelegate
 
-    /** Install prompts are auto-confirmed only for explicit 1-tap curated installs matching verified extension IDs. */
+    // Install prompts are auto-confirmed only for explicit 1-tap curated installs matching verified extension IDs.
     internal fun shouldAutoConfirm(extensionId: String, @Suppress("UNUSED_PARAMETER") name: String?): Boolean =
         autoConfirmInstallUris.isNotEmpty() &&
             trustedOneTapExtensionIds.any { it.equals(extensionId.trim(), ignoreCase = true) }
 
-    /** Surfaces a permission/install prompt to the Compose dialog and reports the answer back. */
+    // Surfaces a permission/install prompt to the Compose dialog and reports the answer back.
     internal fun showPrompt(
         extensionId: String,
         name: String?,
@@ -971,7 +970,7 @@ object PetalExtensionManager {
         return engineSession
     }
 
-    /** Password managers use alert/confirm during unlock; unhandled prompts leave the popup blank. */
+    // Password managers use alert/confirm during unlock; unhandled prompts leave the popup blank.
     private fun popupPromptDelegate() = object : GeckoSession.PromptDelegate {
         override fun onAlertPrompt(
             session: GeckoSession,
@@ -994,10 +993,7 @@ object PetalExtensionManager {
         releasePopup(popup)
     }
 
-    /**
-     * Resolves an installed extension by exact ID, AMO slug, or case-insensitive name.
-     * Guarantees seamless resolution for curated extensions like AdGuard AdBlocker.
-     */
+    // Resolves an installed extension by exact ID, AMO slug, or case-insensitive name. Guarantees smooth resolution for curated extensions like AdGuard AdBlocker.
     fun findInstalledExtension(idOrSlug: String): InstalledExtension? {
         val clean = idOrSlug.trim()
         val all = _extensions.value
@@ -1012,18 +1008,17 @@ object PetalExtensionManager {
             ?: all.find { it.name.equals(clean, ignoreCase = true) }
     }
 
-    /** Returns the installed AdGuard AdBlocker extension if present. */
+    // Returns the installed AdGuard AdBlocker extension if present.
     fun getAdGuardExtension(): InstalledExtension? =
         findInstalledExtension("adguard-adblocker")
 
-    /** Whether the AdGuard AdBlocker extension is currently installed in Petal. */
+    // Whether the AdGuard AdBlocker extension is currently installed in Petal.
     fun isAdGuardInstalled(): Boolean =
         getAdGuardExtension() != null
 
-    /** Whether the AdGuard AdBlocker extension is installed and enabled. */
+    // Whether the AdGuard AdBlocker extension is installed and enabled.
     fun isAdGuardEnabled(): Boolean =
         getAdGuardExtension()?.enabled == true
-
 
 
     /**
@@ -1084,7 +1079,7 @@ object PetalExtensionManager {
         }
     }
 
-    /** Loads [popupUrl] (the extension's own moz-extension:// page) into a fresh popup EngineSession. */
+    // Loads [popupUrl] (the extension's own moz-extension:// page) into a fresh popup EngineSession.
     private fun openDirectPopup(extension: InstalledExtension, popupUrl: String, ctx: Context) {
         if (recentPopupFor(extension.id) != null) return
         val session = createPopupEngineSession(extension.id, extension.name, extension.allowedInPrivateBrowsing) ?: return
@@ -1229,8 +1224,7 @@ object PetalExtensionManager {
     }
 
 
-
-    // ── Install / uninstall / enable / update, all through AddonManager ───────
+    // Install / uninstall / enable / update, all through AddonManager
 
     /**
      * Installs a `.xpi` file the user opened from *outside* the browser - tapped in Downloads, a
@@ -1325,7 +1319,7 @@ object PetalExtensionManager {
         }
     }
 
-    /** Installs a `.xpi` from any https URL (an AMO listing's download link, or a direct file). */
+    // Installs a `.xpi` from any https URL (an AMO listing's download link, or a direct file).
     @JvmOverloads
     fun install(
         uri: String,
@@ -1388,10 +1382,7 @@ object PetalExtensionManager {
         )
     }
 
-    /**
-     * Maps whatever the engine reports (Mozilla's WebExtensionInstallException family, or a raw
-     * GeckoView InstallException as its cause) to a user-readable sentence.
-     */
+    // Maps whatever the engine reports (Mozilla's WebExtensionInstallException family, or a raw GeckoView InstallException as its cause) to a user-readable sentence.
     private fun describeInstallError(error: Throwable): String {
         val chain = generateSequence(error) { it.cause }.take(4).toList()
         chain.firstNotNullOfOrNull { it as? WebExtension.InstallException }?.let { e ->
@@ -1463,7 +1454,7 @@ object PetalExtensionManager {
         )
     }
 
-    /** Checks one extension for an update (AMO via AddonManager); a permission change prompts like an install. */
+    // Checks one extension for an update (AMO via AddonManager); a permission change prompts like an install.
     @JvmOverloads
     fun updateExtension(extensionId: String, onResult: (String) -> Unit = {}) {
         val ctx = appContext ?: return
@@ -1473,7 +1464,7 @@ object PetalExtensionManager {
         }
     }
 
-    /** Runs [updateExtension] for every installed extension (the periodic worker does the same in the background). */
+    // Runs [updateExtension] for every installed extension (the periodic worker does the same in the background).
     fun checkForUpdates() {
         _extensions.value.forEach { updateExtension(it.id) }
     }

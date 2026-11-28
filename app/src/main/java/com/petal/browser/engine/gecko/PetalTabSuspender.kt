@@ -25,11 +25,11 @@ object PetalTabSuspender {
     const val PREF_TAB_SUSPEND_TIMEOUT = "sp_tab_suspend_timeout" // "5", "15", "30", "never" (minutes)
     const val PREF_NEVER_SUSPEND_PINNED_MEDIA = "sp_never_suspend_pinned_media" // default true
 
-    /** Tabs kept awake under memory pressure, besides the selected one. */
+    // Tabs kept awake under memory pressure, besides the selected one.
     private const val MIN_AWAKE_TABS_BALANCED = 3
     private const val MIN_AWAKE_TABS_AGGRESSIVE = 1
 
-    /** Pure eligibility rule (unit-testable, no Android dependencies besides state classes). */
+    // Pure eligibility rule (unit-testable, no Android dependencies besides state classes).
     @JvmStatic
     fun isEligible(
         tab: TabSessionState,
@@ -46,7 +46,7 @@ object PetalTabSuspender {
         )
     }
 
-    /** Pure rule: selected, already-sleeping and media tabs are never suspended; pinned optionally. */
+    // Pure rule: selected, already-sleeping and media tabs are never suspended; pinned optionally.
     @JvmStatic
     fun isEligible(
         isSelected: Boolean,
@@ -70,7 +70,7 @@ object PetalTabSuspender {
     fun isSleeping(tab: TabSessionState): Boolean =
         tab.engineState.engineSession == null && tab.engineState.engineSessionState != null
 
-    /** Idle threshold from settings, or null when suspension by time is disabled. */
+    // Idle threshold from settings, or null when suspension by time is disabled.
     @JvmStatic
     fun timeoutMillis(context: Context): Long? {
         val sp = PreferenceManager.getDefaultSharedPreferences(context)
@@ -93,7 +93,7 @@ object PetalTabSuspender {
     private fun protectPinnedAndMedia(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PREF_NEVER_SUSPEND_PINNED_MEDIA, true)
 
-    /** Time-based sweep: suspends eligible background tabs idle longer than the timeout. */
+    // Time-based sweep: suspends eligible background tabs idle longer than the timeout.
     @JvmStatic
     fun sweepIdleTabs(context: Context, now: Long = System.currentTimeMillis()): Int {
         val timeout = timeoutMillis(context) ?: return 0
@@ -109,7 +109,7 @@ object PetalTabSuspender {
         return count
     }
 
-    /** Memory-pressure sweep: suspends least-recently-used eligible tabs beyond the awake budget. */
+    // Memory-pressure sweep: suspends least-recently-used eligible tabs beyond the awake budget.
     @JvmStatic
     fun suspendUnderPressure(context: Context, level: Int): Int {
         val mode = PreferenceManager.getDefaultSharedPreferences(context)
@@ -128,7 +128,7 @@ object PetalTabSuspender {
         return toSuspend.size
     }
 
-    /** UI_HIDDEN (20) means "app went to background", not memory pressure. */
+    // UI_HIDDEN (20) means "app went to background", not memory pressure.
     @JvmStatic
     fun isRealPressure(level: Int): Boolean =
         level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW && level != ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN

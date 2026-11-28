@@ -3,10 +3,7 @@ package com.petal.browser.download.queue
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-/**
- * One row of the download queue. Private downloads use the same class but are kept in memory only
- * (negative ids) and are never written to Room.
- */
+// One row of the download queue. Private downloads use the same class but are kept in memory only (negative ids) and are never written to Room.
 @Entity(tableName = "download_queue")
 data class QueuedDownload(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -15,15 +12,15 @@ data class QueuedDownload(
     val mimeType: String? = null,
     val referrerUrl: String? = null,
     val userAgent: String? = null,
-    /** JSON of non-secret request headers (Cookie / Authorization are never stored). */
+    // JSON of non-secret request headers (Cookie / Authorization are never stored).
     val headersJson: String = "{}",
     val priority: Int = PRIORITY_NORMAL,
     val state: Int = STATE_QUEUED,
-    /** Do not start before this time (epoch ms); 0 = as soon as a slot is free. */
+    // Do not start before this time (epoch ms); 0 = as soon as a slot is free.
     val scheduledAt: Long = 0L,
     val wifiOnly: Boolean = false,
     val isPrivate: Boolean = false,
-    /** Mozilla BrowserStore download id once started. */
+    // Mozilla BrowserStore download id once started.
     val storeId: String? = null,
     val attempts: Int = 0,
     val nextAttemptAt: Long = 0L,

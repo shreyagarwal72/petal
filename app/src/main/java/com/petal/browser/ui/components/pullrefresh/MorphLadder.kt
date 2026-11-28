@@ -98,7 +98,7 @@ fun MorphLadderIndicator(timeline: PullRefreshTimeline) {
     }
 }
 
-/** Rung 0 below 33%, 1 from 33%, 2 from 66%, 3 at 100% (and for the whole refresh). */
+// Rung 0 below 33%, 1 from 33%, 2 from 66%, 3 at 100% (and for the whole refresh).
 private fun rungFor(timeline: PullRefreshTimeline): Int = when (timeline.phase) {
     PullPhase.PULLING -> {
         val p = timeline.shown

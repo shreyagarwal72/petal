@@ -9,9 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.util.UUID
 
-/**
- * Single chat message within a Petal AI conversation.
- */
+// Single chat message within a Petal AI conversation.
 data class PetalChatMessage(
     val id: String = UUID.randomUUID().toString(),
     val role: AiRole,
@@ -77,27 +75,21 @@ class PetalAiConversationManager(
         _tabErrors.value = _tabErrors.value - tabId
     }
 
-    /**
-     * Clears conversation history for [tabId] (New chat).
-     */
+    // Clears conversation history for [tabId] (New chat).
     fun clearConversation(tabId: String) {
         stopStreaming(tabId)
         _conversations.value = _conversations.value - tabId
         _tabErrors.value = _tabErrors.value - tabId
     }
 
-    /**
-     * Drops conversation history when a tab is closed.
-     */
+    // Drops conversation history when a tab is closed.
     fun dropConversation(tabId: String) {
         clearConversation(tabId)
     }
 
     fun dropTab(tabId: String) = dropConversation(tabId)
 
-    /**
-     * Prunes conversations for tabs that are no longer active.
-     */
+    // Prunes conversations for tabs that are no longer active.
     fun pruneClosedTabs(activeTabIds: Set<String>) {
         val obsolete = _conversations.value.keys - activeTabIds
         for (id in obsolete) {
@@ -105,9 +97,7 @@ class PetalAiConversationManager(
         }
     }
 
-    /**
-     * Cancels any active streaming generation on [tabId].
-     */
+    // Cancels any active streaming generation on [tabId].
     fun stopStreaming(tabId: String) {
         activeJobs[tabId]?.cancel()
         activeJobs.remove(tabId)
@@ -120,9 +110,7 @@ class PetalAiConversationManager(
         _conversations.value = _conversations.value + (tabId to updatedList)
     }
 
-    /**
-     * Sends a new user query and streams the assistant response using [backend].
-     */
+    // Sends a new user query and streams the assistant response using [backend].
     fun sendMessage(
         tabId: String,
         userText: String,
@@ -239,9 +227,7 @@ class PetalAiConversationManager(
         activeJobs[tabId] = job
     }
 
-    /**
-     * Regenerates the last assistant message in the conversation.
-     */
+    // Regenerates the last assistant message in the conversation.
     fun regenerateLastMessage(
         tabId: String,
         backend: AiBackend,

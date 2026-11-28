@@ -47,9 +47,7 @@ import com.petal.browser.ui.containment.petalGroupSurfaceColor
 import com.petal.browser.ui.theme.PetalText
 import androidx.compose.material3.Icon
 
-/**
- * Option item model for [PetalChoiceButtonGroup].
- */
+// Option item model for [PetalChoiceButtonGroup].
 data class PetalButtonGroupItem<T>(
     val value: T,
     val label: String,
@@ -228,9 +226,7 @@ fun <T> PetalChoiceButtonGroup(
     }
 }
 
-/**
- * Overloaded variant for index-based selection with simple label and optional icon lists.
- */
+// Overloaded variant for index-based selection with simple label and optional icon lists.
 @Composable
 fun PetalChoiceButtonGroup(
     labels: List<String>,

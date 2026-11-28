@@ -37,15 +37,12 @@ object PetalDownloadStorage {
         false
     }
 
-    /**
-     * MediaStore RELATIVE_PATH for a file: `Download/` normally, `Download/Petal/<Category>/`
-     * when smart routing is on. Pure, so it is unit-testable.
-     */
+    // MediaStore RELATIVE_PATH for a file: `Download/` normally, `Download/Petal/<Category>/` when smart routing is on. Pure, so it is unit-testable.
     @JvmStatic
     fun relativePathFor(smartEnabled: Boolean, fileName: String, mimeType: String?): String =
         if (smartEnabled) PetalSmartDownloadRouter.getRelativePath(fileName, mimeType) else "Download/"
 
-    /** Copies [source] into public Downloads and deletes it. Throws on failure (nothing is left behind). */
+    // Copies [source] into public Downloads and deletes it. Throws on failure (nothing is left behind).
     @JvmStatic
     @Throws(IOException::class)
     fun publish(context: Context, source: File, fileName: String, mimeType: String?): Published {
@@ -61,7 +58,7 @@ object PetalDownloadStorage {
         return result
     }
 
-    /** Like [publish] but into an explicit RELATIVE_PATH (e.g. extracted archive folders). */
+    // Like [publish] but into an explicit RELATIVE_PATH (e.g. extracted archive folders).
     @JvmStatic
     @Throws(IOException::class)
     fun publishTo(context: Context, source: File, fileName: String, mimeType: String?, relativePath: String): Published {

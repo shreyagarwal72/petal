@@ -1,6 +1,5 @@
 /*
  * PetalQuickToolsBridge.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Quick Tools Bridge: coordinates UI bottom sheets, script injections, and
  * tool actions for Petal Browser matching Omni Browser reference.
  *

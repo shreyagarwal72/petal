@@ -31,7 +31,6 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * PetalBrowserPromptBridge
- * ─────────────────────────────────────────────────────────────────────────────
  * Official Mozilla Components 159.0.1 prompt view contract implementation.
  * Listens for [PromptRequest] instances in [BrowserStore] and displays Petal's
  * Liquid Glass and Material 3 Expressive bottom sheets and dialogs.

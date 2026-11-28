@@ -431,7 +431,7 @@ fun PrivacySettingsScreenContent(
                         .padding(start = 16.dp, end = 16.dp, top = topInset + 12.dp, bottom = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // ── 1. Privacy Profile (Standard / Hardened / Strict) ──
+                    // 1. Privacy Profile (Standard / Hardened / Strict)
                     PetalSettingsSection(
                         title = "Privacy Profile",
                         icon = Icons.Rounded.Security,
@@ -498,7 +498,7 @@ fun PrivacySettingsScreenContent(
                         }
                     }
 
-                    // ── 2. Ad & Tracker Shield (Stats + Master Switch + Filter Lists + Site Exceptions) ──
+                    // 2. Ad & Tracker Shield (Stats + Master Switch + Filter Lists + Site Exceptions)
                     PetalSettingsSection(
                         title = "Ad & Tracker Shield",
                         icon = Icons.Rounded.Shield,
@@ -565,7 +565,7 @@ fun PrivacySettingsScreenContent(
                         )
                     }
 
-                    // ── 3. Browsing Protection (HTTPS-Only, Block Pop-ups, Auto-Reject Cookie Banners) ──
+                    // 3. Browsing Protection (HTTPS-Only, Block Pop-ups, Auto-Reject Cookie Banners)
                     PetalSettingsSection(
                         title = "Browsing Protection",
                         icon = Icons.Rounded.Https,
@@ -604,7 +604,7 @@ fun PrivacySettingsScreenContent(
                         )
                     }
 
-                    // ── 4. Data, Lock & Passwords (Clear Data, Exit Purge, App Lock, Biometric Tab Lock, Password Manager) ──
+                    // 4. Data, Lock & Passwords (Clear Data, Exit Purge, App Lock, Biometric Tab Lock, Password Manager)
                     PetalSettingsSection(
                         title = "Data, Lock & Passwords",
                         icon = Icons.Rounded.Lock,
@@ -659,7 +659,7 @@ fun PrivacySettingsScreenContent(
                         )
                     }
 
-                    // ── 5. Advanced (Collapsed by default; auto-expands on search target match) ──
+                    // 5. Advanced (Collapsed by default; auto-expands on search target match)
                     PetalSettingsSection(
                         title = "Advanced",
                         icon = Icons.Rounded.Tune,
@@ -1107,7 +1107,7 @@ fun PrivacySettingsScreenContent(
                         }
                     }
 
-                    // ── 6. Reset Privacy to Recommended Action ──
+                    // 6. Reset Privacy to Recommended Action
                     PetalSettingsSection(
                         title = "Reset",
                         icon = Icons.Rounded.RestartAlt,
@@ -1138,7 +1138,7 @@ fun PrivacySettingsScreenContent(
     }
 }
 
-/** Same badge colour cycle the Settings hub and Account rows use. */
+// Same badge colour cycle the Settings hub and Account rows use.
 private val privacyRowVariants = listOf(PetalBadgeVariant.PRIMARY, PetalBadgeVariant.SECONDARY, PetalBadgeVariant.TERTIARY)
 
 private data class DnsChoice(val mode: String, val label: String, val desc: String)

@@ -1,6 +1,5 @@
 /*
  * MediaHandoff.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Seamless Media Handoff model for Petal Browser.
  * Captures the live playback state of a webpage's HTML5 <video> element
  * so playback transitions into the native player without losing position.

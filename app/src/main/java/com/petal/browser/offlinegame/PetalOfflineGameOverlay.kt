@@ -92,7 +92,7 @@ import com.petal.browser.ui.theme.toShape
 import org.mozilla.geckoview.WebRequestError
 import androidx.compose.material3.Icon
 
-/** Mutable details of the failed load, shared between the tab view and the Compose overlay. */
+// Mutable details of the failed load, shared between the tab view and the Compose overlay.
 @Stable
 class PetalOfflineGameModel(url: String?, hostError: Boolean) {
     var url by mutableStateOf(url)
@@ -129,14 +129,14 @@ object PetalOfflineGameOverlay {
         "ERROR_PROXY_CONNECTION_REFUSED"
     )
 
-    /** Errors where "you are offline / the network is flaky" is a plausible explanation. */
+    // Errors where "you are offline / the network is flaky" is a plausible explanation.
     @JvmStatic
     fun isConnectivityErrorName(name: String): Boolean = name in CONNECTIVITY_ERRORS
 
     @JvmStatic
     fun isHostErrorName(name: String): Boolean = name == "ERROR_UNKNOWN_HOST"
 
-    /** Maps a raw GeckoView error code to the same names Mozilla's ErrorType enum uses. */
+    // Maps a raw GeckoView error code to the same names Mozilla's ErrorType enum uses.
     @JvmStatic
     fun nameForWebRequestCode(code: Int): String? = when (code) {
         WebRequestError.ERROR_UNKNOWN_HOST -> "ERROR_UNKNOWN_HOST"

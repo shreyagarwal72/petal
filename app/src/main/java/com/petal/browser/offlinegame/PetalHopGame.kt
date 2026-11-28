@@ -66,7 +66,7 @@ class PetalHopState(private val context: Context) : PetalHopEngine.Events {
     var newBest by mutableStateOf(false)
         private set
 
-    /** Bumps whenever the score crosses another 100 so the UI can play a spring "pop". */
+    // Bumps whenever the score crosses another 100 so the UI can play a spring "pop".
     var milestoneToken by mutableIntStateOf(0)
         private set
 

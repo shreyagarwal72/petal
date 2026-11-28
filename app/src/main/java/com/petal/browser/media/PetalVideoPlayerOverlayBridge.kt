@@ -76,10 +76,7 @@ class PetalVideoPlayerOverlayBridge(
             return false
         }
 
-        /**
-         * Launches the standalone Petal Video/Audio Player (ExoPlayer + PetalVideoPlayerOverlay)
-         * or enters floating Picture-in-Picture directly if [startInPip] is true.
-         */
+        // Launches the standalone Petal Video/Audio Player (ExoPlayer + PetalVideoPlayerOverlay) or enters floating Picture-in-Picture directly if [startInPip] is true.
         @JvmStatic
         @JvmOverloads
         fun launchPreviewPlayer(
@@ -116,7 +113,7 @@ class PetalVideoPlayerOverlayBridge(
         detachOverlay()
 
         // Respect Native Video Player setting (sp_native_video_player).
-        // If disabled, user prefers the website's own player/controls seamlessly.
+        // If disabled, user prefers the website's own player/controls smoothly.
         val sp = PreferenceManager.getDefaultSharedPreferences(activity)
         val nativePlayerEnabled = sp.getBoolean("sp_native_video_player", false)
         if (!nativePlayerEnabled) {

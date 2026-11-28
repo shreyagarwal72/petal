@@ -27,20 +27,20 @@ enum class SeasonalEvent(
     fun isRunningOn(day: MonthDay): Boolean =
         if (start <= end) day in start..end else day >= start || day <= end
 
-    /** The last day of the run of this event that is on, or next to come, as of [today]. */
+    // The last day of the run of this event that is on, or next to come, as of [today].
     fun endDate(today: LocalDate = LocalDate.now()): LocalDate {
         val thisYear = end.atYear(today.year)
         return if (thisYear < today) end.atYear(today.year + 1) else thisYear
     }
 
     companion object {
-        /** The event running on [date], or null on an ordinary day. */
+        // The event running on [date], or null on an ordinary day.
         fun on(date: LocalDate = LocalDate.now()): SeasonalEvent? {
             val day = MonthDay.from(date)
             return entries.firstOrNull { it.isRunningOn(day) }
         }
 
-        /** Whether Halloween seasonal event is currently active (Oct 24 to Oct 31 night inclusive). */
+        // Whether Halloween seasonal event is currently active (Oct 24 to Oct 31 night inclusive).
         val isHalloweenActive: Boolean
             get() = on() == HALLOWEEN
     }

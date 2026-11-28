@@ -52,7 +52,7 @@ import kotlinx.coroutines.delay
  * PetalSavePasswordSheet
  *
  * Material 3 Expressive interactive bottom sheet for in-browser password saving,
- * featuring seamless morphing transitions directly into Petal NowBar with spring physics.
+ * featuring smooth morphing transitions directly into Petal NowBar with spring physics.
  */
 object PetalSavePasswordSheet {
 

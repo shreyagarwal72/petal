@@ -235,7 +235,7 @@ fun PetalLayoutSettingsSection(
         )
     }
 
-    // ── Containment shapes ── containment's own shape style, corner size and icon container shape.
+    // Containment shapes  containment's own shape style, corner size and icon container shape.
     val totalContainment = 4
     fun cpos(i: Int) = petalGroupPositionFor(i, totalContainment)
 
@@ -295,7 +295,7 @@ fun PetalLayoutSettingsSection(
         )
     }
 
-    // ── Pickers ── selection applies immediately; the sheet stays open to compare styles.
+    // Pickers  selection applies immediately; the sheet stays open to compare styles.
 
     if (sheet == SHEET_SWITCH) {
         ChoiceSheet(
@@ -510,7 +510,7 @@ private const val SHEET_PULL_REFRESH = "pull_refresh"
 private const val SHEET_CONTAIN_SHAPE = "containment_shape"
 private const val SHEET_BADGE_SHAPE = "badge_shape"
 
-// ── Icons (ImageToolbox) ─────────────────────────────────────────────────────────────────────
+// Icons (ImageToolbox)
 
 private fun PetalSwitchType.icon(): ImageVector = when (this) {
     PetalSwitchType.MATERIAL_YOU -> ImageToolboxIcons.Rounded.MaterialDesign
@@ -557,7 +557,7 @@ private fun EditGlyph() {
     )
 }
 
-// ── Picker sheet ─────────────────────────────────────────────────────────────────────────────
+// Picker sheet
 
 @Composable
 private fun <T> ChoiceSheet(
@@ -635,7 +635,7 @@ private fun RowScope.CloseButton(onClick: () -> Unit) {
     }
 }
 
-/** One selectable option: Petal containment surface, live glass, spring press, animated selection. */
+// One selectable option: Petal containment surface, live glass, spring press, animated selection.
 @Composable
 private fun ChoiceCard(
     selected: Boolean,
@@ -723,9 +723,9 @@ private fun ChoiceCard(
     }
 }
 
-// ── Live previews ────────────────────────────────────────────────────────────────────────────
+// Live previews
 
-/** Flips by itself so each switch style shows its animation; any tap on it also flips it. */
+// Flips by itself so each switch style shows its animation; any tap on it also flips it.
 @Composable
 private fun rememberDemoToggle(): androidx.compose.runtime.MutableState<Boolean> {
     val state = remember { mutableStateOf(false) }

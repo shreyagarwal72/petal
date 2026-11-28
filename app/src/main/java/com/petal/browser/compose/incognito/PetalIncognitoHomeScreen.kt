@@ -179,7 +179,7 @@ fun PetalIncognitoHomeScreen(
                         ) {
                             Spacer(Modifier.height(18.dp))
 
-                            // ── 1. Hero Firefox Private Browsing Mask Badge with M3 Cookie Shape ──
+                            // 1. Hero Firefox Private Browsing Mask Badge with M3 Cookie Shape
                             Box(
                                 contentAlignment = Alignment.Center,
                                 modifier = Modifier
@@ -223,7 +223,7 @@ fun PetalIncognitoHomeScreen(
 
                             Spacer(Modifier.height(16.dp))
 
-                            // ── 2. Hero Headline & Subtitle ──
+                            // 2. Hero Headline & Subtitle
                             Text(
                                 text = stringResource(R.string.private_browsing_title),
                                 style = PetalText.pageTitle.copy(
@@ -251,7 +251,7 @@ fun PetalIncognitoHomeScreen(
 
                             Spacer(Modifier.height(24.dp))
 
-                            // ── 3. Stealth Decoy Search Bar in Pill Liquid Glass ──
+                            // 3. Stealth Decoy Search Bar in Pill Liquid Glass
                             IncognitoDecoySearchBar(
                                 onSearch = onSearchClick,
                                 activity = activity,
@@ -261,7 +261,7 @@ fun PetalIncognitoHomeScreen(
 
                             Spacer(Modifier.height(24.dp))
 
-                            // ── 4. Containment Status Section: Firefox Tracking Protection Hero Card ──
+                            // 4. Containment Status Section: Firefox Tracking Protection Hero Card
                             PetalStatusHeroCard(
                                 title = stringResource(R.string.private_browsing_tracking_protection),
                                 subtitle = stringResource(R.string.private_browsing_tracking_protection_desc),
@@ -277,7 +277,7 @@ fun PetalIncognitoHomeScreen(
 
                             Spacer(Modifier.height(20.dp))
 
-                            // ── 5. Containment Settings Section: M3 Expressive Privacy Controls ──
+                            // 5. Containment Settings Section: M3 Expressive Privacy Controls
                             PetalSettingsSection(
                                 title = stringResource(R.string.ui_security_privacy),
                                 icon = Icons.Rounded.Security,
@@ -424,7 +424,7 @@ fun PetalIncognitoHomeScreen(
 
                             Spacer(Modifier.height(20.dp))
 
-                            // ── 6. Containment Section: Privacy Guarantees (Firefox Model) ──
+                            // 6. Containment Section: Privacy Guarantees (Firefox Model)
                             PetalSettingsSection(
                                 title = stringResource(R.string.private_browsing_privacy_guarantees),
                                 icon = Icons.Rounded.Lock,
@@ -490,7 +490,7 @@ fun PetalIncognitoHomeScreen(
 
                             Spacer(Modifier.height(20.dp))
 
-                            // ── 7. Close All Private Tabs Action Card ──
+                            // 7. Close All Private Tabs Action Card
                             PetalActionCard(
                                 onClick = {
                                     onCloseIncognito()
@@ -540,7 +540,7 @@ fun PetalIncognitoHomeScreen(
                     }
                 }
 
-                // ── Learn More Expressive Containment Dialog ──
+                // Learn More Expressive Containment Dialog
                 if (showLearnMoreDialog) {
                     PetalAlertDialog(
                         onDismissRequest = { showLearnMoreDialog = false },

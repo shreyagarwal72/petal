@@ -98,7 +98,7 @@ object PetalAndroidUtils {
 
     private var sp: SharedPreferences? = null
 
-    /** Tracks the single currently-visible Snackbar so we can dismiss it before showing another. */
+    // Tracks the single currently-visible Snackbar so we can dismiss it before showing another.
     private var sActiveSnackbar: WeakReference<Snackbar>? = null
 
     private fun trackAndShow(snackbar: Snackbar) {

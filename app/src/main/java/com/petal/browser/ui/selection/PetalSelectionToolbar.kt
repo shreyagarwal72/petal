@@ -145,7 +145,7 @@ internal fun rememberSelectionToolbarEnabled(): Boolean =
         it.getBoolean(PetalSelectionToolbarPrefs.KEY_ENABLED, true)
     }
 
-/** AUTO follows the app: liquid glass when Liquid Glass UI is on, Material 3 Expressive otherwise. */
+// AUTO follows the app: liquid glass when Liquid Glass UI is on, Material 3 Expressive otherwise.
 @Composable
 internal fun rememberSelectionToolbarStyle(): PetalSelectionToolbarStyle {
     val pref = rememberPref(PetalSelectionToolbarPrefs.KEY_STYLE) {
@@ -199,10 +199,7 @@ class PetalTextToolbar : TextToolbar {
     }
 }
 
-/**
- * Installs [PetalTextToolbar] for everything inside [content]. Called once from
- * `PetalExpressiveTheme`, so every screen, sheet and dialog gets it.
- */
+// Installs [PetalTextToolbar] for everything inside [content]. Called once from `PetalExpressiveTheme`, so every screen, sheet and dialog gets it.
 @Composable
 fun PetalTextToolbarProvider(content: @Composable () -> Unit) {
     val enabled = rememberSelectionToolbarEnabled()
@@ -287,7 +284,7 @@ private fun PetalTextToolbarHost(toolbar: PetalTextToolbar) {
     }
 }
 
-/** Above the selection when there is room, otherwise below it (clear of the selection handles). */
+// Above the selection when there is room, otherwise below it (clear of the selection handles).
 internal fun placeSelectionToolbar(
     left: Float,
     top: Float,
@@ -502,7 +499,7 @@ private fun ActionButton(
 // Settings
 // ---------------------------------------------------------------------------------------------
 
-/** Appearance → "Text selection toolbar". Reads and writes SharedPreferences directly. */
+// Appearance → "Text selection toolbar". Reads and writes SharedPreferences directly.
 @Composable
 fun PetalSelectionToolbarSettingsSection(targetHighlightId: String? = null) {
     val context = LocalContext.current

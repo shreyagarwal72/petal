@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.ui.graphics.Color
 
-/** What the account page shows: the local profile plus whether folder sync is set up on this device. */
+// What the account page shows: the local profile plus whether folder sync is set up on this device.
 data class PetalAccount(
     val profile: PetalUserProfile,
     val title: String,
@@ -16,7 +16,7 @@ data class PetalAccount(
 
 object PetalAccountRepository {
 
-    /** Pure merge of the local profile and the sync state; no side effects. */
+    // Pure merge of the local profile and the sync state; no side effects.
     fun resolve(profile: PetalUserProfile, syncConfigured: Boolean, folderName: String?): PetalAccount {
         val subtitle = when {
             syncConfigured && !folderName.isNullOrBlank() -> "Syncing with $folderName"
@@ -46,7 +46,7 @@ object PetalAccountRepository {
         return null
     }
 
-    /** Opens a picked .psync file in the import/restore dialog. */
+    // Opens a picked .psync file in the import/restore dialog.
     fun openSyncFile(context: Context, uri: android.net.Uri): Boolean {
         val activity = context.findActivity() as? com.petal.browser.activity.MainActivity ?: return false
         com.petal.browser.account.sync.PetalSyncImport.handle(activity, uri)

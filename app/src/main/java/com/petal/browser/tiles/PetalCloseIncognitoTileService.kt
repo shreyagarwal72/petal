@@ -7,10 +7,7 @@ import com.petal.browser.R
 import com.petal.browser.activity.MainActivity
 import com.petal.browser.compose.incognito.PetalIncognitoSessionManager
 
-/**
- * Quick Settings Action Tile to close all open Incognito/Private tabs.
- * Subtitle shows the count of currently open private tabs (never URLs or titles).
- */
+// Quick Settings Action Tile to close all open Incognito/Private tabs. Subtitle shows the count of currently open private tabs (never URLs or titles).
 class PetalCloseIncognitoTileService : PetalTileBase() {
 
     override fun refreshTileState() {

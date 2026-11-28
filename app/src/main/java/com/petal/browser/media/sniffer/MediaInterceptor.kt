@@ -88,22 +88,19 @@ class MediaInterceptor {
         val protectionStatus: MediaProtectionStatus = MediaProtectionStatus.UNKNOWN,
         val sizeBytes: Long? = null,
         val cookies: String? = null,
-        /** Referer used to detect/play the stream, preserved for native playback. */
+        // Referer used to detect/play the stream, preserved for native playback.
         val referrer: String? = null,
-        /** Origin used for the request, preserved for native playback. */
+        // Origin used for the request, preserved for native playback.
         val origin: String? = null,
-        /** Full request headers captured at detection, preserved for native playback. */
+        // Full request headers captured at detection, preserved for native playback.
         val headers: Map<String, String> = emptyMap(),
-        /** Human-readable title for the source (page title or filename). */
+        // Human-readable title for the source (page title or filename).
         val title: String? = null,
         val validationStatus: ValidationStatus = ValidationStatus.PENDING,
-        /** Identifier of the browser page/session this media belongs to. */
+        // Identifier of the browser page/session this media belongs to.
         val pageId: String = ""
     ) {
-        /**
-         * Build the explicit, user-initiated playback request for this stream,
-         * carrying its full request context (auth, referer, origin, type).
-         */
+        // Build the explicit, user-initiated playback request for this stream, carrying its full request context (auth, referer, origin, type).
         fun toPlaybackRequest(): MediaPlaybackRequest {
             return MediaPlaybackRequest(
                 url = url,
@@ -147,27 +144,23 @@ class MediaInterceptor {
     // State flows
     // ------------------------------------------------------------------
 
-    /** Long-lived scope for async detection/validation work. Declared before the
-     *  derived state flows that depend on it. */
+    // Long-lived scope for async detection/validation work. Declared before the derived state flows that depend on it.
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    /** Raw detected media (silent background detection). Never drives UI directly. */
+    // Raw detected media (silent background detection). Never drives UI directly.
     private val _detectedMedia = MutableStateFlow<List<DetectedMedia>>(emptyList())
     val detectedMedia: StateFlow<List<DetectedMedia>> = _detectedMedia.asStateFlow()
 
-    /** Identifier of the page/session that is currently "in view". */
+    // Identifier of the page/session that is currently "in view".
     private val _activePageId = MutableStateFlow("")
 
-    /**
-     * Media that is safe to show the user: tied to the active page, deduplicated,
-     * ranked, and excluding definitively-invalid or unsupported streams.
-     */
+    // Media that is safe to show the user: tied to the active page, deduplicated, ranked, and excluding definitively-invalid or unsupported streams.
     val playableMedia: StateFlow<List<DetectedMedia>> =
         combine(_detectedMedia, _activePageId) { list, pageId ->
             computePlayable(list, pageId)
         }.stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, emptyList())
 
-    /** True when there is at least one playable source for the current page. */
+    // True when there is at least one playable source for the current page.
     val hasPlayableMedia: StateFlow<Boolean> =
         playableMedia.map { it.isNotEmpty() }
             .stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, false)
@@ -176,39 +169,39 @@ class MediaInterceptor {
     // Configuration (set by BrowserViewModel from persistent settings)
     // ------------------------------------------------------------------
 
-    /** Enables first-party YouTube page extraction in addition to normal network sniffing. */
+    // Enables first-party YouTube page extraction in addition to normal network sniffing.
     var isYouTubeEnabled = true
 
-    /** Minimum video/audio duration in seconds extracted from URL params (0 = off). */
+    // Minimum video/audio duration in seconds extracted from URL params (0 = off).
     var minDurationSeconds: Int = 0
 
-    /** Domains on which Media Sniffer is completely disabled. */
+    // Domains on which Media Sniffer is completely disabled.
     var blockedDomains: Set<String> = emptySet()
 
-    /** Master toggle for background media detection. */
+    // Master toggle for background media detection.
     var isMediaDetectionEnabled = true
 
-    /** When true, streams are asynchronously validated before being shown as playable. */
+    // When true, streams are asynchronously validated before being shown as playable.
     var isMediaValidationEnabled = true
 
-    /** When true, the media button in the address bar is shown (subject to playable media). */
+    // When true, the media button in the address bar is shown (subject to playable media).
     var isMediaButtonEnabled = true
 
     // ------------------------------------------------------------------
     // Internals
     // ------------------------------------------------------------------
 
-    /** Validation cache keyed by canonical URL; short-lived per session. */
+    // Validation cache keyed by canonical URL; short-lived per session.
     private val validationCache = mutableMapOf<String, ValidationStatus>()
 
-    /** URLs currently being validated (to avoid duplicate in-flight jobs). */
+    // URLs currently being validated (to avoid duplicate in-flight jobs).
     private val inFlightValidation = mutableSetOf<String>()
 
-    /** Top-level URL currently associated with the active tab. */
+    // Top-level URL currently associated with the active tab.
     @Volatile private var activePageUrl: String = ""
     private var youtubeExtractionJob: Job? = null
 
-    /** Volatile query params that do not change the underlying media asset. */
+    // Volatile query params that do not change the underlying media asset.
     private val VOLATILE_PARAMS = setOf(
         "ctier", "ad_type", "oad", "bvt", "xtags", "rbuf", "rn", "sqp", "alr", "cpn"
     )
@@ -420,7 +413,7 @@ class MediaInterceptor {
         } catch (_: Exception) { null }
     }
 
-    /** Called when the network interceptor detects a media asset request. */
+    // Called when the network interceptor detects a media asset request.
     fun onMediaRequestDetected(url: String, headers: Map<String, String>? = null) {
         if (!isMediaDetectionEnabled) return
         if (isSearchEngineOrInternalUrl(activePageUrl)) return
@@ -482,7 +475,7 @@ class MediaInterceptor {
         }
     }
 
-    /** Aggressive capturing callback for MSE (Media Source Extensions) or Blob links. */
+    // Aggressive capturing callback for MSE (Media Source Extensions) or Blob links.
     fun onAggressiveMediaGrabbed(url: String, mimeType: String, cookies: String? = null, sizeBytes: Long? = null) {
         if (!isMediaDetectionEnabled) return
         if (isSearchEngineOrInternalUrl(activePageUrl)) return
@@ -533,10 +526,7 @@ class MediaInterceptor {
         }
     }
 
-    /**
-     * Resets ALL detected media. Called on navigation/tab switch. The caller should
-     * follow this with [setActivePage] for the new page so fresh detection starts clean.
-     */
+    // Resets ALL detected media. Called on navigation/tab switch. The caller should follow this with [setActivePage] for the new page so fresh detection starts clean.
     fun clear() {
         _detectedMedia.value = emptyList()
         validationCache.clear()
@@ -849,7 +839,6 @@ class MediaInterceptor {
     }
 
 
-
     // ------------------------------------------------------------------
     // Helpers
     // ------------------------------------------------------------------
@@ -961,7 +950,7 @@ class MediaInterceptor {
             return kbps ?: 0
         }
 
-        /** Heuristic: URLs containing obvious thumbnail/auxiliary markers rank lower. */
+        // Heuristic: URLs containing obvious thumbnail/auxiliary markers rank lower.
         private fun isAuxiliaryUrl(url: String): Boolean {
             val lower = url.lowercase()
             return lower.contains("thumb") || lower.contains("poster") ||

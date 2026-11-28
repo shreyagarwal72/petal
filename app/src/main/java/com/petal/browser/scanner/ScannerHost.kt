@@ -100,10 +100,7 @@ enum class CameraErrorState {
     BIND_FAILED
 }
 
-/**
- * Universal Scanner Host Composable for Petal Browser.
- * Powers PetalScannerActivity, PetalLensBottomSheet, Quick Settings scanner tile, and Quick Tools.
- */
+// Universal Scanner Host Composable for Petal Browser. Powers PetalScannerActivity, PetalLensBottomSheet, Quick Settings scanner tile, and Quick Tools.
 @Composable
 fun ScannerHost(
     onDismiss: () -> Unit,
@@ -116,7 +113,7 @@ fun ScannerHost(
     val coroutineScope = rememberCoroutineScope()
     val density = LocalDensity.current
 
-    // ── Concurrency Guard ──────────────────────────────────────────────────
+    // Concurrency Guard
     val acquired = remember { ScannerGuard.tryAcquire() }
     if (!acquired) {
         LaunchedEffect(Unit) {
@@ -132,7 +129,7 @@ fun ScannerHost(
         }
     }
 
-    // ── Permissions & Error State ──────────────────────────────────────────
+    // Permissions & Error State
     var hasCameraPermission by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
@@ -163,7 +160,7 @@ fun ScannerHost(
         }
     }
 
-    // ── CameraX Architecture ───────────────────────────────────────────────
+    // CameraX Architecture
     val executor = remember { Executors.newSingleThreadExecutor() }
     var cameraProvider by remember { mutableStateOf<ProcessCameraProvider?>(null) }
     var cameraControl by remember { mutableStateOf<CameraControl?>(null) }
@@ -215,7 +212,7 @@ fun ScannerHost(
         }
     }
 
-    // ── Result Handling ────────────────────────────────────────────────────
+    // Result Handling
     fun handleDispatchedBarcodes(barcodes: List<RawBarcodeItem>) {
         if (barcodes.isEmpty() || scanLocked) return
 
@@ -264,7 +261,7 @@ fun ScannerHost(
         selectedResultIndex = 0
     }
 
-    // ── Gallery Decoding ───────────────────────────────────────────────────
+    // Gallery Decoding
     fun decodeGalleryUri(uri: Uri) {
         isDecodingGallery = true
         coroutineScope.launch {
@@ -304,11 +301,11 @@ fun ScannerHost(
         }
     }
 
-    // ── Liquid Glass Configuration ─────────────────────────────────────────
+    // Liquid Glass Configuration
     val isLiquidGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
     val glassWallpaper = rememberPetalGlassWallpaper()
 
-    // ── Predictive Back & Sub-pages ────────────────────────────────────────
+    // Predictive Back & Sub-pages
     val hasSubPage = showSettingsScreen || activeMode == ScannerMode.HISTORY
     val hasSubOverlay = detectedResults.isNotEmpty() || isDecodingGallery
     if (hasSubOverlay && !hasSubPage) {
@@ -349,7 +346,7 @@ fun ScannerHost(
                                 }
                             }
                     ) {
-                // ── Full-Bleed Camera Surface ──────────────────────────────────
+                // Full-Bleed Camera Surface
                 if (hasCameraPermission && cameraError == CameraErrorState.NONE) {
                     key(lensFacing, bindTrigger) {
                         AndroidView(
@@ -488,7 +485,7 @@ fun ScannerHost(
                     }
                 }
 
-                // ── Animated Viewfinder Geometry ───────────────────────────────
+                // Animated Viewfinder Geometry
                 val config = LocalConfiguration.current
                 val screenWidthPx = with(density) { config.screenWidthDp.dp.toPx() }
                 val screenHeightPx = with(density) { config.screenHeightDp.dp.toPx() }
@@ -587,7 +584,7 @@ fun ScannerHost(
                     }
                 }
 
-                // ── Error States Overlays ──────────────────────────────────────
+                // Error States Overlays
                 if (!hasCameraPermission || cameraError != CameraErrorState.NONE) {
                     Box(
                         modifier = Modifier
@@ -669,7 +666,7 @@ fun ScannerHost(
                     }
                 }
 
-                // ── Top Bar & Mode Selectors ───────────────────────────────────
+                // Top Bar & Mode Selectors
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -799,7 +796,7 @@ fun ScannerHost(
                     }
                 }
 
-                // ── Bottom Control Rail ────────────────────────────────────────
+                // Bottom Control Rail
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -913,7 +910,7 @@ fun ScannerHost(
                     }
                 }
 
-                // ── Result Bottom Sheet ────────────────────────────────────────
+                // Result Bottom Sheet
                 if (detectedResults.isNotEmpty()) {
                     PetalScanResultSheet(
                         results = detectedResults,

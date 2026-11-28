@@ -329,7 +329,7 @@ private fun heroGroupShape(index: Int, count: Int): RoundedCornerShape {
     )
 }
 
-/** Tonal action button (role colours) that becomes a single-rim glass pill when Liquid Glass is on. */
+// Tonal action button (role colours) that becomes a single-rim glass pill when Liquid Glass is on.
 @Composable
 private fun HeroGlassButton(
     onClick: () -> Unit,
@@ -355,7 +355,7 @@ private fun HeroGlassButton(
     )
 }
 
-/** M3 Expressive list row: colour-role icon badge, title + subtitle, trailing open-in-new. */
+// M3 Expressive list row: colour-role icon badge, title + subtitle, trailing open-in-new.
 @Composable
 private fun HeroListRow(
     link: HeroLink,

@@ -1,6 +1,5 @@
 /*
  * PetalUploadChooser.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Single entry point for every website <input type="file"> request.
  * It fully replaces the Android system chooser (Camera / Video / Files / More).
  *
@@ -134,7 +133,7 @@ object PetalUploadChooser {
         }
     }
 
-    // ── Routing helpers ────────────────────────────────────────────────────
+    // Routing helpers
 
     private fun classify(acceptTypes: Array<String>?): RequestKind {
         val types = acceptTypes
@@ -191,7 +190,7 @@ object PetalUploadChooser {
         }
     }
 
-    // ── Choice sheet (only for "any file" requests) ────────────────────────
+    // Choice sheet (only for "any file" requests)
 
     private fun showChoiceSheet(
         activity: ComponentActivity,

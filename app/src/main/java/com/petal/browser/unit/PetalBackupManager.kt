@@ -726,7 +726,7 @@ object PetalBackupManager {
     }
 
 
-    // ── Files that belong to "themes & settings" (wallpapers, fonts, userscripts, avatars) ──────
+    // Files that belong to "themes & settings" (wallpapers, fonts, userscripts, avatars)
 
     private const val MAX_FILE_BYTES = 6L * 1024 * 1024
     private const val MAX_TOTAL_FILE_BYTES = 16L * 1024 * 1024
@@ -791,10 +791,7 @@ object PetalBackupManager {
      * ONE restore implementation used by both the file-picker and the Documents-folder paths.
      * Merges into existing data (never wipes), skips secret preference files, returns a summary.
      */
-    /**
-     * Empties the chosen local lists so a restore can replace them. Only call this once the replacement
-     * data has been decrypted and parsed, never before.
-     */
+    // Empties the chosen local lists so a restore can replace them. Only call this once the replacement data has been decrypted and parsed, never before.
     @JvmStatic
     fun clearForRestore(context: Context, bookmarks: Boolean, history: Boolean, startSites: Boolean, savedSites: Boolean) {
         val repo = HistoryBookmarkRepository(context)

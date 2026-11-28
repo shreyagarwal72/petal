@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** Tracks the default network (online / metered) with a [ConnectivityManager.NetworkCallback]. */
+// Tracks the default network (online / metered) with a [ConnectivityManager.NetworkCallback].
 object DownloadNetworkMonitor {
     private const val TAG = "DownloadNetworkMonitor"
 

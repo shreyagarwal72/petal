@@ -1,6 +1,5 @@
 /*
  * PetalSettingsSearchIndex.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Comprehensive search index and typo-tolerant search engine for Petal Settings.
  * Indexes all preferences, toggles, controls, and features across all 10 categories.
  */
@@ -9,9 +8,7 @@ package com.petal.browser.compose.settings
 
 import kotlin.math.min
 
-/**
- * A searchable setting item representing a specific preference, toggle, or feature.
- */
+// A searchable setting item representing a specific preference, toggle, or feature.
 data class SettingsSearchItem(
     val id: String,
     val title: String,
@@ -20,9 +17,7 @@ data class SettingsSearchItem(
     val keywords: List<String>
 )
 
-/**
- * Result of a settings search, including matching categories, matching items, and optional spelling correction.
- */
+// Result of a settings search, including matching categories, matching items, and optional spelling correction.
 data class SettingsSearchResult(
     val query: String,
     val didYouMean: String? = null,
@@ -737,10 +732,7 @@ object PetalSettingsSearchIndex {
         "petal now", "nowbar", "island", "capsule", "wavy"
     )
 
-    /**
-     * Searches categories and detailed preferences using tokenized multi-keyword matching
-     * and Levenshtein distance typo/misspelling detection.
-     */
+    // Searches categories and detailed preferences using tokenized multi-keyword matching and Levenshtein distance typo/misspelling detection.
     fun search(rawQuery: String): SettingsSearchResult {
         val trimmed = rawQuery.trim()
         if (trimmed.isBlank()) {

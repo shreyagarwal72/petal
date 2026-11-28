@@ -116,10 +116,7 @@ fun PetalThemedSnackbar(
     }
 }
 
-/**
- * Shared Material 3 Expressive themed [SnackbarHost] wrapper component.
- * Features full slide-to-hide support via horizontal swipe and downward drag gestures.
- */
+// Shared Material 3 Expressive themed [SnackbarHost] wrapper component. Features full slide-to-hide support via horizontal swipe and downward drag gestures.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PetalThemedSnackbarHost(

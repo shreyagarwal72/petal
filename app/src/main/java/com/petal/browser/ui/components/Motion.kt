@@ -53,10 +53,7 @@ private object PetalEntranceRegistry {
     }
 }
 
-/**
- * Entrance animation for the Home Screen that plays ONLY on initial app launch.
- * On subsequent navigation visits to the Home screen, it skips animation.
- */
+// Entrance animation for the Home Screen that plays ONLY on initial app launch. On subsequent navigation visits to the Home screen, it skips animation.
 @Composable
 fun Modifier.homeLaunchEntrance(index: Int = 0): Modifier {
     val reduceMotion = rememberReduceMotion()
@@ -208,7 +205,7 @@ fun Modifier.bouncyClickable(
     }
 }
 
-/** Gentle infinite breathing scale for active elements. Disabled for reduced motion. */
+// Gentle infinite breathing scale for active elements. Disabled for reduced motion.
 @Composable
 fun Modifier.pulse(from: Float = 1f, to: Float = 1.08f, durationMs: Int = 1800): Modifier {
     if (rememberReduceMotion() || !rememberIsForeground()) return this
@@ -229,7 +226,7 @@ fun Modifier.pulse(from: Float = 1f, to: Float = 1.08f, durationMs: Int = 1800):
     }
 }
 
-/** Lightweight slide-in entrance from the side. */
+// Lightweight slide-in entrance from the side.
 @Composable
 fun Modifier.slideInSpring(fromRight: Boolean = false, index: Int = 0): Modifier {
     val reduceMotion = rememberReduceMotion()
@@ -247,7 +244,7 @@ fun Modifier.slideInSpring(fromRight: Boolean = false, index: Int = 0): Modifier
     }
 }
 
-/** Fast pop-in for icons and badges. Playful by design. */
+// Fast pop-in for icons and badges. Playful by design.
 @Composable
 fun Modifier.popIn(index: Int = 0): Modifier {
     val reduceMotion = rememberReduceMotion()
@@ -266,7 +263,7 @@ fun Modifier.popIn(index: Int = 0): Modifier {
     }
 }
 
-/** Springy reveal container. */
+// Springy reveal container.
 @Composable
 fun Modifier.springReveal(index: Int = 0): Modifier {
     val reduceMotion = rememberReduceMotion()
@@ -285,7 +282,7 @@ fun Modifier.springReveal(index: Int = 0): Modifier {
     }
 }
 
-/** Material-style fade-through for replacing content without moving the browser surface. */
+// Material-style fade-through for replacing content without moving the browser surface.
 @Composable
 fun Modifier.fadeThrough(visible: Boolean, durationMs: Int = 180): Modifier {
     val reduceMotion = rememberReduceMotion()
@@ -301,7 +298,7 @@ fun Modifier.fadeThrough(visible: Boolean, durationMs: Int = 180): Modifier {
     return graphicsLayer { this.alpha = alpha.value }
 }
 
-/** Compact scale used for menus, sheets and transient surfaces. */
+// Compact scale used for menus, sheets and transient surfaces.
 @Composable
 fun Modifier.surfacePopIn(visible: Boolean = true): Modifier {
     val reduceMotion = rememberReduceMotion()
@@ -317,10 +314,7 @@ fun Modifier.surfacePopIn(visible: Boolean = true): Modifier {
     }
 }
 
-/**
- * Universal Card Motion: subtle staggered slide-up + scale-in entrance,
- * combined with responsive spring press-compression.
- */
+// Universal Card Motion: subtle staggered slide-up + scale-in entrance, combined with responsive spring press-compression.
 @Composable
 fun Modifier.petalCardMotion(
     index: Int = 0,
@@ -334,10 +328,7 @@ fun Modifier.petalCardMotion(
         .bouncyClickable(scaleDown = scaleDown, enabled = enabled, onClick = onClick)
 }
 
-/**
- * Universal List Item Motion: smooth horizontal or vertical reveal
- * with tactile touch scale feedback.
- */
+// Universal List Item Motion: smooth horizontal or vertical reveal with tactile touch scale feedback.
 @Composable
 fun Modifier.petalListItemMotion(
     index: Int = 0,
@@ -349,9 +340,7 @@ fun Modifier.petalListItemMotion(
         .bouncyClickable(scaleDown = PetalSpring.PRESS_SCALE_BUTTON, onClick = onClick)
 }
 
-/**
- * Dialog / Sheet Modal Scale-In: fast spring expansion with fade.
- */
+// Dialog / Sheet Modal Scale-In: fast spring expansion with fade.
 @Composable
 fun Modifier.modalScaleIn(visible: Boolean = true): Modifier {
     val reduceMotion = rememberReduceMotion()

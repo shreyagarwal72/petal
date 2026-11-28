@@ -64,7 +64,7 @@ class GlassBackdrop internal constructor(private val source: View) {
         true
     }
 
-    /** Where the source sits in its window, in px. */
+    // Where the source sits in its window, in px.
     internal fun sourceOrigin(): Offset {
         source.getLocationInWindow(sourceLoc)
         return Offset(sourceLoc[0].toFloat(), sourceLoc[1].toFloat())
@@ -87,7 +87,7 @@ class GlassBackdrop internal constructor(private val source: View) {
         }
     }
 
-    /** Records the source again, then every bar sampling it. */
+    // Records the source again, then every bar sampling it.
     internal fun refresh() {
         // Keep TextureView backdrop sampling live during page scroll (~30 fps) instead of snapping solid.
         if (GeckoGlassBackend.isScrolling) {
@@ -171,17 +171,14 @@ class GlassBackdrop internal constructor(private val source: View) {
     }
 
     companion object {
-        /** A backdrop recording [source]; null below Android 12, where nothing can be blurred. */
+        // A backdrop recording [source]; null below Android 12, where nothing can be blurred.
         @JvmStatic
         fun of(source: View): GlassBackdrop? =
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) null else GlassBackdrop(source)
     }
 }
 
-/**
- * How the glass looks. Blur and lens sizes are in px; [edge] and [refraction] are
- * multipliers as in Stride's Settings, 1 being the look as designed.
- */
+// How the glass looks. Blur and lens sizes are in px; [edge] and [refraction] are multipliers as in Stride's Settings, 1 being the look as designed.
 internal data class GlassLook(
     val fill: Int,
     val specular: Int,
@@ -193,7 +190,7 @@ internal data class GlassLook(
     val specHeight: Float,
     val rimWidth: Float,
     val pad: Float,
-    /** Progressive blur: 0 off, 1 = glass fades out toward the top edge, 2 = toward the bottom. */
+    // Progressive blur: 0 off, 1 = glass fades out toward the top edge, 2 = toward the bottom.
     val fadeEdge: Int = 0
 )
 
@@ -214,15 +211,15 @@ internal data class SlabLook(
  */
 @RequiresApi(Build.VERSION_CODES.S)
 class GlassBar internal constructor(private val backdrop: GlassBackdrop) {
-    /** Crisp vibrant base layer drawn first when progressive blur feathers toward a page edge. */
+    // Crisp vibrant base layer drawn first when progressive blur feathers toward a page edge.
     private val sharpNode = RenderNode("PetalGlassBarSharp")
-    /** Mid-strength blur layer used on API 33+ for multi-band progressive blur. */
+    // Mid-strength blur layer used on API 33+ for multi-band progressive blur.
     private val midBlurNode = RenderNode("PetalGlassBarMid")
-    /** The backdrop, blurred and lensed, with a margin around the bar for the blur. */
+    // The backdrop, blurred and lensed, with a margin around the bar for the blur.
     private val glassNode = RenderNode("PetalGlassBarGlass")
-    /** The finished bar: glass, tint, highlight and rim, clipped to its shape. */
+    // The finished bar: glass, tint, highlight and rim, clipped to its shape.
     internal val barNode = RenderNode("PetalGlassBar")
-    /** The bar seen through the selection slab: magnified and bent at the slab's rim. */
+    // The bar seen through the selection slab: magnified and bent at the slab's rim.
     private val slabNode = RenderNode("PetalGlassSlab")
 
     // Geometry, kept by the Compose side.
@@ -323,7 +320,7 @@ class GlassBar internal constructor(private val backdrop: GlassBackdrop) {
         barNode.setRenderEffect(null)
     }
 
-    /** The slab's place in bar coordinates; null hides it. */
+    // The slab's place in bar coordinates; null hides it.
     internal fun setSlab(rect: Rect?, shape: Shape, direction: LayoutDirection, density: Density, look: SlabLook) {
         val lookChanged = look != slabLook
         slabLook = look
@@ -353,7 +350,7 @@ class GlassBar internal constructor(private val backdrop: GlassBackdrop) {
         }
     }
 
-    /** Re-records the bar and its slab from the latest backdrop and geometry. */
+    // Re-records the bar and its slab from the latest backdrop and geometry.
     internal fun record() {
         if (backdrop.isRecordingBackdrop) return
         val look = look ?: return
@@ -438,7 +435,7 @@ class GlassBar internal constructor(private val backdrop: GlassBackdrop) {
         }
     }
 
-    /** Draws the finished bar on [canvas], in bar coordinates. False when it cannot. */
+    // Draws the finished bar on [canvas], in bar coordinates. False when it cannot.
     internal fun drawBar(canvas: Canvas): Boolean {
         val rc = canvas as? RecordingCanvas ?: return false
         if (!barNode.hasDisplayList()) return false
@@ -446,7 +443,7 @@ class GlassBar internal constructor(private val backdrop: GlassBackdrop) {
         return true
     }
 
-    /** Draws the slab at [offset] from the bar's origin (the caller's own position in the bar). */
+    // Draws the slab at [offset] from the bar's origin (the caller's own position in the bar).
     internal fun drawSlab(canvas: Canvas, offset: Offset, scaleX: Float = 1f, scaleY: Float = 1f) {
         val rc = canvas as? RecordingCanvas ?: return
         val r = slab ?: return
@@ -471,7 +468,7 @@ class GlassBar internal constructor(private val backdrop: GlassBackdrop) {
     internal fun hasSlab(): Boolean = slab != null
 }
 
-/** How much larger things look through the selection slab. */
+// How much larger things look through the selection slab.
 const val SLAB_MAGNIFY = 1.12f
 
 @RequiresApi(Build.VERSION_CODES.S)
@@ -488,7 +485,7 @@ private fun glassBlurEffect(size: Size, blurPx: Float): RenderEffect {
     } else vibrancy
 }
 
-/** Vibrancy, then blur, then (Android 13+) the lens — the order Stride and Vyxel chain them. */
+// Vibrancy, then blur, then (Android 13+) the lens — the order Stride and Vyxel chain them.
 @RequiresApi(Build.VERSION_CODES.S)
 private fun glassEffect(size: Size, look: GlassLook, radii: FloatArray?): RenderEffect {
     val blurred = glassBlurEffect(size, look.blur)
@@ -538,7 +535,7 @@ half4 main(float2 coord) {
 }
 """
 
-/** Stride's rounded-rect lens alone. Null below Android 13 (no runtime shader). */
+// Stride's rounded-rect lens alone. Null below Android 13 (no runtime shader).
 internal fun lensEffect(size: Size, pad: Float, radii: FloatArray, height: Float, amount: Float): RenderEffect? {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
     if (height <= 0f || amount <= 0f) return null
@@ -563,7 +560,7 @@ private fun lensShaderEffect(size: Size, pad: Float, radii: FloatArray, height: 
     }
 }
 
-/** Corner radii in the shader's order — top-left, top-right, bottom-right, bottom-left. */
+// Corner radii in the shader's order — top-left, top-right, bottom-right, bottom-left.
 internal fun cornerRadii(shape: Shape, size: Size, direction: LayoutDirection, density: Density): FloatArray {
     if (shape !is CornerBasedShape) return floatArrayOf(0f, 0f, 0f, 0f)
     val ltr = direction == LayoutDirection.Ltr
@@ -582,7 +579,7 @@ internal fun cornerRadii(shape: Shape, size: Size, direction: LayoutDirection, d
 
 internal fun Color.argb(): Int = toArgb()
 
-/** Stride's refraction shader (from Vyxel's GlassSurface), compiled once. */
+// Stride's refraction shader (from Vyxel's GlassSurface), compiled once.
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 private object LensShaders {
     val plain by lazy { RuntimeShader(REFRACTION) }

@@ -24,9 +24,9 @@ internal data class PetalLayoutPlan(
     val showTileLabels: Boolean,
     val hintWidthDp: Int,
     val tileWidthDp: Int,
-    /** Corner radius, in dp, of the bar's outer edge. */
+    // Corner radius, in dp, of the bar's outer edge.
     val radius: Int,
-    /** Corner radius of the nested search field. */
+    // Corner radius of the nested search field.
     val fieldRadius: Int
 )
 

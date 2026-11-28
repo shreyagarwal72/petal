@@ -45,7 +45,7 @@ import java.text.NumberFormat
  *
  * Uses [PetalSheet], [PetalSheetCard], [petalSheetSurface], [ExpressiveSplitButton], and
  * [PetalPopupMenu] so both container backdrop blur/refraction and split-button menus adapt
- * seamlessly to Liquid Glass and M3E themes.
+ * smoothly to Liquid Glass and M3E themes.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

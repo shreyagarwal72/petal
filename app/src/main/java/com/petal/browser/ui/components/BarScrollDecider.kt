@@ -32,11 +32,11 @@ class BarScrollDecider(
         const val SHOW_AFTER_DP = 24f
         const val REVERSAL_SLOP_DP = 6f
         const val TOP_ZONE_DP = 4f
-        /** After a flip, undoing it needs this many times the normal travel... */
+        // After a flip, undoing it needs this many times the normal travel...
         const val REVERSE_DWELL_FACTOR = 2f
-        /** ...for this long. Short stability guard against single-frame bounce without blocking quick reversals. */
+        // ...for this long. Short stability guard against single-frame bounce without blocking quick reversals.
         const val REVERSE_DWELL_MS = 250L
-        /** Offset changes this long after the finger lifted still count as the user's fling. */
+        // Offset changes this long after the finger lifted still count as the user's fling.
         const val FLING_WINDOW_MS = 1500L
     }
 
@@ -47,7 +47,7 @@ class BarScrollDecider(
     fun isFlingCandidate(): Boolean =
         touchTrackingAvailable && !touching && scrolledWhileTouching && lastTouchEndMs > 0L && (nowMs() - lastTouchEndMs) < FLING_WINDOW_MS
 
-    /** Set once a touch listener is installed. Without one every offset change is trusted. */
+    // Set once a touch listener is installed. Without one every offset change is trusted.
     @Volatile var touchTrackingAvailable = false
 
     private var needsRebase = true
@@ -69,7 +69,7 @@ class BarScrollDecider(
 
     fun isTouching(): Boolean = touching
 
-    /** Tab switch, navigation or a new page: the next offset only rebases. */
+    // Tab switch, navigation or a new page: the next offset only rebases.
     fun reset() {
         needsRebase = true
         dir = 0

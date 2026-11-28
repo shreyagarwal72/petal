@@ -12,10 +12,7 @@ import java.net.URI
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
-/**
- * Explicit allowlist of Groq models that support image (vision) inputs.
- * Text-only Groq models (including openai/gpt-oss-120b) must NOT be listed here.
- */
+// Explicit allowlist of Groq models that support image (vision) inputs. Text-only Groq models (including openai/gpt-oss-120b) must NOT be listed here.
 internal val GROQ_VISION_MODELS: List<String> = emptyList()
 
 enum class AiProvider(

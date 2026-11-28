@@ -8,9 +8,7 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import java.util.UUID
 
-/**
- * Result data class for detected imports.
- */
+// Result data class for detected imports.
 data class DetectedImport(
     val formatName: String,
     val credentials: List<PetalCredential> = emptyList(),
@@ -134,10 +132,7 @@ object PetalCredentialImporter {
         } else null
     }
 
-    /**
-     * Google Chrome CSV format:
-     * "name","url","username","password","note"
-     */
+    // Google Chrome CSV format: "name","url","username","password","note"
     fun importFromChromeCsv(csvContent: String): List<PetalCredential> {
         val list = mutableListOf<PetalCredential>()
         val records = parseCsvRecords(csvContent)
@@ -183,10 +178,7 @@ object PetalCredentialImporter {
         return list
     }
 
-    /**
-     * Mozilla Firefox CSV format:
-     * "url","username","password","httpRealm","formActionOrigin","guid","timeCreated","timeLastUsed","timePasswordChanged"
-     */
+    // Mozilla Firefox CSV format: "url","username","password","httpRealm","formActionOrigin","guid","timeCreated","timeLastUsed","timePasswordChanged"
     fun importFromFirefoxCsv(csvContent: String): List<PetalCredential> {
         val list = mutableListOf<PetalCredential>()
         val records = parseCsvRecords(csvContent)
@@ -226,10 +218,7 @@ object PetalCredentialImporter {
         return list
     }
 
-    /**
-     * Bitwarden JSON format:
-     * Only import login items (type 1), parse all URIs safely.
-     */
+    // Bitwarden JSON format: Only import login items (type 1), parse all URIs safely.
     fun importFromBitwardenJson(jsonContent: String): List<PetalCredential> {
         val list = mutableListOf<PetalCredential>()
         try {
@@ -292,10 +281,7 @@ object PetalCredentialImporter {
         return list
     }
 
-    /**
-     * 1Password CSV:
-     * "Title","URL","Username","Password","Notes"
-     */
+    // 1Password CSV: "Title","URL","Username","Password","Notes"
     fun importFromOnePasswordCsv(csvContent: String): List<PetalCredential> {
         val list = mutableListOf<PetalCredential>()
         val records = parseCsvRecords(csvContent)
@@ -340,10 +326,7 @@ object PetalCredentialImporter {
         return list
     }
 
-    /**
-     * Dashlane CSV:
-     * "username","password","title","url" / "secondary_url"
-     */
+    // Dashlane CSV: "username","password","title","url" / "secondary_url"
     fun importFromDashlaneCsv(csvContent: String): List<PetalCredential> {
         val list = mutableListOf<PetalCredential>()
         val records = parseCsvRecords(csvContent)
@@ -383,9 +366,7 @@ object PetalCredentialImporter {
         return list
     }
 
-    /**
-     * Detects format automatically based on header contents, structure or filename extension.
-     */
+    // Detects format automatically based on header contents, structure or filename extension.
     fun detectAndImport(filename: String, content: String): DetectedImport {
         val cleanContent = content.removePrefix("\uFEFF").trim()
         val lowerName = filename.lowercase()

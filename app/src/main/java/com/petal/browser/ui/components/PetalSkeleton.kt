@@ -71,7 +71,7 @@ private fun rememberSkeletonStatic(): Boolean {
     return reduceMotion || !animationActive || MotionGate.shouldSimplifyEffects()
 }
 
-/** Paints the shimmer (or the solid fallback) behind a skeleton shape. */
+// Paints the shimmer (or the solid fallback) behind a skeleton shape.
 @Composable
 private fun Modifier.skeletonFill(shape: Shape): Modifier {
     val base = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -101,7 +101,7 @@ private fun Modifier.skeletonFill(shape: Shape): Modifier {
         }
 }
 
-/** A rounded block. Pass the real element's size and corner radius so layout does not jump. */
+// A rounded block. Pass the real element's size and corner radius so layout does not jump.
 @Composable
 fun PetalSkeletonBlock(
     modifier: Modifier = Modifier,
@@ -110,7 +110,7 @@ fun PetalSkeletonBlock(
     Box(modifier.skeletonFill(shape))
 }
 
-/** One line of text. [height] should match the real line height. */
+// One line of text. [height] should match the real line height.
 @Composable
 fun PetalSkeletonText(
     modifier: Modifier = Modifier,
@@ -123,7 +123,7 @@ fun PetalSkeletonText(
     )
 }
 
-/** A circle, e.g. an avatar or favicon placeholder. */
+// A circle, e.g. an avatar or favicon placeholder.
 @Composable
 fun PetalSkeletonCircle(size: Dp, modifier: Modifier = Modifier) {
     PetalSkeletonBlock(modifier.size(size), CircleShape)
@@ -162,7 +162,7 @@ fun PetalSkeletonListRow(
     }
 }
 
-/** A grouped stack of [PetalSkeletonListRow]s, spaced like the real grouped list (3dp). */
+// A grouped stack of [PetalSkeletonListRow]s, spaced like the real grouped list (3dp).
 @Composable
 fun PetalSkeletonList(
     modifier: Modifier = Modifier,
@@ -213,7 +213,7 @@ fun rememberSkeletonVisible(isLoading: Boolean, minVisibleMs: Long = PETAL_SKELE
     return visible
 }
 
-/** Shows [skeleton] while loading, then fades to [content] with the calm preset. */
+// Shows [skeleton] while loading, then fades to [content] with the calm preset.
 @Composable
 fun PetalSkeletonSwitcher(
     isLoading: Boolean,

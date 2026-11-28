@@ -63,9 +63,7 @@ import java.net.InetAddress
 import java.net.URL
 import java.util.regex.Pattern
 
-/**
- * PetalCastDevice represents a discovered DLNA / UPnP / Smart TV / Cast receiver.
- */
+// PetalCastDevice represents a discovered DLNA / UPnP / Smart TV / Cast receiver.
 data class PetalCastDevice(
     val friendlyName: String,
     val controlUrl: String,
@@ -205,9 +203,7 @@ object PetalCastManager {
         }
     }
 
-    /**
-     * Discovers local UPnP / DLNA / Smart TV devices via SSDP M-SEARCH multicast.
-     */
+    // Discovers local UPnP / DLNA / Smart TV devices via SSDP M-SEARCH multicast.
     suspend fun discoverLocalDevices(context: Context): List<PetalCastDevice> = withContext(Dispatchers.IO) {
         val discoveredDevices = mutableMapOf<String, PetalCastDevice>()
         var multicastLock: WifiManager.MulticastLock? = null
@@ -351,9 +347,7 @@ object PetalCastManager {
         return null
     }
 
-    /**
-     * Issues UPnP AVTransport SetAVTransportURI & Play commands directly to the device.
-     */
+    // Issues UPnP AVTransport SetAVTransportURI & Play commands directly to the device.
     suspend fun playOnDevice(device: PetalCastDevice, videoUrl: String, title: String): Boolean = withContext(Dispatchers.IO) {
         try {
             // 1. SetAVTransportURI

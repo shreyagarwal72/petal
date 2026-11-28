@@ -5,9 +5,7 @@ import android.view.View
 import androidx.annotation.StringRes
 import com.petal.browser.view.PetalToast
 
-/**
- * Idiomatic Kotlin Extension Functions for Context, View, and Activity operations.
- */
+// Idiomatic Kotlin Extension Functions for Context, View, and Activity operations.
 
 fun Context.showToast(message: String) {
     PetalToast.show(this, message)

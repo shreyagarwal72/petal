@@ -16,7 +16,6 @@ import mozilla.components.concept.storage.VisitType
 
 /**
  * PetalPlacesProvider
- * ─────────────────────────────────────────────────────────────────────────
  * Single source of truth for browser History and Bookmarks, backed by official
  * Mozilla Android Components [PlacesHistoryStorage] and [PlacesBookmarksStorage].
  *
@@ -239,7 +238,7 @@ object PetalPlacesProvider {
         }
     }
 
-    /** Deletes several bookmarks with one read of the bookmark tree. */
+    // Deletes several bookmarks with one read of the bookmark tree.
     fun deleteBookmarks(context: Context, urls: Collection<String>) {
         if (urls.isEmpty()) return
         val want = urls.map { it.trim() }.toHashSet()
@@ -370,7 +369,7 @@ object PetalPlacesProvider {
         }
     }
 
-    /** Deletes every visit recorded at or after [sinceMillis] (used for session-isolated history). */
+    // Deletes every visit recorded at or after [sinceMillis] (used for session-isolated history).
     fun deleteVisitsSince(context: Context, sinceMillis: Long) {
         val hs = getHistoryStorage(context)
         runBlocking(Dispatchers.IO) {

@@ -1,6 +1,5 @@
 /*
  * PetalAppLockScreen.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive App Lock & Security Passcode Screen for Petal Browser.
  * Features PetalShapedPasswordInput with stable MaterialShapes per character.
  */

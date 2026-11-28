@@ -7,7 +7,6 @@ import com.petal.browser.unit.PetalCacheManager
 
 /**
  * ForgetfulBrowsingManager
- * ─────────────────────────────────────────────────────────────────────────
  * Brave "Forgetful Browsing" implementation for Petal Browser.
  * When enabled for specific domains, all site data (cookies, cache, indexedDB, localStorage)
  * is immediately expunged when all tabs for that domain are closed.
@@ -56,7 +55,7 @@ object ForgetfulBrowsingManager {
         return clean.takeIf { it.isNotBlank() }
     }
 
-    /** Pure rule: returns unique normalized domains in [closedUrls] absent from [remainingUrls]. */
+    // Pure rule: returns unique normalized domains in [closedUrls] absent from [remainingUrls].
     @JvmStatic
     fun domainsNoLongerOpen(
         closedUrls: Collection<String>,

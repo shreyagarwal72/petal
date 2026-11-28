@@ -88,9 +88,7 @@ object PetalTorrentEngineManager {
         }
     }
 
-    /**
-     * Hand-off path: saves `.torrent` files and web seeds as normal downloads and passes magnet links to another app.
-     */
+    // Hand-off path: saves `.torrent` files and web seeds as normal downloads and passes magnet links to another app.
     private fun launchNativeInAppTorrent(activity: Activity, url: String, fileName: String?): Boolean {
         try {
             if (url.startsWith("magnet:", ignoreCase = true)) {

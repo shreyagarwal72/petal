@@ -14,9 +14,7 @@ import androidx.compose.ui.Modifier;
 import androidx.compose.ui.graphics.Color;
 import androidx.compose.ui.unit.dp;
 
-/**
- * ExpressiveReadingProgressPill renders a slim, spring-animated reading progress bar for web pages.
- */
+// ExpressiveReadingProgressPill renders a slim, spring-animated reading progress bar for web pages.
 @Composable
 fun ExpressiveReadingProgressPill(
     progressFraction: Float,

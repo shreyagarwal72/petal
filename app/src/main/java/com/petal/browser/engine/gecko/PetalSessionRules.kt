@@ -2,7 +2,7 @@ package com.petal.browser.engine.gecko
 
 import mozilla.components.browser.state.state.BrowserState
 
-/** Pure (Android-free) session rules, kept out of PetalEngineStore so they are JVM-testable. */
+// Pure (Android-free) session rules, kept out of PetalEngineStore so they are JVM-testable.
 object PetalSessionRules {
     /**
      * Custom Tab and PWA windows keep their tab in the shared store but are not browser tabs: they
@@ -11,7 +11,7 @@ object PetalSessionRules {
     @JvmStatic
     fun isEphemeralTabId(id: String): Boolean = id.startsWith("tab_custom_") || id.startsWith("pwa_")
 
-    /** Copy of [state] without ephemeral tabs and with a selection that still exists. */
+    // Copy of [state] without ephemeral tabs and with a selection that still exists.
     @JvmStatic
     fun withoutEphemeralTabs(state: BrowserState, fallbackSelectedId: String? = null): BrowserState {
         if (state.tabs.none { isEphemeralTabId(it.id) }) return state

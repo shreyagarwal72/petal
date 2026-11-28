@@ -22,14 +22,10 @@ import com.petal.browser.haptics.PetalHapticEngine
 import com.petal.browser.unit.PetalBrowserUtils
 import com.petal.browser.view.PetalToast
 
-/**
- * Handles user actions on [PetalScanResult] instances (Open, Copy, Share, Dial, Connect, etc.).
- */
+// Handles user actions on [PetalScanResult] instances (Open, Copy, Share, Dial, Connect, etc.).
 object PetalScanActionHandler {
 
-    /**
-     * Triggers tactile feedback and optional audio beep on successful detection.
-     */
+    // Triggers tactile feedback and optional audio beep on successful detection.
     fun performDetectionFeedback(context: Context) {
         if (PetalScannerSettings.isVibrateEnabled(context)) {
             try {
@@ -46,9 +42,7 @@ object PetalScanActionHandler {
         }
     }
 
-    /**
-     * Opens a URL in the browser, either in the current tab, a new tab, or external intent.
-     */
+    // Opens a URL in the browser, either in the current tab, a new tab, or external intent.
     fun openUrl(context: Context, url: String, inNewTab: Boolean = false) {
         try {
             val uri = Uri.parse(url)
@@ -66,9 +60,7 @@ object PetalScanActionHandler {
         }
     }
 
-    /**
-     * Copies text to the clipboard with sensitive masking on Android 13+ if sensitive.
-     */
+    // Copies text to the clipboard with sensitive masking on Android 13+ if sensitive.
     fun copyToClipboard(context: Context, text: String, isSensitive: Boolean = false) {
         try {
             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
@@ -83,9 +75,7 @@ object PetalScanActionHandler {
         } catch (_: Exception) {}
     }
 
-    /**
-     * Shares scanned text through Android Sharesheet.
-     */
+    // Shares scanned text through Android Sharesheet.
     fun shareText(context: Context, text: String, title: String = "Share Scanned Code") {
         try {
             val sendIntent = Intent(Intent.ACTION_SEND).apply {
@@ -99,18 +89,13 @@ object PetalScanActionHandler {
         } catch (_: Exception) {}
     }
 
-    /**
-     * Performs a web search using default search provider.
-     */
+    // Performs a web search using default search provider.
     fun searchWeb(context: Context, query: String) {
         val searchUrl = "https://www.google.com/search?q=" + Uri.encode(query)
         openUrl(context, searchUrl, inNewTab = true)
     }
 
-    /**
-     * Attempts to connect to Wi-Fi via WifiNetworkSuggestion on API 29+,
-     * or copies password and directs user to Wi-Fi settings.
-     */
+    // Attempts to connect to Wi-Fi via WifiNetworkSuggestion on API 29+, or copies password and directs user to Wi-Fi settings.
     fun connectWifi(context: Context, wifi: ScanPayload.Wifi) {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -149,9 +134,7 @@ object PetalScanActionHandler {
         }
     }
 
-    /**
-     * Launches the system Contact creation intent.
-     */
+    // Launches the system Contact creation intent.
     fun addContact(context: Context, contact: ScanPayload.Contact) {
         try {
             val intent = Intent(Intent.ACTION_INSERT, ContactsContract.Contacts.CONTENT_URI).apply {
@@ -168,9 +151,7 @@ object PetalScanActionHandler {
         }
     }
 
-    /**
-     * Dials a phone number via Intent.ACTION_DIAL.
-     */
+    // Dials a phone number via Intent.ACTION_DIAL.
     fun dialPhone(context: Context, phone: String) {
         try {
             val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${Uri.encode(phone)}")).apply {
@@ -180,9 +161,7 @@ object PetalScanActionHandler {
         } catch (_: Exception) {}
     }
 
-    /**
-     * Composes an SMS message via Intent.ACTION_SENDTO.
-     */
+    // Composes an SMS message via Intent.ACTION_SENDTO.
     fun sendSms(context: Context, sms: ScanPayload.Sms) {
         try {
             val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:${Uri.encode(sms.number)}")).apply {
@@ -193,9 +172,7 @@ object PetalScanActionHandler {
         } catch (_: Exception) {}
     }
 
-    /**
-     * Composes an email via Intent.ACTION_SENDTO.
-     */
+    // Composes an email via Intent.ACTION_SENDTO.
     fun composeEmail(context: Context, email: ScanPayload.Email) {
         try {
             val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${Uri.encode(email.address)}")).apply {
@@ -207,9 +184,7 @@ object PetalScanActionHandler {
         } catch (_: Exception) {}
     }
 
-    /**
-     * Opens geographic coordinates or location query in Maps.
-     */
+    // Opens geographic coordinates or location query in Maps.
     fun openMap(context: Context, geo: ScanPayload.Geo) {
         try {
             val uriStr = if (!geo.query.isNullOrEmpty()) {
@@ -224,9 +199,7 @@ object PetalScanActionHandler {
         } catch (_: Exception) {}
     }
 
-    /**
-     * Adds an event to the calendar via Intent.ACTION_INSERT.
-     */
+    // Adds an event to the calendar via Intent.ACTION_INSERT.
     fun addCalendarEvent(context: Context, cal: ScanPayload.Calendar) {
         try {
             val intent = Intent(Intent.ACTION_INSERT).apply {

@@ -1,6 +1,5 @@
 /*
  * PetalLiveLogEngine.kt
- * ─────────────────────────────────────────────────────────────────────────
  * High-performance, zero-latency live logging & diagnostic engine for Petal Browser.
  * Built specifically for live debugging in Termux and developer environments.
  *
@@ -143,9 +142,9 @@ object PetalLiveLogEngine {
         )
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
+
     // Logging Methods
-    // ─────────────────────────────────────────────────────────────────────────
+
 
     @JvmStatic
     fun log(level: String, tag: String, category: String, message: String, details: String? = null) {
@@ -275,9 +274,9 @@ object PetalLiveLogEngine {
         )
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
+
     // Blank Page Sentinel Watchdog
-    // ─────────────────────────────────────────────────────────────────────────
+
 
     @JvmStatic
     fun checkBlankPageCondition(postDelayMs: Long = 2500L) {
@@ -305,9 +304,9 @@ object PetalLiveLogEngine {
         }, postDelayMs)
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
+
     // Embedded Local HTTP & SSE Server (127.0.0.1:8765)
-    // ─────────────────────────────────────────────────────────────────────────
+
 
     private fun startHttpServer() {
         serverThread = Thread({
@@ -573,9 +572,9 @@ object PetalLiveLogEngine {
         }
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
+
     // Disk File Sink (/storage/emulated/0/Download/petal_live.log)
-    // ─────────────────────────────────────────────────────────────────────────
+
 
     private fun getLogFile(): File? {
         return try {
@@ -631,9 +630,9 @@ object PetalLiveLogEngine {
         } catch (_: Throwable) {}
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
+
     // In-Process Logcat Capture (Own Process + Gecko Engine)
-    // ─────────────────────────────────────────────────────────────────────────
+
 
     private fun startLogcatCapture() {
         logcatThread = Thread({

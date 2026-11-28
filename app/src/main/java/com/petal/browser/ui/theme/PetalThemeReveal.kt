@@ -42,7 +42,7 @@ import kotlin.math.max
  */
 class ThemeReveal internal constructor(private val view: View) {
 
-    /** Window coordinates of the latest finger-down, kept by [trackRevealOrigin]. */
+    // Window coordinates of the latest finger-down, kept by [trackRevealOrigin].
     internal var origin: Offset = Offset.Unspecified
     internal var rootOffset: Offset = Offset.Zero
 
@@ -148,7 +148,7 @@ object PetalThemeRevealer {
     }
 }
 
-/** Draws the old frame everywhere except inside the growing circle. */
+// Draws the old frame everywhere except inside the growing circle.
 private class RevealOverlayView(
     context: Context,
     private var snapshot: Bitmap?,

@@ -82,10 +82,7 @@ import com.petal.browser.ui.containment.PetalSheetCard
 import com.petal.browser.ui.containment.PetalSheetSectionLabel
 import com.petal.browser.ui.containment.petalSheetSurface
 
-/**
- * Zen Browser-style Tab Glance (Peek Sheet).
- * Shows high-resolution tab preview and 8-action contextual quick-dispatch dock.
- */
+// Zen Browser-style Tab Glance (Peek Sheet). Shows high-resolution tab preview and 8-action contextual quick-dispatch dock.
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun PetalTabGlanceSheet(

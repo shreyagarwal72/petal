@@ -1,6 +1,5 @@
 /*
  * PetalFileViewerScreen.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Built-in native Material 3 Expressive Petal File Viewer for Petal Browser.
  * Supports viewing all major file formats with ZArchiver-inspired directory
  * navigation, file type detection, and Petal Containment design:
@@ -497,7 +496,7 @@ private fun PetalFileViewerTopBar(
     }
 }
 
-// ── ARCHIVE VIEWER (ZArchiver style separate directory exploration) ───────────
+// ARCHIVE VIEWER (ZArchiver style separate directory exploration)
 
 private data class ArchiveEntry(
     val path: String,
@@ -636,7 +635,7 @@ private fun ArchiveViewerContent(
                 }
 
                 Column(Modifier.fillMaxSize()) {
-                    // ── ZArchiver Style Interactive Path Breadcrumbs & Hero Header ──────
+                    // ZArchiver Style Interactive Path Breadcrumbs & Hero Header
                     val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
                     val headerShape = RoundedCornerShape(20.dp)
                     Surface(
@@ -741,7 +740,7 @@ private fun ArchiveViewerContent(
                         }
                     }
 
-                    // ── Items List with Petal Containment Grouping ──────────────────────
+                    // Items List with Petal Containment Grouping
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
@@ -1023,7 +1022,7 @@ private fun ArchiveEntryPreview(
     }
 }
 
-// ── IMAGE VIEWER COMPONENT ───────────────────────────────────────────────────
+// IMAGE VIEWER COMPONENT
 
 @Composable
 private fun ImageViewerContent(fileUri: Uri, displayName: String) {
@@ -1057,7 +1056,7 @@ private fun ImageViewerContent(fileUri: Uri, displayName: String) {
     }
 }
 
-// ── MEDIA VIEWER COMPONENT ───────────────────────────────────────────────────
+// MEDIA VIEWER COMPONENT
 
 @Composable
 private fun MediaViewerContent(fileUri: Uri, displayName: String, extension: String) {
@@ -1091,7 +1090,7 @@ private fun MediaViewerContent(fileUri: Uri, displayName: String, extension: Str
     }
 }
 
-// ── TEXT & CODE VIEWER COMPONENT ─────────────────────────────────────────────
+// TEXT & CODE VIEWER COMPONENT
 
 @Composable
 private fun TextCodeViewerContent(
@@ -1253,7 +1252,7 @@ private fun TextCodeViewerContent(
     }
 }
 
-// ── OFFICE / SPREADSHEET / PRESENTATION VIEWERS ───────────────────────────────
+// OFFICE / SPREADSHEET / PRESENTATION VIEWERS
 
 @Composable
 private fun PptxViewerContent(fileUri: Uri) {
@@ -1564,7 +1563,7 @@ private fun DocxViewerContent(fileUri: Uri) {
     }
 }
 
-// ── FALLBACK & ERROR SCREENS ──────────────────────────────────────────────────
+// FALLBACK & ERROR SCREENS
 
 @Composable
 private fun GenericBinaryContent(fileUri: Uri, displayName: String, extension: String) {
@@ -1661,7 +1660,7 @@ private fun ErrorDisplayBox(error: String) {
     }
 }
 
-// ── UTILITIES ─────────────────────────────────────────────────────────────────
+// UTILITIES
 
 private fun mimeTypeForExtension(extension: String): String = when (extension.lowercase(Locale.US)) {
     "png" -> "image/png"

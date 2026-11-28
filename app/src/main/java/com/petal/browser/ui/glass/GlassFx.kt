@@ -61,7 +61,7 @@ import kotlin.math.tanh
  *  - lens on press: the rim refraction of selection slabs deepens while held
  */
 
-/** "Liquid Glass Effects" settings. All keys start with sp_liquid_glass_ so changes apply live. */
+// "Liquid Glass Effects" settings. All keys start with sp_liquid_glass_ so changes apply live.
 object GlassFxPrefs {
     const val ENABLED = "sp_liquid_glass_fx"
     const val HIGHLIGHT = "sp_liquid_glass_fx_highlight"
@@ -82,7 +82,7 @@ data class GlassFx(
     val any: Boolean get() = showHighlight || showSquish || showLens
 }
 
-/** Reads the effect prefs; recomposes the caller whenever any liquid-glass pref changes. */
+// Reads the effect prefs; recomposes the caller whenever any liquid-glass pref changes.
 @Composable
 fun rememberGlassFx(
     enabledOverride: Boolean? = null,
@@ -104,10 +104,7 @@ fun rememberGlassFx(
 // Gestures
 // ---------------------------------------------------------------------------------------
 
-/**
- * Observes a press/drag without consuming anything, so it can sit next to clickable /
- * scrollable modifiers.
- */
+// Observes a press/drag without consuming anything, so it can sit next to clickable / scrollable modifiers.
 suspend fun PointerInputScope.inspectDragGestures(
     onDragStart: (down: PointerInputChange) -> Unit = {},
     onDragEnd: (change: PointerInputChange) -> Unit = {},
@@ -173,10 +170,7 @@ half4 main(float2 coord) {
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 private fun highlightShader() = android.graphics.RuntimeShader(HIGHLIGHT_AGSL)
 
-/**
- * Press state + the light that follows the finger. [pressProgress] and [offset] are animated
- * state, read from draw, so nothing recomposes while it moves.
- */
+// Press state + the light that follows the finger. [pressProgress] and [offset] are animated state, read from draw, so nothing recomposes while it moves.
 @Stable
 class InteractiveHighlight(
     private val animationScope: CoroutineScope,
@@ -195,7 +189,7 @@ class InteractiveHighlight(
 
     val pressProgress: Float get() = pressProgressAnimation.value
 
-    /** How far the finger has dragged from where it landed; zero at rest. Read from draw only. */
+    // How far the finger has dragged from where it landed; zero at rest. Read from draw only.
     val dragOffset: Offset get() = positionAnimation.value - startPosition
 
     // Built on first press only, so the many glass surfaces nobody touches never allocate one.
@@ -203,10 +197,7 @@ class InteractiveHighlight(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highlightShader() else null
     }
 
-    /**
-     * Draws the light over the glass and under the content, clipped to [shape] (the content
-     * itself is never clipped). Put this after the glass modifier.
-     */
+    // Draws the light over the glass and under the content, clipped to [shape] (the content itself is never clipped). Put this after the glass modifier.
     fun overlay(shape: Shape): Modifier = Modifier.drawWithContent {
         val progress = pressProgressAnimation.value
         if (progress > 0f) {
@@ -238,7 +229,7 @@ class InteractiveHighlight(
         drawContent()
     }
 
-    /** Tracks presses. Observes only; never consumes. */
+    // Tracks presses. Observes only; never consumes.
     val gestureModifier: Modifier = Modifier.pointerInput(animationScope) {
         inspectDragGestures(
             onDragStart = { down ->
@@ -377,13 +368,13 @@ class DampedDragAnimation(
 // One-stop press effect for any glass surface
 // ---------------------------------------------------------------------------------------
 
-/** Press state for a glass surface: highlight + squish, honouring [GlassFx]. */
+// Press state for a glass surface: highlight + squish, honouring [GlassFx].
 @Stable
 class GlassPress internal constructor(
     val fx: GlassFx,
     internal val highlight: InteractiveHighlight
 ) {
-    /** 0 at rest, 1 while pressed (animated). Read it from draw / graphicsLayer blocks only. */
+    // 0 at rest, 1 while pressed (animated). Read it from draw / graphicsLayer blocks only.
     val progress: Float get() = highlight.pressProgress
     val dragOffset: Offset get() = highlight.dragOffset
 }
@@ -395,10 +386,7 @@ fun rememberGlassPress(fx: GlassFx = rememberGlassFx()): GlassPress {
     return remember(fx, highlight) { GlassPress(fx, highlight) }
 }
 
-/**
- * The swell: the surface grows by about [grow] while pressed. Goes BEFORE (outside) the glass
- * modifier so the glass scales with it. A no-op when squish is off.
- */
+// The swell: the surface grows by about [grow] while pressed. Goes BEFORE (outside) the glass modifier so the glass scales with it. A no-op when squish is off.
 fun Modifier.glassPressScale(press: GlassPress, grow: Float = 12f): Modifier {
     if (!press.fx.showSquish) return this
     return graphicsLayer {

@@ -14,7 +14,6 @@ import com.petal.browser.view.PetalToast
 
 /**
  * PetalDownloadRouter
- * ─────────────────────────────────────────────────────────────────────────
  * The single authoritative entry point for all downloads in Petal Browser.
  *
  * Directs all downloads through Mozilla's official Firefox/Fenix download pipeline
@@ -27,7 +26,7 @@ import com.petal.browser.view.PetalToast
  */
 object PetalDownloadRouter {
 
-    /** Real Firefox for Android format: "Android <release>" is part of the platform token. */
+    // Real Firefox for Android format: "Android <release>" is part of the platform token.
     @JvmField
     val FIREFOX_MOBILE_UA: String =
         "Mozilla/5.0 (Android ${Build.VERSION.RELEASE}; Mobile; rv:161.0) Gecko/161.0 Firefox/161.0"
@@ -45,10 +44,7 @@ object PetalDownloadRouter {
     private val SCHEME_PREFIX = Regex("^([a-zA-Z][a-zA-Z0-9+.-]*):")
     private val HOST_PORT = Regex("^[^/:?#]+:\\d+([/?#].*)?$")
 
-    /**
-     * Returns an absolute http(s) URL, adding https:// to a bare host, or null for blank input and
-     * for any other scheme (javascript:, file:, intent:, content:, ...).
-     */
+    // Returns an absolute http(s) URL, adding https:// to a bare host, or null for blank input and for any other scheme (javascript:, file:, intent:, content:, ...).
     @JvmStatic
     fun normalizeDownloadUrl(raw: String?): String? {
         val u = raw?.trim().orEmpty()
@@ -139,7 +135,7 @@ object PetalDownloadRouter {
         }
     }
 
-    /** Starts the download now (called by the queue when a slot is free). URL and name are already validated. */
+    // Starts the download now (called by the queue when a slot is free). URL and name are already validated.
     @JvmStatic
     fun downloadImmediate(
         context: Context,

@@ -173,9 +173,7 @@ class OpenAiCompatibleBackend(
         const val GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions"
         const val DEFAULT_CUSTOM_ENDPOINT = "http://localhost:11434/v1"
 
-        /**
-         * Normalizes a base URL into an OpenAI `/chat/completions` endpoint.
-         */
+        // Normalizes a base URL into an OpenAI `/chat/completions` endpoint.
         fun normalizeEndpoint(endpoint: String): String {
             val base = endpoint.trim().trimEnd('/')
             return when {

@@ -66,7 +66,6 @@ private data class PopupAction(
 
 /**
  * PetalPopupBlockedSheet
- * ─────────────────────────────────────────────────────────────────────────────
  * Brave-inspired pop-up blocked sheet built with Material 3 Expressive and Liquid Glass.
  * Surfaces blocked pop-ups with immediate actions: Always Allow, Open in New Tab,
  * Background Tab, Private Tab, Copy Link, or Dismiss.

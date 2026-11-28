@@ -46,10 +46,10 @@ object PetalCuratedExtensionsData {
         val accentColor: Color
     )
 
-    /** Returns [ExtensionVisual] for a known extension AMO slug, or null for unknown slugs. */
+    // Returns [ExtensionVisual] for a known extension AMO slug, or null for unknown slugs.
     fun getVisual(amoSlug: String): ExtensionVisual? = visuals[amoSlug]
 
-    /** Returns real Mozilla AMO CDN icon URL if known */
+    // Returns real Mozilla AMO CDN icon URL if known
     fun getAmoIconUrl(slugOrId: String): String? {
         val clean = slugOrId.lowercase().trim()
         // Keys are matched case-insensitively: several real extension IDs (uBlock0@..,
@@ -182,54 +182,54 @@ object PetalCuratedExtensionsData {
     )
 
     private val visuals: Map<String, ExtensionVisual> = mapOf(
-        // ── Ad/tracker blocking ──────────────────────────────────────────
+        // Ad/tracker blocking
         "ublock-origin" to ExtensionVisual(Icons.Rounded.Shield, Color(0xFFFF3B5C)),
         "adguard-adblocker" to ExtensionVisual(Icons.Rounded.Shield, Color(0xFF67B346)),
         "adguardadblocker@adguard.com" to ExtensionVisual(Icons.Rounded.Shield, Color(0xFF67B346)),
         "privacy-badger17" to ExtensionVisual(Icons.Rounded.Security, Color(0xFF10B981)),
         "noscript" to ExtensionVisual(Icons.Rounded.Block, Color(0xFFDC2626)),
 
-        // ── Password managers ────────────────────────────────────────────
+        // Password managers
         "bitwarden-password-manager" to ExtensionVisual(Icons.Rounded.Lock, Color(0xFF175DDC)),
         "proton-pass" to ExtensionVisual(Icons.Rounded.Key, Color(0xFF6D4AFF)),
         "keepassxc-browser" to ExtensionVisual(Icons.Rounded.VpnKey, Color(0xFF53A048)),
 
-        // ── Privacy tools ────────────────────────────────────────────────
+        // Privacy tools
         "clearurls" to ExtensionVisual(Icons.Rounded.LinkOff, Color(0xFFEC4899)),
         "decentraleyes" to ExtensionVisual(Icons.Rounded.Storage, Color(0xFF6366F1)),
 
-        // ── Cookie management ────────────────────────────────────────────
+        // Cookie management
         "istilldontcareaboutcookies" to ExtensionVisual(Icons.Rounded.Block, Color(0xFF64748B)),
         "cookie-editor" to ExtensionVisual(Icons.Rounded.Edit, Color(0xFFEAB308)),
         "consent-o-matic" to ExtensionVisual(Icons.Rounded.Policy, Color(0xFF0EA5E9)),
 
-        // ── Appearance / UI ──────────────────────────────────────────────
+        // Appearance / UI
         "styl-us" to ExtensionVisual(Icons.Rounded.Style, Color(0xFFD946EF)),
 
-        // ── YouTube / Video ──────────────────────────────────────────────
+        // YouTube / Video
         "sponsorblock" to ExtensionVisual(Icons.Rounded.PlayCircle, Color(0xFFF59E0B)),
         "video-background-play-fix" to ExtensionVisual(Icons.Rounded.OndemandVideo, Color(0xFF8B5CF6)),
         "youtube-high-definition" to ExtensionVisual(Icons.Rounded.HighQuality, Color(0xFFEF4444)),
         "youtube-recommended-videos" to ExtensionVisual(Icons.Rounded.Pause, Color(0xFFE11D48)),
 
-        // ── Scripting / Automation ───────────────────────────────────────
+        // Scripting / Automation
         "violentmonkey" to ExtensionVisual(Icons.Rounded.Code, Color(0xFF14B8A6)),
 
-        // ── Translation ──────────────────────────────────────────────────
+        // Translation
         "traduzir-paginas-web" to ExtensionVisual(Icons.Rounded.Translate, Color(0xFF3B82F6)),
 
-        // ── Search / Utilities ───────────────────────────────────────────
+        // Search / Utilities
         "google-search-fixer" to ExtensionVisual(Icons.Rounded.ManageSearch, Color(0xFF4285F4)),
         "search_by_image" to ExtensionVisual(Icons.Rounded.Camera, Color(0xFFF97316)),
         "view-page-archive" to ExtensionVisual(Icons.Rounded.History, Color(0xFF0EA5E9)),
         "single-file" to ExtensionVisual(Icons.Rounded.Save, Color(0xFF059669)),
 
-        // ── Productivity ─────────────────────────────────────────────────
+        // Productivity
         "tomato-clock" to ExtensionVisual(Icons.Rounded.Timer, Color(0xFFFF6B6B)),
         "leechblock-ng" to ExtensionVisual(Icons.Rounded.Lock, Color(0xFF7C3AED)),
         "read-aloud" to ExtensionVisual(Icons.Rounded.VolumeUp, Color(0xFF2563EB)),
 
-        // ── Compatibility ────────────────────────────────────────────────
+        // Compatibility
         "chrome-mask" to ExtensionVisual(Icons.Rounded.MobileFriendly, Color(0xFF4A90D9))
     )
 }

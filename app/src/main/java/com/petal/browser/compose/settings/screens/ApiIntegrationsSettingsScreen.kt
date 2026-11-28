@@ -172,7 +172,7 @@ private fun HubBlock(
     }
 }
 
-/** Tonal inline note inside a block (warnings, success, help text). Always readable on glass or solid. */
+// Tonal inline note inside a block (warnings, success, help text). Always readable on glass or solid.
 @Composable
 private fun HubNote(
     icon: ImageVector,
@@ -198,7 +198,7 @@ private fun HubNote(
     }
 }
 
-/** Selectable chip with the Petal check mark on the selected one. */
+// Selectable chip with the Petal check mark on the selected one.
 @Composable
 private fun HubChip(selected: Boolean, onClick: () -> Unit, label: @Composable () -> Unit) {
     PetalFilterChip(
@@ -271,7 +271,7 @@ fun ApiIntegrationsSettingsScreenContent(
                     .padding(start = 16.dp, end = 16.dp, top = topInset + 12.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                // ── 1. Providers, keys, endpoints, models ─────────────────────────────────────────
+                // 1. Providers, keys, endpoints, models
                 PetalSettingsSection(
                     title = stringResource(R.string.ui_petal_ai_api_keys_hub),
                     cardId = "ai_provider",
@@ -690,7 +690,7 @@ fun ApiIntegrationsSettingsScreenContent(
                     PetalGroup(rowCount = blocks.size) { index, position -> blocks[index](position) }
                 }
 
-                // ── 2. Page context toggles ───────────────────────────────────────────────────────
+                // 2. Page context toggles
                 PetalSettingsSection(title = "Page Context & Intelligence") {
                     PetalGroup(rowCount = 2) { index, position ->
                         when (index) {
@@ -720,7 +720,7 @@ fun ApiIntegrationsSettingsScreenContent(
                     }
                 }
 
-                // ── 3. Token usage ────────────────────────────────────────────────────────────────
+                // 3. Token usage
                 PetalSettingsSection(title = stringResource(R.string.ui_petal_ai_usage_title)) {
                     PetalGroup(rowCount = 2) { index, position ->
                         when (index) {

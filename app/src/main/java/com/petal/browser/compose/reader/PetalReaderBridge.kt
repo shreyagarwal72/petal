@@ -1,6 +1,5 @@
 /*
  * PetalReaderBridge.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Modern bridge and native readability extraction engine for Petal Reader Mode.
  * Supports native GeckoView Reader Mode (about:reader) as well as offline
  * DOM-based article extraction for the native Material 3 Expressive reader view.
@@ -128,7 +127,7 @@ object PetalReaderBridge {
             true
         }
 
-        // Robust Readability extractor (Mozilla Readability principles):
+        // solid Readability extractor (Mozilla Readability principles):
         // Stage 1 extracts OpenGraph/Twitter/Schema.org metadata (title, author, lead image).
         // Stage 2 clones candidate nodes, strips noise (scripts, styles, ads, nav, sidebars),
         // and collects structured paragraphs, headings, blockquotes, and lists.
@@ -244,9 +243,7 @@ object PetalReaderBridge {
         }, 2000L)
     }
 
-    /**
-     * Toggles native GeckoView Reader View (about:reader?url=...) on a PetalTabViewController instance.
-     */
+    // Toggles native GeckoView Reader View (about:reader?url=...) on a PetalTabViewController instance.
     @JvmStatic
     fun toggleNativeGeckoReader(controller: AlbumController?, active: Boolean) {
         when (controller) {

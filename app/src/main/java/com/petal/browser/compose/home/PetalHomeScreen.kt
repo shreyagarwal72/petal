@@ -1,6 +1,5 @@
 /*
  * PetalHomeScreen.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Material 3 professional home screen for Petal Browser — Chrome/Edge-style
  * squircle shortcut grid with merged frequently-visited sites, slim top bar,
  * and existing search bar / edit dialog / persistence intact.
@@ -122,7 +121,7 @@ import kotlin.math.sin
 import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
 
-// ── 1. Data model & Persistence ───────────────────────────────────────────
+// 1. Data model & Persistence
 
 const val PREF_FETCH_SHORTCUT_FAVICONS = "sp_fetch_shortcut_favicons"
 
@@ -374,7 +373,7 @@ val availableIcons = listOf(
     "lock" to "Lock"
 )
 
-// ── Shapes kept as public API — referenced by other screens (e.g. PetalDownloadManagerScreen) ──
+// Shapes kept as public API  referenced by other screens (e.g. PetalDownloadManagerScreen)
 
 val FlowerShape: Shape = GenericShape { size, _ ->
     val cx = size.width / 2f
@@ -459,7 +458,7 @@ val PetalContainerShape: Shape = GenericShape { size, _ ->
     close()
 }
 
-// ── 2. Java Interop Callback Interface & Bridge ───────────────────────────
+// 2. Java Interop Callback Interface & Bridge
 
 interface PetalHomeActionHandler {
     fun onSearch(query: String)
@@ -497,7 +496,7 @@ object PetalComposeBridge {
     }
 }
 
-// ── 3. Compose View Host Extension ────────────────────────────────────────
+// 3. Compose View Host Extension
 
 fun ComposeView.setupExpressiveHomeScreen(
     activity: ComponentActivity,
@@ -555,7 +554,7 @@ fun ComposeView.setupExpressiveHomeScreen(
     }
 }
 
-// ── 4. Main Petal Home Screen Composable ──────────────────────────────────
+// 4. Main Petal Home Screen Composable
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -672,7 +671,7 @@ fun PetalHomeScreen(
                 // layout so the header refracts the real page and the wallpaper stays full-screen
                 // behind the scrolling content.
                 val homePageBackground: @Composable () -> Unit = {
-                // ── Layer 0: OmniBrowser Wallpaper engine (Home Wallpaper Only) ───────────
+                // Layer 0: OmniBrowser Wallpaper engine (Home Wallpaper Only)
 
                 Box(
                     modifier = Modifier.fillMaxSize()
@@ -808,17 +807,17 @@ fun PetalHomeScreen(
                             ) {
                                 Spacer(Modifier.height(20.dp))
 
-                                // ── Greeting Tagline (replaces removed quick shortcuts row) ──
+                                // Greeting Tagline (replaces removed quick shortcuts row)
                                 PetalGreetingTagline(profile = profile)
 
                                 Spacer(Modifier.height(18.dp))
 
-                                // ── Hero Search Bar (moved down into former quick-actions slot) ──
+                                // Hero Search Bar (moved down into former quick-actions slot)
                                 PetalSearchBar(onSearch = onSearch)
 
                                 Spacer(Modifier.height(26.dp))
 
-                                // ── Shortcuts Grid (4 columns, squircle tiles) ──────────
+                                // Shortcuts Grid (4 columns, squircle tiles)
                                 PetalShortcutGrid(
                                     items = mergedItems,
                                     onOpenShortcut = { shortcut -> onOpenShortcutUrl(shortcut.url) },
@@ -826,14 +825,14 @@ fun PetalHomeScreen(
                                     onAddShortcutClick = { isAddingNewShortcut = true }
                                 )
 
-                                // ── Brave News: Privacy RSS Top Stories ──────────────
+                                // Brave News: Privacy RSS Top Stories
                                 Spacer(Modifier.height(24.dp))
                                 com.petal.browser.home.news.PetalNewsSection(
                                     onArticleClick = { url -> onOpenShortcutUrl(url) },
                                     modifier = Modifier.fillMaxWidth()
                                 )
 
-                                // ── Tab Collections Section (Firefox-style persistent groups) ──
+                                // Tab Collections Section (Firefox-style persistent groups)
                                 LaunchedEffect(Unit) {
                                     com.petal.browser.collections.PetalCollectionManager.init(context)
                                 }
@@ -992,7 +991,7 @@ fun PetalHomeScreen(
 
                     }
 
-                    // ── Profile Switcher Modal Sheet ──────────────────────────────────
+                    // Profile Switcher Modal Sheet
                     if (showProfileSwitchSheet) {
                         com.petal.browser.ui.components.PetalProfileSwitchSheet(
                             onDismissRequest = { showProfileSwitchSheet = false },
@@ -1003,14 +1002,14 @@ fun PetalHomeScreen(
                         )
                     }
 
-                    // ── Wallpaper Customizer Modal Sheet ──────────────────────────────
+                    // Wallpaper Customizer Modal Sheet
                     if (showWallpaperSheet) {
                         com.petal.browser.ui.components.PetalWallpaperSheet(
                             onDismissRequest = { showWallpaperSheet = false }
                         )
                     }
 
-                    // ── Create New Shortcut Dialog ────────────────────────────────────
+                    // Create New Shortcut Dialog
                     if (isAddingNewShortcut) {
                         EditShortcutDialog(
                             dialogTitle = stringResource(R.string.ui_add_shortcut),
@@ -1030,7 +1029,7 @@ fun PetalHomeScreen(
                         )
                     }
 
-                    // ── Edit / Hide Shortcut Dialog ───────────────────────────────────
+                    // Edit / Hide Shortcut Dialog
                     editingItem?.let { (current, isCustom) ->
                         EditShortcutDialog(
                             dialogTitle = if (isCustom) stringResource(R.string.ui_edit_shortcut) else stringResource(R.string.ui_hide_from_home),
@@ -1082,14 +1081,14 @@ fun PetalHomeScreen(
                         )
                     }
 
-                    // ── Built-in Crash Recovery Dialog Host (Auto / Off) ──
+                    // Built-in Crash Recovery Dialog Host (Auto / Off)
                     com.petal.browser.ui.components.PetalCrashRecoveryHost()
             }
         }
     }
 }
 
-// ── 5. Shortcut Grid ──────────────────────────────────────────────────────
+// 5. Shortcut Grid
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
@@ -1279,7 +1278,7 @@ private fun homeShortcutShape(index: Int, key: Any? = null): Shape {
     return com.petal.browser.ui.theme.rememberExpressiveShape(mixedKey)
 }
 
-// ── 6. Search Bar ─────────────────────────────────────────────────────────
+// 6. Search Bar
 
 @Composable
 private fun PetalSearchBar(onSearch: (String) -> Unit) {
@@ -1376,7 +1375,7 @@ private fun PetalSearchBar(onSearch: (String) -> Unit) {
     }
 }
 
-// ── 6b. Greeting Tagline ─────────────────────────────────────────────────────
+// 6b. Greeting Tagline
 // Replaces the old quick-shortcuts row (bookmarks/history/downloads/new tab).
 // Shows a rotating, personalized greeting where the search bar used to sit.
 // Holds a process-singleton greeting template chosen when the app starts,
@@ -1492,12 +1491,9 @@ private fun PetalGreetingTagline(profile: com.petal.browser.account.PetalUserPro
     }
 }
 
-// ── 7. Site Brand Icons ────────────────────────────────────────────────────
+// 7. Site Brand Icons
 
-/**
- * Tinted variant used inside the grid tiles — icon uses the brand color as tint
- * rather than white, so it reads well on the neutral surfaceContainerHigh tile bg.
- */
+// Tinted variant used inside the grid tiles — icon uses the brand color as tint rather than white, so it reads well on the neutral surfaceContainerHigh tile bg.
 @Composable
 private fun SiteBrandIconTinted(siteId: String, label: String, tint: Color) {
     when (siteId) {
@@ -1556,10 +1552,7 @@ private fun SiteBrandIconTinted(siteId: String, label: String, tint: Color) {
     }
 }
 
-/**
- * White-icon variant preserved for the EditShortcutDialog live preview surface
- * which still uses PetalContainerShape with a solid brand-color background.
- */
+// White-icon variant preserved for the EditShortcutDialog live preview surface which still uses PetalContainerShape with a solid brand-color background.
 @Composable
 private fun SiteBrandIcon(siteId: String, label: String) {
     when (siteId) {
@@ -1618,7 +1611,7 @@ private fun SiteBrandIcon(siteId: String, label: String) {
     }
 }
 
-// ── 8. Edit Shortcut Dialog ───────────────────────────────────────────────
+// 8. Edit Shortcut Dialog
 
 private fun Modifier.horizontalScrollEdgeFade(
     scrollState: androidx.compose.foundation.ScrollState,

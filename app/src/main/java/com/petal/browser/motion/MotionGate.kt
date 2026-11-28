@@ -15,7 +15,6 @@ import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * MotionGate
- * ─────────────────────────────────────────────────────────────────────────────
  * Central motion coordinator and single source of truth for motion lifecycle.
  *
  * 1. Exposes [isAnimating] (counter-based, so multiple overlapping transitions are tracked safely).
@@ -31,17 +30,15 @@ object MotionGate {
     private val activeTransitionCount = mutableIntStateOf(0)
     private val rawCounter = AtomicInteger(0)
 
-    /** Compose-observable state of whether any motion transition is actively in flight. */
+    // Compose-observable state of whether any motion transition is actively in flight.
     val isAnimating: State<Boolean> = derivedStateOf { activeTransitionCount.intValue > 0 }
 
-    /** Thread-safe snapshot of active animation state for non-Compose callers. */
+    // Thread-safe snapshot of active animation state for non-Compose callers.
     @JvmStatic
     val isRunning: Boolean
         get() = rawCounter.get() > 0
 
-    /**
-     * Acquired handle for a transition. Invoking [release] decrements the active transition counter.
-     */
+    // Acquired handle for a transition. Invoking [release] decrements the active transition counter.
     fun interface TransitionHandle {
         fun release()
     }
@@ -66,9 +63,7 @@ object MotionGate {
         }
     }
 
-    /**
-     * Ends tracking a transition.
-     */
+    // Ends tracking a transition.
     @JvmStatic
     fun endTransition(name: String = "unnamed") {
         PetalJankTracker.endTransition(name)
@@ -84,9 +79,7 @@ object MotionGate {
         }
     }
 
-    /**
-     * Convenience helper to run a block within an active motion gate.
-     */
+    // Convenience helper to run a block within an active motion gate.
     inline fun <R> withMotion(name: String = "unnamed", block: () -> R): R {
         val handle = startTransition(name)
         try {
@@ -96,9 +89,7 @@ object MotionGate {
         }
     }
 
-    /**
-     * Convenience suspend helper to run a coroutine block within an active motion gate.
-     */
+    // Convenience suspend helper to run a coroutine block within an active motion gate.
     suspend fun <R> withMotionSuspend(name: String = "unnamed", block: suspend () -> R): R {
         val handle = startTransition(name)
         try {
@@ -108,9 +99,7 @@ object MotionGate {
         }
     }
 
-    /**
-     * True if system animations are disabled or reduced motion is requested.
-     */
+    // True if system animations are disabled or reduced motion is requested.
     @JvmStatic
     fun isReduceMotion(context: Context): Boolean {
         return try {
@@ -131,9 +120,7 @@ object MotionGate {
         }
     }
 
-    /**
-     * True on low-RAM or constrained hardware devices.
-     */
+    // True on low-RAM or constrained hardware devices.
     @JvmStatic
     fun isLowEndDevice(context: Context): Boolean {
         return try {
@@ -144,19 +131,16 @@ object MotionGate {
         }
     }
 
-    /**
-     * Returns true if liquid glass or expensive real-time blur should be simplified
-     * to a cheap static translucent fill (during transitions or on low-end devices).
-     */
+    // Returns true if liquid glass or expensive real-time blur should be simplified to a cheap static translucent fill (during transitions or on low-end devices).
     @Composable
     fun shouldSimplifyEffects(): Boolean {
         val context = LocalContext.current
         return isAnimating.value || remember(context) { isLowEndDevice(context) }
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
+
     // Snapshot Policy & Deferred Work for Heavy Content (Requirement 3)
-    // ─────────────────────────────────────────────────────────────────────────
+
 
     @Volatile
     private var transitionSnapshot: Bitmap? = null
@@ -176,14 +160,14 @@ object MotionGate {
         return fresh
     }
 
-    /** Returns the currently cached transition snapshot, or null if not in a transition. */
+    // Returns the currently cached transition snapshot, or null if not in a transition.
     @JvmStatic
     fun getTransitionSnapshot(): Bitmap? {
         val bmp = transitionSnapshot
         return if (bmp != null && !bmp.isRecycled) bmp else null
     }
 
-    /** Manually releases the transition snapshot. */
+    // Manually releases the transition snapshot.
     @JvmStatic
     fun releaseTransitionSnapshot() {
         transitionSnapshot = null

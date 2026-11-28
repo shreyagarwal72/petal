@@ -25,10 +25,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.sqrt
 
-/**
- * Tap feedback the expressive way, from Stride: the element itself squashes on press and
- * springs back on release. Replaces the ripple.
- */
+// Tap feedback the expressive way, from Stride: the element itself squashes on press and springs back on release. Replaces the ripple.
 @Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 fun Modifier.bouncyClickable(

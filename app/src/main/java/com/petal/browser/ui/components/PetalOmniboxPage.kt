@@ -1,6 +1,5 @@
 /*
  * PetalOmniboxPage.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Chrome-style full-screen Omnibox search page in Jetpack Compose. Replaces
  * the legacy AlertDialog-based search dialog (dialog_search.xml + AdapterSearch)
  * AND the previous bottom-sheet PetalOmniboxOverlay, unifying every entry point
@@ -110,19 +109,16 @@ import java.net.URI
 import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
 
-/**
- * Commands reachable from the address bar by typing "/" as the very first character.
- * The host decides how each one is executed (see the `onCommand` parameter).
- */
+// Commands reachable from the address bar by typing "/" as the very first character. The host decides how each one is executed (see the `onCommand` parameter).
 enum class PetalOmniboxCommand {
     TABS, NEW_TAB, NEW_INCOGNITO_TAB, HISTORY, BOOKMARKS, DOWNLOADS, SETTINGS, READER_MODE
 }
 
 private class SlashCommandSpec(
     val command: PetalOmniboxCommand,
-    /** Untranslated token typed after the slash, e.g. "history". */
+    // Untranslated token typed after the slash, e.g. "history".
     val trigger: String,
-    /** Extra untranslated words that also match, e.g. "recent". */
+    // Extra untranslated words that also match, e.g. "recent".
     val keywords: List<String>,
     val name: String,
     val description: String,
@@ -150,7 +146,7 @@ private fun rememberSlashCommandSpecs(): List<SlashCommandSpec> = listOf(
         stringResource(R.string.ui_slash_reader), stringResource(R.string.ui_slash_reader_desc), Icons.Rounded.AutoStories, PetalGroupRole.Primary),
 )
 
-/** Matches the text after the leading slash against a command's trigger, keywords or translated name. */
+// Matches the text after the leading slash against a command's trigger, keywords or translated name.
 private fun filterSlashCommands(specs: List<SlashCommandSpec>, input: String): List<SlashCommandSpec> {
     val q = input.removePrefix("/").trim().lowercase()
     if (q.isEmpty()) return specs
@@ -386,7 +382,7 @@ fun PetalOmniboxPage(
     onQuerySubmitted: (String) -> Unit,
     onBackPress: () -> Unit,
     onBackGesture: (() -> Unit)? = null,
-    /** When set, typing "/" as the first character shows a command menu that calls this. */
+    // When set, typing "/" as the first character shows a command menu that calls this.
     onCommand: ((PetalOmniboxCommand) -> Unit)? = null
 ) {
     val context = LocalContext.current
@@ -622,7 +618,7 @@ fun PetalOmniboxPage(
         }
     }
 
-    // Debounced search query handler with robust long multi-word query support
+    // Debounced search query handler with solid long multi-word query support
     LaunchedEffect(queryState.text, removedSuggestions, isIncognito, currentEngineIndexStr) {
         val currentText = queryState.text.trim()
         val savedQueries = getSavedSearchHistory()

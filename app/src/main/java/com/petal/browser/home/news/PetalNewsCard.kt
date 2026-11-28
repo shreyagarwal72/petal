@@ -1,6 +1,5 @@
 /*
  * PetalNewsCard.kt
- * ──────────────────────────────────────────────────────────────────────────
  * Brave News-style privacy RSS cards for the Petal home screen.
  * Displays high-quality article images, category tags, source branding,
  * and a customizable popup button to configure feeds.
@@ -37,9 +36,7 @@ import com.petal.browser.ui.containment.liquidGlassChrome
 import com.petal.browser.ui.containment.petalGroupSurfaceColor
 import kotlinx.coroutines.launch
 
-/**
- * Drop-in composable for the home screen with Liquid Glass + M3 Expressive styling.
- */
+// Drop-in composable for the home screen with Liquid Glass + M3 Expressive styling.
 @Composable
 fun PetalNewsSection(
     onArticleClick: (String) -> Unit,

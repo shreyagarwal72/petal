@@ -620,9 +620,7 @@ private fun dispatchBarAction(
     }
 }
 
-/**
- * Standard touch-target action button rendered in the Petal Merge Bar.
- */
+// Standard touch-target action button rendered in the Petal Merge Bar.
 @Composable
 private fun BarActionButton(
     action: BarAction,

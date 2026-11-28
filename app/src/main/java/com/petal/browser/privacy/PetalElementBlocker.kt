@@ -8,7 +8,6 @@ import org.json.JSONObject
 
 /**
  * PetalElementBlocker
- * ─────────────────────────────────────────────────────────────────────────
  * Brave "Cosmetic Element Blocker" implementation for Petal Browser.
  * Stores per-domain custom CSS selector hide rules and injects them into web pages.
  */

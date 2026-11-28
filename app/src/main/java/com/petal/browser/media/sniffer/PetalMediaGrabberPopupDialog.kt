@@ -97,7 +97,7 @@ fun PetalMediaGrabberPopupDialog(
                     .fillMaxSize()
                     .padding(vertical = 12.dp)
             ) {
-                // ── Header Section ───────────────────────────────────────────
+                // Header Section
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -169,7 +169,7 @@ fun PetalMediaGrabberPopupDialog(
                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
                 )
 
-                // ── Scrollable Body Content ──────────────────────────────────
+                // Scrollable Body Content
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -178,7 +178,7 @@ fun PetalMediaGrabberPopupDialog(
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                     contentPadding = PaddingValues(vertical = 8.dp)
                 ) {
-                    // ── 1. Passive Stream Interceptor Card ───────────────────
+                    // 1. Passive Stream Interceptor Card
                     item {
                         PetalSectionLabel("Detected Page Media (${media.size})")
 

@@ -125,7 +125,7 @@ fun PetalFeatureExplainerDialog(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            // ── Live Interactive Animated Preview Canvas (0 borders) ──
+            // Live Interactive Animated Preview Canvas (0 borders)
             Surface(
                 shape = canvasShape,
                 color = MaterialTheme.colorScheme.surfaceContainerLowest,
@@ -147,7 +147,7 @@ fun PetalFeatureExplainerDialog(
                 }
             }
 
-            // ── Feature Breakdown Bullet Points ──
+            // Feature Breakdown Bullet Points
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -186,14 +186,11 @@ fun PetalFeatureExplainerDialog(
     )
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Specialized Animated Micro-Interactive Previews
-// ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * 1. Apple Duo Live Animated Preview:
- * A 3D dual-pane card perspective-tilting with animated frosted glass blur and fold crease.
- */
+// Specialized Animated Micro-Interactive Previews
+
+
+// 1. Apple Duo Live Animated Preview: A 3D dual-pane card perspective-tilting with animated frosted glass blur and fold crease.
 @Composable
 private fun AppleDuoLivePreview() {
     val animActive = com.petal.browser.ui.components.rememberAnimationActive()
@@ -292,10 +289,7 @@ private fun AppleDuoLivePreview() {
     }
 }
 
-/**
- * 2. M3 Expressive Morphing Shapes Preview:
- * Smoothly morphing shape with dynamic scale, rotation, and particle pulses.
- */
+// 2. M3 Expressive Morphing Shapes Preview: Smoothly morphing shape with dynamic scale, rotation, and particle pulses.
 @Composable
 private fun MorphingShapesLivePreview() {
     val animActive = com.petal.browser.ui.components.rememberAnimationActive()
@@ -344,10 +338,7 @@ private fun MorphingShapesLivePreview() {
     }
 }
 
-/**
- * 3. Motion Blur Velocity Preview:
- * Content oscillating vertically with speed-dependent dynamic blur effect.
- */
+// 3. Motion Blur Velocity Preview: Content oscillating vertically with speed-dependent dynamic blur effect.
 @Composable
 private fun MotionBlurLivePreview() {
     val animActive = com.petal.browser.ui.components.rememberAnimationActive()
@@ -399,10 +390,7 @@ private fun MotionBlurLivePreview() {
     }
 }
 
-/**
- * 4. Address Bar Position Live Preview:
- * Animated phone frame shifting address bar smoothly between top and bottom.
- */
+// 4. Address Bar Position Live Preview: Animated phone frame shifting address bar smoothly between top and bottom.
 @Composable
 private fun AddressBarPositionLivePreview() {
     val animActive = com.petal.browser.ui.components.rememberAnimationActive()
@@ -464,10 +452,7 @@ private fun AddressBarPositionLivePreview() {
     }
 }
 
-/**
- * 5. AdBlock Trie Shield Live Preview:
- * Packet nodes traveling toward the Shield. Safe packets pass through; tracker packets are blocked.
- */
+// 5. AdBlock Trie Shield Live Preview: Packet nodes traveling toward the Shield. Safe packets pass through; tracker packets are blocked.
 @Composable
 private fun AdBlockTrieLivePreview() {
     val animActive = com.petal.browser.ui.components.rememberAnimationActive()

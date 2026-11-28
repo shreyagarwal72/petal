@@ -10,38 +10,36 @@ package com.petal.browser.media.sniffer.handoff
 
 import org.json.JSONObject
 
-/**
- * State machine for the single authoritative video session.
- */
+// State machine for the single authoritative video session.
 enum class WebVideoSessionState {
-    /** Playing in the webpage HTML5 <video> element. */
+    // Playing in the webpage HTML5 <video> element.
     SITE_PLAYING,
 
-    /** Paused in the webpage HTML5 <video> element. */
+    // Paused in the webpage HTML5 <video> element.
     SITE_PAUSED,
 
-    /** User initiated handoff to native player; capturing web state & pausing webpage. */
+    // User initiated handoff to native player; capturing web state & pausing webpage.
     HANDOFF_TO_NATIVE,
 
-    /** Native ExoPlayer is initializing/buffering with captured state. */
+    // Native ExoPlayer is initializing/buffering with captured state.
     NATIVE_PREPARING,
 
-    /** Native ExoPlayer is actively playing. Webpage video is paused. */
+    // Native ExoPlayer is actively playing. Webpage video is paused.
     NATIVE_PLAYING,
 
-    /** Native ExoPlayer is paused. Webpage video remains paused. */
+    // Native ExoPlayer is paused. Webpage video remains paused.
     NATIVE_PAUSED,
 
-    /** User minimized/exited native player; capturing native state & preparing web seek. */
+    // User minimized/exited native player; capturing native state & preparing web seek.
     HANDOFF_TO_SITE,
 
-    /** Webpage video is seeking and restoring play/pause/rate/mute state. */
+    // Webpage video is seeking and restoring play/pause/rate/mute state.
     SITE_RESTORING,
 
-    /** Session completed and released cleanly. */
+    // Session completed and released cleanly.
     RELEASED,
 
-    /** Native preparation or handoff failed; fallback to webpage playback. */
+    // Native preparation or handoff failed; fallback to webpage playback.
     FAILED;
 
     val isNativeActive: Boolean
@@ -100,9 +98,7 @@ data class WebVideoSession(
     val isNativeHandoffSupported: Boolean
         get() = sourceType.isSupported
 
-    /**
-     * Clamps a position safely within [0, durationMs].
-     */
+    // Clamps a position safely within [0, durationMs].
     fun clampPosition(posMs: Long): Long {
         val dur = durationMs
         return when {
@@ -112,9 +108,7 @@ data class WebVideoSession(
         }
     }
 
-    /**
-     * Updates playback state during native playback.
-     */
+    // Updates playback state during native playback.
     fun updateNativeProgress(
         positionMs: Long,
         isPlaying: Boolean,
@@ -131,9 +125,7 @@ data class WebVideoSession(
         lastUpdatedMs = System.currentTimeMillis()
     }
 
-    /**
-     * Converts to MediaHandoff for backward compatibility.
-     */
+    // Converts to MediaHandoff for backward compatibility.
     fun toMediaHandoff(): MediaHandoff {
         return MediaHandoff(
             handoffId = sessionId,
@@ -161,9 +153,7 @@ data class WebVideoSession(
         )
     }
 
-    /**
-     * Generates the JSON payload to restore the webpage video state on minimize/exit.
-     */
+    // Generates the JSON payload to restore the webpage video state on minimize/exit.
     fun toRestoreJson(): JSONObject {
         return JSONObject().apply {
             put("sessionId", sessionId)

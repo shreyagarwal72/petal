@@ -34,10 +34,7 @@ import com.petal.browser.ui.containment.liquidGlassChrome
 import com.petal.browser.ui.containment.petalGroupSurfaceColor
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 
-/**
- * Expandable Material 3 Expressive bottom sheet presenting scanned code details,
- * safety analysis, multi-code selection chips, and per-type context actions.
- */
+// Expandable Material 3 Expressive bottom sheet presenting scanned code details, safety analysis, multi-code selection chips, and per-type context actions.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PetalScanResultSheet(
@@ -80,7 +77,7 @@ fun PetalScanResultSheet(
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // ── Multi-code selector chips if more than 1 code detected ──
+            // Multi-code selector chips if more than 1 code detected
             if (results.size > 1) {
                 Row(
                     modifier = Modifier
@@ -117,7 +114,7 @@ fun PetalScanResultSheet(
                 }
             }
 
-            // ── Payload Type Header & Icon ──
+            // Payload Type Header & Icon
             val payload = currentResult.payload
             val (icon, typeLabel) = getPayloadMeta(payload)
 
@@ -145,7 +142,7 @@ fun PetalScanResultSheet(
                 modifier = Modifier.padding(bottom = 4.dp)
             )
 
-            // ── Main Content Presentation ──
+            // Main Content Presentation
             when (payload) {
                 is ScanPayload.Url -> {
                     Text(
@@ -289,7 +286,7 @@ fun PetalScanResultSheet(
                 }
             }
 
-            // ── Link Safety Banner (for URLs) ──
+            // Link Safety Banner (for URLs)
             val safetyReport = currentResult.safetyReport
             if (safetyReport != null && safetyReport.isSuspicious && PetalScannerSettings.isSafetyWarningsEnabled(context)) {
                 Spacer(Modifier.height(12.dp))
@@ -331,7 +328,7 @@ fun PetalScanResultSheet(
 
             Spacer(Modifier.height(20.dp))
 
-            // ── Action Buttons ──
+            // Action Buttons
             ActionButtonsLayout(
                 payload = payload,
                 rawValue = currentResult.rawValue,

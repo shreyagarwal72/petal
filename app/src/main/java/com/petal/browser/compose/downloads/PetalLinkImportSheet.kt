@@ -51,10 +51,10 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.util.concurrent.TimeUnit
 
-/** Reads and probes links for the batch-import sheet. */
+// Reads and probes links for the batch-import sheet.
 object PetalLinkImportSource {
 
-    /** Reads the clipboard. Only call from an explicit user tap (Android 12+ shows its own toast). */
+    // Reads the clipboard. Only call from an explicit user tap (Android 12+ shows its own toast).
     @JvmStatic
     fun readClipboardText(context: Context): String? = try {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
@@ -63,7 +63,7 @@ object PetalLinkImportSource {
         null
     }
 
-    /** Reads a user-picked text file (max 1 MB). */
+    // Reads a user-picked text file (max 1 MB).
     @JvmStatic
     fun readTextFile(context: Context, uri: android.net.Uri): String? = try {
         context.contentResolver.openInputStream(uri)?.use { it.readNBytes(1024 * 1024).toString(Charsets.UTF_8) }
@@ -80,7 +80,7 @@ object PetalLinkImportSource {
     }
     private val permits = Semaphore(4)
 
-    /** HEAD request off the main thread; any failure just yields an empty probe. */
+    // HEAD request off the main thread; any failure just yields an empty probe.
     suspend fun probe(url: String): Probe = withContext(Dispatchers.IO) {
         permits.withPermit {
             try {
@@ -206,7 +206,7 @@ fun PetalLinkImportSheet(
     }
 }
 
-/** Sends the chosen links through the router (and so the queue). Magnets go to the torrent hand-off. */
+// Sends the chosen links through the router (and so the queue). Magnets go to the torrent hand-off.
 fun enqueueImportedLinks(context: Context, links: List<PetalLinkImport.ImportLink>, isPrivate: Boolean) {
     for (link in links) {
         if (link.kind == PetalLinkImport.Kind.MAGNET) {

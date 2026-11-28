@@ -2,9 +2,7 @@ package com.petal.browser.scanner
 
 import java.util.Locale
 
-/**
- * Risk classification for scanned links.
- */
+// Risk classification for scanned links.
 enum class RiskLevel {
     SAFE,
     LOW,
@@ -12,9 +10,7 @@ enum class RiskLevel {
     HIGH
 }
 
-/**
- * Individual safety warning detected by [LinkInspector].
- */
+// Individual safety warning detected by [LinkInspector].
 data class LinkSafetyWarning(
     val id: String,
     val title: String,
@@ -22,9 +18,7 @@ data class LinkSafetyWarning(
     val riskLevel: RiskLevel
 )
 
-/**
- * Security audit result for a scanned URL.
- */
+// Security audit result for a scanned URL.
 data class LinkSafetyReport(
     val url: String,
     val host: String,
@@ -33,10 +27,7 @@ data class LinkSafetyReport(
     val warnings: List<LinkSafetyWarning>
 )
 
-/**
- * Pure Kotlin link inspector that identifies potential phishing, homoglyphs,
- * punycode disguise, URL shorteners, unencrypted HTTP, and IP hosts.
- */
+// Pure Kotlin link inspector that identifies potential phishing, homoglyphs, punycode disguise, URL shorteners, unencrypted HTTP, and IP hosts.
 object LinkInspector {
 
     private val IPV4_REGEX = Regex("^(?:\\d{1,3}\\.){3}\\d{1,3}$")

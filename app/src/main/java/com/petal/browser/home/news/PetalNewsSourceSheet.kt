@@ -1,6 +1,5 @@
 /*
  * PetalNewsSourceSheet.kt
- * ──────────────────────────────────────────────────────────────────────────
  * Liquid Glass & Material 3 bottom sheet for configuring Brave-style news feeds:
  * - Master feed toggle (turn feeds completely on/off).
  * - Multi-source feed selector (BBC, Reuters, The Verge, Ars Technica, WIRED, etc.).

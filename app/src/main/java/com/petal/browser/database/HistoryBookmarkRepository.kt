@@ -11,10 +11,7 @@ import androidx.preference.PreferenceManager
 import java.util.Collections
 import java.util.LinkedList
 
-/**
- * Modern repository managing bookmarks, browsing history, and protected/standard domain lists.
- * Modernized from legacy Petal Browser database access object.
- */
+// Modern repository managing bookmarks, browsing history, and protected/standard domain lists. Modernized from legacy Petal Browser database access object.
 open class HistoryBookmarkRepository(context: Context?) {
 
     companion object {

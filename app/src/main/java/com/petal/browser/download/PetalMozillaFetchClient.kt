@@ -98,7 +98,7 @@ class PetalMozillaFetchClient(private val delegate: Client) : Client() {
         return response
     }
 
-    /** Remembers a server-provided hash so the finished file can be verified (in memory only). */
+    // Remembers a server-provided hash so the finished file can be verified (in memory only).
     private fun recordExpectedChecksum(request: Request, response: Response) {
         try {
             if (response.status != 200 && response.status != 206) return

@@ -11,10 +11,7 @@ import com.petal.browser.ui.theme.GSFlexPreset
 import com.petal.browser.ui.theme.ThemeConfig
 import kotlinx.coroutines.flow.Flow
 
-/**
- * Repository interface for managing Petal browser preferences and settings.
- * Mirrors RvSystem-Monitor's SettingsRepository architecture.
- */
+// Repository interface for managing Petal browser preferences and settings. Mirrors RvSystem-Monitor's SettingsRepository architecture.
 interface SettingsRepository {
     // Appearance & Theming
     val fontState: Flow<FontState>
@@ -46,9 +43,9 @@ interface SettingsRepository {
     val liquidGlassEnabled: Flow<Boolean>
     val liquidGlassAlpha: Flow<Float>
     val liquidGlassSheen: Flow<Float>
-    /** Refraction strength multiplier (1 = as designed, 0 = lens off). */
+    // Refraction strength multiplier (1 = as designed, 0 = lens off).
     val liquidGlassRefraction: Flow<Float>
-    /** Refraction width multiplier: how far in from the rim the glass bends. */
+    // Refraction width multiplier: how far in from the rim the glass bends.
     val liquidGlassRefractionWidth: Flow<Float>
     val liquidGlassContainments: Flow<Boolean>
     val liquidGlassBottomNav: Flow<Boolean>

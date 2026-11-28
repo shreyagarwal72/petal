@@ -4,7 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.os.Bundle
 
-/** Petal Search (Liquid Glass) widget provider. Logic lives in [PetalLiquidGlassWidgetBinder]. */
+// Petal Search (Liquid Glass) widget provider. Logic lives in [PetalLiquidGlassWidgetBinder].
 class PetalLiquidGlassSearchWidgetReceiver : android.appwidget.AppWidgetProvider() {
 
     override fun onEnabled(context: Context) {
@@ -17,7 +17,7 @@ class PetalLiquidGlassSearchWidgetReceiver : android.appwidget.AppWidgetProvider
         for (id in appWidgetIds) PetalLiquidGlassWidgetBinder.update(context, appWidgetManager, id, false)
     }
 
-    /** Resized: the old baked bitmap no longer fits, so the service retakes the capture. */
+    // Resized: the old baked bitmap no longer fits, so the service retakes the capture.
     override fun onAppWidgetOptionsChanged(
         context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle
     ) {

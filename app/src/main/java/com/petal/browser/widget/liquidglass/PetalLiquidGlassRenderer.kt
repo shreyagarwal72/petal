@@ -80,9 +80,7 @@ object PetalLiquidGlassRenderer {
         ).also { bakeShaderCode = it }
     }
 
-    /**
-     * Renders a wallpaper crop into a fully finished liquid glass widget background.
-     */
+    // Renders a wallpaper crop into a fully finished liquid glass widget background.
     fun render(
         context: Context,
         wallpaperCrop: Bitmap?,
@@ -387,7 +385,7 @@ object PetalLiquidGlassRenderer {
         return out
     }
 
-    /** Fast StackBlur algorithm for software fallback. */
+    // Fast StackBlur algorithm for software fallback.
     fun stackBlur(sentBitmap: Bitmap, radius: Int): Bitmap {
         val bitmap = if (sentBitmap.isMutable) sentBitmap else sentBitmap.copy(Bitmap.Config.ARGB_8888, true)
         if (radius < 1) return bitmap

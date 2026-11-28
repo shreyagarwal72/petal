@@ -41,10 +41,7 @@ enum class PetalIconAccent {
     ERROR,
     NEUTRAL;
 
-    /**
-     * Resolves the (container, tint) color pair for badge-enclosed icons from [colorScheme].
-     * Integrates with dynamic color, ColorStyle, custom palette, and AMOLED.
-     */
+    // Resolves the (container, tint) color pair for badge-enclosed icons from [colorScheme]. Integrates with dynamic color, ColorStyle, custom palette, and AMOLED.
     fun resolveColors(colorScheme: ColorScheme): Pair<Color, Color> = when (this) {
         PRIMARY -> colorScheme.primaryContainer to colorScheme.onPrimaryContainer
         SECONDARY -> colorScheme.secondaryContainer to colorScheme.onSecondaryContainer
@@ -53,9 +50,7 @@ enum class PetalIconAccent {
         NEUTRAL -> colorScheme.surfaceContainerHighest to colorScheme.onSurfaceVariant
     }
 
-    /**
-     * Resolves standalone icon tint when rendered directly on a surface (without container).
-     */
+    // Resolves standalone icon tint when rendered directly on a surface (without container).
     fun resolveStandaloneTint(colorScheme: ColorScheme): Color = when (this) {
         PRIMARY -> colorScheme.primary
         SECONDARY -> colorScheme.secondary
@@ -65,14 +60,10 @@ enum class PetalIconAccent {
     }
 }
 
-/**
- * Ambient composition local providing the default [PetalIconAccent] for a sub-tree.
- */
+// Ambient composition local providing the default [PetalIconAccent] for a sub-tree.
 val LocalPetalIconAccent = compositionLocalOf { PetalIconAccent.NEUTRAL }
 
-/**
- * Standalone icon component adhering to the Petal Accent system.
- */
+// Standalone icon component adhering to the Petal Accent system.
 @Composable
 fun PetalIcon(
     icon: ImageVector,
@@ -89,9 +80,7 @@ fun PetalIcon(
     )
 }
 
-/**
- * Standalone painter icon component adhering to the Petal Accent system.
- */
+// Standalone painter icon component adhering to the Petal Accent system.
 @Composable
 fun PetalIcon(
     painter: Painter,
@@ -142,9 +131,7 @@ fun PetalIconBadge(
     }
 }
 
-/**
- * Canonical Painter Icon Badge component: renders a painter inside the user's selected [PetalBadgeShape].
- */
+// Canonical Painter Icon Badge component: renders a painter inside the user's selected [PetalBadgeShape].
 @Composable
 fun PetalIconBadge(
     painter: Painter,

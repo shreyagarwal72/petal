@@ -1005,7 +1005,6 @@ private fun fetchMarkdownFromUrl(urlStr: String): String {
 }
 
 
-
 @Composable
 fun PetalChangelogHistorySheetContent(
     releases: List<PetalUpdateInfo>,

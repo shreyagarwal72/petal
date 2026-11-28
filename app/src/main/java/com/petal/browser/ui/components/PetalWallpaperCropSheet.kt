@@ -301,9 +301,7 @@ fun PetalWallpaperCropSheet(
     }
 }
 
-/**
- * Accurately crops bitmap based on screen aspect ratio, transform offsets, rotation, and scale.
- */
+// Accurately crops bitmap based on screen aspect ratio, transform offsets, rotation, and scale.
 private fun cropWallpaperBitmap(
     source: Bitmap,
     scale: Float,

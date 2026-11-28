@@ -3,10 +3,7 @@ package com.petal.browser.passwords
 import androidx.annotation.Keep
 import com.google.gson.annotations.SerializedName
 
-/**
- * PetalCredential
- * Model representing a single saved credential in Petal Browser's local vault.
- */
+// PetalCredential Model representing a single saved credential in Petal Browser's local vault.
 @Keep
 data class PetalCredential(
     @SerializedName("id")

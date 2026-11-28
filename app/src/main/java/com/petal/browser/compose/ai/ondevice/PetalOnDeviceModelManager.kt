@@ -49,10 +49,7 @@ data class MemoryStats(
     )
 }
 
-/**
- * Manages on-device Gemma model storage, background downloading with resume,
- * checksum verification, and device RAM diagnostics.
- */
+// Manages on-device Gemma model storage, background downloading with resume, checksum verification, and device RAM diagnostics.
 object PetalOnDeviceModelManager {
 
     private val httpClient = OkHttpClient.Builder()
@@ -102,9 +99,7 @@ object PetalOnDeviceModelManager {
         return PetalAiKeyStorage.getKey(context, "huggingface")
     }
 
-    /**
-     * Downloads a model file with support for resume and optional Hugging Face authorization.
-     */
+    // Downloads a model file with support for resume and optional Hugging Face authorization.
     suspend fun downloadModel(
         context: Context,
         url: String,

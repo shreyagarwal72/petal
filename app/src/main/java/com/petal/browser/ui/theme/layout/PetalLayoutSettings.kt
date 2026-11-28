@@ -12,9 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.preference.PreferenceManager
 
-/**
- * Top-level system UI Experience choice: Material 3 Expressive or Liquid Glass.
- */
+// Top-level system UI Experience choice: Material 3 Expressive or Liquid Glass.
 enum class UiExperience(val key: String, val title: String, val subtitle: String) {
     MATERIAL_EXPRESSIVE("M3_EXPRESSIVE", "Material 3 Expressive", "Google Expressive M3 with bouncy shapes & kinetic pills"),
     LIQUID_GLASS("LIQUID_GLASS", "Liquid Glass", "Translucent glass with backdrop refraction & specular lighting");
@@ -59,19 +57,19 @@ data class PetalLayoutSettings(
     val flingType: PetalFlingType = PetalFlingType.DEFAULT,
     val motionDurationScale: Float = 1.0f,
     val pullRefreshStyle: PetalPullRefreshStyle = PetalPullRefreshStyle.CURRENT,
-    /** Containment (cards, rows, chips, hero surfaces) shape style. [PetalContainmentShapeChoice.FOLLOW_APP] = use [shapeType]. */
+    // Containment (cards, rows, chips, hero surfaces) shape style. [PetalContainmentShapeChoice.FOLLOW_APP] = use [shapeType].
     val containmentShape: PetalContainmentShapeChoice = PetalContainmentShapeChoice.FOLLOW_APP,
-    /** When false containment uses the app-wide [cornersSize]; when true it uses [containmentCornersSize]. */
+    // When false containment uses the app-wide [cornersSize]; when true it uses [containmentCornersSize].
     val containmentOwnCorners: Boolean = false,
     val containmentCornersSize: Float = 1.0f,
-    /** Shape of the icon containers (badges) used across containment rows and cards. */
+    // Shape of the icon containers (badges) used across containment rows and cards.
     val badgeShape: PetalBadgeShape = PetalBadgeShape.MIXED,
 ) {
-    /** Switch and slider thumbs always carry their soft shadow (the on/off options were removed). */
+    // Switch and slider thumbs always carry their soft shadow (the on/off options were removed).
     val drawSwitchShadows: Boolean get() = true
     val drawSliderShadows: Boolean get() = true
 
-    /** Shape style actually used by containment surfaces. */
+    // Shape style actually used by containment surfaces.
     val containmentShapeType: PetalShapeType
         get() = containmentShape.type ?: shapeType
 
@@ -136,7 +134,7 @@ object PetalLayoutState {
     var settings by mutableStateOf(PetalLayoutSettings())
         private set
 
-    /** Corner multiplier actually drawn: eased towards [PetalLayoutSettings.cornersSize] by the theme. */
+    // Corner multiplier actually drawn: eased towards [PetalLayoutSettings.cornersSize] by the theme.
     var displayCorners by mutableFloatStateOf(1f)
 
     /**
@@ -164,7 +162,7 @@ object PetalLayoutState {
         sp.registerOnSharedPreferenceChangeListener(listener)
     }
 
-    /** Applies a change immediately (in memory) and persists it. */
+    // Applies a change immediately (in memory) and persists it.
     fun update(context: Context, transform: (PetalLayoutSettings) -> PetalLayoutSettings) {
         install(context)
         val next = transform(settings)
@@ -207,7 +205,7 @@ object PetalLayoutState {
 
 val LocalPetalLayoutSettings = compositionLocalOf { PetalLayoutSettings() }
 
-/** Live settings; recomposes the caller whenever any layout setting changes. */
+// Live settings; recomposes the caller whenever any layout setting changes.
 @Composable
 fun rememberPetalLayoutSettings(): PetalLayoutSettings {
     PetalLayoutState.install(LocalContext.current)

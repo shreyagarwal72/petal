@@ -88,7 +88,7 @@ object PetalDownloadResumer {
         if (id in cur) sp.edit().putStringSet(KEY_IDS, cur - id).apply()
     }
 
-    /** True for statuses that still need work. */
+    // True for statuses that still need work.
     @JvmStatic
     fun isResumable(status: DownloadState.Status): Boolean = when (status) {
         DownloadState.Status.PAUSED, DownloadState.Status.FAILED,
@@ -96,7 +96,7 @@ object PetalDownloadResumer {
         else -> false
     }
 
-    /** Resumes every recorded download that is still unfinished. Call only while in the foreground. */
+    // Resumes every recorded download that is still unfinished. Call only while in the foreground.
     @JvmStatic
     fun resumePending(context: Context) {
         val app = context.applicationContext

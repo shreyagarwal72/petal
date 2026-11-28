@@ -65,10 +65,7 @@ object BarPrefs {
     fun isHideOnScrollEnabled(sp: SharedPreferences): Boolean =
         sp.getBoolean(KEY_HIDE_BARS_ON_SCROLL, true)
 
-    /**
-     * Reads leading and trailing merge button actions from SharedPreferences, enforcing all
-     * toolbar rules (no duplicates, at most 5 total, MENU always present).
-     */
+    // Reads leading and trailing merge button actions from SharedPreferences, enforcing all toolbar rules (no duplicates, at most 5 total, MENU always present).
     @JvmStatic
     fun getSanitizedMergeActions(sp: SharedPreferences): Pair<List<BarAction>, List<BarAction>> {
         val rawLeading = BarAction.parseActionList(sp.getString(KEY_MERGE_LEADING, DEFAULT_MERGE_LEADING))

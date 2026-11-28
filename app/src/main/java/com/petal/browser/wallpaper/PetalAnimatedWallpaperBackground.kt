@@ -1,6 +1,5 @@
 /*
  * PetalAnimatedWallpaperBackground.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Renders static photos, animated GIFs, or looping live videos as the
  * home screen background beneath the Material 3 Expressive UI.
  * Ported from OmniBrowser with Media3 ExoPlayer integration.
@@ -326,9 +325,7 @@ fun PetalAnimatedWallpaperBackground(
     }
 }
 
-/**
- * Fallback to configure PlayerView to use TextureView if inflated programmatically.
- */
+// Fallback to configure PlayerView to use TextureView if inflated programmatically.
 private fun setSafeSurfaceView(playerView: PlayerView) {
     try {
         val method = PlayerView::class.java.getMethod("setVideoSurfaceViewType", Int::class.javaPrimitiveType)

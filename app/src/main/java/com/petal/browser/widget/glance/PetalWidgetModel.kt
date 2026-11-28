@@ -17,16 +17,16 @@ import com.petal.browser.widget.PetalSearchWidgetProvider
 enum class PetalWidgetKind(
     val key: String,
     @StringRes val nameRes: Int,
-    /** How many action buttons the bar can hold. */
+    // How many action buttons the bar can hold.
     val barSlots: Int,
-    /** How many shortcut tiles the widget shows when it is tall enough (0 = no tiles). */
+    // How many shortcut tiles the widget shows when it is tall enough (0 = no tiles).
     val tileSlots: Int
 ) {
     PETAL1("petal1", R.string.widget_search_petal1_name, barSlots = 3, tileSlots = 4),
     PETAL2("petal2", R.string.widget_search_petal2_name, barSlots = 3, tileSlots = 0),
     PETAL3("petal3", R.string.widget_search_petal3_name, barSlots = 2, tileSlots = 0);
 
-    /** The widget's receiver, for pinning it from the settings screen. */
+    // The widget's receiver, for pinning it from the settings screen.
     val receiverClass: Class<*>
         get() = when (this) {
             PETAL1 -> PetalSearchPetal1WidgetReceiver::class.java
@@ -39,7 +39,7 @@ enum class PetalWidgetKind(
     }
 }
 
-/** Everything a widget button or tile can do. [NONE] leaves the slot empty. */
+// Everything a widget button or tile can do. [NONE] leaves the slot empty.
 enum class PetalWidgetAction(
     val id: String,
     @StringRes val labelRes: Int,
@@ -61,7 +61,7 @@ enum class PetalWidgetAction(
     companion object {
         fun fromId(id: String?): PetalWidgetAction = entries.firstOrNull { it.id == id } ?: NONE
 
-        /** What the pickers offer for a slot (search is the bar itself, so it's not a slot action). */
+        // What the pickers offer for a slot (search is the bar itself, so it's not a slot action).
         val pickable: List<PetalWidgetAction> = listOf(AI, VOICE, LENS, NEW_TAB, BOOKMARKS, DOWNLOADS, INCOGNITO, NONE)
     }
 }
@@ -111,7 +111,7 @@ enum class PetalWidgetShape(val id: String, val label: String) {
 
 enum class PetalColorMode { APP_THEME, CUSTOM }
 
-/** Corner radius steps for the bar, in dp; [RADIUS_FULL] is a fully round pill at any height. */
+// Corner radius steps for the bar, in dp; [RADIUS_FULL] is a fully round pill at any height.
 const val PETAL_RADIUS_FULL = 100
 val PETAL_RADIUS_STEPS: List<Int> = (0..40 step 4).toList() + PETAL_RADIUS_FULL
 const val PETAL_MAX_OUTLINE = 4
@@ -135,7 +135,7 @@ data class PetalWidgetConfig(
     val badgeShape: PetalWidgetShape = PetalWidgetShape.COOKIE_9,
     val buttonShape: PetalWidgetShape = PetalWidgetShape.COOKIE_12,
     val tileShape: PetalWidgetShape = PetalWidgetShape.COOKIE_9,
-    /** Empty means the widget's built-in hint. */
+    // Empty means the widget's built-in hint.
     val hint: String = "",
     val barActions: List<PetalWidgetAction> = emptyList(),
     val tiles: List<PetalWidgetAction> = emptyList(),
@@ -145,7 +145,7 @@ data class PetalWidgetConfig(
     val barColors: List<Int> = List(4) { 0 },
     val tileColors: List<Int> = List(4) { 0 }
 ) {
-    /** The seed the Custom color mode feeds the Material color algorithm. */
+    // The seed the Custom color mode feeds the Material color algorithm.
     val seedColor: Int
         get() = AndroidColor.HSVToColor(
             floatArrayOf(
@@ -158,7 +158,7 @@ data class PetalWidgetConfig(
     @StringRes
     fun hintRes(): Int = if (kind == PetalWidgetKind.PETAL3) R.string.ui_search_or_type_url_2 else R.string.ui_search
 
-    /** The action for bar slot [index], honouring the widget's slot count. */
+    // The action for bar slot [index], honouring the widget's slot count.
     fun barAction(index: Int): PetalWidgetAction = barActions.getOrNull(index) ?: PetalWidgetAction.NONE
     fun tile(index: Int): PetalWidgetAction = tiles.getOrNull(index) ?: PetalWidgetAction.NONE
 
@@ -194,7 +194,7 @@ data class PetalWidgetConfig(
     }
 }
 
-/** Reads and writes [PetalWidgetConfig]s. The only place that knows the key names. */
+// Reads and writes [PetalWidgetConfig]s. The only place that knows the key names.
 object PetalWidgetConfigStore {
     private const val PREFS = "petal_widget_config"
 

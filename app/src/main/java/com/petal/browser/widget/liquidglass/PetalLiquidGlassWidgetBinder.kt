@@ -12,13 +12,10 @@ import com.petal.browser.widget.PetalSearchWidgetProvider
 import com.petal.browser.widget.PetalWidgetIntentRouter
 import java.util.concurrent.ConcurrentHashMap
 
-/**
- * Single place that builds the RemoteViews for both Petal liquid glass widgets
- * (the two receivers used to duplicate this code).
- */
+// Single place that builds the RemoteViews for both Petal liquid glass widgets (the two receivers used to duplicate this code).
 object PetalLiquidGlassWidgetBinder {
 
-    /** The accessibility service finds each widget on screen through this marker. */
+    // The accessibility service finds each widget on screen through this marker.
     const val MARKER_PREFIX = "petal-lg:"
 
     private val lastBakeRequest = ConcurrentHashMap<Int, Long>()

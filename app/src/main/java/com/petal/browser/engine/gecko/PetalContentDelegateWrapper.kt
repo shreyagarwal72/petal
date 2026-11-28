@@ -13,7 +13,6 @@ import org.mozilla.geckoview.WebResponse
 
 /**
  * PetalContentDelegateWrapper
- * ─────────────────────────────────────────────────────────────────────────────
  * Preserves Mozilla engine's own ContentDelegate (for title, fullScreen, crash,
  * and firstContentfulPaint callbacks) while handling Petal's onExternalResponse and onContextMenu.
  */
@@ -28,7 +27,7 @@ class PetalContentDelegateWrapper(
     private var isSelectedProvider: () -> Boolean = { true }
 ) : GeckoSession.ContentDelegate, PetalOwnedDelegate {
 
-    /** Re-points every provider at a newly bound view (the session can outlive its view). */
+    // Re-points every provider at a newly bound view (the session can outlive its view).
     fun rebind(
         contextProvider: () -> Context,
         isPrivateProvider: () -> Boolean,

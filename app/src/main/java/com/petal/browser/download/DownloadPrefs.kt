@@ -1,6 +1,6 @@
 package com.petal.browser.download
 
-/** SharedPreferences keys and defaults for the download engine. Read by the engine, written through SettingsRepository. */
+// SharedPreferences keys and defaults for the download engine. Read by the engine, written through SettingsRepository.
 object DownloadPrefs {
     const val KEY_PARALLEL_ENABLED = "sp_parallel_downloads"
     const val KEY_PARALLEL_CONNECTIONS = "sp_parallel_connections"

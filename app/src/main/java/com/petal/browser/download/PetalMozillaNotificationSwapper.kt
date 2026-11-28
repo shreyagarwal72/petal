@@ -31,7 +31,7 @@ object PetalMozillaNotificationSwapper {
     private const val TAG = "PetalNotifSwapper"
     private const val MIN_GAP_MS = 600L
 
-    /** Returned by [intercept] when this update should be skipped (too soon after the last one). */
+    // Returned by [intercept] when this update should be skipped (too soon after the last one).
     @JvmField
     val DROP: Array<Any?> = arrayOfNulls<Any>(0)
 

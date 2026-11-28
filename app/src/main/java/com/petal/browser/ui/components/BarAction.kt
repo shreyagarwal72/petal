@@ -150,7 +150,7 @@ enum class BarAction(
         supportsLongPress = true
     );
 
-    /** Localized label; the English [label] above is only the fallback for non-Compose callers. */
+    // Localized label; the English [label] above is only the fallback for non-Compose callers.
     @get:androidx.annotation.StringRes
     val labelRes: Int
         get() = when (this) {
@@ -180,10 +180,7 @@ enum class BarAction(
             return entries.firstOrNull { it.id.equals(clean, ignoreCase = true) }
         }
 
-        /**
-         * Parses a comma-separated ID string into a list of [BarAction].
-         * Drops unknown IDs, duplicate items (keeps first), and filters by [isAvailable].
-         */
+        // Parses a comma-separated ID string into a list of [BarAction]. Drops unknown IDs, duplicate items (keeps first), and filters by [isAvailable].
         fun parseActionList(csv: String?): List<BarAction> {
             if (csv.isNullOrBlank()) return emptyList()
             val seen = mutableSetOf<BarAction>()
@@ -197,9 +194,7 @@ enum class BarAction(
             return result
         }
 
-        /**
-         * Serializes a list of [BarAction] into a comma-separated string.
-         */
+        // Serializes a list of [BarAction] into a comma-separated string.
         fun serializeActionList(actions: List<BarAction>): String {
             return actions.joinToString(",") { it.id }
         }

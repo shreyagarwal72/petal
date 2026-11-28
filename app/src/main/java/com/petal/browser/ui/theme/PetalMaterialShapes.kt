@@ -11,15 +11,10 @@ import androidx.graphics.shapes.RoundedPolygon
 import androidx.graphics.shapes.toPath
 import java.util.Locale
 
-/**
- * CompositionLocal providing global enablement of the 35 Material 3 Expressive shapes.
- * When false, components fall back to gentle default rounded corners.
- */
+// CompositionLocal providing global enablement of the 35 Material 3 Expressive shapes. When false, components fall back to gentle default rounded corners.
 val LocalExpressiveShapesEnabled = compositionLocalOf { true }
 
-/**
- * High-level shape picker categories corresponding to curated tabs in the UI.
- */
+// High-level shape picker categories corresponding to curated tabs in the UI.
 enum class PetalShapeGroup(val label: String) {
     BASIC("Basic"),
     COOKIE("Cookie"),
@@ -238,7 +233,7 @@ object PetalMaterialShapes {
     val Star4Sided: ExpressiveShapeHolder get() = Cookie4Sided
     val Star8Sided: ExpressiveShapeHolder get() = Sunny
 
-    /** Curated subset of official Material 3 Expressive shapes for homescreen icon tiles. */
+    // Curated subset of official Material 3 Expressive shapes for homescreen icon tiles.
     val homescreenShapes: List<ExpressiveShapeHolder> by lazy {
         listOf(
             Arrow,
@@ -261,7 +256,7 @@ object PetalMaterialShapes {
         )
     }
 
-    /** Complete official catalog of all 35 Material 3 Expressive shapes. */
+    // Complete official catalog of all 35 Material 3 Expressive shapes.
     val allShapes: List<ExpressiveShapeHolder> by lazy {
         listOf(
             // Basic (9)
@@ -317,7 +312,7 @@ object PetalMaterialShapes {
         return lookupMap[normalizeKey(name)]
     }
 
-    /** Returns the picker filter tab for [holder]. */
+    // Returns the picker filter tab for [holder].
     fun groupFor(holder: ExpressiveShapeHolder): PetalShapeGroup {
         return when (holder.name) {
             "Circle", "Square", "Slanted", "Arch", "Semi Circle", "Oval", "Pill", "Triangle", "Diamond" ->
@@ -332,13 +327,13 @@ object PetalMaterialShapes {
         }
     }
 
-    /** Returns all shapes belonging to [group] in catalog order. */
+    // Returns all shapes belonging to [group] in catalog order.
     fun shapesInGroup(group: PetalShapeGroup): List<ExpressiveShapeHolder> {
         return allShapes.filter { groupFor(it) == group }
     }
 }
 
-/** Alias for backward compatibility with Material3 MaterialShapes callers */
+// Alias for backward compatibility with Material3 MaterialShapes callers
 object MaterialShapes {
     val Circle = PetalMaterialShapes.Circle
     val Square = PetalMaterialShapes.Square
@@ -394,10 +389,7 @@ object MaterialShapes {
     val allShapes = PetalMaterialShapes.allShapes
 }
 
-/**
- * Material 3 Expressive Shapes Extensions on [Shapes].
- * Provides extended token properties for Expressive design scale.
- */
+// Material 3 Expressive Shapes Extensions on [Shapes]. Provides extended token properties for Expressive design scale.
 val Shapes.extraSmallIncreased: Shape
     get() = RoundedCornerShape(8.dp)
 
@@ -413,9 +405,7 @@ val Shapes.largeIncreased: Shape
 val Shapes.extraLargeIncreased: Shape
     get() = RoundedCornerShape(28.dp)
 
-/**
- * Resolves an expressive shape unconditionally.
- */
+// Resolves an expressive shape unconditionally.
 @androidx.compose.runtime.Composable
 fun ExpressiveShapeHolder.resolveShape(fallback: Shape = RoundedCornerShape(16.dp)): Shape {
     return toShape()

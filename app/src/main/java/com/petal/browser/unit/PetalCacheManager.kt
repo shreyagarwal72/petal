@@ -14,10 +14,7 @@ import org.mozilla.geckoview.StorageController
 import java.io.File
 import java.util.concurrent.Executors
 
-/**
- * PetalCacheManager: High-grade website & application cache manager implementing
- * the official Mozilla Firefox (GeckoView StorageController) caching architecture.
- */
+// PetalCacheManager: High-grade website & application cache manager implementing the official Mozilla Firefox (GeckoView StorageController) caching architecture.
 object PetalCacheManager {
 
     private const val TAG = "PetalCacheManager"
@@ -26,7 +23,7 @@ object PetalCacheManager {
         Thread(runnable, "PetalCacheWorker").apply { isDaemon = true }
     }
 
-    /** Cache categories corresponding to standard browser and app storage */
+    // Cache categories corresponding to standard browser and app storage
     object Flags {
         const val NETWORK_CACHE = 1L shl 0
         const val IMAGE_MEDIA_CACHE = 1L shl 1
@@ -48,9 +45,7 @@ object PetalCacheManager {
         val details: Map<String, Long> = emptyMap()
     )
 
-    /**
-     * Calculates the cache size across all subsystems asynchronously.
-     */
+    // Calculates the cache size across all subsystems asynchronously.
     @JvmStatic
     suspend fun calculateCacheSize(context: Context): CacheSizeInfo = withContext(Dispatchers.IO) {
         val appContext = context.applicationContext
@@ -185,18 +180,13 @@ object PetalCacheManager {
         clearCache(context, Flags.ALL_CACHES, null)
     }
 
-    /**
-     * Clear all website data including caches, cookies, DOM storages, and IndexedDB
-     * as per Firefox Fenix Clear Browsing Data specification.
-     */
+    // Clear all website data including caches, cookies, DOM storages, and IndexedDB as per Firefox Fenix Clear Browsing Data specification.
     @JvmStatic
     fun clearAllWebsiteData(context: Context) {
         clearCache(context, Flags.ALL_WEBSITE_DATA, null)
     }
 
-    /**
-     * Clears all cache sources matching the official Firefox Fenix + Chromium pipeline.
-     */
+    // Clears all cache sources matching the official Firefox Fenix + Chromium pipeline.
     @JvmStatic
     @JvmOverloads
     fun clearCache(
@@ -309,18 +299,13 @@ object PetalCacheManager {
         clearCache(context, flags, onCompleted)
     }
 
-    /**
-     * Clears cached data for a specific host/domain (Per-site data clearing).
-     */
+    // Clears cached data for a specific host/domain (Per-site data clearing).
     @JvmStatic
     fun clearSiteCache(context: Context, host: String) {
         clearSiteData(context, host, includeCookies = false, includePermissions = false)
     }
 
-    /**
-     * Official Firefox (GeckoView StorageController) per-site data clearing.
-     * Clears caches, DOM storages, IndexedDB, cookies, and optionally permissions.
-     */
+    // Official Firefox (GeckoView StorageController) per-site data clearing. Clears caches, DOM storages, IndexedDB, cookies, and optionally permissions.
     @JvmStatic
     @JvmOverloads
     fun clearSiteData(
@@ -367,9 +352,9 @@ object PetalCacheManager {
         }
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
+
     // Utility helpers
-    // ─────────────────────────────────────────────────────────────────────────
+
 
     private fun runOnMainThread(action: () -> Unit) {
         if (Looper.myLooper() == Looper.getMainLooper()) {

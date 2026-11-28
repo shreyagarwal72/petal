@@ -1,6 +1,5 @@
 /*
  * PetalDevConsoleSheet.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive In-App Developer Console & JavaScript REPL.
  * Allows web designers and developers to execute snippets, inspect the DOM,
  * and test scripts directly on mobile without desktop USB tethering.

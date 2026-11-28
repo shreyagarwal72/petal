@@ -43,7 +43,7 @@ object PetalYtDlpEngine {
     private val _state = MutableStateFlow<YtDlpEngineState>(YtDlpEngineState.Idle)
     val state: StateFlow<YtDlpEngineState> = _state.asStateFlow()
 
-    /** Initialises yt-dlp and ffmpeg once. Safe to call repeatedly; a failed init can be retried. */
+    // Initialises yt-dlp and ffmpeg once. Safe to call repeatedly; a failed init can be retried.
     suspend fun ensureInitialized(context: Context): Boolean = initMutex.withLock {
         if (_state.value is YtDlpEngineState.Ready) return@withLock true
         _state.value = YtDlpEngineState.Initializing
@@ -62,7 +62,7 @@ object PetalYtDlpEngine {
         }
     }
 
-    /** Updates the bundled yt-dlp to the latest stable build. Failure is non-fatal. */
+    // Updates the bundled yt-dlp to the latest stable build. Failure is non-fatal.
     suspend fun updateBinary(context: Context): Boolean {
         if (!ensureInitialized(context)) return false
         return withContext(Dispatchers.IO) {
@@ -85,7 +85,7 @@ object PetalYtDlpEngine {
         cookie?.takeIf { it.isNotBlank() }?.let { addOption("--add-header", "Cookie:$it") }
     }
 
-    /** Reads title, thumbnail and the available formats of [pageUrl]. */
+    // Reads title, thumbnail and the available formats of [pageUrl].
     suspend fun fetchInfo(
         context: Context,
         pageUrl: String,
@@ -139,7 +139,7 @@ object PetalYtDlpEngine {
         jobs.remove(taskId)?.cancel()
     }
 
-    /** Starts a download. Returns the task key used by the download manager row. */
+    // Starts a download. Returns the task key used by the download manager row.
     fun download(
         context: Context,
         info: YtDlpInfo,

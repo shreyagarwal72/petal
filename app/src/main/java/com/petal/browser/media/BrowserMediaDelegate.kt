@@ -21,9 +21,9 @@ import com.petal.browser.activity.MainActivity
  * Petal PiP Engine & Delegate
  * Rebuilt using mpvEx architecture:
  * - Precise aspect-ratio computation clamped strictly to Android PIP boundaries [0.418f..2.39f]
- * - Dynamic SourceRectHint letterbox/pillarbox calculation for seamless, flicker-free window morphing
+ * - Dynamic SourceRectHint letterbox/pillarbox calculation for smooth, flicker-free window morphing
  * - Broadcast-driven remote actions (Rewind 10s, Play/Pause toggle, Forward 10s) with auto-updating icons
- * - Android 12+ (API 31+) seamless AutoEnter enabled state
+ * - Android 12+ (API 31+) smooth AutoEnter enabled state
  */
 object BrowserMediaDelegate {
 

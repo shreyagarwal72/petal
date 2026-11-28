@@ -15,7 +15,7 @@ class PetalSetupState(private val savedStateHandle: SavedStateHandle) : ViewMode
     private val _stage = MutableStateFlow(savedStateHandle[KEY_STAGE] ?: 0)
     val stage: StateFlow<Int> = _stage.asStateFlow()
 
-    /** BCP-47 tag, or "system" to follow the device language. */
+    // BCP-47 tag, or "system" to follow the device language.
     private val _language = MutableStateFlow(savedStateHandle[KEY_LANGUAGE] ?: "system")
     val language: StateFlow<String> = _language.asStateFlow()
 
@@ -33,7 +33,7 @@ class PetalSetupState(private val savedStateHandle: SavedStateHandle) : ViewMode
 
     fun next() = goTo(_stage.value + 1)
 
-    /** Back on the first page asks whether to leave setup instead of doing nothing. */
+    // Back on the first page asks whether to leave setup instead of doing nothing.
     fun previous() {
         if (_stage.value == 0) setSkipConfirmation(true) else goTo(_stage.value - 1)
     }
@@ -57,7 +57,7 @@ class PetalSetupState(private val savedStateHandle: SavedStateHandle) : ViewMode
     }
 
     companion object {
-        /** Hello · Look · Privacy · Access · Search · Ready */
+        // Hello · Look · Privacy · Access · Search · Ready
         const val STAGE_COUNT = 6
         const val STAGE_WELCOME = 0
         const val STAGE_LOOK = 1

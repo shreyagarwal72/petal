@@ -19,9 +19,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.UUID
 
-/**
- * Data model for a Zen Browser-style Workspace.
- */
+// Data model for a Zen Browser-style Workspace.
 data class PetalWorkspace(
     val id: String,
     val name: String,
@@ -37,9 +35,7 @@ data class PetalWorkspace(
     }
 }
 
-/**
- * Curated preset accent colors for Zen Workspaces (Material 3 Expressive palette).
- */
+// Curated preset accent colors for Zen Workspaces (Material 3 Expressive palette).
 val WorkspaceColorPresets = listOf(
     "#3B82F6", // Blue
     "#10B981", // Emerald
@@ -51,9 +47,7 @@ val WorkspaceColorPresets = listOf(
     "#EC4899"  // Pink
 )
 
-/**
- * Curated Material vector icons for Zen Workspaces.
- */
+// Curated Material vector icons for Zen Workspaces.
 val WorkspaceIconPresets = listOf(
     "Home",
     "Work",
@@ -71,7 +65,6 @@ val WorkspaceIconPresets = listOf(
 
 /**
  * PetalWorkspaceManager
- * ─────────────────────────────────────────────────────────────────────────
  * Zen Browser-style workspace manager handling workspace creation, editing,
  * reordering, active context filtering, and persistence.
  */

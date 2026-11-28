@@ -92,9 +92,7 @@ import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
 import androidx.compose.material3.Icon
 
-/**
- * Pure Kotlin & Compose Material 3 Expressive implementation of CustomRedirectsDialog.
- */
+// Pure Kotlin & Compose Material 3 Expressive implementation of CustomRedirectsDialog.
 class CustomRedirectsDialog : DialogFragment() {
 
     override fun onCreateView(

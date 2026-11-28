@@ -48,7 +48,7 @@ enum class ThemeConfig {
     FOLLOW_SYSTEM, LIGHT, DARK
 }
 
-/** Pure-black window with a near-black elevation ladder for AMOLED panels. */
+// Pure-black window with a near-black elevation ladder for AMOLED panels.
 fun ColorScheme.applyAmoled(): ColorScheme = copy(
     background = Color.Black,
     surface = Color.Black,
@@ -60,7 +60,7 @@ fun ColorScheme.applyAmoled(): ColorScheme = copy(
     surfaceVariant = Color(0xFF1C1C1C)
 )
 
-/** Reads the live theme prefs; subscribes the caller to [PetalThemePrefs] so changes apply instantly. */
+// Reads the live theme prefs; subscribes the caller to [PetalThemePrefs] so changes apply instantly.
 @Composable
 private fun themePrefs(): android.content.SharedPreferences {
     @Suppress("UNUSED_VARIABLE") val revision = PetalThemePrefs.revision

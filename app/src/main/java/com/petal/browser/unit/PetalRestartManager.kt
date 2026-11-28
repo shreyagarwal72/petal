@@ -10,7 +10,6 @@ import android.util.Log
 
 /**
  * PetalRestartManager
- * ─────────────────────────────────────────────────────────────────────────
  * Performs an application restart (used after a backup restore) while
  * preserving active tab sessions.
  */

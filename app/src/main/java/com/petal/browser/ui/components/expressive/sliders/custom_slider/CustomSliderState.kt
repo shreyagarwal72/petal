@@ -60,10 +60,7 @@ class CustomSliderState(
 
     private var valueState by mutableFloatStateOf(value)
 
-    /**
-     * [Float] that indicates the current value that the thumb
-     * currently is in respect to the track.
-     */
+    // [Float] that indicates the current value that the thumb currently is in respect to the track.
     var value: Float
         set(newVal) {
             val coercedValue = newVal.coerceIn(valueRange.start, valueRange.endInclusive)
@@ -104,9 +101,7 @@ class CustomSliderState(
 
     var onValueChangeFinished: (() -> Unit)? = null
 
-    /**
-     * callback in which value should be updated
-     */
+    // callback in which value should be updated
     internal var onValueChange: ((Float) -> Unit)? = null
 
     internal val tickFractions = stepsToTickFractions(steps)

@@ -61,7 +61,7 @@ import kotlinx.coroutines.flow.map
 import mozilla.components.lib.state.ext.flow
 import org.mozilla.geckoview.GeckoSession
 
-/** Id of the currently selected tab in the engine store (updates on tab switch). */
+// Id of the currently selected tab in the engine store (updates on tab switch).
 @Composable
 private fun rememberSelectedTabId(context: Context): String? {
     val id by produceState<String?>(
@@ -82,7 +82,7 @@ private fun geckoSessionOf(context: Context, tabId: String?): GeckoSession? {
     return PetalEngineBridge.getEngineGeckoSession(tab.engineState.engineSession)
 }
 
-// ───────────────────────── Extension action chips ─────────────────────────
+// Extension action chips
 
 @Stable
 data class ExtensionChipAction(
@@ -240,7 +240,7 @@ private fun ExtensionChip(
     }
 }
 
-// ───────────────────────── Translate chip + sheet ─────────────────────────
+// Translate chip + sheet
 
 @Stable
 class TranslateChipController(
@@ -308,7 +308,7 @@ fun TranslateChipButton(
     }
 }
 
-/** Translate chip for the address pill; only composes when the active page is translatable. */
+// Translate chip for the address pill; only composes when the active page is translatable.
 @Composable
 fun PetalTranslateChip(modifier: Modifier = Modifier) {
     val controller = rememberTranslateChipController()

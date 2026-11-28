@@ -16,7 +16,7 @@ object BiometricLockManager {
     const val PASSCODE_HASH_PREFIX = "sha256$"
     private const val PASSCODE_HASH_SALT = "petal.app_lock.v1:"
 
-    /** True while an AndroidX BiometricPrompt / credential activity is in flight. */
+    // True while an AndroidX BiometricPrompt / credential activity is in flight.
     @Volatile
     @JvmField
     var isPromptActive: Boolean = false
@@ -64,9 +64,7 @@ object BiometricLockManager {
         }
     }
 
-    /**
-     * Checks if biometric or device credential authentication is available on the device.
-     */
+    // Checks if biometric or device credential authentication is available on the device.
      @JvmStatic
      fun canAuthenticate(context: Context): Boolean {
          val biometricManager = BiometricManager.from(context)
@@ -82,9 +80,7 @@ object BiometricLockManager {
          return biometricManager.canAuthenticate(authenticators) == BiometricManager.BIOMETRIC_SUCCESS
      }
 
-     /**
-      * Checks specifically if hardware biometric sensor (fingerprint/face) is enrolled and available.
-      */
+     // Checks specifically if hardware biometric sensor (fingerprint/face) is enrolled and available.
      @JvmStatic
      fun canAuthenticatePureBiometric(context: Context): Boolean {
          val biometricManager = BiometricManager.from(context)

@@ -1,6 +1,5 @@
 /*
  * PetalNetworkInspectorDialog.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Network & Security Inspector: displays TLS, Protocol, Cipher, Host, and
  * IP address information for the active page.
  *

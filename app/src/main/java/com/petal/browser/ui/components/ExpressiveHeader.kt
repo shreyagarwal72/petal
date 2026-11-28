@@ -84,7 +84,7 @@ import com.petal.browser.ui.containment.petalBackdropSource
 import com.petal.browser.ui.containment.petalRealGlassSupported
 import com.petal.browser.ui.containment.petalHeaderGlass
 
-/** Large continuous-curvature bottom corners (squircle) for the expressive header silhouette. */
+// Large continuous-curvature bottom corners (squircle) for the expressive header silhouette.
 private val HeaderShape = com.petal.browser.ui.theme.SmoothRoundedShape(
     topStart = 0.dp,
     topEnd = 0.dp,
@@ -451,7 +451,7 @@ fun ExpressiveHeader(
     }
 }
 
-/** Round frosted chip with a hairline rim: the glass header's back button (M3E keeps its morphing shape). */
+// Round frosted chip with a hairline rim: the glass header's back button (M3E keeps its morphing shape).
 @Composable
 private fun GlassBackButton(onClick: () -> Unit, isDark: Boolean, contentDescription: String = "Back") {
     val rim = Brush.verticalGradient(
@@ -513,16 +513,14 @@ private fun HeaderTitleBlock(
     }
 }
 
-/**
- * Trailing action icon for [ExpressiveHeader].
- */
+// Trailing action icon for [ExpressiveHeader].
 @Composable
 fun HeaderActionIcon(
     icon: ImageVector,
     contentDescription: String?,
     onClick: () -> Unit,
     enableLiquidGlass: Boolean = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments"),
-    /** Pick a different expressive shape per neighbour, e.g. ExpressiveButtonPreset.variety[index]. */
+    // Pick a different expressive shape per neighbour, e.g. ExpressiveButtonPreset.variety[index].
     preset: com.petal.browser.ui.theme.ExpressiveButtonPreset? = null,
     emphasized: Boolean = false,
 ) {
@@ -623,10 +621,10 @@ class HeaderGlassStyle(val isDark: Boolean) {
     val chipStrong: Color = if (isDark) Color.White.copy(alpha = 0.22f) else Color.Black.copy(alpha = 0.14f)
 }
 
-/** Non-null while composing inside a header that draws real backdrop glass. */
+// Non-null while composing inside a header that draws real backdrop glass.
 val LocalHeaderGlassStyle = androidx.compose.runtime.compositionLocalOf<HeaderGlassStyle?> { null }
 
-/** Neutral page colour the glass blurs when nothing sits under the header (not the Material background). */
+// Neutral page colour the glass blurs when nothing sits under the header (not the Material background).
 internal fun petalHeaderGlassBase(isDark: Boolean): Color =
     if (isDark) Color(0xFF17171A) else Color(0xFFF3F3F6)
 
@@ -653,7 +651,7 @@ internal fun petalHeaderGlassWash(isDark: Boolean): Brush {
  * glass it gets 0 and starts below the header as before. The content is the backdrop source and the
  * header a sibling, never inside it (a feedback loop would crash).
  */
-/** Height of the floating glass header over the current content, 0.dp when glass is off. */
+// Height of the floating glass header over the current content, 0.dp when glass is off.
 val LocalGlassHeaderInset = androidx.compose.runtime.compositionLocalOf { 0.dp }
 
 internal fun resolveHeaderContentColor(glassStyle: HeaderGlassStyle?, onSurface: Color): Color =

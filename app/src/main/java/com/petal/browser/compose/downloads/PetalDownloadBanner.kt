@@ -1,6 +1,5 @@
 /*
  * PetalDownloadBanner.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Persistent animated floating download status card in Jetpack Compose featuring:
  * 1. Docked near the bottom of the screen above bottom navigation with spring entrance/exit.
  * 2. Active downloading state: Download icon, file name, progress/speed/host subtitle,

@@ -1,6 +1,5 @@
 /*
  * PetalNewsManager.kt
- * ──────────────────────────────────────────────────────────────────────────
  * Brave News-style privacy-respecting RSS feed aggregator.
  * Fetches from curated public feeds with no tracking referrer headers.
  * Extracts rich article thumbnail images from media:content, media:thumbnail,

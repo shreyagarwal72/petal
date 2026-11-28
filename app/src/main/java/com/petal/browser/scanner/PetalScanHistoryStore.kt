@@ -6,9 +6,7 @@ import org.json.JSONObject
 import java.io.File
 import java.util.UUID
 
-/**
- * Historical record of a scanned barcode or QR code.
- */
+// Historical record of a scanned barcode or QR code.
 data class ScanHistoryEntry(
     val id: String = UUID.randomUUID().toString(),
     val rawValue: String,
@@ -19,9 +17,7 @@ data class ScanHistoryEntry(
     val isPinned: Boolean = false
 )
 
-/**
- * Opt-in persistent store for scanned code history, stored securely on internal storage.
- */
+// Opt-in persistent store for scanned code history, stored securely on internal storage.
 object PetalScanHistoryStore {
 
     private const val FILE_NAME = "petal_scan_history.json"

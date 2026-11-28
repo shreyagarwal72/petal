@@ -1,6 +1,5 @@
 /*
  * PetalFeaturedCarousel.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Expressive Featured Banner Carousel adapted from Zenith for Petal Browser.
  * Features:
  * - Fluid weighted step card transitions with spring physics (Spring.DampingRatioLowBouncy)
@@ -99,9 +98,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
 import androidx.compose.material3.Icon
 
-/**
- * Data model for an item displayed in the Petal feature carousel.
- */
+// Data model for an item displayed in the Petal feature carousel.
 data class PetalFeaturedItem(
     val title: String,
     val description: String,

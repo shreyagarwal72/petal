@@ -132,7 +132,7 @@ fun LiquidBridgeIndicator(timeline: PullRefreshTimeline) {
     }
 }
 
-/** Closed symmetric shape between (cx, y1) with half width w1 and (cx, y2) with half width w2. */
+// Closed symmetric shape between (cx, y1) with half width w1 and (cx, y2) with half width w2.
 private fun taper(path: Path, cx: Float, y1: Float, w1: Float, y2: Float, w2: Float) {
     path.rewind()
     val mid = (y1 + y2) / 2f

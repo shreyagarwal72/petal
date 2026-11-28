@@ -160,7 +160,7 @@ fun PetalAboutDeveloperScreen(
     backgroundSnapshot: androidx.compose.ui.graphics.ImageBitmap? = null,
     onBack: () -> Unit = {},
     modifier: Modifier = Modifier,
-    /** False when hosted inside Settings, whose container owns the single predictive-back surface. */
+    // False when hosted inside Settings, whose container owns the single predictive-back surface.
     wrapPredictive: Boolean = true,
     targetHighlightItemId: String? = null,
     onNavigateToUpdater: (() -> Unit)? = null
@@ -665,9 +665,7 @@ fun PetalAboutDeveloperScreen(
     }
 }
 
-/**
- * Clean Material 3 Expressive Developer Profile containment group.
- */
+// Clean Material 3 Expressive Developer Profile containment group.
 @Composable
 fun DeveloperProfileGroup(
     onCopyGithub: () -> Unit,
@@ -786,9 +784,7 @@ fun DeveloperProfileGroup(
     }
 }
 
-/**
- * Application & Engine metadata containment group with version, build info, and update actions.
- */
+// Application & Engine metadata containment group with version, build info, and update actions.
 @Composable
 fun AppInfoGroup(
     versionName: String = "4.5",
@@ -1003,9 +999,7 @@ fun AppInfoGroup(
     }
 }
 
-/**
- * Clean Project & Source containment group with repository, tracker, feedback, and license links.
- */
+// Clean Project & Source containment group with repository, tracker, feedback, and license links.
 @Composable
 fun ProjectSourceGroup(
     onOpenUrl: (String) -> Unit,
@@ -1182,9 +1176,7 @@ fun ProjectSourceGroup(
     }
 }
 
-/**
- * Help & Legal containment items.
- */
+// Help & Legal containment items.
 private data class HelpLegalItem(
     val title: String,
     val subtitle: String,
@@ -1194,7 +1186,7 @@ private data class HelpLegalItem(
     val isCustomAction: Boolean = false
 )
 
-/** Pages of the Petal website (my-petal-browser.vercel.app) that open inside the app browser. */
+// Pages of the Petal website (my-petal-browser.vercel.app) that open inside the app browser.
 @Composable
 fun PetalWebsiteGroup(
     onOpenUrl: (String) -> Unit
@@ -1263,9 +1255,7 @@ fun PetalWebsiteGroup(
     }
 }
 
-/**
- * Help, Legal & Attributions group: licenses, terms, third-party notices, design & architecture docs.
- */
+// Help, Legal & Attributions group: licenses, terms, third-party notices, design & architecture docs.
 @Composable
 fun HelpLegalGroup(
     onOpenUrl: (String) -> Unit,
@@ -1362,9 +1352,7 @@ fun HelpLegalGroup(
     }
 }
 
-/**
- * Community & Ecosystem containment group with developer support, community links, sharing, and rating.
- */
+// Community & Ecosystem containment group with developer support, community links, sharing, and rating.
 @Composable
 fun CommunityEcosystemGroup(
     onOpenUrl: (String) -> Unit,
@@ -1538,9 +1526,7 @@ fun CommunityEcosystemGroup(
     }
 }
 
-/**
- * Technologies & Frameworks containment group.
- */
+// Technologies & Frameworks containment group.
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CoreTechStackGroup() {
@@ -1594,9 +1580,7 @@ private fun M3TechTag(label: String, isGlass: Boolean = false) {
     }
 }
 
-/**
- * Mission & Philosophy containment group with active links and copy actions.
- */
+// Mission & Philosophy containment group with active links and copy actions.
 @Composable
 fun MissionMetricsGroup(
     onOpenUrl: (String) -> Unit = {},

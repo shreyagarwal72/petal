@@ -1,6 +1,5 @@
 /*
  * PetalAdBlockSettingsScreen.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Recreated Material 3 Expressive Shields & Content Protection Center.
  * Designed for extreme simplicity, clarity, and rock-solid privacy:
  *   1. Master Shield Hero Card & 1-tap protection switch.
@@ -99,9 +98,9 @@ fun PetalAdBlockSettingsScreen(
     val heroTitleColor = if (isGlass) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onPrimaryContainer
     val heroBodyColor = if (isGlass) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
 
-    // ─────────────────────────────────────────────────────────────────────────
+
     // Dialog: Domain Whitelist
-    // ─────────────────────────────────────────────────────────────────────────
+
     if (showWhitelistDialog) {
         PetalMaterialAlertDialog(
             onDismissRequest = { showWhitelistDialog = false },
@@ -193,9 +192,9 @@ fun PetalAdBlockSettingsScreen(
         )
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
+
     // Dialog: Custom User Rules
-    // ─────────────────────────────────────────────────────────────────────────
+
     if (showCustomRulesDialog) {
         PetalMaterialAlertDialog(
             onDismissRequest = { showCustomRulesDialog = false },
@@ -236,9 +235,9 @@ fun PetalAdBlockSettingsScreen(
         )
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
+
     // Dialog: Add Custom Filter Subscription URL
-    // ─────────────────────────────────────────────────────────────────────────
+
     if (showAddCustomListDialog) {
         PetalMaterialAlertDialog(
             onDismissRequest = {
@@ -308,9 +307,9 @@ fun PetalAdBlockSettingsScreen(
         )
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
+
     // Main UI Layout
-    // ─────────────────────────────────────────────────────────────────────────
+
     Box(modifier = modifier.fillMaxSize()) {
         com.petal.browser.ui.components.PetalGlassHeaderLayout(
             modifier = Modifier.fillMaxSize(),
@@ -336,7 +335,7 @@ fun PetalAdBlockSettingsScreen(
                     .padding(start = 16.dp, end = 16.dp, top = topInset + 12.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // ── 1. Hero Shield Status Card ──
+                // 1. Hero Shield Status Card
                 val totalBlocked = PetalAdBlockEngine.getTotalBlockedCount()
                 val blockedLabel = if (totalBlocked == 1L) "1 ad or tracker blocked" else "$totalBlocked ads & trackers blocked"
 
@@ -381,7 +380,7 @@ fun PetalAdBlockSettingsScreen(
                     }
                 }
 
-                // ── 2. Master Shield Switch ──
+                // 2. Master Shield Switch
                 PetalSettingsToggleRow(
                     position = PetalGroupPosition.SINGLE,
                     title = "Shield Protection",
@@ -394,7 +393,7 @@ fun PetalAdBlockSettingsScreen(
                     }
                 )
 
-                // ── 3. Protection Mode Selector (When Shield is Active) ──
+                // 3. Protection Mode Selector (When Shield is Active)
                 AnimatedVisibility(
                     visible = isShieldEnabled,
                     enter = fadeIn(animationSpec = PetalSpring.calm()) + expandVertically(animationSpec = PetalSpring.calm()),
@@ -462,7 +461,7 @@ fun PetalAdBlockSettingsScreen(
                     }
                 }
 
-                // ── 4. Key Protection Toggles (Simple & Transparent) ──
+                // 4. Key Protection Toggles (Simple & Transparent)
                 PetalSettingsSection(
                     title = "Protection Features",
                     icon = Icons.Rounded.CheckCircleOutline
@@ -514,7 +513,7 @@ fun PetalAdBlockSettingsScreen(
                     )
                 }
 
-                // ── 5. Site Exceptions (Whitelist) ──
+                // 5. Site Exceptions (Whitelist)
                 PetalSettingsSection(
                     title = "Exceptions",
                     icon = Icons.Rounded.Rule
@@ -528,7 +527,7 @@ fun PetalAdBlockSettingsScreen(
                     )
                 }
 
-                // ── 6. Advanced Tools & Filter Lists (Cleanly Collapsed) ──
+                // 6. Advanced Tools & Filter Lists (Cleanly Collapsed)
                 PetalSettingsSection(
                     title = "Filter Management",
                     icon = Icons.Rounded.Layers

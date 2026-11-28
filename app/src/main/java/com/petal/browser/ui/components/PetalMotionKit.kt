@@ -83,7 +83,7 @@ import androidx.compose.material3.Icon
  * Springs come from PetalSpring so there is still a single source of truth.
  */
 
-/** "Disable animations": every Material 3 motion token snaps. Selected by PetalTheme when reduce-motion is on. */
+// "Disable animations": every Material 3 motion token snaps. Selected by PetalTheme when reduce-motion is on.
 object PetalInstantMotionScheme : MotionScheme {
     override fun <T> defaultSpatialSpec(): FiniteAnimationSpec<T> = snap()
     override fun <T> fastSpatialSpec(): FiniteAnimationSpec<T> = snap()
@@ -93,10 +93,10 @@ object PetalInstantMotionScheme : MotionScheme {
     override fun <T> slowEffectsSpec(): FiniteAnimationSpec<T> = snap()
 }
 
-/** Material 3 Expressive bouncy spring spec for interactive scaling and spatial settling. */
+// Material 3 Expressive bouncy spring spec for interactive scaling and spatial settling.
 val ExpressiveBouncySpring: FiniteAnimationSpec<Float> get() = PetalSpring.bouncy()
 
-/** Returns an expressive bouncy spring spec for arbitrary types. */
+// Returns an expressive bouncy spring spec for arbitrary types.
 fun <T> expressiveBouncySpring(): FiniteAnimationSpec<T> = PetalSpring.bouncy()
 
 /**
@@ -138,7 +138,7 @@ fun Modifier.petalSpringClick(
         )
 }
 
-/** What a swipe reveals and does. [removes] rows slide out and fold away before [onTrigger]; others fire and spring back. */
+// What a swipe reveals and does. [removes] rows slide out and fold away before [onTrigger]; others fire and spring back.
 class PetalSwipeAction(
     val icon: ImageVector,
     val label: String,
@@ -280,7 +280,7 @@ fun PetalSwipeRow(
     }
 }
 
-/** Live morph between two MaterialShapes polygons (normalized 0..1 space, scaled to the layout size). */
+// Live morph between two MaterialShapes polygons (normalized 0..1 space, scaled to the layout size).
 class PetalMorphShape(
     private val morph: Morph,
     private val progress: Float,
@@ -292,10 +292,7 @@ class PetalMorphShape(
     }
 }
 
-/**
- * Blob that morphs to shapes[index] with the slow spatial spring and a quarter turn.
- * Use for nav indicators, empty states and hero art.
- */
+// Blob that morphs to shapes[index] with the slow spatial spring and a quarter turn. Use for nav indicators, empty states and hero art.
 @Composable
 fun PetalMorphBlob(
     shapes: List<RoundedPolygon>,
@@ -380,7 +377,7 @@ object PetalContainerSource {
         setAt = android.os.SystemClock.uptimeMillis()
     }
 
-    /** Returns the recorded rect once; null if none, already taken, or stale (the tap never opened anything). */
+    // Returns the recorded rect once; null if none, already taken, or stale (the tap never opened anything).
     fun take(): androidx.compose.ui.geometry.Rect? {
         val b = bounds
         bounds = null
@@ -421,7 +418,7 @@ fun Modifier.petalContainerEnter(cornerFrom: Dp = 28.dp): Modifier {
         }
 }
 
-/** Shared press-scale: squashes to [pressedScale] while pressed, springing on the theme's fast spatial spec. */
+// Shared press-scale: squashes to [pressedScale] while pressed, springing on the theme's fast spatial spec.
 @Composable
 fun rememberPetalPressScale(
     interactionSource: androidx.compose.foundation.interaction.InteractionSource,

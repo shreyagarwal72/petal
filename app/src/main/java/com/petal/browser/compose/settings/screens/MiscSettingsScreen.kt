@@ -166,7 +166,7 @@ fun MiscSettingsScreenContent(
                     )
                 }
 
-                // ── Quick Settings Tiles ────────────────────────────────────────────────
+                // Quick Settings Tiles
                 var showQsDialog by remember { mutableStateOf(false) }
                 var showLegacyInstructionsDialog by remember { mutableStateOf(false) }
 

@@ -1,6 +1,5 @@
 /*
  * MediaSettingsScreen.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive Media & Sniffer Settings Screen for Petal Browser.
  * Implements MEDIA ENGINE management suite.
  *
@@ -52,7 +51,7 @@ fun MediaSettingsScreen(
     val context = LocalContext.current
     val sp = remember { PreferenceManager.getDefaultSharedPreferences(context) }
 
-    // ── Media Engine States ──
+    // Media Engine States
     var nativeVideoPlayer by remember { mutableStateOf(sp.getBoolean("sp_native_video_player", false)) }
     var backgroundPlay by remember { mutableStateOf(sp.getBoolean("sp_background_play", false)) }
     var autoPip by remember { mutableStateOf(sp.getBoolean("sp_auto_pip", true)) }
@@ -87,7 +86,7 @@ fun MediaSettingsScreen(
                     .padding(start = 16.dp, end = 16.dp, top = topInset + 12.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // ── Section 1: MEDIA ENGINE ──────────────────────────────────────────
+                // Section 1: MEDIA ENGINE
                 PetalSettingsSection(
                     title = stringResource(R.string.ui_media_engine),
                     icon = Icons.Rounded.VideoLibrary,

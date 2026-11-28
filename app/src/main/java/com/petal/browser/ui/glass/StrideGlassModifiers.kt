@@ -26,10 +26,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 
-/**
- * The glass for a bar floating over [source], or null when glass is off or unsupported —
- * the bar is then a solid fill, as Stride's bar is outside its shell.
- */
+// The glass for a bar floating over [source], or null when glass is off or unsupported — the bar is then a solid fill, as Stride's bar is outside its shell.
 @Composable
 fun rememberGlassBar(source: View?): GlassBar? {
     if (source == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null

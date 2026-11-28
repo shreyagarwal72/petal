@@ -1,6 +1,5 @@
 /*
  * PetalExtensionsScreen.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Official Firefox/Fenix-grade Extensions Manager for Petal Browser.
  *
  * Features:
@@ -184,7 +183,7 @@ object PetalExtensionsBridge {
 @Composable
 fun PetalExtensionsScreen(
     backgroundSnapshot: androidx.compose.ui.graphics.ImageBitmap? = null,
-    /** False when hosted inside Settings, whose container owns the single predictive-back surface. */
+    // False when hosted inside Settings, whose container owns the single predictive-back surface.
     wrapPredictive: Boolean = true,
     onDismiss: () -> Unit = {}
 ) {
@@ -514,9 +513,9 @@ fun PetalExtensionsScreen(
     // the Extensions screen was open.
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+
 // TAB 0: Installed Extensions Page
-// ─────────────────────────────────────────────────────────────────────────────
+
 
 @Composable
 private fun InstalledExtensionsTab(
@@ -777,9 +776,9 @@ private fun ExtensionRow(
     )
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+
 // TAB 1: Explore / Recommended Catalog Page
-// ─────────────────────────────────────────────────────────────────────────────
+
 
 @Composable
 private fun ExploreExtensionsTab(
@@ -991,9 +990,9 @@ private fun ExploreExtensionsTab(
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+
 // TAB 2: Tweaks, Local XPI & Developer Tools Page
-// ─────────────────────────────────────────────────────────────────────────────
+
 
 @Composable
 private fun TweaksExtensionsTab(
@@ -1349,9 +1348,9 @@ private fun TweaksExtensionsTab(
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+
 // EXTENSION DETAIL SHEET: Firefox-grade permissions, options & private browsing
-// ─────────────────────────────────────────────────────────────────────────────
+
 
 data class PermissionItem(
     val title: String,
@@ -1721,9 +1720,9 @@ private fun ExtensionDetailSheet(
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+
 // DIALOGS: Add Extension Sheet & Permission Confirmation
-// ─────────────────────────────────────────────────────────────────────────────
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -1854,9 +1853,9 @@ internal fun InstallPermissionDialog(prompt: PetalExtensionManager.PendingPrompt
     )
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+
 // EXTENSION POPUP SCREEN
-// ─────────────────────────────────────────────────────────────────────────────
+
 
 private class PopupDialogRequest(
     val title: String?,

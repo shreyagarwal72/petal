@@ -18,9 +18,7 @@ import com.petal.browser.ui.containment.isLiquidGlassEnabled
 import com.petal.browser.ui.containment.liquidGlassChrome
 import com.petal.browser.ui.glass.rememberGlassSheen
 
-/**
- * ExpressiveTabGroupPill renders Material 3 Expressive color-coded tab group tags.
- */
+// ExpressiveTabGroupPill renders Material 3 Expressive color-coded tab group tags.
 @Composable
 fun ExpressiveTabGroupPill(
     groupName: String,

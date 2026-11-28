@@ -37,7 +37,7 @@ enum class AppFont(val label: String) {
 
 object VariableFontFactory {
 
-    /** OpenType features for Devanagari / Hinglish & Latin typography: kerning, ligatures, contextual alternates, marks. */
+    // OpenType features for Devanagari / Hinglish & Latin typography: kerning, ligatures, contextual alternates, marks.
     const val FLEX_FEATURES = "kern, liga, calt, ccmp"
 
     private val SIGNATURE_DEFAULT = Triple(

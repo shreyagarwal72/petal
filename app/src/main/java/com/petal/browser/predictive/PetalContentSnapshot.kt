@@ -43,7 +43,7 @@ object PetalContentSnapshot {
     @Volatile
     private var _current: Bitmap? = null
 
-    /** Shared background thread for non-blocking PixelCopy requests */
+    // Shared background thread for non-blocking PixelCopy requests
     private val copyThread by lazy {
         HandlerThread("PetalPixelCopyThread").apply { start() }
     }
@@ -70,7 +70,7 @@ object PetalContentSnapshot {
             return if (bmp != null && !bmp.isRecycled() && fresh) bmp else null
         }
 
-    /** A pre-hide screenshot taken by the host just before it hides the page behind an overlay. */
+    // A pre-hide screenshot taken by the host just before it hides the page behind an overlay.
     @Volatile
     private var preview: Bitmap? = null
 
@@ -82,16 +82,16 @@ object PetalContentSnapshot {
 
     private const val PREVIEW_MAX_AGE_MS = 1500L
 
-    /** Oldest capture [current] will still return; a live surface should be used instead of anything older. */
+    // Oldest capture [current] will still return; a live surface should be used instead of anything older.
     private const val SNAPSHOT_MAX_AGE_MS = 2500L
 
-    /** Max time any blocking wait gives PixelCopy when off-tap-path callers await the preview. */
+    // Max time any blocking wait gives PixelCopy when off-tap-path callers await the preview.
     private const val PREVIEW_WAIT_MS = 180L
 
-    /** Cleanups that land right after a new capture belong to the screen that was just replaced. */
+    // Cleanups that land right after a new capture belong to the screen that was just replaced.
     private const val CLEAR_GRACE_MS = 600L
 
-    /** Scale factor for the background blur snapshot: 0.5x resolution saves 75% RAM with identical visual blur */
+    // Scale factor for the background blur snapshot: 0.5x resolution saves 75% RAM with identical visual blur
     private const val SNAPSHOT_SCALE = 0.5f
 
     /**
@@ -132,10 +132,7 @@ object PetalContentSnapshot {
         }
     }
 
-    /**
-     * Captures the visible page BEFORE the host hides it (app bar, tab surfaces, home...) to show an
-     * overlay. Kicked off on the background copy handler.
-     */
+    // Captures the visible page BEFORE the host hides it (app bar, tab surfaces, home...) to show an overlay. Kicked off on the background copy handler.
     @JvmStatic
     @JvmOverloads
     fun capturePreview(rootView: View, allowSoftwareFallback: Boolean = true) {

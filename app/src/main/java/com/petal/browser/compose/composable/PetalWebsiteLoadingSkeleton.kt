@@ -55,9 +55,7 @@ import com.petal.browser.ui.theme.defaultPaletteId
 import com.petal.browser.ui.theme.isDynamicColorSupported
 import com.petal.browser.unit.PetalAndroidUtils
 
-/**
- * Creates an animated shimmering gradient brush for Material 3 Expressive skeletons.
- */
+// Creates an animated shimmering gradient brush for Material 3 Expressive skeletons.
 @Composable
 private fun rememberShimmerBrush(): Brush {
     val animActive = com.petal.browser.ui.components.rememberAnimationActive()
@@ -83,10 +81,7 @@ private fun rememberShimmerBrush(): Brush {
     )
 }
 
-/**
- * Material 3 Expressive Website Loading Skeleton screen.
- * Displayed while connecting and loading websites instead of a blank frame or homepage.
- */
+// Material 3 Expressive Website Loading Skeleton screen. Displayed while connecting and loading websites instead of a blank frame or homepage.
 @Composable
 fun PetalWebsiteLoadingSkeleton(
     url: String,

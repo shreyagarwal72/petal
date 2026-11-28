@@ -23,23 +23,23 @@ object PetalTranslationsManager {
     private const val TAG = "PetalTranslations"
 
     data class TabState(
-        /** Detected language tag of the page, e.g. "fr". */
+        // Detected language tag of the page, e.g. "fr".
         val pageLanguage: String? = null,
-        /** The user's preferred language tag reported by Gecko, e.g. "en". */
+        // The user's preferred language tag reported by Gecko, e.g. "en".
         val userLanguage: String? = null,
         val pageLanguageSupported: Boolean = false,
-        /** Language pair currently applied to the page, or null when showing the original. */
+        // Language pair currently applied to the page, or null when showing the original.
         val translatedFrom: String? = null,
         val translatedTo: String? = null,
         val processing: Boolean = false,
         val error: String? = null,
-        /** Target language picked in the sheet; falls back to [userLanguage] then "en". */
+        // Target language picked in the sheet; falls back to [userLanguage] then "en".
         val targetOverride: String? = null,
     ) {
         val isTranslated: Boolean get() = translatedFrom != null && translatedTo != null && !processing
         val targetLanguage: String get() = targetOverride ?: userLanguage ?: "en"
 
-        /** True when the chip should be shown: the page is translatable, or already translated. */
+        // True when the chip should be shown: the page is translatable, or already translated.
         val isTranslatable: Boolean
             get() = isTranslated || processing ||
                 (pageLanguageSupported && !pageLanguage.isNullOrBlank() &&
@@ -116,7 +116,7 @@ object PetalTranslationsManager {
         }
     }
 
-    /** Loads the list of languages Gecko can translate from/to (for the language pickers). */
+    // Loads the list of languages Gecko can translate from/to (for the language pickers).
     fun loadSupportedLanguages() {
         if (_supported.value != null) return
         try {
@@ -129,7 +129,7 @@ object PetalTranslationsManager {
         }
     }
 
-    /** Download size in bytes of the language packs [from]->[to] still needs (0 when cached). */
+    // Download size in bytes of the language packs [from]->[to] still needs (0 when cached).
     fun checkDownloadSize(from: String, to: String, onResult: (Long) -> Unit) {
         try {
             TranslationsController.RuntimeTranslation.checkPairDownloadSize(from, to).accept(
@@ -174,7 +174,7 @@ object PetalTranslationsManager {
         }
     }
 
-    /** Always translate (or stop translating) [languageTag] automatically on page load. */
+    // Always translate (or stop translating) [languageTag] automatically on page load.
     fun setAlwaysTranslate(languageTag: String, always: Boolean) {
         try {
             val setting = if (always) TranslationsController.RuntimeTranslation.ALWAYS

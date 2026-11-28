@@ -52,10 +52,7 @@ import com.petal.browser.ui.theme.PetalText
 import com.petal.browser.ui.theme.VariableFontFactory
 import com.petal.browser.ui.theme.withFontAccent
 
-/**
- * Interactive variable typography test sandbox modeled after Zenith's FontTestScreen,
- * integrated into Petal's settings navigation stack.
- */
+// Interactive variable typography test sandbox modeled after Zenith's FontTestScreen, integrated into Petal's settings navigation stack.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FontTestScreen(

@@ -6,9 +6,7 @@ import androidx.preference.PreferenceManager
 import com.petal.browser.R
 import com.petal.browser.engine.gecko.PetalGeckoRuntime
 
-/**
- * Quick Settings Toggle Tile for HTTPS-Only Mode.
- */
+// Quick Settings Toggle Tile for HTTPS-Only Mode.
 class PetalHttpsOnlyTileService : PetalTileBase() {
 
     override val observedPrefKeys: Set<String> = setOf("sp_https_only")

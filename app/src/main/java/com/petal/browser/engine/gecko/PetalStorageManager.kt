@@ -11,7 +11,6 @@ import java.io.File
 
 /**
  * PetalStorageManager
- * ─────────────────────────────────────────────────────────────────────────
  * Official Firefox-style unified storage controller and maintenance engine.
  *
  * Responsibilities:
@@ -30,9 +29,7 @@ object PetalStorageManager {
 
     private val bgScope = CoroutineScope(Dispatchers.IO)
 
-    /**
-     * Purges temporary upload chunks and ephemeral cache files.
-     */
+    // Purges temporary upload chunks and ephemeral cache files.
     @JvmStatic
     fun cleanEphemeralStorage(context: Context) {
         bgScope.launch {
@@ -74,9 +71,7 @@ object PetalStorageManager {
         }
     }
 
-    /**
-     * Performs SQLite database compaction (`VACUUM` and WAL checkpoint) in the background.
-     */
+    // Performs SQLite database compaction (`VACUUM` and WAL checkpoint) in the background.
     @JvmStatic
     fun optimizeDatabases(context: Context) {
         bgScope.launch {
@@ -92,9 +87,7 @@ object PetalStorageManager {
         }
     }
 
-    /**
-     * Clear fine-grained Gecko storage flags.
-     */
+    // Clear fine-grained Gecko storage flags.
     @JvmStatic
     fun clearGeckoStorage(context: Context, flags: Long) {
         try {

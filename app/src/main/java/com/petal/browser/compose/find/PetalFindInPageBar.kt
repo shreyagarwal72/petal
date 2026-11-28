@@ -285,9 +285,7 @@ fun PetalFindInPageBar(
     }
 }
 
-/**
- * Java interop bridge to set up the Find in Page ComposeView from MainActivity.
- */
+// Java interop bridge to set up the Find in Page ComposeView from MainActivity.
 object PetalFindInPageBridge {
     @JvmStatic
     @JvmOverloads

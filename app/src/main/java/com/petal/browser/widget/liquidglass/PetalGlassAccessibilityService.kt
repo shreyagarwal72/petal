@@ -44,7 +44,7 @@ class PetalGlassAccessibilityService : AccessibilityService() {
         @Volatile
         private var instance: PetalGlassAccessibilityService? = null
 
-        /** Captures are stale (wallpaper changed / widget resized / user pressed refresh). */
+        // Captures are stale (wallpaper changed / widget resized / user pressed refresh).
         fun onCapturesInvalidated() {
             instance?.let { svc -> svc.handler.post { svc.failures.clear(); svc.scheduleScan() } }
         }
@@ -129,7 +129,7 @@ class PetalGlassAccessibilityService : AccessibilityService() {
         return s
     }
 
-    /** Returns id -> on-screen rect for every glass widget currently visible. */
+    // Returns id -> on-screen rect for every glass widget currently visible.
     private fun findWidgets(ids: Set<Int>): Map<Int, Rect> {
         val out = HashMap<Int, Rect>()
         val unlabeled = ArrayList<Rect>()

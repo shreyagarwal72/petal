@@ -8,7 +8,6 @@ import java.util.Locale
 
 /**
  * PetalSmartDownloadRouter
- * ─────────────────────────────────────────────────────────────────────────
  * Inspired by Floorp Browser's Smart Download Management.
  * Automatically organizes downloads into dedicated subdirectories based
  * on file extension and MIME type where supported by the operating system.

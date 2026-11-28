@@ -72,10 +72,7 @@ import com.petal.browser.ui.theme.ExpressiveIconButton
 import com.petal.browser.ui.theme.PetalMaterialShapes
 import com.petal.browser.ui.theme.PetalText
 
-/**
- * Scan history view allowing user to search, pin, delete, and inspect past scans
- * using Petal M3E containment and Liquid Glass.
- */
+// Scan history view allowing user to search, pin, delete, and inspect past scans using Petal M3E containment and Liquid Glass.
 @Composable
 fun PetalScannerHistoryScreen(
     onBack: () -> Unit,

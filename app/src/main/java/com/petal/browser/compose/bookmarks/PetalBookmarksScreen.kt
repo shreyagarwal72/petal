@@ -1,6 +1,5 @@
 /*
  * PetalBookmarksScreen.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Chrome Android-inspired Material 3 Expressive Bookmarks Page for Petal Browser.
  * Features live search/filter, individual bookmark deletion, bookmark creation,
  * share actions, and 60fps smooth animations.

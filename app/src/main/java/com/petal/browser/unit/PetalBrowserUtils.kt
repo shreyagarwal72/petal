@@ -368,7 +368,7 @@ object PetalBrowserUtils {
         }
     }
 
-    /** Pure rule mapping user data-category preferences to [PetalCacheManager.Flags]. */
+    // Pure rule mapping user data-category preferences to [PetalCacheManager.Flags].
     @JvmStatic
     fun clearCacheFlagsForPrefs(sp: SharedPreferences): Long {
         var flags = 0L

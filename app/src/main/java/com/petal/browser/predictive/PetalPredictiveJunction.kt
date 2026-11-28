@@ -181,9 +181,7 @@ object PetalPredictiveJunction {
         "INACTIVE_SETTINGS"
     )
 
-    /**
-     * Checks whether a given page or screen supports full-card predictive back gesture navigation.
-     */
+    // Checks whether a given page or screen supports full-card predictive back gesture navigation.
     @JvmStatic
     fun isPagePredictiveSupported(pageKey: String?): Boolean {
         if (pageKey == null) return false
@@ -213,26 +211,24 @@ val LocalPetalDepthBlurJunctionState = compositionLocalOf { true }
 val LocalIsUnderlayPreview = compositionLocalOf { false }
 val LocalZenithHeaderActive = compositionLocalOf { false }
 val LocalZenithHeaderHoisted = compositionLocalOf { false }
-/** Set to true by an outer nested sub-page host so deeper hosts defer Back to the topmost nested layer. */
+// Set to true by an outer nested sub-page host so deeper hosts defer Back to the topmost nested layer.
 val LocalBlockSubPageBack = compositionLocalOf { false }
 
-/**
- * Live state of an in-flight predictive back gesture.
- */
+// Live state of an in-flight predictive back gesture.
 data class PredictiveBackState(
     val isActive: Boolean = false,
     val progress: Float = 0f,
     val swipeEdge: Int = BackEventCompat.EDGE_LEFT,
-    /** True when the real surface behind the overlay is being animated instead of a snapshot. */
+    // True when the real surface behind the overlay is being animated instead of a snapshot.
     val liveUnderlay: Boolean = false,
     val touchY: Float = 0f,
     val initialTouchY: Float = 0f,
-    /** True once the finger lifted and the dismissal is settling to completion. */
+    // True once the finger lifted and the dismissal is settling to completion.
     val committing: Boolean = false,
     val releaseProgress: Float = 0f,
-    /** Progress units per second at the moment of release. */
+    // Progress units per second at the moment of release.
     val releaseVelocity: Float = 0f,
-    /** Linear 0..1 position inside the commit settle. */
+    // Linear 0..1 position inside the commit settle.
     val settleTime: Float = 0f,
     /**
      * True for a short window after a committed back: the dismissed screen stays parked in its
@@ -262,9 +258,9 @@ private const val SNAPSHOT_DISSOLVE_MS = 90
 @Composable
 fun PetalPredictiveBackSurface(
     enabled: Boolean = true,
-    /** Park the dismissed screen in its final pose after commit. False when [onBack] only pops an inner page. */
+    // Park the dismissed screen in its final pose after commit. False when [onBack] only pops an inner page.
     holdDismissedPose: Boolean = true,
-    /** Let the host activity animate the real surface behind (parallax/dim/blur) during this gesture. */
+    // Let the host activity animate the real surface behind (parallax/dim/blur) during this gesture.
     useLiveUnderlay: Boolean = true,
     onBack: () -> Unit,
     content: @Composable () -> Unit,
@@ -453,7 +449,7 @@ fun PetalPredictiveBackSurface(
     }
 }
 
-/** Maps live gesture state onto the engine's input for a surface of the given size. */
+// Maps live gesture state onto the engine's input for a surface of the given size.
 fun PredictiveBackState.toInput(
     style: PetalBackStyle,
     exitDirection: PetalBackExitDirection,

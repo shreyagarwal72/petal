@@ -5,7 +5,7 @@ import mozilla.components.browser.state.store.BrowserStore
 import mozilla.components.feature.media.fullscreen.MediaSessionFullscreenFeature
 import mozilla.components.feature.session.PictureInPictureFeature
 
-/** Android Components browser features that need an Activity and FragmentManager host. */
+// Android Components browser features that need an Activity and FragmentManager host.
 class PetalBrowserFeatures(private val activity: FragmentActivity) {
     private val store: BrowserStore =
         com.petal.browser.engine.gecko.PetalEngineStore.getStore(activity)

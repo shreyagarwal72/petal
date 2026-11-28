@@ -1,6 +1,5 @@
 /*
  * PetalReaderScreen.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive Distraction-Free Reader Mode Screen for Petal Browser.
  * Features:
  * 1. Clean extracted article title, byline, reading time estimate, and body

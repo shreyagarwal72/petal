@@ -8,7 +8,7 @@ import com.petal.browser.passwords.PetalLoginsProvider
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** A saved login as it travels in the sync file. Only ever written inside the passphrase-encrypted file. */
+// A saved login as it travels in the sync file. Only ever written inside the passphrase-encrypted file.
 internal data class SyncPassword(
     val key: String,
     val id: String,
@@ -50,7 +50,7 @@ internal object PetalSyncPasswords {
         return arr
     }
 
-    /** Deletes logins another device removed. Returns how many were removed. */
+    // Deletes logins another device removed. Returns how many were removed.
     fun applyDeletes(context: Context, local: List<SyncPassword>, state: SyncCategoryState): Int {
         var n = 0
         for (p in local) if (state.isDeleted(p.key)) {
@@ -62,7 +62,7 @@ internal object PetalSyncPasswords {
         return n
     }
 
-    /** Adds logins this device lacks and takes newer passwords. Returns how many changed. */
+    // Adds logins this device lacks and takes newer passwords. Returns how many changed.
     fun mergeRemote(context: Context, remote: JSONArray?, state: SyncCategoryState, local: List<SyncPassword>): Int {
         if (remote == null) return 0
         val byKey = local.associateBy { it.key }
@@ -99,7 +99,7 @@ internal object PetalSyncPasswords {
         return changed
     }
 
-    /** The password manager screen keeps an in-memory copy; refresh it after sync changed storage. */
+    // The password manager screen keeps an in-memory copy; refresh it after sync changed storage.
     fun refreshVault(context: Context) {
         try { PetalCredentialVault.reloadFromStorage(context) } catch (_: Throwable) {}
     }

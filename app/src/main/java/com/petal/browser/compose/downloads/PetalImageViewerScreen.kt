@@ -1,6 +1,5 @@
 /*
  * PetalImageViewerScreen.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Built-in native image viewer for Petal Browser.
  * Material 3 Expressive & Liquid Glass — offline-first, works on all image sources:
  *   • Local downloaded files (Downloads page preview strip + row items)
@@ -164,28 +163,25 @@ import java.util.Locale
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 
-// ─── Unified image entry — covers local files AND remote/network URLs ─────────
+// Unified image entry  covers local files AND remote/network URLs
 
-/**
- * Represents a single image that the viewer can display.
- * Either backed by a [DownloadItem] (local file) or a raw remote URL.
- */
+// Represents a single image that the viewer can display. Either backed by a [DownloadItem] (local file) or a raw remote URL.
 data class PetalViewerImageEntry(
-    /** Human-readable label shown in the title bar */
+    // Human-readable label shown in the title bar
     val label: String,
-    /** Source URL — http/https for remote images, file:// or content:// for local */
+    // Source URL — http/https for remote images, file:// or content:// for local
     val sourceUrl: String,
-    /** Non-null when this entry maps to a downloaded file (enables Delete, Wallpaper, disk Info) */
+    // Non-null when this entry maps to a downloaded file (enables Delete, Wallpaper, disk Info)
     val downloadItem: DownloadItem? = null,
-    /** Whether this entry is a remote/network image that must be fetched */
+    // Whether this entry is a remote/network image that must be fetched
     val isRemote: Boolean = sourceUrl.startsWith("http://") || sourceUrl.startsWith("https://"),
 )
 
-// ─── Bridge (Java-callable entry point) ───────────────────────────────────────
+// Bridge (Java-callable entry point)
 
 object PetalImageViewerBridge {
 
-    // ── Common internal factory ────────────────────────────────────────────────
+    // Common internal factory
 
     private fun buildComposeView(
         activity: ComponentActivity,
@@ -231,7 +227,7 @@ object PetalImageViewerBridge {
         }
     }
 
-    // ── 1. Local downloaded images (Downloads page) ────────────────────────────
+    // 1. Local downloaded images (Downloads page)
 
     @JvmStatic
     fun createViewerView(
@@ -252,7 +248,7 @@ object PetalImageViewerBridge {
         return buildComposeView(activity, initialIndex, entries, onBackPress)
     }
 
-    // ── 2. Remote / web images (website long-press) ────────────────────────────
+    // 2. Remote / web images (website long-press)
 
     @JvmStatic
     @JvmOverloads
@@ -273,7 +269,7 @@ object PetalImageViewerBridge {
         return buildComposeView(activity, 0, listOf(entry), onBackPress)
     }
 
-    // ── 3. External intent sources (ACTION_VIEW image/*, ACTION_SEND image/*) ──
+    // 3. External intent sources (ACTION_VIEW image/*, ACTION_SEND image/*)
 
     @JvmStatic
     @JvmOverloads
@@ -293,7 +289,7 @@ object PetalImageViewerBridge {
     }
 }
 
-// ─── Root Screen ─────────────────────────────────────────────────────────────
+// Root Screen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -403,7 +399,7 @@ fun PetalImageViewerScreen(
                 .fillMaxSize()
                 .background(Color.Black)
         ) {
-                    // ── Sibling 1: Image Gallery Viewport (Wallpaper Producer) ──
+                    // Sibling 1: Image Gallery Viewport (Wallpaper Producer)
                     // IMPORTANT: captureGlassWallpaperLive is placed ONLY on this viewport sibling,
                     // completely avoiding recursive GraphicsLayer recording cycles with the overlay bars!
                     Box(
@@ -450,7 +446,7 @@ fun PetalImageViewerScreen(
                         }
                     }
 
-                    // ── Sibling 2: Top Bar (Wallpaper Consumer - Floats over viewport) ──
+                    // Sibling 2: Top Bar (Wallpaper Consumer - Floats over viewport)
                     AnimatedVisibility(
                         visible = controlsVisible,
                         modifier = Modifier.align(Alignment.TopCenter),
@@ -505,7 +501,7 @@ fun PetalImageViewerScreen(
                         )
                     }
 
-                    // ── Sibling 3: Page Indicator Dots (Gallery mode only) ──
+                    // Sibling 3: Page Indicator Dots (Gallery mode only)
                     if (entries.size > 1 && !isComicMode) {
                         AnimatedVisibility(
                             visible = controlsVisible,
@@ -522,7 +518,7 @@ fun PetalImageViewerScreen(
                         }
                     }
 
-                    // ── Sibling 4: Bottom Action Bar (Wallpaper Consumer - Floats over viewport) ──
+                    // Sibling 4: Bottom Action Bar (Wallpaper Consumer - Floats over viewport)
                     AnimatedVisibility(
                         visible = controlsVisible,
                         modifier = Modifier.align(Alignment.BottomCenter),
@@ -555,7 +551,7 @@ fun PetalImageViewerScreen(
                         )
                     }
 
-                    // ── Sibling 5: Snackbar Host ──
+                    // Sibling 5: Snackbar Host
                     com.petal.browser.ui.containment.PetalSnackbarHost(
                         hostState = snackbarHostState,
                         modifier = Modifier
@@ -565,7 +561,7 @@ fun PetalImageViewerScreen(
                     )
         }
 
-        // ── Image Crop Dialog ──
+        // Image Crop Dialog
         if (showCropDialog && currentEntry != null) {
             PetalImageCropDialog(
                 imageUri = currentEntry.downloadItem?.localUri?.let { Uri.parse(it) } ?: runCatching { Uri.parse(currentEntry.sourceUrl) }.getOrNull(),
@@ -578,7 +574,7 @@ fun PetalImageViewerScreen(
             )
         }
 
-        // ── Image Info Bottom Sheet ──
+        // Image Info Bottom Sheet
         if (showInfoSheet && currentEntry != null) {
             ImageInfoBottomSheet(
                 entry     = currentEntry,
@@ -588,7 +584,7 @@ fun PetalImageViewerScreen(
     }
 }
 
-// ─── Zoomable Image Page ─────────────────────────────────────────────────────
+// Zoomable Image Page
 
 @Composable
 private fun ZoomableImagePage(
@@ -743,7 +739,7 @@ private fun ZoomableImagePage(
     }
 }
 
-// ─── Material 3 Expressive Floating Top Bar ───────────────────────────────────
+// Material 3 Expressive Floating Top Bar
 
 @Composable
 private fun ImageViewerTopBar(
@@ -949,7 +945,7 @@ private fun ImageViewerTopBar(
     }
 }
 
-// ─── Material 3 Expressive Floating Bottom Action Bar ─────────────────────────
+// Material 3 Expressive Floating Bottom Action Bar
 
 @Composable
 private fun ImageViewerBottomBar(
@@ -1101,7 +1097,7 @@ private fun ExpressivePillActionChip(
     }
 }
 
-// ─── Page Indicator Dots ─────────────────────────────────────────────────────
+// Page Indicator Dots
 
 @Composable
 private fun PageIndicatorDots(count: Int, current: Int) {
@@ -1134,7 +1130,7 @@ private fun PageIndicatorDots(count: Int, current: Int) {
     }
 }
 
-// ─── Material 3 Expressive Image Info Bottom Sheet ────────────────────────────
+// Material 3 Expressive Image Info Bottom Sheet
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -1277,7 +1273,7 @@ private fun InfoCardRow(label: String, value: String) {
     }
 }
 
-// ─── Wallpaper helper ─────────────────────────────────────────────────────────
+// Wallpaper helper
 
 private fun setAsWallpaper(context: Context, item: DownloadItem) {
     try {

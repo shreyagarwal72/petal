@@ -143,7 +143,7 @@ fun AddressBarSettingsScreen(
                     .padding(start = 16.dp, end = 16.dp, top = topInset + 16.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // ── Live Interactive Stage Preview (Address Bar + Bottom Navbar) ──────
+                // Live Interactive Stage Preview (Address Bar + Bottom Navbar)
                 PetalSettingsSection(
                     title = "Live Interactive Preview",
                     icon = Icons.Rounded.Preview,
@@ -406,7 +406,7 @@ fun AddressBarSettingsScreen(
                     }
                 }
 
-                // ── Bar Style Selection (Classic vs Merge) ──────────────────────────
+                // Bar Style Selection (Classic vs Merge)
                 PetalSettingsSection(
                     title = "Bar Style & URL Display",
                     icon = Icons.Rounded.DashboardCustomize,
@@ -492,7 +492,7 @@ fun AddressBarSettingsScreen(
                     )
                 }
 
-                // ── Position: Top or Bottom ──────────────────────────────────────────
+                // Position: Top or Bottom
                 PetalSettingsSection(
                     title = "Position",
                     icon = Icons.Rounded.SwapVert,
@@ -514,7 +514,7 @@ fun AddressBarSettingsScreen(
                     )
                 }
 
-                // ── Merge Bar Customization (Visible only when Merge style is chosen) ──
+                // Merge Bar Customization (Visible only when Merge style is chosen)
                 if (isMerge) {
                     PetalSettingsSection(
                         title = "Merge Layout",
@@ -690,7 +690,7 @@ fun AddressBarSettingsScreen(
                     }
                 }
 
-                // ── Classic Toolbar Buttons (Classic bar only) ──────────────────────
+                // Classic Toolbar Buttons (Classic bar only)
                 if (!isMerge) {
                     PetalSettingsSection("Classic Toolbar Buttons", icon = Icons.Rounded.AutoAwesome, cardId = "address_bar_action", targetHighlightId = targetHighlightItemId) {
                         Text("Pill Right Action", style = PetalText.sectionHeader, color = MaterialTheme.colorScheme.onSurface)
@@ -746,7 +746,7 @@ fun AddressBarSettingsScreen(
                     }
                 }
 
-                // ── Bottom Navbar Customization ──────────────────────────────────────
+                // Bottom Navbar Customization
                 PetalSettingsSection(
                     title = "Bottom Navbar",
                     icon = Icons.Rounded.SpaceBar,
@@ -836,7 +836,7 @@ fun AddressBarSettingsScreen(
                     }
                 }
 
-                // ── Minimize on Scroll & Gestures ─────────────────────────────────────
+                // Minimize on Scroll & Gestures
                 PetalSettingsSection(
                     title = "Gestures & Minimization",
                     icon = Icons.Rounded.TouchApp,
@@ -909,7 +909,7 @@ fun AddressBarSettingsScreen(
         }
     }
 
-    // ── Add Button Bottom Sheet ──────────────────────────────────────────────
+    // Add Button Bottom Sheet
     if (showAddActionSheetForLeading != null) {
         val forLeading = showAddActionSheetForLeading == true
         val availableCandidates = BarAction.entries.filter { action ->
@@ -1122,9 +1122,7 @@ private fun getActionDescription(action: BarAction): String = when (action) {
     BarAction.MENU -> "Open browser main overflow menu"
 }
 
-/**
- * Renders an editable action item row with move up/down and remove buttons in Petal Containment design.
- */
+// Renders an editable action item row with move up/down and remove buttons in Petal Containment design.
 @Composable
 private fun ActionsEditorList(
     actions: List<BarAction>,

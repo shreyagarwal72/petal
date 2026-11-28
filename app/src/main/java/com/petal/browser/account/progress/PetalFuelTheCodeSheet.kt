@@ -33,7 +33,6 @@ import com.petal.browser.ui.theme.toShape
 
 /**
  * Developer Payment Support Sheet
- * ─────────────────────────────────────────────────────────────────────────────
  * Replaces ad-based unlocks and third-party tip links with direct developer payment support.
  * Directs users to Telegram (@hereyourchampion) with a prefilled message.
  */

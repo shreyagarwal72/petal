@@ -67,10 +67,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import androidx.compose.material3.Icon
 
-/**
- * State holder for Predictive Back and Forward Edge Indicators.
- * Tracks edge (left vs right), normalized gesture progress (0.0 .. 1.0), and active visibility.
- */
+// State holder for Predictive Back and Forward Edge Indicators. Tracks edge (left vs right), normalized gesture progress (0.0 .. 1.0), and active visibility.
 @Stable
 class PredictiveEdgeIndicatorState {
     var isActive by mutableStateOf(false)
@@ -168,9 +165,7 @@ fun PredictiveEdgeIndicator(
     }
 }
 
-/**
- * Full-screen overlay composable that mounts left or right edge bubble based on in-flight gesture.
- */
+// Full-screen overlay composable that mounts left or right edge bubble based on in-flight gesture.
 @Composable
 fun PredictiveEdgeIndicatorOverlay(
     state: PredictiveEdgeIndicatorState,

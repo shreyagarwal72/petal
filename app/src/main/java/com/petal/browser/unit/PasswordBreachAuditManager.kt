@@ -13,10 +13,7 @@ import java.util.Locale
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
-/**
- * PasswordBreachAuditManager checks passwords safely against HaveIBeenPwned API using k-anonymity SHA-1 prefixes.
- * Plain passwords are NEVER sent over the network.
- */
+// PasswordBreachAuditManager checks passwords safely against HaveIBeenPwned API using k-anonymity SHA-1 prefixes. Plain passwords are NEVER sent over the network.
 object PasswordBreachAuditManager {
 
     private const val TAG = "PasswordBreachAudit"
@@ -26,10 +23,7 @@ object PasswordBreachAuditManager {
         fun onCheckCompleted(isPwned: Boolean, breachCount: Int)
     }
 
-    /**
-     * Checks if password SHA-1 hash exists in HIBP breach database using 5-character k-Anonymity prefix.
-     * Endpoint: https://api.pwnedpasswords.com/range/{prefix}
-     */
+    // Checks if password SHA-1 hash exists in HIBP breach database using 5-character k-Anonymity prefix. Endpoint: https://api.pwnedpasswords.com/range/{prefix}
     @JvmStatic
     fun checkPassword(plainPassword: String?, callback: BreachCallback?) {
         if (plainPassword.isNullOrEmpty()) {

@@ -25,9 +25,7 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
 
-/**
- * Result data class for batch credential imports.
- */
+// Result data class for batch credential imports.
 data class BatchImportResult(
     val imported: Int,
     val duplicates: Int,
@@ -92,7 +90,7 @@ object PetalCredentialVault {
         Log.i(TAG, "Vault initialized with ${credentials.size} credentials from SyncableLoginsStorage.")
     }
 
-    /** Re-reads the stored logins after something outside the vault (folder sync) changed them. */
+    // Re-reads the stored logins after something outside the vault (folder sync) changed them.
     @Synchronized
     fun reloadFromStorage(context: Context) {
         if (!isInitialized) return
@@ -240,9 +238,7 @@ object PetalCredentialVault {
         }
     }
 
-    /**
-     * Debounces vault disk writes for frequent events like markUsed / onLoginUsed.
-     */
+    // Debounces vault disk writes for frequent events like markUsed / onLoginUsed.
     fun scheduleDebouncedPersist() {
         if (debouncedPersistScheduled.compareAndSet(false, true)) {
             mainHandler.postDelayed({
@@ -258,9 +254,7 @@ object PetalCredentialVault {
     // CENTRALIZED eTLD+1 & DOMAIN MATCHER
     // ---------------------------------------------------------------------------------
 
-    /**
-     * Common two-part public suffixes (e.g. co.uk, com.au, co.jp) to prevent taking only the last part.
-     */
+    // Common two-part public suffixes (e.g. co.uk, com.au, co.jp) to prevent taking only the last part.
     private val MULTI_PART_TLDS = setOf(
         "co.uk", "org.uk", "gov.uk", "ac.uk", "me.uk",
         "co.jp", "ne.jp", "ac.jp", "go.jp",

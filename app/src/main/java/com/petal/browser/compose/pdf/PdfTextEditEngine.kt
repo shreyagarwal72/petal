@@ -1,6 +1,5 @@
 /*
  * PdfTextEditEngine.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Real (non-overlay) PDF text editing, backed by PDFBox-Android.
  *
  * android.graphics.pdf.PdfRenderer (used everywhere else in this viewer) can
@@ -51,19 +50,19 @@ import com.tom_roush.pdfbox.text.TextPosition
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import java.io.File
 
-/** One geometrically-clustered line of text on a page, in PDF user-space coordinates. */
+// One geometrically-clustered line of text on a page, in PDF user-space coordinates.
 data class PdfTextLine(
     val pageIndex: Int,
     val text: String,
-    /** Left edge, in PDF points, measured from the page's left edge. */
+    // Left edge, in PDF points, measured from the page's left edge.
     val x: Float,
-    /** Baseline Y, in PDF points, measured from the page's BOTTOM (PDF convention). */
+    // Baseline Y, in PDF points, measured from the page's BOTTOM (PDF convention).
     val baselineY: Float,
-    /** Approximate visual height of the line, in PDF points. */
+    // Approximate visual height of the line, in PDF points.
     val height: Float,
-    /** Approximate total width of the line, in PDF points. */
+    // Approximate total width of the line, in PDF points.
     val width: Float,
-    /** Detected font size in points, used to size the replacement text. */
+    // Detected font size in points, used to size the replacement text.
     val fontSizePt: Float
 )
 
@@ -71,7 +70,7 @@ object PdfTextEditEngine {
 
     private var loaderInitialized = false
 
-    /** Must be called once (safe to call repeatedly) before any other function here. */
+    // Must be called once (safe to call repeatedly) before any other function here.
     fun ensureInitialized(context: Context) {
         if (!loaderInitialized) {
             PDFBoxResourceLoader.init(context.applicationContext)

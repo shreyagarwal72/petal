@@ -1,6 +1,5 @@
 /*
  * PetalAppLockBridge.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Java-interop bridge for launching App Lock Overlay and Configuration screens.
  */
 

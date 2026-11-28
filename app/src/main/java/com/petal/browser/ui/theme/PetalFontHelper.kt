@@ -214,10 +214,7 @@ object PetalFontHelper {
         return getTypefaceForState(context, state, weight, italic)
     }
 
-    /**
-     * Converts [getAppTypeface] into a Compose [FontFamily] so custom/preset app fonts apply
-     * uniformly on standalone Compose splash and intro surfaces.
-     */
+    // Converts [getAppTypeface] into a Compose [FontFamily] so custom/preset app fonts apply uniformly on standalone Compose splash and intro surfaces.
     @JvmStatic
     @JvmOverloads
     fun getAppFontFamily(context: Context, weight: Int? = null, italic: Boolean = false): FontFamily =

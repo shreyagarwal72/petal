@@ -24,7 +24,6 @@ import androidx.compose.material3.ModalBottomSheet
 
 /**
  * PetalExtensionPopupSheet
- * ─────────────────────────────────────────────────────────────────────────
  * Pure Compose ModalBottomSheet hosting an [EngineView] to display interactive WebExtension
  * popups (e.g., uBlock Origin dashboard, Bitwarden unlock & vault, Dark Reader toggles).
  */

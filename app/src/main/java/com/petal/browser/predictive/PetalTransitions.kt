@@ -39,9 +39,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 
-/**
- * Ported 1:1 from RvSystem-Monitor & PixelPlayer's `ui/navigation/Transitions.kt`.
- */
+// Ported 1:1 from RvSystem-Monitor & PixelPlayer's `ui/navigation/Transitions.kt`.
 
 // Material 3 "emphasized" easing - cubic-bezier(0.2, 0, 0, 1.0), fast start / smooth settle.
 val PetalM3EmphasizedEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)

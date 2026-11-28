@@ -27,7 +27,7 @@ import kotlin.math.roundToInt
 
 /**
  * Wallpaper extraction, slicing, and caching helper for Petal Liquid Glass widgets.
- * Mirrors the robust wallpaper slicing and auto-rebake architecture from Liquid Glass Widgets.
+ * Mirrors the solid wallpaper slicing and auto-rebake architecture from Liquid Glass Widgets.
  */
 object PetalWallpaperBlurHelper {
 
@@ -91,7 +91,7 @@ object PetalWallpaperBlurHelper {
         File(getStorageDir(context), "widget_clean_$widgetId.png").delete()
     }
 
-    /** Returns [width, height] of the physical screen. */
+    // Returns [width, height] of the physical screen.
     fun getScreenSize(context: Context): Pair<Int, Int> {
         val wm = context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && wm != null) {
@@ -186,9 +186,7 @@ object PetalWallpaperBlurHelper {
         return out
     }
 
-    /**
-     * Slices the exact wallpaper rectangle corresponding to the widget's bounds on screen.
-     */
+    // Slices the exact wallpaper rectangle corresponding to the widget's bounds on screen.
     fun getWallpaperCrop(context: Context, l: Int, t: Int, r: Int, b: Int): Bitmap? {
         val (screenW, screenH) = getScreenSize(context)
         val fullWallpaper = renderWallpaperAtScreenSize(context, screenW, screenH) ?: return null
@@ -251,9 +249,7 @@ object PetalWallpaperBlurHelper {
         if (file.exists()) file.delete()
     }
 
-    /**
-     * Checks if Petal's own Live Wallpaper service is the current system wallpaper.
-     */
+    // Checks if Petal's own Live Wallpaper service is the current system wallpaper.
     fun isWallpaperOwnsGlass(context: Context): Boolean {
         return try {
             val wm = WallpaperManager.getInstance(context)
@@ -293,13 +289,13 @@ object PetalWallpaperBlurHelper {
         return try { BitmapFactory.decodeFile(f.absolutePath) } catch (_: Throwable) { null }
     }
 
-    /** True when a clean capture exists for exactly this on-screen rectangle. */
+    // True when a clean capture exists for exactly this on-screen rectangle.
     fun cleanMatches(context: Context, widgetId: Int, rect: Rect): Boolean {
         if (!getCleanFile(context, widgetId).exists()) return false
         return getPrefs(context).getString("clean_sig_$widgetId", null) == rectSig(rect)
     }
 
-    /** Wallpaper changed etc.: forget all captures so they are retaken. */
+    // Wallpaper changed etc.: forget all captures so they are retaken.
     fun invalidateCaptures(context: Context) {
         try {
             getStorageDir(context).listFiles()?.forEach {
@@ -317,7 +313,7 @@ object PetalWallpaperBlurHelper {
     // Contrast: pick light or dark text/icons from the luminance behind the widget
     // ---------------------------------------------------------------------------------------
 
-    /** Average brightness 0..1 of a bitmap (sampled). */
+    // Average brightness 0..1 of a bitmap (sampled).
     fun computeLuma(bmp: Bitmap): Float {
         var sum = 0.0
         var n = 0
@@ -347,7 +343,7 @@ object PetalWallpaperBlurHelper {
     private const val INK_DARK = 0xE6101418.toInt()
     private const val INK_LIGHT = 0xFFFFFFFF.toInt()
 
-    /** Text/icon colour for a given tint mode and background brightness (also used by the settings preview). */
+    // Text/icon colour for a given tint mode and background brightness (also used by the settings preview).
     fun inkFor(config: PetalBlurConfig, luma: Float): Int {
         if (config.darkLightMode == PetalBlurConfig.DARK_LIGHT_DARK) return INK_LIGHT
         if (config.darkLightMode == PetalBlurConfig.DARK_LIGHT_LIGHT) return INK_DARK
@@ -368,10 +364,7 @@ object PetalWallpaperBlurHelper {
         return r.left >= -2 && r.top >= -2 && r.right <= w + 2 && r.bottom <= h + 2
     }
 
-    /**
-     * Computes a safe centered fallback screen rect from widget options (in px) when Accessibility
-     * has not captured the exact launcher coordinates yet.
-     */
+    // Computes a safe centered fallback screen rect from widget options (in px) when Accessibility has not captured the exact launcher coordinates yet.
     internal fun computeFallbackRect(
         screenW: Int,
         screenH: Int,
@@ -390,9 +383,7 @@ object PetalWallpaperBlurHelper {
         return Rect(l, t, l + w, t + h)
     }
 
-    /**
-     * Ensures a baked widget bitmap fits safely within Binder / RemoteViews transaction limits.
-     */
+    // Ensures a baked widget bitmap fits safely within Binder / RemoteViews transaction limits.
     internal fun capRemoteBitmap(bitmap: Bitmap, maxPixels: Int = MAX_REMOTE_BITMAP_PIXELS): Bitmap {
         val pixels = bitmap.width.toLong() * bitmap.height.toLong()
         if (pixels <= maxPixels || bitmap.width <= 1 || bitmap.height <= 1) return bitmap

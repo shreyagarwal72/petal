@@ -39,7 +39,7 @@ object PetalMotion {
     @JvmField
     val EMPHASIZED_ACCELERATE: TimeInterpolator = PathInterpolator(0.3f, 0f, 0.8f, 0.15f)
 
-    /** Scales duration based on user's Motion Duration Scale setting. */
+    // Scales duration based on user's Motion Duration Scale setting.
     @JvmStatic
     fun scaleDuration(duration: Long): Long {
         return try {
@@ -50,7 +50,7 @@ object PetalMotion {
         }
     }
 
-    /** Animate a newly presented surface without touching its lifecycle. */
+    // Animate a newly presented surface without touching its lifecycle.
     @JvmStatic
     @JvmOverloads
     fun enter(view: View?, duration: Long = TRANSITION) {
@@ -79,7 +79,7 @@ object PetalMotion {
             .start()
     }
 
-    /** Receives container-transform progress: 0 = collapsed into the bar, 1 = full screen. */
+    // Receives container-transform progress: 0 = collapsed into the bar, 1 = full screen.
     fun interface ProgressListener {
         fun onProgress(t: Float)
     }
@@ -110,7 +110,7 @@ object PetalMotion {
         runContainer(view, origin, radiusPx, duration, true, progress, onEnd)
     }
 
-    /** Reverse of [containerEnter]: the page collapses back into [origin]. */
+    // Reverse of [containerEnter]: the page collapses back into [origin].
     @JvmStatic
     fun containerExit(
         view: View?,
@@ -205,7 +205,7 @@ object PetalMotion {
         private val rectF = RectF()
         private var ghostAlpha = 255
 
-        /** Ghost is fully visible while collapsed and gone by 30% of the way open. */
+        // Ghost is fully visible while collapsed and gone by 30% of the way open.
         fun setProgress(t: Float) {
             val a = (255f * Math.max(0f, Math.min(1f, 1f - t / 0.3f))).roundToInt()
             if (a != ghostAlpha) {
@@ -240,7 +240,7 @@ object PetalMotion {
         override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
     }
 
-    /** Animate a tab/card into a container with a smaller, faster motion. */
+    // Animate a tab/card into a container with a smaller, faster motion.
     @JvmStatic
     fun tabEnter(view: View?) {
         if (view == null) return
@@ -266,7 +266,7 @@ object PetalMotion {
             .start()
     }
 
-    /** Small press feedback for any interactive View. */
+    // Small press feedback for any interactive View.
     @JvmStatic
     fun press(view: View?, pressed: Boolean) {
         if (view == null || !animationsEnabled(view)) return
@@ -278,7 +278,7 @@ object PetalMotion {
             .start()
     }
 
-    /** Smooth bottom sheet slide-up entrance with subtle scale. */
+    // Smooth bottom sheet slide-up entrance with subtle scale.
     @JvmStatic
     fun sheetEnter(view: View?) {
         if (view == null) return
@@ -304,7 +304,7 @@ object PetalMotion {
             .start()
     }
 
-    /** Smooth bottom sheet slide-down exit. */
+    // Smooth bottom sheet slide-down exit.
     @JvmStatic
     fun sheetExit(view: View?, onComplete: Runnable?) {
         if (view == null) return
@@ -324,7 +324,7 @@ object PetalMotion {
             .start()
     }
 
-    /** Premium modal dialog pop-in entrance. */
+    // Premium modal dialog pop-in entrance.
     @JvmStatic
     fun dialogEnter(view: View?) {
         if (view == null) return
@@ -347,7 +347,7 @@ object PetalMotion {
             .start()
     }
 
-    /** Smooth cross-fade for seamless surface switching without blank frames. */
+    // Smooth cross-fade for smooth surface switching without blank frames.
     @JvmStatic
     fun crossfade(outgoing: View?, incoming: View?, duration: Long) {
         val effDuration = scaleDuration(duration)

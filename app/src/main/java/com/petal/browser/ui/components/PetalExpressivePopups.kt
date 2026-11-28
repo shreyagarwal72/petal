@@ -201,9 +201,7 @@ fun PetalExpressiveMenuItem(
     )
 }
 
-/**
- * Material 3 Expressive Text Input Prompt Dialog (JavaScript prompt()).
- */
+// Material 3 Expressive Text Input Prompt Dialog (JavaScript prompt()).
 @Composable
 fun PetalExpressiveTextPromptDialog(
     title: String,
@@ -281,7 +279,7 @@ fun PetalExpressiveTextPromptDialog(
 }
 
 
-/** One row of a web page <select> / menu list, flattened for the expressive picker. */
+// One row of a web page <select> / menu list, flattened for the expressive picker.
 data class PetalChoiceOption(
     val id: String,
     val label: String,
@@ -520,7 +518,7 @@ private val PetalColorPresets = listOf(
     0xFF757575.toInt(), 0xFF000000.toInt(), 0xFFFFFFFF.toInt()
 )
 
-/** Material 3 Expressive colour picker for <input type="color">. */
+// Material 3 Expressive colour picker for <input type="color">.
 @Composable
 fun PetalExpressiveColorDialog(
     title: String?,
@@ -677,10 +675,7 @@ private fun petalParseTime(mode: String, v: String?): java.time.LocalTime? {
     } catch (_: Throwable) { null }
 }
 
-/**
- * Material 3 Expressive date / time / month / week / datetime-local picker.
- * mode: "date", "month", "week", "time", "datetime-local".
- */
+// Material 3 Expressive date / time / month / week / datetime-local picker. mode: "date", "month", "week", "time", "datetime-local".
 @Composable
 fun PetalExpressiveDateTimeDialog(
     title: String?,
@@ -817,9 +812,7 @@ fun PetalExpressiveDateTimeDialog(
     }
 }
 
-/**
- * Material 3 Expressive Authentication Prompt Dialog (HTTP Basic / Digest Auth).
- */
+// Material 3 Expressive Authentication Prompt Dialog (HTTP Basic / Digest Auth).
 @Composable
 fun PetalExpressiveAuthPromptDialog(
     title: String,
@@ -917,9 +910,7 @@ fun PetalExpressiveAuthPromptDialog(
     }
 }
 
-/**
- * Java Interop Bridge to render pure Material 3 Expressive Prompts directly from GeckoView.
- */
+// Java Interop Bridge to render pure Material 3 Expressive Prompts directly from GeckoView.
 object PetalExpressivePromptBridge {
 
     @JvmStatic

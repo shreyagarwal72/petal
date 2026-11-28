@@ -38,7 +38,6 @@ import java.util.Locale
 
 /**
  * PetalTtsReaderEngine
- * ─────────────────────────────────────────────────────────────────────────
  * Native Android TextToSpeech speech synthesizer controller for Reader Mode.
  * Splits article text into sentences, manages speech playback, speed rates,
  * and reports the currently spoken sentence index for live highlighting.
@@ -162,7 +161,6 @@ class PetalTtsReaderEngine(
 
 /**
  * PetalFloatingTtsPlayerBar
- * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive floating playback capsule bar anchored at bottom
  * of Reader Mode with Play/Pause, Skip, Previous, and Speed controls.
  */

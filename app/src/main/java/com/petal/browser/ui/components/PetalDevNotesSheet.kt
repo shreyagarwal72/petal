@@ -1,6 +1,5 @@
 /*
  * PetalDevNotesSheet.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Offline secure scratchpad for developer notes, CSS snippets, and site notes.
  *
  * Copyright (c) 2026 Petal Browser

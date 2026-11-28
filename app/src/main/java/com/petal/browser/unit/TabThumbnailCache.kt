@@ -62,7 +62,7 @@ object TabThumbnailCache {
     private val loadCallbacks = ConcurrentHashMap<String, CopyOnWriteArrayList<ThumbnailCallback>>()
     private val listeners = CopyOnWriteArrayList<ThumbnailListener>()
 
-    /** Notified on the main thread whenever a tab's thumbnail is stored or removed. */
+    // Notified on the main thread whenever a tab's thumbnail is stored or removed.
     fun interface ThumbnailListener {
         fun onThumbnailChanged(tabId: String)
     }

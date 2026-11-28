@@ -123,7 +123,6 @@ import com.petal.browser.unit.TabThumbnailCache
 
 /**
  * PetalRootApp
- * ─────────────────────────────────────────────────────────────────────────────
  * The 100% Jetpack Compose Root Application Shell for Petal Browser.
  *
  * Replaces the legacy 450 KB MainActivity and provides unified back-navigation,
@@ -467,7 +466,7 @@ fun PetalRootApp(
     val isHomeState by androidx.compose.runtime.rememberUpdatedState(isHome)
     val webViewState by androidx.compose.runtime.rememberUpdatedState(activeWebEngineView)
 
-    /** True when the page behind can take a live RenderEffect blur (Compose home or a TextureView-backed Gecko). */
+    // True when the page behind can take a live RenderEffect blur (Compose home or a TextureView-backed Gecko).
     fun liveBlurCapable(): Boolean {
         if (isHomeState) return true
         fun hasTexture(v: android.view.View?): Boolean {
@@ -508,7 +507,7 @@ fun PetalRootApp(
         else -> PetalNavTab.TABS
     }
 
-    // ── Single Authoritative Predictive Back Handler ────────────────────────
+    // Single Authoritative Predictive Back Handler
     // At the home root with nothing to close, Petal steps aside so Android plays its own back-to-launcher
     // animation (API 34+). With "double back to exit" on, the first Back is still ours (toast); once armed,
     // the second Back within 2s goes to the system. Everything observable here, so the handler re-registers.
@@ -721,7 +720,7 @@ fun PetalRootApp(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        // ── Primary Viewport (Home vs Gecko Engine) ─────────────────────
+        // Primary Viewport (Home vs Gecko Engine)
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -1213,7 +1212,7 @@ fun PetalRootApp(
             }
         }
 
-        // ── Persistent Bottom Navigation Bar ────────────────────────────
+        // Persistent Bottom Navigation Bar
         androidx.compose.animation.AnimatedVisibility(
             visible = isBottomBarVisible,
             enter = androidx.compose.animation.fadeIn(animationSpec = PetalSpring.calm()) +
@@ -1282,7 +1281,7 @@ fun PetalRootApp(
                 )
             }
 
-            // ── Fullscreen Overlay Screens ──────────────────────────────────
+            // Fullscreen Overlay Screens
 
             // First-run setup. Topmost layer; only composed while the gate says so (fresh installs / replay).
             if (activity != null) {
@@ -1299,7 +1298,7 @@ fun PetalRootApp(
                 }
             }
 
-            // Omnibox Query Page with Seamless Enter/Exit Transition
+            // Omnibox Query Page with smooth Enter/Exit Transition
             if (activity != null) {
                 androidx.compose.animation.AnimatedVisibility(
                     visible = isOmniboxOpen,
@@ -2129,14 +2128,14 @@ fun PetalRootApp(
     }
 }
 
-/** Plain holder (not Compose state): page snapshot taken as a full-screen overlay opens over a web page. */
+// Plain holder (not Compose state): page snapshot taken as a full-screen overlay opens over a web page.
 private class OverlaySnapshotHold {
     var active: Boolean = false
     var menuOpen: Boolean = false
     var snapshot: androidx.compose.ui.graphics.ImageBitmap? = null
 }
 
-/** Plain holder (not Compose state): keeps the open-time snapshot alive while the switcher fades out. */
+// Plain holder (not Compose state): keeps the open-time snapshot alive while the switcher fades out.
 private class TabSwitcherHold {
     var wasOpen: Boolean = false
     var snapshot: androidx.compose.ui.graphics.ImageBitmap? = null
@@ -2146,7 +2145,7 @@ private class TabSwitcherHold {
 }
 
 
-/** Gesture state of the root overlay pose, read in the draw phase so a gesture never recomposes. */
+// Gesture state of the root overlay pose, read in the draw phase so a gesture never recomposes.
 private class OverlayPoseSource(
     val progress: () -> Float,
     val edge: () -> Int,

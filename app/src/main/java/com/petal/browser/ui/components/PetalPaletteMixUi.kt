@@ -45,7 +45,7 @@ import com.petal.browser.ui.theme.PetalText
 import com.petal.browser.ui.containment.liquidGlassChrome
 import androidx.compose.material3.Icon
 
-/** Human-readable name of a mix source, for settings rows. */
+// Human-readable name of a mix source, for settings rows.
 fun mixSourceLabel(source: Source, customArgb: Int): String = when (source) {
     Source.Auto -> "Auto (derived from primary)"
     Source.Dynamic -> "Material You (wallpaper)"
@@ -53,7 +53,7 @@ fun mixSourceLabel(source: Source, customArgb: Int): String = when (source) {
     is Source.Preset -> com.petal.browser.ui.theme.paletteById(source.id).label
 }
 
-/** Three live circles showing the colours the app is using right now. */
+// Three live circles showing the colours the app is using right now.
 @Composable
 fun PetalMixPreviewStrip(modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
@@ -67,7 +67,7 @@ fun PetalMixPreviewStrip(modifier: Modifier = Modifier) {
     }
 }
 
-/** Chooser for where secondary or tertiary gets its colour. */
+// Chooser for where secondary or tertiary gets its colour.
 @Composable
 fun PetalMixSourceDialog(
     title: String,
@@ -162,7 +162,7 @@ private fun SourceRow(label: String, sub: String, selected: Boolean, swatch: @Co
     }
 }
 
-/** Interactive sandbox displaying real-time live mixed colors on buttons, chips, and pills. */
+// Interactive sandbox displaying real-time live mixed colors on buttons, chips, and pills.
 @Composable
 fun PetalMixComponentPreview(modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
@@ -217,7 +217,7 @@ fun PetalMixComponentPreview(modifier: Modifier = Modifier) {
     }
 }
 
-/** One-tap curated harmonious recipes strip. */
+// One-tap curated harmonious recipes strip.
 @Composable
 fun PetalMixRecipesStrip(
     activeSecondary: Source,

@@ -228,7 +228,6 @@ private fun observeGridLayoutMetrics(
 
 /**
  * PetalExpressiveScrollBar
- * ─────────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive vertical scrollbar with interactive morphing indicator,
  * Material-designed vertical track line with rounded caps, and fast-scroll badge.
  * Modeled directly on PixelMusic's ExpressiveScrollBar.

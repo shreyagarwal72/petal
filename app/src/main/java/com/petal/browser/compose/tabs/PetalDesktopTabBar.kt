@@ -69,14 +69,14 @@ import com.petal.browser.ui.theme.isDynamicColorSupported
 import kotlinx.coroutines.delay
 import androidx.compose.material3.Icon
 
-/** Callbacks from the desktop tab strip into the host activity. */
+// Callbacks from the desktop tab strip into the host activity.
 interface PetalDesktopTabBarHandler {
     fun onTabSelect(tabId: String)
     fun onTabClose(tabId: String)
     fun onNewTab(incognito: Boolean)
 }
 
-/** Lightweight snapshot of one tab for the strip. Equality drives recomposition. */
+// Lightweight snapshot of one tab for the strip. Equality drives recomposition.
 private data class PetalDesktopTabEntry(
     val key: String,
     val title: String,
@@ -99,7 +99,7 @@ object PetalDesktopTabBarBridge {
     const val MODE_ALWAYS = "ALWAYS"
     const val MODE_NEVER = "NEVER"
 
-    /** Width (dp) from which Auto mode shows the strip: Material "Medium" window width class and up. */
+    // Width (dp) from which Auto mode shows the strip: Material "Medium" window width class and up.
     private const val AUTO_MIN_WIDTH_DP = 600
     const val BAR_HEIGHT_DP = 44f
 
@@ -112,7 +112,7 @@ object PetalDesktopTabBarBridge {
         PreferenceManager.getDefaultSharedPreferences(context).edit().putString(PREF_KEY, mode).apply()
     }
 
-    /** True when the strip should be on screen for the current mode and window width. */
+    // True when the strip should be on screen for the current mode and window width.
     @JvmStatic
     fun shouldShow(context: Context): Boolean = when (getMode(context)) {
         MODE_ALWAYS -> true

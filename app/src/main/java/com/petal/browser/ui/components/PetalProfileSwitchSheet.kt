@@ -1,6 +1,5 @@
 /*
  * PetalProfileSwitchSheet.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive profile switcher bottom sheet (Issue #23).
  * Allows users to easily switch between profiles (Personal, Work, School, etc.),
  * view avatar status, edit names/colors, or add new profiles.

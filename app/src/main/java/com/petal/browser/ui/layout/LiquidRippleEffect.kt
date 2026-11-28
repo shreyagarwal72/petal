@@ -45,7 +45,7 @@ class LiquidRippleEffect(view: View) {
     private var animator: ValueAnimator? = null
     private var safetyClear: Runnable? = null
 
-    /** Removes the runtime-shader effect from the view no matter how the animation ended. */
+    // Removes the runtime-shader effect from the view no matter how the animation ended.
     private fun clearEffect() {
         val view = viewRef.get() ?: return
         safetyClear?.let { view.removeCallbacks(it) }
@@ -209,9 +209,7 @@ class LiquidRippleEffect(view: View) {
     }
 }
 
-/**
- * Jetpack Compose wrapper for Liquid Displacement Ripple effect.
- */
+// Jetpack Compose wrapper for Liquid Displacement Ripple effect.
 @Composable
 fun LiquidRippleContainer(
     modifier: Modifier = Modifier,

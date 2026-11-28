@@ -34,7 +34,6 @@ import com.petal.browser.ui.containment.PetalContainmentShapes
 
 /**
  * SplitOrientation
- * ─────────────────────────────────────────────────────────────────────────
  * Split Screen layout modes: Horizontal (Side-by-Side) or Vertical (Top-Bottom).
  */
 enum class SplitOrientation {
@@ -44,7 +43,6 @@ enum class SplitOrientation {
 
 /**
  * PetalSplitScreenContainer
- * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive Dual-Tab Split Screen Controller:
  * Displays two interactive tabs concurrently with a smooth draggable divider,
  * orientation switcher, independent navigation headers, and link handoff.

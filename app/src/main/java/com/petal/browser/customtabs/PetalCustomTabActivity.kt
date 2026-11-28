@@ -68,7 +68,6 @@ import com.petal.browser.view.PetalToast
 
 /**
  * PetalCustomTabActivity
- * ─────────────────────────────────────────────────────────────────────────
  * Standalone Activity handling incoming Custom Tabs [Intent.ACTION_VIEW] intents,
  * implemented to Mozilla Firefox Fenix (`feature-customtabs`) specification with
  * full Material 3 Expressive UI and live Liquid Glass support.
@@ -501,7 +500,7 @@ private fun CustomTabTopBar(
                         .padding(horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // ── Left: Navigation Close Button ──────────────────────
+                    // Left: Navigation Close Button
                     IconButton(
                         onClick = onClose,
                         modifier = Modifier.size(42.dp)
@@ -524,7 +523,7 @@ private fun CustomTabTopBar(
 
                     Spacer(Modifier.width(4.dp))
 
-                    // ── Center: Title & Domain Column (Full flexible width) ──
+                    // Center: Title & Domain Column (Full flexible width)
                     Column(
                         modifier = Modifier
                             .weight(1f)
@@ -577,7 +576,7 @@ private fun CustomTabTopBar(
 
                     Spacer(Modifier.width(4.dp))
 
-                    // ── Right: Compact "Open in Petal Browser" Action ─────────
+                    // Right: Compact "Open in Petal Browser" Action
                     FilledTonalIconButton(
                         onClick = onOpenInPetal,
                         shape = ExpressiveButtonShape,
@@ -592,7 +591,7 @@ private fun CustomTabTopBar(
 
                     Spacer(Modifier.width(4.dp))
 
-                    // ── Overflow Action Menu ────────────────────────────────
+                    // Overflow Action Menu
                     val menuRotation by animateFloatAsState(
                         targetValue = if (menuExpanded) 180f else 0f,
                         animationSpec = PetalSpring.calm(),
@@ -695,7 +694,7 @@ private fun CustomTabTopBar(
                     }
                 }
 
-                // ── Integrated Browser-style Smooth Loading Bar ────────────
+                // Integrated Browser-style Smooth Loading Bar
                 val animatedProgress by animateFloatAsState(
                     targetValue = (progress.coerceIn(0, 100)) / 100f,
                     animationSpec = PetalSpring.calm(),

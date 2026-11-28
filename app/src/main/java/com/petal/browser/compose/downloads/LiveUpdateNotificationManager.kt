@@ -39,7 +39,7 @@ object LiveUpdateNotificationManager {
     const val CHANNEL_ID = "petal_live_downloads"
     const val CHANNEL_NAME = "Live Downloader & Alerts"
 
-    /** Tag used for every Petal-posted download notification so ids can never collide with other features. */
+    // Tag used for every Petal-posted download notification so ids can never collide with other features.
     const val NOTIF_TAG = "petal_dl"
 
     const val COLOR_PETAL_PINK_LIGHT = -0x27e4a0 // 0xFFD81B60
@@ -47,12 +47,9 @@ object LiveUpdateNotificationManager {
 
     const val PREF_LIVE_UPDATES = "sp_live_updates"
 
-    // ───────────────────────────── Support checks ─────────────────────────────
+    // Support checks
 
-    /**
-     * True when the device is Android 16+ AND the user allows Petal to post promoted
-     * (Live) notifications in system settings.
-     */
+    // True when the device is Android 16+ AND the user allows Petal to post promoted (Live) notifications in system settings.
     @JvmStatic
     fun canPostPromotedNotifications(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < 36) return false
@@ -65,12 +62,12 @@ object LiveUpdateNotificationManager {
         }
     }
 
-    /** The in-app "Live updates" switch (default on). */
+    // The in-app "Live updates" switch (default on).
     @JvmStatic
     fun isLiveUpdatesEnabled(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PREF_LIVE_UPDATES, true)
 
-    /** Live updates wanted by the user AND supported by the device. */
+    // Live updates wanted by the user AND supported by the device.
     @JvmStatic
     fun shouldPromote(context: Context): Boolean =
         isLiveUpdatesEnabled(context) && canPostPromotedNotifications(context)
@@ -85,7 +82,7 @@ object LiveUpdateNotificationManager {
         return nm != null && nm.areNotificationsEnabled()
     }
 
-    /** Opens the system page where the user turns "Live notifications" on for Petal. */
+    // Opens the system page where the user turns "Live notifications" on for Petal.
     @JvmStatic
     fun getLiveNotificationSettingsIntent(context: Context): Intent {
         val intent: Intent = if (Build.VERSION.SDK_INT >= 36) {
@@ -106,7 +103,7 @@ object LiveUpdateNotificationManager {
         return intent
     }
 
-    // ───────────────────────────── Channel ─────────────────────────────
+    // Channel
 
     @JvmStatic
     fun ensureChannelCreated(context: Context) {
@@ -123,7 +120,7 @@ object LiveUpdateNotificationManager {
         nm.createNotificationChannel(channel)
     }
 
-    // ───────────────────────────── Theme ─────────────────────────────
+    // Theme
 
     @JvmStatic
     fun getLiveThemeAccentColor(context: Context): Int {
@@ -158,7 +155,7 @@ object LiveUpdateNotificationManager {
         return nightMode == Configuration.UI_MODE_NIGHT_YES
     }
 
-    // ───────────────────────────── Builder ─────────────────────────────
+    // Builder
 
     /**
      * Builds the live progress notification.

@@ -11,11 +11,11 @@ import android.net.Uri
 data class UrlDisplayParts(
     /** Muted text drawn before the host, e.g. `user:pw@`. Empty for normal URLs. */
     val userInfo: String,
-    /** The real host with a leading `www.` removed. This is the bold part. */
+    // The real host with a leading `www.` removed. This is the bold part.
     val host: String,
-    /** Port, path, query and fragment, drawn muted. */
+    // Port, path, query and fragment, drawn muted.
     val rest: String,
-    /** True when any host label is punycode (`xn--`), a common lookalike-domain vector. */
+    // True when any host label is punycode (`xn--`), a common lookalike-domain vector.
     val isPunycode: Boolean,
     val isHttps: Boolean,
     val isHttp: Boolean
@@ -31,14 +31,11 @@ object UrlDisplay {
     fun stripWww(host: String): String =
         if (host.startsWith("www.", ignoreCase = true) && host.length > 4) host.substring(4) else host
 
-    /** Parses with [Uri]. */
+    // Parses with [Uri].
     @JvmStatic
     fun parse(url: String): UrlDisplayParts = split(url, runCatching { Uri.parse(url).host }.getOrNull())
 
-    /**
-     * Pure part of [parse] (host is passed in) so it can be unit tested without Android.
-     * Falls back to the raw authority when [parsedHost] is null.
-     */
+    // Pure part of [parse] (host is passed in) so it can be unit tested without Android. Falls back to the raw authority when [parsedHost] is null.
     @JvmStatic
     fun split(url: String, parsedHost: String?): UrlDisplayParts {
         val isHttps = url.startsWith("https://", ignoreCase = true)

@@ -23,7 +23,7 @@ object PetalPaletteMix {
     const val KEY_SECONDARY = "sp_mix_secondary"
     const val KEY_TERTIARY = "sp_mix_tertiary"
 
-    /** Roles, also used by the widget accessor. */
+    // Roles, also used by the widget accessor.
     const val ROLE_SECONDARY = 1
     const val ROLE_TERTIARY = 2
 
@@ -31,7 +31,7 @@ object PetalPaletteMix {
         data object Auto : Source
         data object Dynamic : Source
         data class Preset(val id: String) : Source
-        /** The colour stored in PetalCustomPalette.KEY_SECONDARY / KEY_TERTIARY. */
+        // The colour stored in PetalCustomPalette.KEY_SECONDARY / KEY_TERTIARY.
         data object Custom : Source
     }
 
@@ -82,7 +82,7 @@ object PetalPaletteMix {
         else -> Source.Auto
     }
 
-    /** Always Auto: stored mix preferences from older versions are deliberately ignored. */
+    // Always Auto: stored mix preferences from older versions are deliberately ignored.
     @Suppress("UNUSED_PARAMETER")
     fun read(sp: SharedPreferences) = Config()
 
@@ -92,7 +92,7 @@ object PetalPaletteMix {
     @Volatile private var cachedStyle = ColorStyle.TONAL_SPOT
     @Volatile private var cachedCustom = PetalCustomPalette.Spec(PetalCustomPalette.DEFAULT_SEED)
 
-    /** Keeps a copy for non-Compose callers (home-screen widgets). */
+    // Keeps a copy for non-Compose callers (home-screen widgets).
     fun install(context: Context) {
         val sp = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
         cached = read(sp)
@@ -108,7 +108,7 @@ object PetalPaletteMix {
         }
     }
 
-    /** The scheme whose PRIMARY colours feed a role, or null when the role stays automatic. */
+    // The scheme whose PRIMARY colours feed a role, or null when the role stays automatic.
     private fun sourceScheme(
         source: Source, role: Int, custom: PetalCustomPalette.Spec,
         dark: Boolean, style: ColorStyle, context: Context?
@@ -135,7 +135,7 @@ object PetalPaletteMix {
         tertiaryContainer = s.primaryContainer, onTertiaryContainer = s.onPrimaryContainer
     )
 
-    /** Returns [base] with secondary and/or tertiary replaced by their chosen sources. */
+    // Returns [base] with secondary and/or tertiary replaced by their chosen sources.
     fun apply(
         base: ColorScheme, config: Config, custom: PetalCustomPalette.Spec,
         dark: Boolean, style: ColorStyle, context: Context
@@ -151,7 +151,7 @@ object PetalPaletteMix {
         }
     }
 
-    /** For widgets: the mixed accent for a role, or null to keep the palette's own (also null for Material You). */
+    // For widgets: the mixed accent for a role, or null to keep the palette's own (also null for Material You).
     @JvmStatic
     fun widgetOverride(role: Int, isDark: Boolean): Int? {
         val cfg = cached

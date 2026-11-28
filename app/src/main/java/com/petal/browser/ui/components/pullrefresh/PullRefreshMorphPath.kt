@@ -15,7 +15,7 @@ internal class MorphPathScratch {
     private val matrix = android.graphics.Matrix()
     private val composePath: Path = androidPath.asComposePath()
 
-    /** Path of [morph] at [progress] filling a [sizePx] square whose top-left is (0, 0). */
+    // Path of [morph] at [progress] filling a [sizePx] square whose top-left is (0, 0).
     fun build(morph: Morph, progress: Float, sizePx: Float): Path {
         androidPath.rewind()
         morph.toPath(progress, androidPath)
@@ -26,5 +26,5 @@ internal class MorphPathScratch {
     }
 }
 
-/** Normalizes polygons to the unit box so Morph(a, b) and the scale-to-size step line up. */
+// Normalizes polygons to the unit box so Morph(a, b) and the scale-to-size step line up.
 internal fun RoundedPolygon.unit(): RoundedPolygon = normalized()

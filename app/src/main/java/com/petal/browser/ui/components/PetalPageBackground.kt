@@ -86,9 +86,7 @@ enum class PageKind {
     HOME
 }
 
-/**
- * Pure background mode resolver logic (fully testable in JUnit).
- */
+// Pure background mode resolver logic (fully testable in JUnit).
 fun resolveBackgroundMode(
     isGlassMaster: Boolean,
     glassBgMode: String,
@@ -108,9 +106,7 @@ fun resolveBackgroundMode(
     }
 }
 
-/**
- * Universal background mode resolver observing SharedPreferences.
- */
+// Universal background mode resolver observing SharedPreferences.
 @Composable
 fun rememberPageBackgroundMode(pageKind: PageKind = PageKind.PAGE): PetalBackgroundMode {
     if (pageKind == PageKind.HOME) {
@@ -225,9 +221,7 @@ fun PetalPageBackground(
     }
 }
 
-/**
- * Shape layout definition for the curated Bloom morphing shapes.
- */
+// Shape layout definition for the curated Bloom morphing shapes.
 data class BloomShapeDef(
     val morph: Morph,
     val centerRelX: Float,
@@ -238,9 +232,7 @@ data class BloomShapeDef(
     val driftSign: Float
 )
 
-/**
- * Curated M3E Shape Catalog and deterministic layout generator.
- */
+// Curated M3E Shape Catalog and deterministic layout generator.
 object BloomShapeCatalog {
 
     val morphPairs: List<Pair<RoundedPolygon, RoundedPolygon>> by lazy {

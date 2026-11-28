@@ -63,7 +63,7 @@ class SettingsRepositoryImpl @Inject constructor(
         awaitClose { sp.unregisterOnSharedPreferenceChangeListener(listener) }
     }.onStart { emit(getter()) }.distinctUntilChanged()
 
-    // ── Appearance & Theming ──────────────────────────────────────────────────
+    // Appearance & Theming
     override val fontState: Flow<FontState> = preferenceFlow(PetalFontPrefs.ALL_FONT_KEYS) {
         PetalFontPrefs.load(sp, application)
     }
@@ -229,7 +229,7 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.getFloat("sp_liquid_glass_bg_blur", 16f)
     }
 
-    // ── Search & Homepage ─────────────────────────────────────────────────────
+    // Search & Homepage
     override val searchEngineIndex: Flow<String> = preferenceFlow("sp_search_engine") {
         sp.getString("sp_search_engine", "0") ?: "0"
     }
@@ -266,7 +266,7 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.getBoolean("sp_show_search_engine_selector_in_omnibox", true)
     }
 
-    // ── Privacy & Security ────────────────────────────────────────────────────
+    // Privacy & Security
     override val adBlockEnabled: Flow<Boolean> = preferenceFlow(setOf("sp_ad_block", "profileStandard_adBlock")) {
         sp.getBoolean("sp_ad_block", sp.getBoolean("profileStandard_adBlock", true))
     }
@@ -381,7 +381,7 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.getBoolean("sp_clear_quit", false) || sp.getBoolean("sp_clear_on_exit", false)
     }
 
-    // ── Accessibility & Display ───────────────────────────────────────────────
+    // Accessibility & Display
     override val immersiveFullScreen: Flow<Boolean> = preferenceFlow("sp_immersive_fullscreen") {
         sp.getBoolean("sp_immersive_fullscreen", false)
     }
@@ -516,7 +516,7 @@ class SettingsRepositoryImpl @Inject constructor(
         com.petal.browser.ui.components.NavMidSlot.fromPref(sp.getString(com.petal.browser.ui.components.BarPrefs.KEY_NAV_MID_SLOT, null)).pref
     }
 
-    // ── Miscellaneous ──────────────────────────────────────────
+    // Miscellaneous
     override val appLanguage: Flow<String> = preferenceFlow("sp_app_language") {
         sp.getString("sp_app_language", "system") ?: "system"
     }
@@ -622,7 +622,7 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.getBoolean("sp_live_updates", true)
     }
 
-    // ── Apple Duo (BETA) Animation ───────────────────────────────────────────
+    // Apple Duo (BETA) Animation
     override val appleDuoEnabled: Flow<Boolean> = preferenceFlow(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_ENABLED) {
         sp.getBoolean(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_ENABLED, false)
     }
@@ -655,7 +655,7 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.getFloat(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_DARKENING, 0.015f)
     }
 
-    // ── Setters ───────────────────────────────────────────────────────────────
+    // Setters
     override suspend fun setAppFont(font: AppFont) {
         PetalFontPrefs.setAppFont(sp, font)
     }

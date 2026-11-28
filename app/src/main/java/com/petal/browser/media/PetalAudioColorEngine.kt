@@ -1,6 +1,5 @@
 /*
  * PetalAudioColorEngine.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Adaptive dynamic color engine for Petal Audio Player, inspired by PixelPlayer's
  * ColorSchemeProcessor.
  *
@@ -45,9 +44,7 @@ object PetalAudioColorEngine {
         val seed: Color get() = seedColor
     }
 
-    /**
-     * Extracts or retrieves cached palette from the artwork bitmap.
-     */
+    // Extracts or retrieves cached palette from the artwork bitmap.
     fun extractPalette(artwork: Bitmap?): ExtractedAudioPalette {
         if (artwork == null) {
             return defaultPalette()

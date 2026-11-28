@@ -1,6 +1,5 @@
 /*
  * PetalNetworkStatusBanner.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Floating horizontal (left-to-right) short-height dialogue for network status alerts:
  * 1. Shows "You are Offline" when internet connectivity is lost.
  * 2. Shows "You are Back Online" when connectivity is restored.

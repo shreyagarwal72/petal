@@ -484,7 +484,7 @@ object PetalBuiltInExtensionManager {
     )
 
 
-    /** Check if an extension ID belongs to a Petal built-in extension */
+    // Check if an extension ID belongs to a Petal built-in extension
     @JvmStatic
     fun isBuiltIn(extensionId: String?): Boolean {
         if (extensionId.isNullOrBlank()) return false
@@ -492,7 +492,7 @@ object PetalBuiltInExtensionManager {
         return builtIns.any { it.extensionId.equals(clean, ignoreCase = true) }
     }
 
-    /** Attach built-in extension delegates to a specific GeckoSession (e.g. content script messaging) */
+    // Attach built-in extension delegates to a specific GeckoSession (e.g. content script messaging)
     @JvmStatic
     fun attachSession(session: GeckoSession?) {
         if (session == null) return
@@ -525,7 +525,7 @@ object PetalBuiltInExtensionManager {
         }
     }
 
-    /** Install and sync all built-in extensions. Called from MainActivity. */
+    // Install and sync all built-in extensions. Called from MainActivity.
     @JvmStatic
     fun installAll(context: Context) {
         appContext = context.applicationContext
@@ -669,7 +669,7 @@ object PetalBuiltInExtensionManager {
         )
     }
 
-    /** Toggle a built-in extension at runtime. */
+    // Toggle a built-in extension at runtime.
     @JvmStatic
     fun setEnabled(context: Context, prefKey: String, enabled: Boolean) {
         val spec = builtIns.find { it.prefKey == prefKey } ?: return

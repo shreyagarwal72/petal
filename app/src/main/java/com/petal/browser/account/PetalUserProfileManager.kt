@@ -7,7 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.preference.PreferenceManager
 
-/** Where the profile picture comes from. */
+// Where the profile picture comes from.
 enum class AvatarType { PRESET, GALLERY_URI }
 
 /**
@@ -62,7 +62,7 @@ object PetalUserProfileManager {
         rebuild(prefs)
     }
 
-    /** One-time move of the name saved under the very first profile key. */
+    // One-time move of the name saved under the very first profile key.
     private fun migrateLegacy(prefs: android.content.SharedPreferences) {
         if (prefs.getBoolean(KEY_MIGRATED, false)) return
         val edit = prefs.edit()
@@ -129,7 +129,7 @@ object PetalUserProfileManager {
         rebuild(sp(context))
     }
 
-    /** Deletes every local profile choice (name, bio, accent, photo). */
+    // Deletes every local profile choice (name, bio, accent, photo).
     fun resetLocalProfile(context: Context) {
         sp(context).edit()
             .remove(KEY_DISPLAY_NAME).remove(KEY_BIO).remove(KEY_ACCENT)

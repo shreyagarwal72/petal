@@ -49,9 +49,7 @@ import com.petal.browser.ui.containment.petalGroupSurfaceColor
 import com.petal.browser.ui.glass.LocalPetalGlassRevision
 import com.petal.browser.ui.glass.LocalPetalGlassWallpaper
 
-/**
- * Visual styling variants for [PetalLiquidButton].
- */
+// Visual styling variants for [PetalLiquidButton].
 enum class PetalButtonVariant {
     Filled,
     Tonal,
@@ -218,9 +216,7 @@ fun PetalLiquidButton(
     }
 }
 
-/**
- * Compact circular liquid-glass icon button for toolbars, floating navigation, and quick controls.
- */
+// Compact circular liquid-glass icon button for toolbars, floating navigation, and quick controls.
 @Composable
 fun PetalLiquidIconButton(
     onClick: () -> Unit,

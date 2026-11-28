@@ -36,10 +36,7 @@ data class FabWheelAction(
     val onClick: () -> Unit
 )
 
-/**
- * M3 Expressive Morphing FAB Wheel component.
- * Morphs shape from circular FAB to extended rounded-rect with radial spring actions.
- */
+// M3 Expressive Morphing FAB Wheel component. Morphs shape from circular FAB to extended rounded-rect with radial spring actions.
 @Composable
 fun ExpressiveFabWheel(
     actions: List<FabWheelAction>,

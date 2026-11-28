@@ -4,16 +4,12 @@ import android.net.Uri
 
 /**
  * PetalDeAmpEngine
- * ─────────────────────────────────────────────────────────────────────────
  * Automatically unwraps Google Accelerated Mobile Pages (AMP) to genuine publisher URLs.
  * Equivalent to Brave's "De-AMP" feature.
  */
 object PetalDeAmpEngine {
 
-    /**
-     * Inspects a URL and extracts the canonical original URL if it is an AMP proxy link.
-     * Returns null if the URL is not an AMP link.
-     */
+    // Inspects a URL and extracts the canonical original URL if it is an AMP proxy link. Returns null if the URL is not an AMP link.
     @JvmStatic
     fun unwrapAmpUrl(urlString: String?): String? {
         if (urlString.isNullOrBlank()) return null

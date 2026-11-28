@@ -50,7 +50,7 @@ typealias PetalBackdrop = LayerBackdrop
 @Composable
 fun rememberPetalBackdrop(): PetalBackdrop = rememberLayerBackdrop()
 
-/** Marks this element as the picture that sibling glass surfaces refract. */
+// Marks this element as the picture that sibling glass surfaces refract.
 fun Modifier.petalBackdropSource(backdrop: PetalBackdrop): Modifier = this.layerBackdrop(backdrop)
 
 /**
@@ -61,7 +61,7 @@ fun Modifier.petalBackdropSource(backdrop: PetalBackdrop): Modifier = this.layer
 val petalRealGlassSupported: Boolean
     get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
-/** The lens refraction shader (API 33+). */
+// The lens refraction shader (API 33+).
 val petalLensSupported: Boolean
     get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
 
@@ -105,9 +105,9 @@ internal fun Modifier.petalRealGlass(
     shape: Shape,
     isDark: Boolean,
     refraction: com.petal.browser.ui.glass.RefractionTuning = com.petal.browser.ui.glass.RefractionTuning(),
-    /** Translucency slider (0.10..0.95): higher = denser veil. */
+    // Translucency slider (0.10..0.95): higher = denser veil.
     opacity: Float = 0.70f,
-    /** Gaussian blur radius in dp; null = the default 7dp. */
+    // Gaussian blur radius in dp; null = the default 7dp.
     blurDp: Float? = null
 ): Modifier {
     if (backdrop == null || !petalRealGlassSupported) return this

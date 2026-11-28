@@ -43,9 +43,7 @@ object PetalYouTubeTranscriptExtractor {
         }
     }
 
-    /**
-     * JavaScript to extract caption tracks from the active YouTube page context.
-     */
+    // JavaScript to extract caption tracks from the active YouTube page context.
     val CAPTION_TRACK_JS = """
         (function() {
             try {
@@ -85,9 +83,7 @@ object PetalYouTubeTranscriptExtractor {
         })();
     """.trimIndent()
 
-    /**
-     * Extracts transcript asynchronously from active tab or direct HTTP fallback.
-     */
+    // Extracts transcript asynchronously from active tab or direct HTTP fallback.
     suspend fun extractTranscript(
         activity: MainActivity,
         url: String
@@ -151,9 +147,7 @@ object PetalYouTubeTranscriptExtractor {
         }
     }
 
-    /**
-     * Standalone HTTP transcript extraction without requiring an active MainActivity tab.
-     */
+    // Standalone HTTP transcript extraction without requiring an active MainActivity tab.
     suspend fun extractTranscriptFromUrl(url: String): String? = withContext(Dispatchers.IO) {
         if (!isYouTubeUrl(url)) return@withContext null
         val videoId = extractVideoId(url) ?: return@withContext null

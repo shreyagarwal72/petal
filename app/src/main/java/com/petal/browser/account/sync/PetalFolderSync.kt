@@ -61,7 +61,7 @@ object PetalFolderSync {
     private const val MAX_FILE_BYTES = 100L * 1024 * 1024
     private const val STALE_DEVICE_MS = 60L * 24 * 60 * 60 * 1000
     private const val START_MIN_GAP_MS = 2L * 60 * 1000
-    /** If more than this share of a category vanished since the last sync, it is treated as a read problem, not as deletions. */
+    // If more than this share of a category vanished since the last sync, it is treated as a read problem, not as deletions.
     private const val MASS_DELETE_RATIO = 0.5
     private const val MASS_DELETE_MIN_ITEMS = 10
     private const val DEVICE_RETENTION_MS = 90L * 24 * 60 * 60 * 1000
@@ -80,12 +80,12 @@ object PetalFolderSync {
 
     class SyncException(message: String) : Exception(message)
 
-    /** Passphrase typed while opening a .psync file, offered once on the setup screen. Memory only. */
+    // Passphrase typed while opening a .psync file, offered once on the setup screen. Memory only.
     @Volatile internal var importedPassphrase: String? = null
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mutex = Mutex()
-    /** A user-started sync (e.g. send tab) arrived while one was running; run again when it ends. */
+    // A user-started sync (e.g. send tab) arrived while one was running; run again when it ends.
     @Volatile private var rerunRequested = false
 
     private val _configured = MutableStateFlow(false)
@@ -101,17 +101,17 @@ object PetalFolderSync {
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
     private val _devices = MutableStateFlow<List<SyncDevice>>(emptyList())
-    /** Other devices that sync to the same folder (this device is not listed). */
+    // Other devices that sync to the same folder (this device is not listed).
     val devices: StateFlow<List<SyncDevice>> = _devices.asStateFlow()
     private val _received = MutableStateFlow<List<ReceivedTab>>(emptyList())
-    /** Tabs other devices sent to this one, waiting to be opened or dismissed. */
+    // Tabs other devices sent to this one, waiting to be opened or dismissed.
     val receivedTabs: StateFlow<List<ReceivedTab>> = _received.asStateFlow()
 
     private fun prefs(c: Context) = c.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    // ── settings ──────────────────────────────────────────────────────────────
+    // settings
 
-    /** Passwords are the only category that stays off until the user turns it on. */
+    // Passwords are the only category that stays off until the user turns it on.
     fun isOn(c: Context, key: String): Boolean = prefs(c).getBoolean(key, key != KEY_PASSWORDS)
     fun setOn(c: Context, key: String, value: Boolean) = prefs(c).edit().putBoolean(key, value).apply()
 
@@ -129,7 +129,7 @@ object PetalFolderSync {
 
     fun clearError() { _error.value = null }
 
-    /** Safe to call repeatedly. Loads saved state. */
+    // Safe to call repeatedly. Loads saved state.
     fun init(context: Context) {
         val app = context.applicationContext
         val tree = treeUri(app)
@@ -149,7 +149,7 @@ object PetalFolderSync {
         if (_configured.value) schedulePeriodic(app) else cancelPeriodic(app)
     }
 
-    /** Called once per app start from MainActivity. */
+    // Called once per app start from MainActivity.
     fun onAppStart(context: Context) {
         val app = context.applicationContext
         scope.launch { removeLegacyAccountData(app) }
@@ -157,7 +157,7 @@ object PetalFolderSync {
         syncIfDue(app, START_MIN_GAP_MS)
     }
 
-    /** Called when the app goes to the background, so changes reach the other devices soon after. */
+    // Called when the app goes to the background, so changes reach the other devices soon after.
     fun onAppBackground(context: Context) {
         val app = context.applicationContext
         // "Clear on exit" empties history at about the same moment; syncing now could send that as deletions.
@@ -187,7 +187,7 @@ object PetalFolderSync {
         if (_configured.value) schedulePeriodic(app)
     }
 
-    /** Forgets the folder and the passphrase on this device. The file in the folder is left untouched. */
+    // Forgets the folder and the passphrase on this device. The file in the folder is left untouched.
     fun disconnect(context: Context) {
         val app = context.applicationContext
         treeUri(app)?.let {
@@ -213,9 +213,9 @@ object PetalFolderSync {
         _received.value = emptyList()
     }
 
-    // ── tabs ──────────────────────────────────────────────────────────────────
+    // tabs
 
-    /** Queues a tab for another device; it is delivered on the next sync, which starts right away. */
+    // Queues a tab for another device; it is delivered on the next sync, which starts right away.
     fun sendTab(context: Context, targetDeviceId: String, title: String, url: String) {
         val app = context.applicationContext
         val arr = JSONArray(prefs(app).getString(KEY_OUTBOX, "[]"))
@@ -233,7 +233,7 @@ object PetalFolderSync {
         prefs(app).edit().putString(KEY_RECEIVED, receivedToJson(_received.value).toString()).apply()
     }
 
-    // ── sync ──────────────────────────────────────────────────────────────────
+    // sync
 
     fun syncNow(context: Context, onDone: (() -> Unit)? = null) {
         val app = context.applicationContext
@@ -243,7 +243,7 @@ object PetalFolderSync {
         }
     }
 
-    /** Used by the background job: there is no UI, so the live tab list is not published. */
+    // Used by the background job: there is no UI, so the live tab list is not published.
     internal fun syncFromJob(context: Context, onDone: () -> Unit) {
         val app = context.applicationContext
         scope.launch {
@@ -298,7 +298,7 @@ object PetalFolderSync {
         val now = System.currentTimeMillis()
         val myId = deviceId(context)
 
-        // ── read the other devices' data ──
+        // read the other devices' data
         val existing = findSyncFile(context, tree)
         val copies = lastCopyCount
         val lastSyncMs = prefs(context).getLong(KEY_LAST_SYNC, 0L)
@@ -319,7 +319,7 @@ object PetalFolderSync {
             remote = JSONObject(String(plain, Charsets.UTF_8))
         }
 
-        // ── what this device holds now, and what it changed since the last sync ──
+        // what this device holds now, and what it changed since the last sync
         val base = PetalSyncFiles.loadBase(context) // null on this device's first sync
         val state = PetalSyncFiles.loadState(context)
         val before = PetalBackupManager.buildBackupJson(context, wantBookmarks, wantHistory, wantShortcuts, false, wantRules, false)
@@ -344,7 +344,7 @@ object PetalFolderSync {
             if (wantRules) noteLocalChanges(state.rules, base.rules, rulesBefore, now)
         }
 
-        // ── merge the other devices in ──
+        // merge the other devices in
         var summary = "nothing new from other devices"
         if (remote != null) {
             val remoteState = SyncState.fromJson(remote.optJSONObject("state"))
@@ -383,7 +383,7 @@ object PetalFolderSync {
             }
         }
 
-        // ── devices, open tabs and tabs sent between devices ──
+        // devices, open tabs and tabs sent between devices
         val devices = JSONObject(remote?.optJSONObject("devices")?.toString() ?: "{}")
         val myTabs = when {
             !wantTabs -> JSONArray()
@@ -399,7 +399,7 @@ object PetalFolderSync {
         takeMyInbox(context, inbox, myId, devices)
         val deliveredIds = deliverOutbox(context, inbox, myId, devices, now)
 
-        // ── write everything back ──
+        // write everything back
         val after = PetalBackupManager.buildBackupJson(context, wantBookmarks, wantHistory, wantShortcuts, false, wantRules, false)
         if (remote != null) {
             // A category this device doesn't sync must not wipe what other devices stored for it.
@@ -491,7 +491,7 @@ object PetalFolderSync {
         return out
     }
 
-    /** Remote bookmarks whose reading-list flag was switched off by a newer change elsewhere come in unflagged. */
+    // Remote bookmarks whose reading-list flag was switched off by a newer change elsewhere come in unflagged.
     private fun fixReading(arr: JSONArray, st: SyncCategoryState): JSONArray {
         val out = JSONArray()
         for (i in 0 until arr.length()) {
@@ -581,7 +581,7 @@ object PetalFolderSync {
         titles.keys.retainAll(seen)
     }
 
-    /** One entry per URL (the list is newest first), so the file doesn't carry every single visit. */
+    // One entry per URL (the list is newest first), so the file doesn't carry every single visit.
     private fun dedupeByUrl(arr: JSONArray): JSONArray {
         val seen = HashSet<String>()
         val out = JSONArray()
@@ -619,7 +619,7 @@ object PetalFolderSync {
         arr
     } catch (_: Throwable) { null }
 
-    /** Picks up tabs other devices sent to this one and removes them from the shared inbox. */
+    // Picks up tabs other devices sent to this one and removes them from the shared inbox.
     private fun takeMyInbox(context: Context, inbox: JSONObject, myId: String, devices: JSONObject) {
         val mine = inbox.optJSONArray(myId) ?: return
         val p = prefs(context)
@@ -678,7 +678,7 @@ object PetalFolderSync {
         return delivered
     }
 
-    /** Drops only the queued tabs that reached the shared file, plus ones nobody could take for a week. */
+    // Drops only the queued tabs that reached the shared file, plus ones nobody could take for a week.
     private fun removeDelivered(context: Context, delivered: Set<String>, now: Long) {
         val p = prefs(context)
         val pending = JSONArray(p.getString(KEY_OUTBOX, "[]"))
@@ -747,7 +747,7 @@ object PetalFolderSync {
         }
     } catch (_: Exception) { emptyList() }
 
-    // ── background schedule ───────────────────────────────────────────────────
+    // background schedule
 
     private fun schedulePeriodic(context: Context) {
         if (!isOn(context, KEY_AUTO)) { cancelPeriodic(context); return }
@@ -768,13 +768,13 @@ object PetalFolderSync {
         try { context.getSystemService(JobScheduler::class.java)?.cancel(JOB_ID) } catch (_: Exception) {}
     }
 
-    /** Re-evaluates the background job after the "sync automatically" switch changes. */
+    // Re-evaluates the background job after the "sync automatically" switch changes.
     fun onAutoChanged(context: Context) {
         val app = context.applicationContext
         if (_configured.value) schedulePeriodic(app) else cancelPeriodic(app)
     }
 
-    // ── storage access (Storage Access Framework, no extra dependency) ────────
+    // storage access (Storage Access Framework, no extra dependency)
 
     private fun folderLabel(context: Context, tree: Uri): String? = runCatching {
         val doc = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
@@ -822,7 +822,7 @@ object PetalFolderSync {
     @Volatile private var lastCopyCount = 1
     private val COPY_NAME = Regex("^petal-sync(?: \\(\\d+\\))?\\.psync(?:\\..+)?$")
 
-    /** The sync file, tolerating copies a provider renamed after a first-sync race ("petal-sync (1).psync"). */
+    // The sync file, tolerating copies a provider renamed after a first-sync race ("petal-sync (1).psync").
     private fun findSyncFile(context: Context, tree: Uri): Uri? {
         val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
         val cols = arrayOf(
@@ -858,9 +858,9 @@ object PetalFolderSync {
     private fun locate(context: Context, tree: Uri, name: String): Uri? =
         if (name == FILE_NAME) findSyncFile(context, tree) else findChild(context, tree, name)
 
-    // ── passphrase change and reset ───────────────────────────────────────────
+    // passphrase change and reset
 
-    /** Re-encrypts the file in the folder with a new passphrase (needs the current one), then switches to it. */
+    // Re-encrypts the file in the folder with a new passphrase (needs the current one), then switches to it.
     fun reencrypt(context: Context, oldPass: String, newPass: String) {
         val app = context.applicationContext
         scope.launch {
@@ -893,7 +893,7 @@ object PetalFolderSync {
         }
     }
 
-    /** Deletes the sync file and its backup from the folder, for when the passphrase is lost. Local data stays. */
+    // Deletes the sync file and its backup from the folder, for when the passphrase is lost. Local data stays.
     fun resetRemote(context: Context) {
         val app = context.applicationContext
         scope.launch {
@@ -964,7 +964,7 @@ object PetalFolderSync {
         stream.use { it.write(bytes); it.flush() }
     }
 
-    // ── one-time cleanup of the removed Mozilla account integration ───────────
+    // one-time cleanup of the removed Mozilla account integration
 
     /**
      * Earlier builds could sign in with a Mozilla account. That feature is gone, so remove the account

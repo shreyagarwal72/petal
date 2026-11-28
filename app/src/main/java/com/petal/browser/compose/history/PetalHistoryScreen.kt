@@ -1,6 +1,5 @@
 /*
  * PetalHistoryScreen.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Chrome Android-inspired Material 3 Expressive History Page for Petal Browser.
  * Features live search/filter, Firefox-style date groups, individual entry deletion,
  * clear browsing data action, and 60fps smooth animations.
@@ -98,9 +97,9 @@ fun interface HistoryActionHandler {
     fun action()
 }
 
-// ─────────────────────────────────────────────────────────────────────────
+
 // Firefox-style date group labels
-// ─────────────────────────────────────────────────────────────────────────
+
 
 private enum class HistoryDateGroup(val label: String) {
     TODAY("Today"),
@@ -110,7 +109,7 @@ private enum class HistoryDateGroup(val label: String) {
     OLDER("Older")
 }
 
-/** Day boundaries computed once per list build (not once per record). */
+// Day boundaries computed once per list build (not once per record).
 private class HistoryDateBounds {
     val today: Long
     val yesterday: Long
@@ -144,7 +143,7 @@ private fun getHistoryDateGroup(timestamp: Long, bounds: HistoryDateBounds): Str
     }
 }
 
-/** Sealed list item for the LazyColumn — either a date-group header or a history record. */
+// Sealed list item for the LazyColumn — either a date-group header or a history record.
 @Immutable
 private sealed class HistoryListItem {
     @Immutable
@@ -168,7 +167,7 @@ private fun extractDomain(record: Record): String {
     return rawDomain?.removePrefix("www.")?.ifBlank { "Other" } ?: "Other"
 }
 
-/** Build a flat list of [HistoryListItem]s with group headers inserted according to [HistorySortOption]. */
+// Build a flat list of [HistoryListItem]s with group headers inserted according to [HistorySortOption].
 private fun buildGroupedItems(
     records: List<Record>,
     sortOption: HistorySortOption
@@ -430,7 +429,7 @@ fun PetalHistoryScreen(
                     onClear = { searchQuery = "" }
                 )
 
-                // ── Sort: connected toggle group (selected option expands, others collapse to icons) ──
+                // Sort: connected toggle group (selected option expands, others collapse to icons)
                 com.petal.browser.ui.components.PetalChoiceButtonGroup(
                     options = HistorySortOption.values().map { option ->
                         com.petal.browser.ui.components.PetalButtonGroupItem(

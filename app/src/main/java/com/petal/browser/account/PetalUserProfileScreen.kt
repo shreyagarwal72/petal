@@ -163,7 +163,7 @@ fun getPresetMaterialIcon(presetId: String): androidx.compose.ui.graphics.vector
     }
 }
 
-// ── Java Interop Bridge ────────────────────────────────────────────────────
+// Java Interop Bridge
 object PetalAccountSyncBridge {
     @JvmStatic
     fun createAccountSyncView(

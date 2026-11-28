@@ -2,9 +2,7 @@ package com.petal.browser.scanner
 
 import java.util.concurrent.atomic.AtomicBoolean
 
-/**
- * Global mutex guarding against opening multiple camera scanner instances concurrently.
- */
+// Global mutex guarding against opening multiple camera scanner instances concurrently.
 object ScannerGuard {
 
     private val isScannerActive = AtomicBoolean(false)
@@ -17,16 +15,12 @@ object ScannerGuard {
         return isScannerActive.compareAndSet(false, true)
     }
 
-    /**
-     * Releases the active scanner lock.
-     */
+    // Releases the active scanner lock.
     fun release() {
         isScannerActive.set(false)
     }
 
-    /**
-     * Checks whether a scanner instance is currently active.
-     */
+    // Checks whether a scanner instance is currently active.
     fun isActive(): Boolean {
         return isScannerActive.get()
     }

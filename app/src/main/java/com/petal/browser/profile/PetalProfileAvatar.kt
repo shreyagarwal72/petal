@@ -17,7 +17,7 @@ import com.petal.browser.account.PetalUserProfileManager
 import com.petal.browser.account.ProfileAvatarDisplay
 import androidx.compose.material3.Icon
 
-/** Shows the account-page avatar for the default profile and the saved gallery avatar for others. */
+// Shows the account-page avatar for the default profile and the saved gallery avatar for others.
 @Composable
 fun PetalProfileAvatar(
     profile: PetalProfile,

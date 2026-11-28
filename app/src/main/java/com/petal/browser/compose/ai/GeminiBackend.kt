@@ -15,9 +15,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
 
-/**
- * Backend implementation for Google Gemini streaming using `streamGenerateContent?alt=sse`.
- */
+// Backend implementation for Google Gemini streaming using `streamGenerateContent?alt=sse`.
 class GeminiBackend(
     private val apiKey: String,
     private val httpClient: OkHttpClient = PetalAiResearchEngine.httpClient

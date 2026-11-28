@@ -38,7 +38,7 @@ import androidx.core.app.NotificationManagerCompat
 import mozilla.components.feature.webnotifications.WebNotificationFeature
 
 /*
- * ── Mozilla Android Components 161.0b5: wiring audit (read this before adding a feature) ──────────
+ * Mozilla Android Components 161.0b5: wiring audit (read this before adding a feature)
  * Audited against app/build.gradle (feature-* / support-*) and a repo-wide grep for instantiation.
  *
  *  WIRED
@@ -74,7 +74,6 @@ import mozilla.components.feature.webnotifications.WebNotificationFeature
  */
 /**
  * PetalEngineStore
- * ─────────────────────────────────────────────────────────────────────────
  * Thread-safe singleton managing Mozilla Android Components [GeckoEngine],
  * [BrowserStore], and [SessionStorage].
  *
@@ -529,7 +528,7 @@ object PetalEngineStore {
         Log.i(TAG, "Started Mozilla AutoSave triggers")
     }
 
-    /** Returns true exactly once for a tab whose session was just restored from saved state. */
+    // Returns true exactly once for a tab whose session was just restored from saved state.
     @JvmStatic
     fun consumeRestoredFlag(tabId: String): Boolean = restoredTabIds.remove(tabId)
 
@@ -543,7 +542,7 @@ object PetalEngineStore {
     // can trust restored history even if materializeTabSession was not the creator.
     private val diskBackHint: MutableMap<String, Boolean> = ConcurrentHashMap()
 
-    /** Records, from the engine state restored from disk, whether Back should be available. */
+    // Records, from the engine state restored from disk, whether Back should be available.
     @JvmStatic
     fun noteDiskState(tabId: String, state: mozilla.components.concept.engine.EngineSessionState?) {
         if (state == null) { dbg("disk[$tabId] engineState=null"); return }
@@ -561,7 +560,7 @@ object PetalEngineStore {
         dbg("disk[$tabId] engineState present, backHint=$hasHistory")
     }
 
-    /** True once for a tab whose disk state had back history; consumed by bindTab. */
+    // True once for a tab whose disk state had back history; consumed by bindTab.
     @JvmStatic
     fun consumeDiskBackHint(tabId: String): Boolean = diskBackHint.remove(tabId) == true
 
@@ -621,7 +620,7 @@ object PetalEngineStore {
         main.copyTo(bak, overwrite = true)
     }
 
-    /** Replaces the session file with [text] (must be a JSON object). Locked, atomic, resets the backup. */
+    // Replaces the session file with [text] (must be a JSON object). Locked, atomic, resets the backup.
     @JvmStatic
     fun replaceSessionFile(context: Context, text: String): Boolean = synchronized(sessionWriteLock) {
         try {
@@ -641,7 +640,7 @@ object PetalEngineStore {
         }
     }
 
-    /** Deletes the session file AND its rolling backup (privacy: a cleared session must not come back). */
+    // Deletes the session file AND its rolling backup (privacy: a cleared session must not come back).
     @JvmStatic
     fun deleteSessionFiles(context: Context) = synchronized(sessionWriteLock) {
         val dir = context.applicationContext.filesDir
@@ -650,10 +649,7 @@ object PetalEngineStore {
         java.io.File(dir, "$SESSION_FILE.tmp").delete()
     }
 
-    /**
-     * If the main session file is missing/corrupt, swaps in the rolling backup so the next
-     * restore can read it. Returns true if the backup was put in place.
-     */
+    // If the main session file is missing/corrupt, swaps in the rolling backup so the next restore can read it. Returns true if the backup was put in place.
     @JvmStatic
     fun recoverSessionFromBackup(context: Context): Boolean = synchronized(sessionWriteLock) {
         val dir = context.applicationContext.filesDir
@@ -690,10 +686,7 @@ object PetalEngineStore {
         return storage
     }
 
-    /**
-     * The single DefaultAddonUpdater (periodic WorkManager update checks, one job per extension).
-     * PetalExtensionManager registers every installed extension with it.
-     */
+    // The single DefaultAddonUpdater (periodic WorkManager update checks, one job per extension). PetalExtensionManager registers every installed extension with it.
     @JvmStatic
     @Synchronized
     fun getAddonUpdater(context: Context): mozilla.components.feature.addons.update.DefaultAddonUpdater {
@@ -736,15 +729,13 @@ object PetalEngineStore {
         store?.dispatch(action)
     }
 
-    /** Marks the BrowserStore restore phase complete after Petal's tab metadata has been restored. */
+    // Marks the BrowserStore restore phase complete after Petal's tab metadata has been restored.
     @JvmStatic
     fun markRestoreComplete(context: Context) {
         getStore(context).dispatch(mozilla.components.browser.state.action.RestoreCompleteAction)
     }
 
-    /**
-     * Creates an [mozilla.components.concept.engine.EngineView] using [GeckoEngine].
-     */
+    // Creates an [mozilla.components.concept.engine.EngineView] using [GeckoEngine].
     @JvmStatic
     fun createEngineView(context: Context): mozilla.components.concept.engine.EngineView {
         return getEngine(context).createView(context)
@@ -904,7 +895,7 @@ object PetalEngineStore {
         )
     }
 
-    /** Registers the prepared EngineSession supplied by an Android Components window request. */
+    // Registers the prepared EngineSession supplied by an Android Components window request.
     @JvmStatic
     fun adoptPreparedSession(
         context: Context,
@@ -937,9 +928,7 @@ object PetalEngineStore {
         return tabState.copy(engineState = tabState.engineState.copy(engineSession = session))
     }
 
-    /**
-     * Removes a tab from [BrowserStore].
-     */
+    // Removes a tab from [BrowserStore].
     @JvmStatic
     fun removeTab(context: Context, tabId: String) {
         getStore(context).dispatch(
@@ -955,7 +944,7 @@ object PetalEngineStore {
         )
     }
 
-    /** Removes the given tabs from [BrowserStore] (ids that are not in the store are ignored). */
+    // Removes the given tabs from [BrowserStore] (ids that are not in the store are ignored).
     @JvmStatic
     fun removeTabs(context: Context, tabIds: Collection<String>) {
         if (tabIds.isEmpty()) return
@@ -969,9 +958,7 @@ object PetalEngineStore {
         com.petal.browser.browser.PetalTabMetadataStore.removeAll(context, tabIds)
     }
 
-    /**
-     * Selects a tab in [BrowserStore].
-     */
+    // Selects a tab in [BrowserStore].
     @JvmStatic
     fun selectTab(context: Context, tabId: String) {
         getStore(context).dispatch(
@@ -979,9 +966,7 @@ object PetalEngineStore {
         )
     }
 
-    /**
-     * Updates back/forward navigation state in [BrowserStore].
-     */
+    // Updates back/forward navigation state in [BrowserStore].
     @JvmStatic
     fun updateNavigationState(context: Context, tabId: String, canGoBack: Boolean, canGoForward: Boolean) {
         val st = getStore(context)
@@ -993,9 +978,7 @@ object PetalEngineStore {
         )
     }
 
-    /**
-     * Updates URL and title in [BrowserStore].
-     */
+    // Updates URL and title in [BrowserStore].
     @JvmStatic
     fun updateUrlAndTitle(context: Context, tabId: String, url: String, title: String) {
         if (url.startsWith("moz-extension://") && (url.contains("bootstrap.html") || url.contains("token="))) {
@@ -1010,9 +993,7 @@ object PetalEngineStore {
         )
     }
 
-    /**
-     * Updates progress in [BrowserStore].
-     */
+    // Updates progress in [BrowserStore].
     @JvmStatic
     fun updateProgress(context: Context, tabId: String, progress: Int) {
         val st = getStore(context)
@@ -1021,9 +1002,7 @@ object PetalEngineStore {
         )
     }
 
-    /**
-     * Updates loading state in [BrowserStore].
-     */
+    // Updates loading state in [BrowserStore].
     @JvmStatic
     fun updateLoadingState(context: Context, tabId: String, loading: Boolean) {
         val st = getStore(context)
@@ -1032,9 +1011,7 @@ object PetalEngineStore {
         )
     }
 
-    /**
-     * Toggles Reader Mode for the tab in [BrowserStore].
-     */
+    // Toggles Reader Mode for the tab in [BrowserStore].
     @JvmStatic
     fun toggleReaderMode(context: Context, tabId: String, active: Boolean) {
         val st = getStore(context)
@@ -1043,7 +1020,7 @@ object PetalEngineStore {
         )
     }
 
-    /** Clears the official BrowserStore find-in-page result state for a tab. */
+    // Clears the official BrowserStore find-in-page result state for a tab.
     @JvmStatic
     fun clearFindResults(context: Context, tabId: String) {
         getStore(context).dispatch(
@@ -1138,7 +1115,7 @@ object PetalEngineStore {
         )
     }
 
-    /** Registers a completed offline archive in the official BrowserStore download history. */
+    // Registers a completed offline archive in the official BrowserStore download history.
     @JvmStatic
     fun addOfflineArchive(context: Context, url: String, filePath: String, title: String?) {
         val file = java.io.File(filePath)
@@ -1158,9 +1135,7 @@ object PetalEngineStore {
         )
     }
 
-    /**
-     * Propagates OS Low Memory / Trim Memory events to Mozilla Components [TrimMemoryMiddleware].
-     */
+    // Propagates OS Low Memory / Trim Memory events to Mozilla Components [TrimMemoryMiddleware].
     @JvmStatic
     fun onLowMemory(context: Context, level: Int) {
         // Single trim path (EngineMiddleware's trimMemoryAutomatically is off). UI_HIDDEN is
@@ -1174,9 +1149,7 @@ object PetalEngineStore {
         } catch (_: Throwable) {}
     }
 
-    /**
-     * Propagates application pause lifecycle event to BrowserStore for background form data capture.
-     */
+    // Propagates application pause lifecycle event to BrowserStore for background form data capture.
     @JvmStatic
     fun onAppPause(context: Context) {
         try {
@@ -1186,9 +1159,7 @@ object PetalEngineStore {
         } catch (_: Throwable) {}
     }
 
-    /**
-     * Propagates application resume lifecycle event to BrowserStore.
-     */
+    // Propagates application resume lifecycle event to BrowserStore.
     @JvmStatic
     fun onAppResume(context: Context) {
         try {

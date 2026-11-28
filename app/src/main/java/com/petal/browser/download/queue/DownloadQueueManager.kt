@@ -50,7 +50,7 @@ object DownloadQueueManager {
     @Volatile private var flapCount = 0
 
     private val _queued = MutableStateFlow<List<QueuedDownload>>(emptyList())
-    /** Entries that have not finished (queued, starting, running, paused or failed), for the UI. */
+    // Entries that have not finished (queued, starting, running, paused or failed), for the UI.
     val entries: StateFlow<List<QueuedDownload>> = _queued.asStateFlow()
 
     @JvmStatic
@@ -82,7 +82,7 @@ object DownloadQueueManager {
         }
     }
 
-    // ── Public API ──────────────────────────────────────────────────────────
+    // Public API
 
     @JvmStatic
     @JvmOverloads
@@ -174,19 +174,19 @@ object DownloadQueueManager {
         }
     }
 
-    /** Clears auto-paused tracking when the user manually pauses a download. */
+    // Clears auto-paused tracking when the user manually pauses a download.
     @JvmStatic
     fun clearAutoPaused(uuid: String) {
         if (uuid.isNotBlank()) autoPaused.remove(uuid)
     }
 
-    /** Called when the user changes the concurrency / Wi-Fi settings so waiting items can start. */
+    // Called when the user changes the concurrency / Wi-Fi settings so waiting items can start.
     @JvmStatic
     fun settingsChanged(context: Context) {
         scope.launch { pump(context.applicationContext) }
     }
 
-    // ── Core loop ───────────────────────────────────────────────────────────
+    // Core loop
 
     private suspend fun pump(app: Context) {
         val toStart = mutex.withLock {
@@ -215,7 +215,7 @@ object DownloadQueueManager {
         refreshEntries()
     }
 
-    /** Syncs queue rows with what the download engine reports; drops finished rows, schedules retries. */
+    // Syncs queue rows with what the download engine reports; drops finished rows, schedules retries.
     private suspend fun reconcile(app: Context) {
         val items = PetalFetchDownloadBridge.currentItemsSnapshot(app).associateBy { it.downloadId }
         for (e in allEntries(app)) {
@@ -314,7 +314,7 @@ object DownloadQueueManager {
         )
     }
 
-    // ── Network rules ───────────────────────────────────────────────────────
+    // Network rules
 
     private fun onNetworkChanged(app: Context, old: QueueScheduler.Network, new: QueueScheduler.Network) {
         val wifiOnly = PreferenceManager.getDefaultSharedPreferences(app).getBoolean(DownloadPrefs.KEY_WIFI_ONLY, false)
@@ -342,7 +342,7 @@ object DownloadQueueManager {
         }
     }
 
-    // ── Storage helpers ─────────────────────────────────────────────────────
+    // Storage helpers
 
     private suspend fun allEntries(app: Context): List<QueuedDownload> =
         DownloadQueueDatabase.get(app).dao().all() + privateEntries

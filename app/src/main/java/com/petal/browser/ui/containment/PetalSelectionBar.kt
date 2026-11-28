@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.petal.browser.R
 import com.petal.browser.ui.theme.PetalText
 
-/** One entry in a [PetalSelectionBar]. Keep [label] to a single short word. */
+// One entry in a [PetalSelectionBar]. Keep [label] to a single short word.
 data class SelectionAction(
     val icon: ImageVector,
     val label: String,

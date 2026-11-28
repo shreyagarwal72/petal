@@ -23,10 +23,7 @@ import com.petal.browser.ui.containment.liquidGlassChrome
 import com.petal.browser.ui.containment.petalGroupSurfaceColor
 import com.petal.browser.ui.theme.PetalText
 
-/**
- * ExpressiveToastPill renders floating toast notifications with slide-up spring entrance
- * animations and live liquid glass refraction.
- */
+// ExpressiveToastPill renders floating toast notifications with slide-up spring entrance animations and live liquid glass refraction.
 @Composable
 fun ExpressiveToastPill(
     message: String,

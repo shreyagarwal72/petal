@@ -170,7 +170,7 @@ fun AppearanceTypographyPage(
                         }
                     }
                 ) {
-                    // ── Shared Live Typography Preview Card (All 4 Fonts + Accent) ──
+                    // Shared Live Typography Preview Card (All 4 Fonts + Accent)
                     val colorScheme = MaterialTheme.colorScheme
                     val previewAccent = remember(effectivePreviewState.accentMode, colorScheme) {
                         PetalFontAccentColors.resolve(effectivePreviewState.accentMode, colorScheme)
@@ -237,7 +237,7 @@ fun AppearanceTypographyPage(
                         }
                     }
 
-                    // ── Font Family Selector ───────────────────────────────────────
+                    // Font Family Selector
                     PetalSettingsSection(
                         title = stringResource(R.string.ui_typography_fonts),
                         icon = Icons.Rounded.FontDownload,
@@ -274,7 +274,7 @@ fun AppearanceTypographyPage(
                             }
                         )
 
-                        // ── 1. Google Sans Flex / Petal Signature ──────────────────
+                        // 1. Google Sans Flex / Petal Signature
                         AnimatedVisibility(
                             visible = fontState.appFont == AppFont.PETAL,
                             enter = fadeIn(PetalSpring.calm()) + expandIn(PetalSpring.calm()),
@@ -337,7 +337,7 @@ fun AppearanceTypographyPage(
                             )
                         }
 
-                        // ── 2. Nunito ──────────────────────────────────────────────
+                        // 2. Nunito
                         AnimatedVisibility(
                             visible = fontState.appFont == AppFont.NUNITO,
                             enter = fadeIn(PetalSpring.calm()) + expandIn(PetalSpring.calm()),
@@ -390,7 +390,7 @@ fun AppearanceTypographyPage(
                             }
                         }
 
-                        // ── 3. System Default ──────────────────────────────────────
+                        // 3. System Default
                         AnimatedVisibility(
                             visible = fontState.appFont == AppFont.SYSTEM,
                             enter = fadeIn(PetalSpring.calm()) + expandIn(PetalSpring.calm()),
@@ -427,7 +427,7 @@ fun AppearanceTypographyPage(
                             }
                         }
 
-                        // ── 4. Custom TTF / OTF Font ───────────────────────────────
+                        // 4. Custom TTF / OTF Font
                         AnimatedVisibility(
                             visible = fontState.appFont == AppFont.CUSTOM,
                             enter = fadeIn(PetalSpring.calm()) + expandIn(PetalSpring.calm()),
@@ -461,7 +461,7 @@ fun AppearanceTypographyPage(
                         }
                     }
 
-                    // ── Font Accent Section (Phase 4) ──────────────────────────────
+                    // Font Accent Section (Phase 4)
                     PetalSettingsSection(
                         title = "Font Accent",
                         icon = Icons.Rounded.ColorLens,
@@ -487,7 +487,7 @@ fun AppearanceTypographyPage(
                         )
                     }
 
-                    // ── Reader & Tools Section (Phase 5 & 6) ───────────────────────
+                    // Reader & Tools Section (Phase 5 & 6)
                     PetalSettingsSection(
                         title = "Tools & Compatibility",
                         icon = Icons.Rounded.Science,

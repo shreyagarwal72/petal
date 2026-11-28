@@ -135,10 +135,7 @@ fun PetalContainedLoadingIndicator(
     )
 }
 
-/**
- * Contained loading indicator used specifically for pull-to-refresh.
- * Always indeterminate so the Material 3 Expressive continuous shape-morphing animation runs.
- */
+// Contained loading indicator used specifically for pull-to-refresh. Always indeterminate so the Material 3 Expressive continuous shape-morphing animation runs.
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ContainedRefreshLoadingIndicator(
@@ -162,16 +159,14 @@ private fun ContainedRefreshLoadingIndicator(
     )
 }
 
-/** Where the indicator waits (hidden behind the bar) and where it rests while refreshing. */
+// Where the indicator waits (hidden behind the bar) and where it rests while refreshing.
 private val RefreshIndicatorStartY = (-40).dp
 private val RefreshIndicatorRestY = 12.dp
 
-/** Room for the whole indicator travel: 8 top pad + 40 max pull + 42 circle + bounce/shadow. */
+// Room for the whole indicator travel: 8 top pad + 40 max pull + 42 circle + bounce/shadow.
 private val RefreshBarContainerHeight = 120.dp
 
-/**
- * RefreshBar pull-to-refresh loading indicator utilizing [ContainedLoadingIndicator].
- */
+// RefreshBar pull-to-refresh loading indicator utilizing [ContainedLoadingIndicator].
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun RefreshBarLoadingIndicator(
@@ -265,7 +260,7 @@ class PetalRefreshBarState {
     var isRefreshing by mutableStateOf(false)
     var pullProgress by mutableFloatStateOf(0f)
 
-    /** The layout whose own (Firefox-style) spinner must follow the live theme colors. */
+    // The layout whose own (Firefox-style) spinner must follow the live theme colors.
     var nativeLayout by mutableStateOf<com.petal.browser.browser.PetalVerticalSwipeRefreshLayout?>(null)
 }
 

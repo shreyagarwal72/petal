@@ -1,6 +1,5 @@
 /*
  * PetalImageGrabberSheet.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Image Grabber Bottom Sheet: inspects, previews, and batch-downloads all
  * images on the active webpage.
  *

@@ -116,9 +116,7 @@ class PetalPlayUpdateManager private constructor(private val context: Context) {
         }
     }
 
-    /**
-     * Call on Activity onResume to handle pending downloaded updates or in-progress updates.
-     */
+    // Call on Activity onResume to handle pending downloaded updates or in-progress updates.
     fun onResume(activity: ComponentActivity) {
         currentActivity = activity
         appUpdateManager.appUpdateInfo.addOnSuccessListener { appUpdateInfo ->

@@ -65,7 +65,7 @@ class PetalFallbackFetchClient(
  * choose between a broadcast to the running service and (re)starting the service for a download.
  */
 object PetalDownloadServiceState {
-    /** Set by [PetalMozillaDownloadService] itself; the service runs in the app process. */
+    // Set by [PetalMozillaDownloadService] itself; the service runs in the app process.
     @Volatile private var running = false
 
     @JvmStatic
@@ -75,7 +75,7 @@ object PetalDownloadServiceState {
         running = value
     }
 
-    /** Kept for call-site compatibility; the flag is exact, so there is nothing to forget. */
+    // Kept for call-site compatibility; the flag is exact, so there is nothing to forget.
     @JvmStatic
     fun invalidate() {}
 }

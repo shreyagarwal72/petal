@@ -52,7 +52,6 @@ import dagger.hilt.android.AndroidEntryPoint
 
 /**
  * MainActivity
- * ─────────────────────────────────────────────────────────────────────────────
  * The modern, lightweight 100% Jetpack Compose Entry Point for Petal Browser.
  *
  * Fully replaces the legacy 8,560-line BrowserActivity. All UI rendering,
@@ -61,7 +60,7 @@ import dagger.hilt.android.AndroidEntryPoint
  * and [PetalBrowserFeatures] power engine features, prompts, and site permissions.
  *
  * Implements [BrowserController] and provides legacy delegation stubs to ensure
- * seamless compatibility across all remaining delegates without needing BrowserActivity.
+ * smooth compatibility across all remaining delegates without needing BrowserActivity.
  */
 @AndroidEntryPoint
 class MainActivity : FragmentActivity(), BrowserController {
@@ -182,7 +181,6 @@ class MainActivity : FragmentActivity(), BrowserController {
             controller.show(WindowInsetsCompat.Type.systemBars())
         }
     }
-
 
 
     companion object {
@@ -483,9 +481,9 @@ class MainActivity : FragmentActivity(), BrowserController {
         handleIncomingIntent(intent)
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
+
     // Subsystem Delegation & Navigation Methods
-    // ─────────────────────────────────────────────────────────────────────────
+
 
     fun getOrCreateTabViewController(): PetalTabViewController {
         if (singleTabViewController == null) {
@@ -493,7 +491,6 @@ class MainActivity : FragmentActivity(), BrowserController {
         }
         return singleTabViewController!!
     }
-
 
 
     fun getCurrentTabSurface(): PetalTabSurface {
@@ -671,7 +668,7 @@ class MainActivity : FragmentActivity(), BrowserController {
     fun showSafeLocker() {
         viewModel.openSafeLocker()
     }
-    /** Sends a link to another device that syncs to the same folder. */
+    // Sends a link to another device that syncs to the same folder.
     fun showSendToDevice(title: String, url: String) {
         if (!com.petal.browser.account.sync.PetalFolderSync.configured.value) {
             android.widget.Toast.makeText(this, "Set up sync in Account & Sync first", android.widget.Toast.LENGTH_LONG).show()
@@ -691,7 +688,7 @@ class MainActivity : FragmentActivity(), BrowserController {
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
-    /** Refreshes the thumbnail of the tab on screen so the tab manager never shows a stale frame. */
+    // Refreshes the thumbnail of the tab on screen so the tab manager never shows a stale frame.
     fun captureVisibleTabThumbnail() {
         try {
             val curTab = viewModel.activeTab.value
@@ -966,7 +963,7 @@ class MainActivity : FragmentActivity(), BrowserController {
         }
     }
 
-    /** Captures the visible GeckoView pixels of the active web page on the UI thread. */
+    // Captures the visible GeckoView pixels of the active web page on the UI thread.
     fun captureActivePagePixels(callback: (android.graphics.Bitmap?) -> Unit) {
         runOnUiThread {
             val viewportCapture = com.petal.browser.compose.engine.PetalViewportThumbnailer.capturePagePixels
@@ -986,7 +983,7 @@ class MainActivity : FragmentActivity(), BrowserController {
     val presentedScreens = java.util.Stack<View>()
     val hasPresentedScreens: Boolean get() = presentedScreens.isNotEmpty()
 
-    /** Observable by Compose (the Stack is not): lets the root decide when the system may handle Back. */
+    // Observable by Compose (the Stack is not): lets the root decide when the system may handle Back.
     var presentedScreenCount by androidx.compose.runtime.mutableIntStateOf(0)
         private set
     private fun syncPresentedCount() { presentedScreenCount = presentedScreens.size }
@@ -1147,9 +1144,9 @@ class MainActivity : FragmentActivity(), BrowserController {
 
     fun onTabUrlStarted(webView: AlbumController?, url: String?) { }
 
-    // ─────────────────────────────────────────────────────────────────────────
+
     // BrowserController Implementation
-    // ─────────────────────────────────────────────────────────────────────────
+
 
     override fun updateProgress(progress: Int) { }
 
@@ -1223,9 +1220,9 @@ class MainActivity : FragmentActivity(), BrowserController {
         viewModel.setMenuOpen(true)
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
+
     // Intent Handling
-    // ─────────────────────────────────────────────────────────────────────────
+
 
     private fun handleIncomingIntent(intent: Intent?) {
         if (intent == null) return

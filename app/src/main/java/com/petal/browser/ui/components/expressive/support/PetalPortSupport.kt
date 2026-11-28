@@ -54,9 +54,9 @@ import com.petal.browser.ui.theme.layout.pillShape
  * Petal's own theme, shape engine and layout state.
  */
 
-// ── Settings access ───────────────────────────────────────────────────────────────────────────
+// Settings access
 
-/** Mirrors ImageToolbox's `LocalSettingsState.current` on top of Petal's live layout settings. */
+// Mirrors ImageToolbox's `LocalSettingsState.current` on top of Petal's live layout settings.
 object LocalSettingsState {
     val current: PetalLayoutSettings
         @Composable get() {
@@ -68,10 +68,10 @@ object LocalSettingsState {
 val PetalLayoutSettings.isNightMode: Boolean
     @Composable get() = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
-// ── Shapes ────────────────────────────────────────────────────────────────────────────────────
+// Shapes
 
 object ShapeDefaults {
-    /** Fully rounded in the active shape style. */
+    // Fully rounded in the active shape style.
     val circle: CornerBasedShape
         @Composable get() = LocalSettingsState.current.shapeType.pillShape()
 
@@ -95,7 +95,7 @@ fun <T> androidx.compose.runtime.ProvidableCompositionLocal<T>.ProvidesValue(
     content: @Composable () -> Unit
 ) = androidx.compose.runtime.CompositionLocalProvider(value = this provides value, content)
 
-// ── Colours ───────────────────────────────────────────────────────────────────────────────────
+// Colours
 
 val SafeLocalContainerColor: Color
     @Composable get() = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -129,7 +129,7 @@ inline fun takeColorFromScheme(
     label = "takeColorFromScheme"
 ).value
 
-// ── Interaction & motion ──────────────────────────────────────────────────────────────────────
+// Interaction & motion
 
 @Composable
 fun rememberRipple(
@@ -195,7 +195,7 @@ fun Modifier.hapticsClickable(
     )
 }
 
-// ── Container / shadow ────────────────────────────────────────────────────────────────────────
+// Container / shadow
 
 @Composable
 fun Modifier.materialShadow(

@@ -21,7 +21,6 @@ import java.util.concurrent.atomic.AtomicLong
 
 /**
  * SearchSuggestionsManager: Official Mozilla Firefox (Fenix) OpenSearch/JSON suggestion client.
- * ─────────────────────────────────────────────────────────────────────────────
  * Implements standard OpenSearch JSON response parsing:
  * `[ "query", [ "suggestion 1", "suggestion 2", ... ], [ "description 1", ... ], [ "query url 1", ... ] ]`
  * Supports Google (Firefox client), DuckDuckGo, Bing, Ecosia, Qwant, Brave, and Startpage

@@ -23,7 +23,7 @@ object PetalErrorPageTheme {
 
     private const val TAG = "PetalErrorPageTheme"
 
-    /** Returns a data: URI for the themed error page of [errorType] / [failedUrl]. */
+    // Returns a data: URI for the themed error page of [errorType] / [failedUrl].
     fun createErrorPageUri(context: Context, errorType: ErrorType, failedUrl: String?): String {
         val original = ErrorPages.createUrlEncodedErrorPage(context, errorType, failedUrl)
         return try {

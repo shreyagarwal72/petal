@@ -1,6 +1,5 @@
 /*
  * PetalLyricsSheet.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive Synchronized Karaoke Lyrics Sheet.
  * Faithfully redesigned with UI/UX, physics, and animations from PixelPlayer:
  *   - Synchronized line auto-scrolling with user drag hold-off (3.5s delay)
@@ -217,7 +216,7 @@ fun PetalLyricsSheet(
                         .fillMaxSize()
                         .padding(top = 8.dp)
                 ) {
-            // ── Top Header: Title, Artist, "Synced Lyrics" Badge, Dismiss Button ──
+            // Top Header: Title, Artist, "Synced Lyrics" Badge, Dismiss Button
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -299,7 +298,7 @@ fun PetalLyricsSheet(
                 color = audioPalette.onSurface.copy(alpha = 0.08f)
             )
 
-            // ── Lyrics Body: Synced LazyColumn or Plain Text ──
+            // Lyrics Body: Synced LazyColumn or Plain Text
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -409,7 +408,7 @@ fun PetalLyricsSheet(
                 }
             }
 
-            // ── Bottom Integrated Mini-Player Strip ──
+            // Bottom Integrated Mini-Player Strip
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()

@@ -99,9 +99,9 @@ fun PetalPasswordsScreen(
     onNavigateBack: () -> Unit,
     backgroundSnapshot: androidx.compose.ui.graphics.ImageBitmap? = null,
     modifier: Modifier = Modifier,
-    /** True when a host page (PetalSubPageHost) already owns the back gesture and surface wrapper. */
+    // True when a host page (PetalSubPageHost) already owns the back gesture and surface wrapper.
     embedded: Boolean = false,
-    /** True when hosted as the root of PetalPasswordsActivity so Android handles cross-activity back. */
+    // True when hosted as the root of PetalPasswordsActivity so Android handles cross-activity back.
     isStandaloneActivity: Boolean = false
 ) {
     val context = LocalContext.current
@@ -713,9 +713,7 @@ fun PetalPasswordsScreen(
     }
 }
 
-/**
- * Material 3 Expressive Vault-Wide Security Audit Section
- */
+// Material 3 Expressive Vault-Wide Security Audit Section
 @Composable
 private fun VaultSecurityAuditSection(
     credentials: List<PetalCredential>,
@@ -894,9 +892,7 @@ private fun AuditMetricCard(
     }
 }
 
-/**
- * Generator Section with Preset.CUSTOM & genLength fully wired
- */
+// Generator Section with Preset.CUSTOM & genLength fully wired
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PasswordGeneratorSection(
@@ -1003,10 +999,7 @@ private fun PasswordGeneratorSection(
     }
 }
 
-/**
- * DomainCredentialGroup
- * Displays grouped credentials with MaterialShapes domain avatars and 3dp gap styling.
- */
+// DomainCredentialGroup Displays grouped credentials with MaterialShapes domain avatars and 3dp gap styling.
 @Composable
 private fun DomainCredentialGroup(
     primaryDomain: String,
@@ -1100,10 +1093,7 @@ sealed class BreachState {
     data class Error(val message: String) : BreachState()
 }
 
-/**
- * PasswordDetailsSheet
- * Details sheet with biometric re-authentication for revealing and copying passwords.
- */
+// PasswordDetailsSheet Details sheet with biometric re-authentication for revealing and copying passwords.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PasswordDetailsSheet(
@@ -1449,10 +1439,7 @@ private fun PasswordDetailsSheet(
     }
 }
 
-/**
- * PasswordEditSheet
- * Editor sheet with flow preset chips and updated originUrl binding.
- */
+// PasswordEditSheet Editor sheet with flow preset chips and updated originUrl binding.
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun PasswordEditSheet(

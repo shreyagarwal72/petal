@@ -41,10 +41,10 @@ open class PetalVerticalSwipeRefreshLayout @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : SwipeRefreshLayout(context, attrs) {
 
-    /** Callback dispatched during pull gestures with normalized progress in [0f, 1f]. */
+    // Callback dispatched during pull gestures with normalized progress in [0f, 1f].
     var onPullProgress: ((progress: Float) -> Unit)? = null
 
-    /** Callback dispatched whenever refresh state commits or completes. */
+    // Callback dispatched whenever refresh state commits or completes.
     var onRefreshStateChanged: ((isRefreshing: Boolean) -> Unit)? = null
 
     /**
@@ -102,10 +102,10 @@ open class PetalVerticalSwipeRefreshLayout @JvmOverloads constructor(
      */
     private val legacySpinner: View? = if (childCount > 0) getChildAt(0) else null
 
-    /** True while the style is FIREFOX and [legacySpinner] is the visible indicator. */
+    // True while the style is FIREFOX and [legacySpinner] is the visible indicator.
     private var nativeSpinnerShown = false
 
-    /** Extra top inset (px) a host can add when its content starts below the layout's own top. */
+    // Extra top inset (px) a host can add when its content starts below the layout's own top.
     var extraTopInsetPx: Int = 0
         set(value) {
             if (field == value) return
@@ -139,7 +139,7 @@ open class PetalVerticalSwipeRefreshLayout @JvmOverloads constructor(
         applyNativeSpinnerShown(style == PetalPullRefreshStyle.FIREFOX)
     }
 
-    /** Cheap, non-observed re-check used at the start of every gesture as a safety net. */
+    // Cheap, non-observed re-check used at the start of every gesture as a safety net.
     private fun syncStyleNow() {
         val shouldShow = PetalLayoutState.settings.pullRefreshStyle == PetalPullRefreshStyle.FIREFOX
         if (shouldShow != nativeSpinnerShown) applyNativeSpinnerShown(shouldShow)
@@ -168,7 +168,7 @@ open class PetalVerticalSwipeRefreshLayout @JvmOverloads constructor(
         invalidate()
     }
 
-    /** Colors for the Firefox-style spinner, fed from the live MaterialTheme by the host. */
+    // Colors for the Firefox-style spinner, fed from the live MaterialTheme by the host.
     fun applyNativeSpinnerTheme(arrowColor: Int, discColor: Int) {
         if (hasNativeTheme && arrowColor == nativeArrowColor && discColor == nativeDiscColor) return
         nativeArrowColor = arrowColor
@@ -256,7 +256,7 @@ open class PetalVerticalSwipeRefreshLayout @JvmOverloads constructor(
         onRefreshStateChanged?.invoke(refreshing)
     }
 
-    /** Immediately clears any active pull or committed spinner state once loading finishes. */
+    // Immediately clears any active pull or committed spinner state once loading finishes.
     fun forceStopRefresh() {
         pulledPastSlop = false
         activeFingerDown = false
@@ -282,7 +282,7 @@ open class PetalVerticalSwipeRefreshLayout @JvmOverloads constructor(
         removeCallbacks(refreshWatchdog)
     }
 
-    /** A new touch while a finished/never-started reload still holds the spinner: release it now. */
+    // A new touch while a finished/never-started reload still holds the spinner: release it now.
     private fun healStuckRefresh() {
         if (!isRefreshing) return
         val elapsed = SystemClock.uptimeMillis() - refreshCommittedAt
@@ -561,7 +561,7 @@ open class PetalVerticalSwipeRefreshLayout @JvmOverloads constructor(
         return deltaX * deltaX + deltaY * deltaY < doubleTapSlopSquare
     }
 
-    /** The MotionEvents that make up a quick-scale gesture. */
+    // The MotionEvents that make up a quick-scale gesture.
     private data class QuickScaleEvents(
         var firstDownEvent: MotionEvent? = null,
         var upEvent: MotionEvent? = null,

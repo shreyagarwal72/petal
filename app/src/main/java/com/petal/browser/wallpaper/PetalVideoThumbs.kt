@@ -27,7 +27,7 @@ import java.io.FileOutputStream
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 
-/** True when [uri] points at a video (or HLS stream) rather than an image or GIF. */
+// True when [uri] points at a video (or HLS stream) rather than an image or GIF.
 fun petalIsVideoWallpaper(uri: String): Boolean {
     val lower = uri.lowercase()
     return lower.endsWith(".mp4") ||
@@ -72,11 +72,11 @@ object PetalVideoThumbs {
         return File(dir, "$name.jpg")
     }
 
-    /** The cached frame if it already exists, without doing any work. */
+    // The cached frame if it already exists, without doing any work.
     fun cached(context: Context, uri: String): File? =
         cacheFile(context, uri).takeIf { it.exists() && it.length() > 0 }
 
-    /** A preview frame for the video at [uri], or null if none could be read. */
+    // A preview frame for the video at [uri], or null if none could be read.
     suspend fun get(context: Context, uri: String): File? {
         cached(context, uri)?.let { return it }
         if (uri in failed) return null

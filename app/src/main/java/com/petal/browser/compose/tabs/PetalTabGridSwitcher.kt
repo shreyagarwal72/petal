@@ -139,18 +139,14 @@ enum class TabDisplayMode {
     LIST
 }
 
-/**
- * Which set of tabs the top segmented pill switcher currently shows: Regular, Groups, Incognito.
- */
+// Which set of tabs the top segmented pill switcher currently shows: Regular, Groups, Incognito.
 enum class TabCategory {
     REGULAR,
     GROUPS,
     INCOGNITO
 }
 
-/**
- * A single tab as rendered by [PetalTabGridSwitcher].
- */
+// A single tab as rendered by [PetalTabGridSwitcher].
 data class PetalTabItem(
     val id: String,
     val thumbnailKey: String = id,
@@ -170,34 +166,26 @@ data class PetalTabItem(
     val isSleeping: Boolean = false
 )
 
-/**
- * Snapshot record of a closed tab pushed to the LIFO undo stack.
- */
+// Snapshot record of a closed tab pushed to the LIFO undo stack.
 data class ClosedTabEntry(
     val tab: PetalTabItem,
     val originalIndex: Int = -1,
     val timestamp: Long = System.currentTimeMillis()
 )
 
-/**
- * Grouped undo batch (single close or multi-tab close) for Firefox-style Undo snackbar.
- */
+// Grouped undo batch (single close or multi-tab close) for Firefox-style Undo snackbar.
 data class ClosedTabBatch(
     val tabs: List<ClosedTabEntry>,
     val customLabel: String? = null
 )
 
-/**
- * Item union for the tab manager grid/list, supporting collapsible folder headers and individual tab cards.
- */
+// Item union for the tab manager grid/list, supporting collapsible folder headers and individual tab cards.
 sealed interface SwitcherGridItem {
     data class FolderHeader(val group: PetalTabGroup, val count: Int, val isCollapsed: Boolean) : SwitcherGridItem
     data class Tab(val item: PetalTabItem) : SwitcherGridItem
 }
 
-/**
- * Full-screen, Chrome-style tab manager with drag-to-merge Tab Groups.
- */
+// Full-screen, Chrome-style tab manager with drag-to-merge Tab Groups.
 @Composable
 fun PetalTabGridSwitcher(
     backgroundSnapshot: androidx.compose.ui.graphics.ImageBitmap? = null,
@@ -244,7 +232,7 @@ fun PetalTabGridSwitcher(
         }
     }
 
-    // ── Zen Browser Workspace and Glance State ──
+    // Zen Browser Workspace and Glance State
     val workspaces by PetalWorkspaceManager.workspaces.collectAsState()
     val activeWorkspaceId by PetalWorkspaceManager.activeWorkspaceId.collectAsState()
     val showWorkspaceChips by PetalWorkspaceManager.rememberShowWorkspaceChips()
@@ -403,7 +391,7 @@ fun PetalTabGridSwitcher(
     val gridState = rememberLazyGridState()
     val listState = rememberLazyListState()
 
-    // ── Long scroll up / pull-down reveal for Closed Tabs Vault ──
+    // Long scroll up / pull-down reveal for Closed Tabs Vault
     var pullToRevealLockOffset by remember { mutableFloatStateOf(0f) }
     var isVaultVisible by remember { mutableStateOf(false) }
     LaunchedEffect(selectedCategory, isVaultVisible) {
@@ -713,7 +701,7 @@ fun PetalTabGridSwitcher(
         }
     }
 
-    // ── Chrome-style hero transition (page <-> tile) ─────────────────────────────
+    // Chrome-style hero transition (page <-> tile)
     // Hero and tile always share the tab's cached thumbnail bitmap (falling back to
     // backgroundSnapshot only when no cached thumbnail exists).
     fun cachedThumbFor(tab: PetalTabItem?): Bitmap? {
@@ -1037,7 +1025,7 @@ fun PetalTabGridSwitcher(
                         scaleX = 1f - 0.015f * newTabExitProgress
                         scaleY = 1f - 0.015f * newTabExitProgress
                     }) {
-                    // ── 3-Segment Switcher: Regular | Groups | Incognito ──
+                    // 3-Segment Switcher: Regular | Groups | Incognito
                     TabCategorySwitcher(
                         selected = selectedCategory,
                         onSelect = { newCat ->
@@ -1052,7 +1040,7 @@ fun PetalTabGridSwitcher(
                         }
                     )
 
-                    // ── Zen Browser Workspace Carousel (Regular Tabs) ──
+                    // Zen Browser Workspace Carousel (Regular Tabs)
                     if (selectedCategory == TabCategory.REGULAR && showWorkspaceChips) {
                         Spacer(Modifier.height(8.dp))
                         PetalWorkspaceCarousel(
@@ -1095,7 +1083,7 @@ fun PetalTabGridSwitcher(
                         }
                     }
 
-                    // ── Real-time tab & group search ─────────────
+                    // Real-time tab & group search
                     val isGlass = isLiquidGlassEnabled("sp_liquid_glass_address_bar") || isLiquidGlassEnabled("sp_liquid_glass_containments")
                     val tabSearchShape = RoundedCornerShape(24.dp)
                     TextField(
@@ -1141,7 +1129,7 @@ fun PetalTabGridSwitcher(
                             .liquidGlassChrome(shape = tabSearchShape, enabled = isGlass, sheenIntensity = 0.45f), glass = false
                     )
 
-                    // ── Zen Essentials Pinned Tabs Shelf ──
+                    // Zen Essentials Pinned Tabs Shelf
                     if (selectedCategory == TabCategory.REGULAR && currentPinnedTabs.isNotEmpty()) {
                         Spacer(Modifier.height(8.dp))
                         PetalPinnedTabsShelf(
@@ -1153,7 +1141,7 @@ fun PetalTabGridSwitcher(
                     }
                 }
 
-                // ── Body: Grid / List / Groups / Recently Closed / Empty states ──
+                // Body: Grid / List / Groups / Recently Closed / Empty states
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -1166,7 +1154,7 @@ fun PetalTabGridSwitcher(
                         }
                         .nestedScroll(vaultNestedScrollConnection)
                 ) {
-                    // ── Pull-to-reveal Vault indicator ──
+                    // Pull-to-reveal Vault indicator
                     // Drawn above the tabs (zIndex) and centred in the gap the tabs leave when pulled down,
                     // so it can never be hidden behind a tab card.
                     if (animatedLockPullOffset > 4f) {
@@ -1216,7 +1204,7 @@ fun PetalTabGridSwitcher(
                         }
                     }
 
-                    // ── Tabs Container: Translated downwards when pulling so component is never covered ──
+                    // Tabs Container: Translated downwards when pulling so component is never covered
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -1292,7 +1280,7 @@ fun PetalTabGridSwitcher(
                             when {
 
 
-                            // ── Tab Groups Screen Category ──────────────────────────────
+                            // Tab Groups Screen Category
                             currentCategory == TabCategory.GROUPS -> {
                             if (tabGroups.isEmpty()) {
                                 TabManagerEmptyState(
@@ -1343,7 +1331,7 @@ fun PetalTabGridSwitcher(
                             }
                         }
 
-                        // ── Regular / Incognito Tab Grid & List ─────────────────────
+                        // Regular / Incognito Tab Grid & List
                         currentCategoryTabs.isEmpty() -> TabManagerEmptyState(
                             accentColor = accentColor,
                             textColor = textColor,
@@ -1854,7 +1842,7 @@ fun PetalTabGridSwitcher(
                     .padding(bottom = 16.dp)
             )
 
-            // ── Closed Tabs Vault: a real full page hosted in this screen (not a Dialog window) ──
+            // Closed Tabs Vault: a real full page hosted in this screen (not a Dialog window)
             AnimatedVisibility(
                 visible = isVaultVisible,
                 enter = fadeIn(androidx.compose.material3.MaterialTheme.motionScheme.defaultEffectsSpec()) + slideInVertically(androidx.compose.material3.MaterialTheme.motionScheme.defaultSpatialSpec()) { it / 12 },
@@ -2129,7 +2117,7 @@ fun PetalTabGridSwitcher(
         )
     }
 
-    // ── Zen Tab Glance Peek Sheet (resolved live from [tabs] so badges reflect mutations immediately) ──
+    // Zen Tab Glance Peek Sheet (resolved live from [tabs] so badges reflect mutations immediately)
     glanceTabId?.let { gid -> tabs.find { it.id == gid } }?.let { tab ->
         LaunchedEffect(tab.id) { onTabVisible(tab) }
         PetalTabGlanceSheet(
@@ -2165,7 +2153,7 @@ fun PetalTabGridSwitcher(
         )
     }
 
-    // ── Zen Workspace Creation & Editing Sheet ──
+    // Zen Workspace Creation & Editing Sheet
     if (showWorkspaceChips && (creatingWorkspace || editingWorkspace != null)) {
         PetalWorkspaceSheet(
             targetWorkspace = editingWorkspace,
@@ -2194,7 +2182,7 @@ fun PetalTabGridSwitcher(
 
 }
 
-/** Top segmented pill switcher: Regular vs Groups vs Incognito, full-width. */
+// Top segmented pill switcher: Regular vs Groups vs Incognito, full-width.
 @Composable
 private fun TabCategorySwitcher(
     selected: TabCategory,
@@ -2212,9 +2200,7 @@ private fun TabCategorySwitcher(
     )
 }
 
-/**
- * Delete-intent background revealed as a grid card or list row is swiped.
- */
+// Delete-intent background revealed as a grid card or list row is swiped.
 @Composable
 private fun SwipeToCloseBackground(
     dismissState: SwipeToDismissBoxState,
@@ -2350,7 +2336,7 @@ private fun TabManagerEmptyState(
 }
 
 
-// ── Tab card motion + thumbnails ─────────────────────────────────────────────────────────────
+// Tab card motion + thumbnails
 
 private const val TAB_CLOSE_BASE_MS = 190
 private const val TAB_CARD_MIN_SCALE = 0.84f
@@ -2965,9 +2951,7 @@ private fun PetalTabListItem(
         }
 }
 
-/**
- * Tab Group card displayed in the Tab Groups screen category.
- */
+// Tab Group card displayed in the Tab Groups screen category.
 @Composable
 private fun PetalTabGroupCard(
     group: PetalTabGroup,
@@ -3103,9 +3087,7 @@ private fun TabCollageCell(
     }
 }
 
-/**
- * Inspection dialog for managing tabs within a specific group (renaming, selecting, closing, ungrouping).
- */
+// Inspection dialog for managing tabs within a specific group (renaming, selecting, closing, ungrouping).
 @Composable
 private fun PetalTabGroupInspectionDialog(
     group: PetalTabGroup,
@@ -3260,7 +3242,7 @@ private fun PetalTabGroupInspectionDialog(
     }
 }
 
-/** Favicon badge shared by the grid card and list row, with a lettered fallback. */
+// Favicon badge shared by the grid card and list row, with a lettered fallback.
 @Composable
 private fun TabFavicon(tab: PetalTabItem, accentColor: Color, size: androidx.compose.ui.unit.Dp) {
     if (tab.faviconBitmap != null) {

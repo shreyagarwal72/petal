@@ -86,9 +86,9 @@ interface PetalLinkContextMenuHandler {
     fun onViewInPetalViewer() {}
     fun onOpenImageInNewTab() {}
     fun onOpenImageInBackgroundTab() {}
-    /** Copies the actual image (pixels) to the clipboard. */
+    // Copies the actual image (pixels) to the clipboard.
     fun onCopyImage() {}
-    /** Copies the image's URL to the clipboard. */
+    // Copies the image's URL to the clipboard.
     fun onCopyImageAddress() { onCopyLinkAddress() }
     fun onDownloadImage() {}
     fun onShareImage() {}
@@ -158,13 +158,13 @@ private enum class MenuKind(val label: String, val icon: ImageVector) {
     PAGE("Page actions", Icons.Rounded.Web),
 }
 
-/** Colour role of an action's icon badge. Groups related features visually. */
+// Colour role of an action's icon badge. Groups related features visually.
 private enum class MenuTone { OPEN, COPY, SAVE, SEARCH }
 
 private data class MenuAction(
     val id: String,
     val title: String,
-    /** One dedicated icon per feature - the icon describes the action, it is never decoration. */
+    // One dedicated icon per feature - the icon describes the action, it is never decoration.
     val icon: ImageVector,
     val tone: MenuTone,
     val onClick: () -> Unit,
@@ -428,10 +428,7 @@ private fun buildSections(
 // Motion
 // ---------------------------------------------------------------------------------------------
 
-/**
- * Staggered spring entrance: each element fades, rises and scales in slightly after the one before it.
- * Capped so long menus never feel slow.
- */
+// Staggered spring entrance: each element fades, rises and scales in slightly after the one before it. Capped so long menus never feel slow.
 @Composable
 private fun Modifier.petalStaggerIn(index: Int): Modifier {
     val progress = remember { Animatable(0f) }

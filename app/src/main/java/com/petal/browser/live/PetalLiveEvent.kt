@@ -24,13 +24,13 @@ enum class LiveEventCategory(val id: String, val label: String) {
 }
 
 object LiveEventPriority {
-    /** Background info. Can wait in the queue and never bumps anything. */
+    // Background info. Can wait in the queue and never bumps anything.
     const val INFO = 0
-    /** Ongoing progress (downloads, backups, sync). */
+    // Ongoing progress (downloads, backups, sync).
     const val PROGRESS = 1
-    /** Results the user should notice (finished, saved, changed). */
+    // Results the user should notice (finished, saved, changed).
     const val IMPORTANT = 2
-    /** Failures, security warnings and permission-in-use. Always wins a slot. */
+    // Failures, security warnings and permission-in-use. Always wins a slot.
     const val URGENT = 3
 }
 
@@ -113,37 +113,34 @@ enum class LiveEventKind(
     INFO(LiveEventCategory.TOOLS, LiveEventPriority.INFO, 5_000L);
 }
 
-/** A button on an expanded event card. [run] is called on the main thread. */
+// A button on an expanded event card. [run] is called on the main thread.
 class LiveEventAction(
     val label: String,
-    /** True for the filled, highlighted button. Only one action per card should be primary. */
+    // True for the filled, highlighted button. Only one action per card should be primary.
     val primary: Boolean = false,
     val run: () -> Unit
 )
 
-/** An on/off switch on an expanded event card (used by the ad blocker card). */
+// An on/off switch on an expanded event card (used by the ad blocker card).
 class LiveEventToggle(
     val label: String,
     val checked: Boolean,
     val onChange: (Boolean) -> Unit
 )
 
-/**
- * One generic NowBar card. [key] is the merge key: posting the same key again replaces the card
- * (and restarts its timer) instead of stacking a second one.
- */
+// One generic NowBar card. [key] is the merge key: posting the same key again replaces the card (and restarts its timer) instead of stacking a second one.
 data class LiveEventItem(
     val key: String,
     val kind: LiveEventKind,
     val title: String,
     val subtitle: String = "",
-    /** 0..100 for a progress ring, or -1 for none. */
+    // 0..100 for a progress ring, or -1 for none.
     val progressPercent: Int = -1,
     val actions: List<LiveEventAction> = emptyList(),
     val toggle: LiveEventToggle? = null
 ) : LiveActionItem("ev_$key")
 
-/** The settings category a card belongs to, so each group can be switched off. */
+// The settings category a card belongs to, so each group can be switched off.
 fun liveCategoryOf(item: LiveActionItem): LiveEventCategory = when (item) {
     is LiveActionItem.Download -> LiveEventCategory.DOWNLOADS
     is LiveActionItem.Media -> LiveEventCategory.MEDIA
@@ -154,7 +151,7 @@ fun liveCategoryOf(item: LiveActionItem): LiveEventCategory = when (item) {
     is LiveEventItem -> item.kind.category
 }
 
-/** Higher number = more important. Decides who gets a slot when the bar is full. */
+// Higher number = more important. Decides who gets a slot when the bar is full.
 fun livePriorityOf(item: LiveActionItem?): Int = when (item) {
     null -> -1
     is LiveActionItem.Download ->

@@ -21,7 +21,7 @@ import java.util.concurrent.locks.ReentrantLock
 /**
  * Multi-connection ("segmented") downloads for Mozilla's AbstractFetchDownloadService.
  *
- * ── How it plugs in ──────────────────────────────────────────────────────────────────────
+ * How it plugs in
  * AbstractFetchDownloadService asks a concept-fetch [Client] for ONE response whose body it
  * reads sequentially and writes to disk. It owns notifications, pause/resume, progress and
  * completion. This class wraps the real (Gecko) client and, when the server allows it, answers
@@ -29,7 +29,7 @@ import java.util.concurrent.locks.ReentrantLock
  * Range requests. The service never knows the difference, so nothing about its state handling
  * changes, and Gecko's cookies / private mode / proxy still apply to every segment.
  *
- * ── Why this cannot produce wrong-sized files ────────────────────────────────────────────
+ * Why this cannot produce wrong-sized files
  * A naive parallel mode that pre-allocates the destination to Content-Length lets
  * chunks land wherever they land, so a server that ignored a Range would quietly leave holes.
  * Here the body is reassembled strictly in order and every segment is verified before it is
@@ -39,14 +39,14 @@ import java.util.concurrent.locks.ReentrantLock
  * (the service marks the download failed and resume restarts from the bytes already written)
  * instead of silently producing a bad file.
  *
- * ── Probe ────────────────────────────────────────────────────────────────────────────────
+ * Probe
  * The first segment request doubles as the capability probe, so nothing is wasted:
  *  - 200 (server ignores Range)  -> returned untouched: a plain single-stream download.
  *  - anything unexpected         -> original request is re-issued untouched.
  *  - 206 with a known total      -> parallel mode; this response becomes segment 0.
  * Compressed bodies, unknown sizes and non-GET requests always take the single-stream path.
  *
- * ── Adaptive ─────────────────────────────────────────────────────────────────────────────
+ * Adaptive
  * If a host answers 429/503/403 to extra connections, the allowed connection count is halved
  * (down to 1) and the segment retried with backoff, so per-IP connection limits degrade
  * gracefully to a normal download instead of failing.
@@ -106,7 +106,7 @@ class PetalParallelFetchClient(
 
     private class ParallelAttempt(val response: Response, val isSegmented: Boolean)
 
-    /** Wraps a single-stream response body with [PetalBandwidthLimiter] so speed caps apply uniformly. */
+    // Wraps a single-stream response body with [PetalBandwidthLimiter] so speed caps apply uniformly.
     private fun throttleResponse(response: Response): Response {
         if (response.status !in 200..299) return response
         val originalBody = response.body
@@ -181,7 +181,7 @@ class PetalParallelFetchClient(
         )
     }
 
-    /** Byte offset to start from, or null when this request is not eligible for segmenting. */
+    // Byte offset to start from, or null when this request is not eligible for segmenting.
     private fun resumeOffset(request: Request): Long? {
         if (!request.method.name.equals("GET", ignoreCase = true)) return null
         if (request.body != null) return null
@@ -323,7 +323,7 @@ internal object CapabilityCache {
     fun clear() = marks.clear()
 }
 
-/** Live per-download connection counts, read by the UI to show a "x4" parallel badge. */
+// Live per-download connection counts, read by the UI to show a "x4" parallel badge.
 object PetalParallelStats {
     private val connections = ConcurrentHashMap<String, Int>()
 
@@ -399,7 +399,7 @@ internal class PetalParallelRangeStream(
         for (id in 0 until workerCount) pool.execute { workerLoop(id) }
     }
 
-    // ── Consumer side (the download service reads here, in order) ───────────────────────────
+    // Consumer side (the download service reads here, in order)
 
     override fun read(): Int {
         val one = ByteArray(1)
@@ -462,7 +462,7 @@ internal class PetalParallelRangeStream(
         current = null
     }
 
-    // ── Worker side ─────────────────────────────────────────────────────────────────────────
+    // Worker side
 
     private fun workerLoop(id: Int) {
         try {
@@ -505,14 +505,14 @@ internal class PetalParallelRangeStream(
         }
     }
 
-    /** Aggregate speed divided by live workers; 0 until enough time has passed to measure. */
+    // Aggregate speed divided by live workers; 0 until enough time has passed to measure.
     private fun perConnectionSpeed(): Double {
         val elapsed = (System.nanoTime() - startedAtNanos) / 1e9
         if (elapsed < 1.5) return 0.0
         return bytesRead.get() / elapsed / allowedWorkers.get().coerceAtLeast(1)
     }
 
-    /** Blocks until there is a segment this worker may fetch; null when it should exit. */
+    // Blocks until there is a segment this worker may fetch; null when it should exit.
     private fun claim(id: Int): SegmentTable.Seg? {
         lock.lock()
         try {
@@ -652,7 +652,7 @@ internal class PetalParallelRangeStream(
         return if (finalLength == buf.size) buf else buf.copyOf(finalLength)
     }
 
-    /** Validates a 206 response and returns the last byte index it actually serves (<= [to]). */
+    // Validates a 206 response and returns the last byte index it actually serves (<= [to]).
     private fun verifyContentRange(response: Response, pos: Long, to: Long): Long {
         val header = response.headers.get("Content-Range")
             ?: throw IOException("Missing Content-Range on 206 response")

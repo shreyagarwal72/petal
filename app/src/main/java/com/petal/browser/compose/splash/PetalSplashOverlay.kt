@@ -29,10 +29,7 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.petal.browser.ui.theme.PetalExpressiveTheme
 import java.util.concurrent.atomic.AtomicBoolean
 
-/**
- * App-level full-screen launch splash overlay that plays once per process cold-start
- * across all surfaces (restored tabs, external links, and Petal Home).
- */
+// App-level full-screen launch splash overlay that plays once per process cold-start across all surfaces (restored tabs, external links, and Petal Home).
 object PetalSplashOverlay {
 
     private const val OVERLAY_TAG = "petal_app_launch_splash_overlay"

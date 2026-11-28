@@ -68,7 +68,6 @@ import kotlinx.coroutines.launch
 
 /**
  * PetalBrowserStoreScreen
- * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive Browser Store & Hub:
  * - Redesigned with Petal Containment System (PetalSettingsSection, PetalHeroCard,
  *   PetalGroupListRow, PetalConnectedButtonGroup, PetalGroupIconBadge).
@@ -328,9 +327,9 @@ fun PetalBrowserStoreScreen(
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+
 // Subpage 1: Extensions / Add-ons
-// ─────────────────────────────────────────────────────────────────────────────
+
 @Composable
 private fun StoreExtensionsPage(
     searchQuery: String,
@@ -515,7 +514,7 @@ private fun StoreExtensionsPage(
     }
 }
 
-/** Top-rated add-ons in a horizontal uncontained carousel (fixed width cards, no mask). */
+// Top-rated add-ons in a horizontal uncontained carousel (fixed width cards, no mask).
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun FeaturedAddonsRow(
@@ -683,9 +682,9 @@ private fun StoreAddonRow(
     )
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+
 // Subpage 2: Petal Scripts ("Toppings")
-// ─────────────────────────────────────────────────────────────────────────────
+
 @Composable
 private fun StoreScriptsPage(
     searchQuery: String,
@@ -839,9 +838,9 @@ private fun StoreScriptsPage(
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+
 // Subpage 3: Filter Lists
-// ─────────────────────────────────────────────────────────────────────────────
+
 @Composable
 private fun StoreFilterListsPage(
     searchQuery: String,
@@ -992,9 +991,7 @@ private fun StoreFilterListsPage(
     }
 }
 
-/**
- * Clean Material 3 Expressive empty state card for store pages
- */
+// Clean Material 3 Expressive empty state card for store pages
 @Composable
 private fun StoreEmptyStateCard(
     message: String,

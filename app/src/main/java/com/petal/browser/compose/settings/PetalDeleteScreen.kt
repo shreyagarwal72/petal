@@ -1,6 +1,5 @@
 /*
  * PetalDeleteScreen.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive Clear Browsing Data / Delete History Screen for Petal Browser.
  * Fully follows app theme, color scheme, expressiveness, expressive feature tiles,
  * with Petal's shared grouped toggle rows.

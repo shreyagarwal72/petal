@@ -5,10 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 
-/**
- * BroadcastReceiver triggered by Autofill Save dialog negative action
- * ("Never for this site"). Adds domain to Petal's never-save list.
- */
+// BroadcastReceiver triggered by Autofill Save dialog negative action ("Never for this site"). Adds domain to Petal's never-save list.
 class PetalAutofillActionReceiver : BroadcastReceiver() {
 
     companion object {

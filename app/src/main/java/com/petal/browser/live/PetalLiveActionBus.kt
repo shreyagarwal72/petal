@@ -1,6 +1,5 @@
 /*
  * PetalLiveActionBus.kt
- * ──────────────────────────────────────────────────────────────────────────
  * Unified State & Event Hub for Petal Live Actions.
  * Drives both:
  * 1. Android 16 Native Live Actions (Rich Ongoing Notifications / Status Bar Chips)
@@ -72,7 +71,7 @@ sealed class LiveActionItem(open val id: String) {
         val badgeId: String? = null,
         val isMilestone: Boolean = false,
         val level: Int = 0,
-        /** Where the Open button goes: "badges", "rewards" or "profile". */
+        // Where the Open button goes: "badges", "rewards" or "profile".
         val destination: String? = null
     ) : LiveActionItem("ach_${achievementId}")
 
@@ -104,7 +103,7 @@ interface LiveActionActionListener {
     fun onOpenProfile() {}
     fun onOpenPasswords() {}
     fun onCopyText(text: String, label: String = "Text") {}
-    /** Opens a finished download with the system/Petal file opener. */
+    // Opens a finished download with the system/Petal file opener.
     fun onOpenDownloadedFile(localUri: String, fileName: String) { onOpenDownloads() }
     fun onDismiss(id: String) {
         PetalLiveActionBus.dismiss(id)
@@ -310,7 +309,7 @@ object PetalLiveActionBus {
         }
     }
 
-    /** Removes unfinished download cards whose id is no longer active (cancelled / removed). */
+    // Removes unfinished download cards whose id is no longer active (cancelled / removed).
     @JvmStatic
     fun pruneDownloads(activeIds: Set<Long>) {
         synchronized(lock) {
@@ -347,9 +346,9 @@ object PetalLiveActionBus {
         }
     }
 
-    // ───────────────────────────── Slots, queue, priority ─────────────────────────────
+    // Slots, queue, priority
 
-    /** Items waiting for a free slot. Guarded by [lock]. */
+    // Items waiting for a free slot. Guarded by [lock].
     private val pending = ArrayList<LiveActionItem>()
     private val expiryJobs = HashMap<String, Job>()
     private val lastPosted = HashMap<String, Long>()
@@ -360,20 +359,14 @@ object PetalLiveActionBus {
     @Volatile private var appContext: Context? = null
     @Volatile private var quietUntilMs = 0L
 
-    /**
-     * Call once from Application.onCreate(). Lets the bus read the per-category switches.
-     * Also starts a short quiet period so startup noise never flashes on the bar.
-     */
+    // Call once from Application.onCreate(). Lets the bus read the per-category switches. Also starts a short quiet period so startup noise never flashes on the bar.
     @JvmStatic
     fun init(context: Context) {
         appContext = context.applicationContext
         suppressFor(STARTUP_QUIET_MS)
     }
 
-    /**
-     * Drops low-importance events (settings changes, info) for [ms]. Use while restoring a
-     * backup or applying many settings at once.
-     */
+    // Drops low-importance events (settings changes, info) for [ms]. Use while restoring a backup or applying many settings at once.
     @JvmStatic
     fun suppressFor(ms: Long) {
         quietUntilMs = maxOf(quietUntilMs, System.currentTimeMillis() + ms)
@@ -381,11 +374,11 @@ object PetalLiveActionBus {
 
     private const val STARTUP_QUIET_MS = 5_000L
 
-    /** True during the startup / restore quiet period. */
+    // True during the startup / restore quiet period.
     @JvmStatic
     fun isQuiet(): Boolean = System.currentTimeMillis() < quietUntilMs
 
-    /** True when the master switch and this item's category switch are both on. */
+    // True when the master switch and this item's category switch are both on.
     @JvmStatic
     fun isCategoryEnabled(category: LiveEventCategory): Boolean {
         val ctx = appContext ?: return true
@@ -442,7 +435,7 @@ object PetalLiveActionBus {
         }
     }
 
-    /** Moves the most important waiting card into any free slot. Call with [lock] held. */
+    // Moves the most important waiting card into any free slot. Call with [lock] held.
     private fun refillFromPending() {
         while (pending.isNotEmpty()) {
             val cur = _state.value
@@ -456,7 +449,7 @@ object PetalLiveActionBus {
         }
     }
 
-    // ───────────────────────────── Generic events ─────────────────────────────
+    // Generic events
 
     /**
      * Shows (or updates) a generic event card. Repeats of the same [LiveEventItem.key] replace the
@@ -561,7 +554,7 @@ object PetalLiveActionBus {
         )
     )
 
-    /** Simple one-line event: icon from [kind], [title], optional [subtitle] and one optional button. */
+    // Simple one-line event: icon from [kind], [title], optional [subtitle] and one optional button.
     @JvmStatic
     @JvmOverloads
     fun postSimple(
@@ -575,7 +568,7 @@ object PetalLiveActionBus {
         LiveEventItem(key, kind, title, subtitle, progressPercent, listOfNotNull(action))
     )
 
-    /** Removes a generic event card by key. */
+    // Removes a generic event card by key.
     @JvmStatic
     fun dismissEvent(key: String) = dismiss("ev_$key")
 

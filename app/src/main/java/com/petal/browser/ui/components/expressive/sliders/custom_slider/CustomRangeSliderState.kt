@@ -58,9 +58,7 @@ class CustomRangeSliderState(
     private var activeRangeStartState by mutableFloatStateOf(activeRangeStart)
     private var activeRangeEndState by mutableFloatStateOf(activeRangeEnd)
 
-    /**
-     * [Float] that indicates the start of the current active range for the [CustomRangeSlider].
-     */
+    // [Float] that indicates the start of the current active range for the [CustomRangeSlider].
     var activeRangeStart: Float
         set(newVal) {
             val coercedValue = newVal.coerceIn(valueRange.start, activeRangeEnd)
@@ -74,9 +72,7 @@ class CustomRangeSliderState(
         }
         get() = activeRangeStartState
 
-    /**
-     * [Float] that indicates the end of the current active range for the [CustomRangeSlider].
-     */
+    // [Float] that indicates the end of the current active range for the [CustomRangeSlider].
     var activeRangeEnd: Float
         set(newVal) {
             val coercedValue = newVal.coerceIn(activeRangeStart, valueRange.endInclusive)

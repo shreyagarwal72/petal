@@ -33,10 +33,7 @@ import com.petal.browser.ui.containment.isLiquidGlassEnabled
 import com.petal.browser.ui.containment.liquidGlassChrome
 import androidx.compose.material3.Icon
 
-/**
- * Zen Browser-style Collapsible Tab Folder Header.
- * Renders an accordion header displaying folder dot, title, count pill, and rotating chevron.
- */
+// Zen Browser-style Collapsible Tab Folder Header. Renders an accordion header displaying folder dot, title, count pill, and rotating chevron.
 @Composable
 fun PetalTabFolderHeader(
     group: PetalTabGroup,

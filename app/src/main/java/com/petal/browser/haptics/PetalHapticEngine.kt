@@ -10,10 +10,7 @@ import androidx.preference.PreferenceManager
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 
-/**
- * Petal Haptic Engine
- * Adapted from Ever-Haptics for high-precision tactile feedback on Android.
- */
+// Petal Haptic Engine Adapted from Ever-Haptics for high-precision tactile feedback on Android.
 class PetalHapticEngine private constructor(context: Context) {
 
     enum class Pattern {
@@ -181,7 +178,7 @@ class PetalHapticEngine private constructor(context: Context) {
         } catch (_: Throwable) {}
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
+
     // State-change haptics: the ONLY haptics Petal plays.
     //
     // Plain taps, scrolling, typing and navigation are silent. Haptics mark real state
@@ -194,7 +191,7 @@ class PetalHapticEngine private constructor(context: Context) {
     //
     // Both honor the "Touch haptics" setting, scale with the caller's intensity, and share a
     // short dedupe window so one user action can never fire two haptics.
-    // ─────────────────────────────────────────────────────────────────────────
+
 
     @Volatile
     private var lastStateHapticMs = 0L
@@ -209,12 +206,12 @@ class PetalHapticEngine private constructor(context: Context) {
         return play(pattern, intensity, 0L)
     }
 
-    /** Light haptic for a selection-style change (toggle, chip/segment select, selection add/remove). */
+    // Light haptic for a selection-style change (toggle, chip/segment select, selection add/remove).
     @JvmOverloads
     fun selectionChanged(context: Context, intensity: Float = SELECTION_INTENSITY): Boolean =
         playState(context, Pattern.TICK, intensity)
 
-    /** Stronger haptic for a threshold crossing, long-press, or successful destructive action with undo. */
+    // Stronger haptic for a threshold crossing, long-press, or successful destructive action with undo.
     @JvmOverloads
     fun thresholdCrossed(context: Context, intensity: Float = THRESHOLD_INTENSITY): Boolean =
         playState(context, Pattern.HEAVY_CLICK, intensity)

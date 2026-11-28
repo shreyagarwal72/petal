@@ -1,6 +1,5 @@
 /*
  * PetalDownloadManagerScreen.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Native Inbuilt Download Manager UI for Petal Browser featuring Chrome-style
  * grouped downloads, sticky date headers, file type avatars, 2-line title/subtitle
  * columns, overflow dropdown menus, and Material 3 Expressive UI components.
@@ -137,19 +136,19 @@ data class DownloadItem(
     val etaSeconds: Long = 0L,
     val localUri: String?,
     val timestampMs: Long = System.currentTimeMillis(),
-    /** Parallel HTTP connections currently serving this download (1 = ordinary single stream). */
+    // Parallel HTTP connections currently serving this download (1 = ordinary single stream).
     val connections: Int = 1,
-    /** Authoritative stable UUID or identifier from the unified download repository. */
+    // Authoritative stable UUID or identifier from the unified download repository.
     val downloadId: String = "",
-    /** Which subsystem produced this row (browser core, yt-dlp, updater, page data, ...). */
+    // Which subsystem produced this row (browser core, yt-dlp, updater, page data, ...).
     val source: com.petal.browser.download.DownloadSource = com.petal.browser.download.DownloadSource.HTTP_MOZILLA,
-    /** Short human-readable reason for a FAILED row (null when unknown or not failed). */
+    // Short human-readable reason for a FAILED row (null when unknown or not failed).
     val failureReason: String? = null,
-    /** Result of the checksum check ("Checksum verified" / "Checksum mismatch ..."), if one ran. */
+    // Result of the checksum check ("Checksum verified" / "Checksum mismatch ..."), if one ran.
     val checksumLabel: String? = null,
-    /** True while the download waits in the queue (not started yet). */
+    // True while the download waits in the queue (not started yet).
     val queued: Boolean = false,
-    /** Queue row id when [queued] (the row has no engine download yet). */
+    // Queue row id when [queued] (the row has no engine download yet).
     val queueId: Long = 0L
 )
 
@@ -242,7 +241,7 @@ enum class DownloadSortOption(val label: String) {
     STATUS("Download Status")
 }
 
-/** Status filter shown as a connected button group at the top of the Downloads list. */
+// Status filter shown as a connected button group at the top of the Downloads list.
 private enum class DownloadStatusFilter(val label: String) {
     ALL("All"), ACTIVE("Active"), DONE("Done"), FAILED("Failed")
 }
@@ -347,7 +346,7 @@ fun PetalDownloadManagerScreen(
     val hostActivity = context as? Activity
     var showNotificationPermissionDialog by remember { mutableStateOf(false) }
 
-    // ── Background-download protection (battery optimization) ───────────────────────────────
+    // Background-download protection (battery optimization)
     // Doze and vendor battery managers freeze or kill apps once the screen locks, even with a
     // foreground service running. Ask for the exemption the first time this page opens, and on
     // every later app session for as long as it is still not granted. It never stacks on top of
@@ -921,7 +920,7 @@ fun PetalDownloadManagerScreen(
         }
             }
         }
-        // ── Bottom-end "Paste links" split button (hidden in selection mode) ──
+        // Bottom-end "Paste links" split button (hidden in selection mode)
         var importMenuExpanded by remember { mutableStateOf(false) }
         var importLinks by remember { mutableStateOf<List<com.petal.browser.download.PetalLinkImport.ImportLink>?>(null) }
         var showManualDialog by remember { mutableStateOf(false) }
@@ -1005,7 +1004,7 @@ fun PetalDownloadManagerScreen(
         }
         importLinks?.let { PetalLinkImportSheet(links = it, isPrivate = false, onDismiss = { importLinks = null }) }
 
-        // ── Selection mode: bottom floating toolbar ──
+        // Selection mode: bottom floating toolbar
         androidx.compose.animation.AnimatedVisibility(
             visible = isSelectionMode,
             enter = androidx.compose.animation.slideInVertically(initialOffsetY = { it * 2 }) + androidx.compose.animation.fadeIn(),
@@ -1489,7 +1488,7 @@ private fun DownloadRowItem(
     )
 }
 
-/** Aggregate card shown while anything is downloading: count, combined speed, overall ETA and progress. */
+// Aggregate card shown while anything is downloading: count, combined speed, overall ETA and progress.
 @Composable
 private fun ActiveDownloadsSummary(items: List<DownloadItem>, modifier: Modifier = Modifier) {
     val running = items.filter { it.status == DownloadStatus.STATUS_RUNNING }
@@ -1566,7 +1565,7 @@ private fun ActiveDownloadsSummary(items: List<DownloadItem>, modifier: Modifier
     }
 }
 
-/** Shown only while downloads are running and Petal is still battery-restricted. */
+// Shown only while downloads are running and Petal is still battery-restricted.
 @Composable
 private fun BackgroundDownloadWarning(onFix: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
@@ -1880,7 +1879,7 @@ private data class DlAction(
     val onClick: () -> Unit,
 )
 
-/** PixelMusic-style actions sheet (live-glass aware via PetalSheet + shared sheet parts). */
+// PixelMusic-style actions sheet (live-glass aware via PetalSheet + shared sheet parts).
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DownloadActionsSheet(

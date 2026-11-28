@@ -6,16 +6,10 @@ import androidx.core.content.FileProvider
 import java.io.File
 import java.io.FileOutputStream
 
-/**
- * Petal Lens Manager
- * Provides file handling for camera capture and sharable image caching.
- */
+// Petal Lens Manager Provides file handling for camera capture and sharable image caching.
 object PetalLensManager {
 
-    /**
-     * Prepares an image URI so that external apps or sub-components
-     * have guaranteed read access via our FileProvider.
-     */
+    // Prepares an image URI so that external apps or sub-components have guaranteed read access via our FileProvider.
     @JvmStatic
     fun prepareSharableImageUri(context: Context, sourceUri: Uri): Uri {
         return try {
@@ -38,9 +32,7 @@ object PetalLensManager {
         }
     }
 
-    /**
-     * Creates a temporary photo file for camera capture via FileProvider.
-     */
+    // Creates a temporary photo file for camera capture via FileProvider.
     @JvmStatic
     fun createTempCameraUri(context: Context): Uri? {
         return try {

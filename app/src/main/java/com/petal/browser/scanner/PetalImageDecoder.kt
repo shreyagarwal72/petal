@@ -55,9 +55,7 @@ object PetalImageDecoder {
         DecodeHintType.CHARACTER_SET to "UTF-8"
     )
 
-    /**
-     * Decodes QR / Barcodes from an image URI (e.g. Photo Picker, MediaStore, or Shared Intent).
-     */
+    // Decodes QR / Barcodes from an image URI (e.g. Photo Picker, MediaStore, or Shared Intent).
     suspend fun decodeUri(context: Context, uri: Uri, maxDimension: Int = 1600): List<RawBarcodeItem> {
         return withContext(Dispatchers.IO) {
             val bitmap = decodeSampledAndOrientedBitmap(context, uri, maxDimension) ?: return@withContext emptyList()
@@ -65,9 +63,7 @@ object PetalImageDecoder {
         }
     }
 
-    /**
-     * Decodes barcodes directly from an in-memory [Bitmap].
-     */
+    // Decodes barcodes directly from an in-memory [Bitmap].
     suspend fun decodeBitmap(bitmap: Bitmap): List<RawBarcodeItem> {
         return withContext(Dispatchers.Default) {
             val width = bitmap.width
@@ -110,9 +106,7 @@ object PetalImageDecoder {
         }
     }
 
-    /**
-     * Inspects clipboard for available image URI or image clip.
-     */
+    // Inspects clipboard for available image URI or image clip.
     fun getClipboardImageUri(context: Context): Uri? {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return null
         val clip = cm.primaryClip ?: return null
@@ -128,9 +122,7 @@ object PetalImageDecoder {
         return null
     }
 
-    /**
-     * Inspects clipboard for text content that might be a code or link.
-     */
+    // Inspects clipboard for text content that might be a code or link.
     fun getClipboardText(context: Context): String? {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return null
         val clip = cm.primaryClip ?: return null

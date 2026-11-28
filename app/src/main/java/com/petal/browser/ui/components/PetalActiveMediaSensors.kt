@@ -6,13 +6,11 @@ import androidx.compose.runtime.setValue
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 
-/**
- * Tracks active hardware camera & microphone streams across web origins.
- */
+// Tracks active hardware camera & microphone streams across web origins.
 object PetalActiveMediaSensors {
     private val activeSensors = ConcurrentHashMap<String, MutableSet<PetalPermissionType>>()
 
-    /** Bumped on every change so Compose callers of [hasAnyActive] recompose when sensors start/stop. */
+    // Bumped on every change so Compose callers of [hasAnyActive] recompose when sensors start/stop.
     private var version by mutableIntStateOf(0)
 
     @JvmStatic

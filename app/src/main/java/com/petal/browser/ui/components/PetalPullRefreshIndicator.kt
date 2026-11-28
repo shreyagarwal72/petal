@@ -39,11 +39,11 @@ import com.petal.browser.ui.theme.layout.PetalLayoutState
 import com.petal.browser.ui.theme.layout.rememberPetalLayoutSettings
 import kotlinx.coroutines.flow.collectLatest
 
-/** Where the glyph styles wait (hidden behind the bar) and where they rest while refreshing. */
+// Where the glyph styles wait (hidden behind the bar) and where they rest while refreshing.
 private val GlyphStartY = (-40).dp
 private val GlyphRestY = 12.dp
 
-/** Room for the whole indicator travel (same as the original RefreshBar container). */
+// Room for the whole indicator travel (same as the original RefreshBar container).
 val PullRefreshContainerHeight = 120.dp
 
 enum class PullPhase { IDLE, PULLING, REFRESHING, EXITING }
@@ -64,7 +64,7 @@ class PullRefreshTimeline internal constructor(
     private val phaseState: State<PullPhase>,
     private val readyState: State<Boolean>,
     private val popState: State<Float>,
-    /** False when reduced motion is on or the screen is not resumed: styles must not loop. */
+    // False when reduced motion is on or the screen is not resumed: styles must not loop.
     val animationsActive: Boolean,
 ) {
     val shown: Float get() = shownAnim.value
@@ -78,7 +78,7 @@ internal fun scaledStiffness(base: Float): Float {
     return (base / (s * s)).coerceIn(10f, 10_000f)
 }
 
-/** Duration in ms multiplied by the user's Motion Duration Scale. */
+// Duration in ms multiplied by the user's Motion Duration Scale.
 internal fun scaledMs(ms: Int): Int =
     (ms * PetalLayoutState.settings.motionDurationScale.coerceIn(0.25f, 3f)).toInt().coerceAtLeast(1)
 
@@ -143,10 +143,7 @@ fun rememberPullRefreshTimeline(
     }
 }
 
-/**
- * Slide / scale / fade used by the compact glyph styles. The progress value is read in the draw
- * phase only.
- */
+// Slide / scale / fade used by the compact glyph styles. The progress value is read in the draw phase only.
 fun Modifier.pullRefreshGlyphChrome(timeline: PullRefreshTimeline): Modifier = graphicsLayer {
     val s = timeline.shown.coerceAtLeast(0f)
     val t = if (s <= 1f) 1f - (1f - s) * (1f - s) else s
@@ -159,7 +156,7 @@ fun Modifier.pullRefreshGlyphChrome(timeline: PullRefreshTimeline): Modifier = g
     alpha = (s * 2f).coerceIn(0f, 1f)
 }
 
-/** Convenience overload: reads the live style from [PetalLayoutState]. */
+// Convenience overload: reads the live style from [PetalLayoutState].
 @Composable
 fun PetalPullRefreshIndicator(
     isRefreshing: Boolean,

@@ -27,7 +27,7 @@ object PetalLiveUnderlay {
     @Volatile
     private var host: Host? = null
 
-    /** Latest behind-layer pose from the active style: scale, tx, ty, dim alpha, blur dp. */
+    // Latest behind-layer pose from the active style: scale, tx, ty, dim alpha, blur dp.
     @Volatile
     private var behind: FloatArray = floatArrayOf(1f, 0f, 0f, 0f, 0f)
 

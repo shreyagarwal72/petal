@@ -62,7 +62,7 @@ class BarChrome(
         get() = if (isLiquidGlass) 0.dp else if (isBottom) 1.dp else 2.dp
 }
 
-/** Container shape shared by both bars. */
+// Container shape shared by both bars.
 fun barContainerShape(height: AddressBarHeight, isBottom: Boolean, isFloating: Boolean): RoundedCornerShape =
     if (isBottom && !isFloating) {
         RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 0.dp, bottomEnd = 0.dp)

@@ -1,6 +1,5 @@
 /*
  * PetalMoreOptionsSheets.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive Sub-Sheets for Petal Media Player:
  *   - Sleep Timer Sheet with live countdown and end-of-track toggle
  *   - Song Info / Tag Inspector (bitrate, sample rate, codec, path, size)
@@ -104,9 +103,9 @@ import java.util.Locale
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Icon
 
-// ─────────────────────────────────────────────────────────────────────────────
+
 // 1. Sleep Timer Sheet
-// ─────────────────────────────────────────────────────────────────────────────
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -325,9 +324,9 @@ fun PetalSleepTimerSheet(
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+
 // 2. Song Info / Tag Inspector Sheet
-// ─────────────────────────────────────────────────────────────────────────────
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -481,9 +480,9 @@ fun PetalSongInfoSheet(
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+
 // 3. Playback Speed Selector Sheet
-// ─────────────────────────────────────────────────────────────────────────────
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -627,9 +626,9 @@ fun PetalSpeedSelectorSheet(
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+
 // 4. Audio Route / Output Switcher Sheet
-// ─────────────────────────────────────────────────────────────────────────────
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

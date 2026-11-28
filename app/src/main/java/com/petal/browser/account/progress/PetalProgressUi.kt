@@ -643,7 +643,7 @@ fun PetalBadgesSheet(onDismiss: () -> Unit) {
     }
 }
 
-/** Place once on the page. Shows a dialog when a badge was just earned. */
+// Place once on the page. Shows a dialog when a badge was just earned.
 @Composable
 fun PetalBadgeUnlockHost() {
     val fresh = PetalProgressStore.newlyUnlocked
@@ -666,10 +666,7 @@ fun PetalBadgeUnlockHost() {
     )
 }
 
-/**
- * Expressive 'Fuel the Code' Developer Support Card.
- * Replaces commercial-style ad prompts with an indie developer quest hub in Petal Expressive style.
- */
+// Expressive 'Fuel the Code' Developer Support Card. Replaces commercial-style ad prompts with an indie developer quest hub in Petal Expressive style.
 @Composable
 fun PetalSupportCard(onMessage: (String) -> Unit, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
@@ -867,9 +864,7 @@ fun PetalSupportCard(onMessage: (String) -> Unit, modifier: Modifier = Modifier)
     }
 }
 
-/**
- * Dialog for Encrypted `.pt` Backup and Restore with dedicated password protection.
- */
+// Dialog for Encrypted `.pt` Backup and Restore with dedicated password protection.
 @Composable
 fun PetalXpBackupRestoreDialog(
     onDismiss: () -> Unit,

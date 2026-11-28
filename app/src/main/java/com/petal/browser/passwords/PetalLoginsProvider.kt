@@ -20,7 +20,6 @@ import javax.crypto.spec.GCMParameterSpec
 
 /**
  * PetalLoginsProvider
- * ─────────────────────────────────────────────────────────────────────────
  * Single source of truth for browser credentials and passwords, backed by official
  * Mozilla Android Components [SyncableLoginsStorage] encrypted at rest via [SecureAbove22Preferences]
  * (lib-dataprotect).

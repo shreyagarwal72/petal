@@ -9,7 +9,6 @@ import org.mozilla.geckoview.StorageController
 
 /**
  * PetalPrivacyHardening
- * ─────────────────────────────────────────────────────────────────────────
  * Core engine hardening inspired by privacy-focused Firefox forks:
  * - Mull (DivestOS): Arkenfox user.js mobile hardening, WebRTC IP leak blocking.
  * - LibreWolf: Strict cross-origin referrers, telemetry severed, RFP settings.
@@ -68,9 +67,7 @@ object PetalPrivacyHardening {
         return profile == PrivacyProfile.STRICT || (profile == PrivacyProfile.HARDENED && explicitWebrtc)
     }
 
-    /**
-     * Generates Arkenfox-derived user.js hardening rules according to active profile.
-     */
+    // Generates Arkenfox-derived user.js hardening rules according to active profile.
     @JvmStatic
     fun buildArkenfoxUserJs(context: Context): String {
         val sp = PreferenceManager.getDefaultSharedPreferences(context)
@@ -194,10 +191,7 @@ object PetalPrivacyHardening {
         return sb.toString()
     }
 
-    /**
-     * One-tap "New Identity / Panic Wipe" (Mullvad / Tor Browser).
-     * Clears all session storage, cookies, DOM cache, and network sockets.
-     */
+    // One-tap "New Identity / Panic Wipe" (Mullvad / Tor Browser). Clears all session storage, cookies, DOM cache, and network sockets.
     @JvmStatic
     fun resetIdentity(context: Context, onComplete: (() -> Unit)? = null) {
         val appContext = context.applicationContext

@@ -2,7 +2,6 @@ package com.petal.browser.ui.components
 
 /**
  * AxisObservationTracker
- * ─────────────────────────────────────────────────────────────────────────────
  * Tracks dynamic item strides and heights for LazyList and LazyGrid layouts to
  * enable accurate touch-drag-to-scroll positioning in Material 3 Expressive scrollbars.
  * Modeled after PixelMusic's ExpressiveScrollBarMetrics.

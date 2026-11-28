@@ -63,10 +63,7 @@ class PetalAutofillService : AutofillService() {
             "com.thinkyeah.galleryvault"
         )
 
-        /**
-         * Material 3 Expressive suggestion chip.
-         * Used for dropdown / autofill dropdown rows and reused by PetalAutofillAuthActivity.
-         */
+        // Material 3 Expressive suggestion chip. Used for dropdown / autofill dropdown rows and reused by PetalAutofillAuthActivity.
         fun buildPresentation(
             packageName: String,
             title: String,
@@ -520,10 +517,7 @@ class PetalAutofillService : AutofillService() {
     // FORM PARSER
     // ---------------------------------------------------------------------------------
 
-    /**
-     * Walks AssistStructure and locates username, password (handling signup / change-password forms
-     * with confirmation or current passwords), and domain.
-     */
+    // Walks AssistStructure and locates username, password (handling signup / change-password forms with confirmation or current passwords), and domain.
     private class ParsedForm(private val forSave: Boolean = false) {
         var domain: String? = null
         var scheme: String? = null

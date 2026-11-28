@@ -5,9 +5,7 @@ import androidx.compose.ui.graphics.Color
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 
-/**
- * Data model for a Tab Group in Petal Browser.
- */
+// Data model for a Tab Group in Petal Browser.
 data class PetalTabGroup(
     val id: String,
     val title: String,
@@ -26,9 +24,7 @@ data class PetalTabGroup(
     }
 }
 
-/**
- * Preset palette for Tab Group colors (Material 3 Expressive vibrant colors).
- */
+// Preset palette for Tab Group colors (Material 3 Expressive vibrant colors).
 val TabGroupColorPresets = listOf(
     "#3B82F6", // Blue
     "#10B981", // Emerald / Green
@@ -40,9 +36,7 @@ val TabGroupColorPresets = listOf(
     "#84CC16"  // Lime
 )
 
-/**
- * Singleton manager handling Tab Group creation, merging, persistence and updates.
- */
+// Singleton manager handling Tab Group creation, merging, persistence and updates.
 object PetalTabGroupManager {
     private const val PREFS_NAME = "petal_tab_groups_prefs"
     private const val KEY_GROUPS_JSON = "tab_groups_json"

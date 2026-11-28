@@ -33,7 +33,7 @@ object GeckoGlassBackend {
 
     private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
 
-    /** Compose-observable scroll active flag so bar glass falls back to solid M3 during scroll/fling. */
+    // Compose-observable scroll active flag so bar glass falls back to solid M3 during scroll/fling.
     var isScrolling by mutableStateOf(false)
         private set
 
@@ -72,7 +72,7 @@ object GeckoGlassBackend {
         }
     }
 
-    /** Marks page scroll/fling activity and schedules glass/edge restore ~300 ms after idle. */
+    // Marks page scroll/fling activity and schedules glass/edge restore ~300 ms after idle.
     @JvmStatic
     fun notifyScrollActivity(flinging: Boolean = false) {
         lastScrollUptimeMs = SystemClock.uptimeMillis()
@@ -187,7 +187,7 @@ object GeckoGlassBackend {
         }
     }
 
-    /** Fallback if Mozilla renames its internals: look the callback up by type instead of by name. */
+    // Fallback if Mozilla renames its internals: look the callback up by type instead of by name.
     private fun reattachHolderCallbackByReflection(geckoView: GeckoView): Boolean {
         return try {
             val wrapperField = GeckoView::class.java.getDeclaredField("mSurfaceWrapper")

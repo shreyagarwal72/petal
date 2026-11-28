@@ -1,6 +1,5 @@
 /*
  * PetalSplashScreen.kt
- * ──────────────────────────────────────────────────────────────────────────
  * High-performance, pure procedural code launch animation for Petal Browser.
  * Inspired by Dolphy's particle stream and Material You background theming:
  * - One-time launch per app process/cold-start.
@@ -53,24 +52,15 @@ object PetalSplashState {
     const val STYLE_INTRO = "intro"
     const val STYLE_QUANTUM = "quantum"
 
-    /**
-     * In-memory process flag ensuring the splash animation plays only once
-     * per cold-start / app process life cycle.
-     */
+    // In-memory process flag ensuring the splash animation plays only once per cold-start / app process life cycle.
     @Volatile
     var hasShownThisSession: Boolean = false
 
-    /**
-     * In-memory process flag ensuring the launch ripple effect triggers at most once
-     * per cold-start / app process life cycle.
-     */
+    // In-memory process flag ensuring the launch ripple effect triggers at most once per cold-start / app process life cycle.
     @Volatile
     var hasTriggeredLaunchRippleThisSession: Boolean = false
 
-    /**
-     * True while the launch splash is on screen. The bottom nav bar watches this and stays
-     * hidden until the splash is done.
-     */
+    // True while the launch splash is on screen. The bottom nav bar watches this and stays hidden until the splash is done.
     @JvmField
     val splashActive = androidx.compose.runtime.mutableStateOf(false)
 
@@ -100,10 +90,7 @@ object PetalSplashState {
     fun resolveLaunchStyle(sp: android.content.SharedPreferences): String =
         migrateLaunchStyleIfNeeded(sp)
 
-    /**
-     * True only when the selected launch style is Quantum and the splash has not yet shown
-     * in this process session.
-     */
+    // True only when the selected launch style is Quantum and the splash has not yet shown in this process session.
     @JvmStatic
     fun shouldPlayLaunchSplash(sp: android.content.SharedPreferences): Boolean =
         resolveLaunchStyle(sp) == STYLE_QUANTUM && !hasShownThisSession

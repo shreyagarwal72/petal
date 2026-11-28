@@ -17,7 +17,7 @@ object PetalOnDeviceConfig {
     const val MODEL_DIR = "petal_ai_models"
     const val DEFAULT_MODEL_NAME = "gemma-2b-it-cpu.bin"
 
-    /** Minimum recommended free RAM in bytes to safely load and run a 2B parameter model (~2.5 GB) */
+    // Minimum recommended free RAM in bytes to safely load and run a 2B parameter model (~2.5 GB)
     const val MIN_FREE_RAM_BYTES = 2_500_000_000L
 
     /**

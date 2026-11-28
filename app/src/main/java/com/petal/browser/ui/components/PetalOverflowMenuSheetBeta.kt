@@ -107,7 +107,7 @@ import com.petal.browser.ui.containment.petalContainmentShape
 import com.petal.browser.ui.containment.petalGroupPositionFor
 import com.petal.browser.ui.containment.petalSheetSurface
 
-/** Preference key of the "New main menu (Beta)" setting (default off). */
+// Preference key of the "New main menu (Beta)" setting (default off).
 const val PREF_NEW_MAIN_MENU_BETA = "sp_new_main_menu_beta"
 
 /**
@@ -458,7 +458,7 @@ private fun BetaRole.content(): Color = when (this) {
     BetaRole.Neutral -> MaterialTheme.colorScheme.onSurface
 }
 
-/** Tracks finger-down without consuming, so it can sit next to any clickable. */
+// Tracks finger-down without consuming, so it can sit next to any clickable.
 private fun Modifier.betaPressTracker(onPressedChange: (Boolean) -> Unit): Modifier =
     pointerInput(Unit) {
         awaitEachGesture {
@@ -469,7 +469,7 @@ private fun Modifier.betaPressTracker(onPressedChange: (Boolean) -> Unit): Modif
         }
     }
 
-/** Corner radius the end/start of a connected group uses for a given slot. */
+// Corner radius the end/start of a connected group uses for a given slot.
 private val BetaOuterCorner = 28.dp
 private val BetaInnerCorner = 6.dp
 

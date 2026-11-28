@@ -19,7 +19,7 @@ internal class SyncCategoryState(val map: HashMap<String, Pair<Long, Boolean>> =
 
     fun isDeleted(key: String): Boolean = map[key]?.second == false
 
-    /** Higher timestamp wins; on a tie the item stays (adding never loses to deleting). */
+    // Higher timestamp wins; on a tie the item stays (adding never loses to deleting).
     fun mergeFrom(other: SyncCategoryState) {
         for ((k, v) in other.map) {
             val mine = map[k]
@@ -52,15 +52,15 @@ internal class SyncCategoryState(val map: HashMap<String, Pair<Long, Boolean>> =
     }
 }
 
-/** The three change records together. */
+// The three change records together.
 internal class SyncState(
     val bookmarks: SyncCategoryState = SyncCategoryState(),
     val history: SyncCategoryState = SyncCategoryState(),
     val passwords: SyncCategoryState = SyncCategoryState(),
-    /** Reading-list flag per bookmark URL: present = on the list. */
+    // Reading-list flag per bookmark URL: present = on the list.
     val reading: SyncCategoryState = SyncCategoryState(),
     val shortcuts: SyncCategoryState = SyncCategoryState(),
-    /** Site rules, keyed "saved:domain", "trusted:domain" or "protected:domain". */
+    // Site rules, keyed "saved:domain", "trusted:domain" or "protected:domain".
     val rules: SyncCategoryState = SyncCategoryState()
 ) {
     fun toJson(): JSONObject = JSONObject()
@@ -138,7 +138,7 @@ internal object PetalSyncFiles {
 
     fun saveState(c: Context, s: SyncState) { state(c).writeText(s.toJson().toString()) }
 
-    /** Last known bookmark title per URL and when it last changed here (0 = unknown). */
+    // Last known bookmark title per URL and when it last changed here (0 = unknown).
     fun loadTitles(c: Context): HashMap<String, Pair<String, Long>> {
         val out = HashMap<String, Pair<String, Long>>()
         val f = File(c.applicationContext.filesDir, TITLES_FILE)

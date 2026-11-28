@@ -1,6 +1,5 @@
 /*
  * MediaPlayerActivity.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Standalone activity for Petal Media Player.
  * Declared with android:label="@string/petal_media_player_name" so Android's
  * system chooser shows "Petal Media Player" explicitly when opening media files.

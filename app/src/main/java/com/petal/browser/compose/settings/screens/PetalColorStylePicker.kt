@@ -142,7 +142,7 @@ private const val MAX_FILL_STYLES = 6
 private val CONNECTED_GAP = 2.dp
 private val SCROLL_SEGMENT_WIDTH = 52.dp
 
-/** The three accents at one bright tone (a deeper one in dark mode), so every style is compared fairly. */
+// The three accents at one bright tone (a deeper one in dark mode), so every style is compared fairly.
 private fun moodColors(accents: List<Color>, dark: Boolean): List<Color> {
     val tones = if (dark) listOf(62.0, 68.0, 64.0) else listOf(72.0, 78.0, 74.0)
     return accents.zip(tones) { color, tone ->

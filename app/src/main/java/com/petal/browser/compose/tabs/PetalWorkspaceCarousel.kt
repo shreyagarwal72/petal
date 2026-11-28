@@ -61,9 +61,7 @@ import com.petal.browser.ui.containment.isLiquidGlassEnabled
 import com.petal.browser.ui.containment.liquidGlassChrome
 import androidx.compose.material3.Icon
 
-/**
- * Returns the corresponding ImageVector for a curated Zen Workspace icon name.
- */
+// Returns the corresponding ImageVector for a curated Zen Workspace icon name.
 fun getWorkspaceIconVector(iconName: String): ImageVector {
     return when (iconName) {
         "Home" -> Icons.Rounded.Home
@@ -82,10 +80,7 @@ fun getWorkspaceIconVector(iconName: String): ImageVector {
     }
 }
 
-/**
- * Zen Browser-style Workspace Carousel.
- * Provides fast horizontal context switching between tab workspaces with Liquid Glass styling.
- */
+// Zen Browser-style Workspace Carousel. Provides fast horizontal context switching between tab workspaces with Liquid Glass styling.
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PetalWorkspaceCarousel(

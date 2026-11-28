@@ -1,6 +1,6 @@
 package com.petal.browser.download.queue
 
-/** Pure scheduling rules for the download queue (no Android, no I/O), so they can be unit-tested. */
+// Pure scheduling rules for the download queue (no Android, no I/O), so they can be unit-tested.
 object QueueScheduler {
 
     data class Network(val online: Boolean, val metered: Boolean)
@@ -39,7 +39,7 @@ object QueueScheduler {
         return picked
     }
 
-    /** Exponential backoff: 2 s, 4 s, 8 s ... capped at 60 s. [attempts] is the number of failures so far (>= 1). */
+    // Exponential backoff: 2 s, 4 s, 8 s ... capped at 60 s. [attempts] is the number of failures so far (>= 1).
     @JvmStatic
     fun backoffMs(attempts: Int): Long = (1000L shl attempts.coerceIn(1, 6)).coerceAtMost(60_000L)
 
