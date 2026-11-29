@@ -150,7 +150,7 @@ object BarCollapseState {
     fun isBarMoving(): Boolean =
         SystemClock.uptimeMillis() - lastFractionChangeUptimeMs < BAR_MOTION_TAIL_MS
 
-    const val BAR_MOTION_TAIL_MS = 120L
+    const val BAR_MOTION_TAIL_MS = 180L
 
     @JvmStatic
     fun onViewportResizeRequested() {

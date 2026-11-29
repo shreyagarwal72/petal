@@ -866,8 +866,11 @@ class MainActivity : FragmentActivity(), BrowserController {
         // Gecko uses dynamic toolbar + clipping + translation (no viewport resize on flip),
         // so bars animate immediately with zero startDelay.
         pillMorphAnimator = android.animation.ValueAnimator.ofFloat(current, target).apply {
-            duration = 220L
-            interpolator = android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f)
+            // Emphasized-decelerate (0.2,0,0,1) reached the PILL page hand-off (42%) in ~2 frames,
+            // so the page jumped by the whole bar height almost instantly (the scroll "shutter").
+            // Standard easing spreads the page shift over ~110ms of the 280ms morph.
+            duration = 280L
+            interpolator = android.view.animation.PathInterpolator(0.4f, 0f, 0.2f, 1f)
             addUpdateListener { anim ->
                 val f = anim.animatedValue as Float
                 com.petal.browser.ui.components.BarCollapseState.setFraction(f)

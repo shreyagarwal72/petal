@@ -414,9 +414,17 @@ fun ComposeEngineViewport(
             }
                 .collect { f ->
                     val remaining = (1f - f).coerceIn(0f, 1f)
-                    val topShift = dynamicTopPx * remaining
+                    // Whole-pixel translation: sub-pixel offsets on a Gecko SurfaceView/TextureView force
+                    // resampling every frame and make text shimmer while the bar moves.
+                    val topShift = (dynamicTopPx * remaining).roundToInt().toFloat()
                     if (swipeLayout.translationY != topShift) swipeLayout.translationY = topShift
-                    val clipPx = (dynamicToolbarMaxPx * remaining).roundToInt().coerceIn(0, dynamicToolbarMaxPx)
+                    // Scroll-shutter fix: setVerticalClipping is an async IPC that makes Gecko re-lay-out
+                    // fixed elements and re-composite. Pushing it every animation frame (while translationY
+                    // is applied synchronously) left the page one or two frames out of sync with the bars,
+                    // which showed up as a shutter/judder whenever the bars minimized mid-scroll.
+                    // Firefox-style: only push the two end states. Any visible bar => full clipping
+                    // (applied at expand start), fully collapsed => no clipping (applied at collapse end).
+                    val clipPx = if (remaining > 0.001f) dynamicToolbarMaxPx else 0
                     if (lastVerticalClipping[0] != clipPx) {
                         lastVerticalClipping[0] = clipPx
                         try { engineView.setVerticalClipping(clipPx) } catch (_: Throwable) {}
