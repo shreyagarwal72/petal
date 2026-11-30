@@ -28,6 +28,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -199,8 +201,8 @@ object PetalQuickToolsBridge {
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .then(androidx.compose.ui.Modifier.drawBehind {
-                                        drawRect(androidx.compose.ui.graphics.Color.Black.copy(alpha = (0.40f * (1f - predictiveBackProgress.value)).coerceIn(0f, 1f)))
+                                    .drawBehind {
+                                        drawRect(Color.Black.copy(alpha = (0.40f * (1f - predictiveBackProgress.value)).coerceIn(0f, 1f)))
                                     })
                                     .clickable(
                                         interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
