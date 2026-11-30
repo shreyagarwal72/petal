@@ -493,28 +493,28 @@ private fun WelcomeStepPage() {
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
             ) {
-                SuggestionChip(
+                com.petal.browser.ui.containment.PetalSuggestionChip(
                     onClick = {},
                     label = { Text(stringResource(R.string.ui_privacy_first)) },
                     icon = { Icon(Icons.Rounded.Shield, null, modifier = Modifier.size(16.dp)) },
                     border = null,
                     colors = SuggestionChipDefaults.suggestionChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest)
                 )
-                SuggestionChip(
+                com.petal.browser.ui.containment.PetalSuggestionChip(
                     onClick = {},
                     label = { Text(stringResource(R.string.ui_material_3_expressive)) },
                     icon = { Icon(Icons.Rounded.Palette, null, modifier = Modifier.size(16.dp)) },
                     border = null,
                     colors = SuggestionChipDefaults.suggestionChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest)
                 )
-                SuggestionChip(
+                com.petal.browser.ui.containment.PetalSuggestionChip(
                     onClick = {},
                     label = { Text(stringResource(R.string.ui_ai_deep_research)) },
                     icon = { Icon(Icons.Rounded.AutoAwesome, null, modifier = Modifier.size(16.dp)) },
                     border = null,
                     colors = SuggestionChipDefaults.suggestionChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest)
                 )
-                SuggestionChip(
+                com.petal.browser.ui.containment.PetalSuggestionChip(
                     onClick = {},
                     label = { Text(stringResource(R.string.ui_fast_mdm_downloads)) },
                     icon = { Icon(Icons.Rounded.Download, null, modifier = Modifier.size(16.dp)) },

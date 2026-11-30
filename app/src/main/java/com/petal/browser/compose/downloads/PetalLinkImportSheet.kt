@@ -15,14 +15,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.Button
+import com.petal.browser.ui.kit.Button
+import com.petal.browser.ui.kit.FilledTonalButton
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.petal.browser.ui.kit.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -119,11 +119,9 @@ fun PetalLinkImportSheet(
     val visible = remember(links, filter) { PetalLinkImport.filter(links, filter) }
     val selectedVisible = visible.filter { it.url in selected }
 
-    ModalBottomSheet(
+    com.petal.browser.ui.containment.PetalSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp)) {
             Text("Import links", style = PetalText.sheetTitle)
@@ -184,15 +182,20 @@ fun PetalLinkImportSheet(
                         style = PetalText.rowSubtitle, color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Switch(checked = smartFolders, onCheckedChange = {
+                com.petal.browser.ui.components.PetalSwitch(checked = smartFolders, onCheckedChange = {
                     smartFolders = it
                     sp.edit().putBoolean(DownloadPrefs.KEY_SMART_ROUTING, it).apply() // same switch as Settings
                 })
             }
             Spacer(Modifier.height(12.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TextButton(onClick = onDismiss) { Text("Cancel") }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilledTonalButton(
+                    onClick = onDismiss,
+                    shape = com.petal.browser.ui.containment.petalConnectedShape(0, 2),
+                    modifier = Modifier.weight(1f).height(56.dp),
+                ) { Text("Cancel") }
                 Button(
+                    shape = com.petal.browser.ui.containment.petalConnectedShape(1, 2),
                     modifier = Modifier.weight(1f).height(56.dp),
                     enabled = selectedVisible.isNotEmpty(),
                     onClick = {

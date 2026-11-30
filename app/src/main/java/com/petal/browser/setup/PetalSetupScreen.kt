@@ -43,7 +43,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Restore
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -351,7 +350,7 @@ private fun SetupScaffold(
     }
 
     if (skipConfirmation) {
-        AlertDialog(
+        com.petal.browser.ui.containment.PetalMaterialAlertDialog(
             onDismissRequest = { state.dismissSkip() },
             title = { Text(stringResource(R.string.petal_setup_skip_title), fontWeight = FontWeight.Bold) },
             text = { Text(stringResource(R.string.petal_setup_skip_confirmation)) },

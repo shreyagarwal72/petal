@@ -75,23 +75,12 @@ fun PetalMediaGrabberPopupDialog(
     val media by PetalMediaSniffer.interceptor.playableMedia.collectAsStateWithLifecycle()
     val isGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
 
-    BasicAlertDialog(
+    com.petal.browser.ui.containment.PetalDialogFrame(
         onDismissRequest = onDismiss,
-        modifier = Modifier
-            .fillMaxWidth(0.94f)
-            .widthIn(max = 500.dp)
-            .heightIn(max = 680.dp)
+        heightFraction = 0.8f,
+        maxWidth = 500.dp,
     ) {
-        com.petal.browser.ui.glass.PetalGlassContainer(
-            modifier = Modifier.fillMaxSize(),
-            enabled = isGlass,
-            live = true
-        ) {
-            PetalHeroCard(
-                shape = PetalContainmentShapes.Hero,
-                containerColor = if (isGlass) com.petal.browser.ui.containment.petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier.fillMaxSize()
-            ) {
+
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -348,9 +337,8 @@ fun PetalMediaGrabberPopupDialog(
 
                 }
             }
-        }
+        
     }
-}
 }
 
 private fun formatMediaSize(bytes: Long?): String? {

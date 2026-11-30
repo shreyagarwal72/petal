@@ -558,7 +558,7 @@ fun AppearanceGlassPage(
                                         sp.edit().putBoolean("sp_liquid_glass_progressive_blur", it).apply()
                                     }
                                 )
-                                androidx.compose.material3.FilledTonalButton(
+                                com.petal.browser.ui.kit.FilledTonalButton(
                                     onClick = {
                                         context.startActivity(Intent(context, com.petal.browser.widget.liquidglass.PetalLiquidGlassSettingsActivity::class.java))
                                     },

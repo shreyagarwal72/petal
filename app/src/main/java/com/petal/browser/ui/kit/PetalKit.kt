@@ -63,7 +63,6 @@ import androidx.compose.material3.FilledTonalButton as M3FilledTonalButton
 import androidx.compose.material3.Card as M3Card
 import androidx.compose.material3.FilterChip as M3FilterChip
 import androidx.compose.material3.TextField as M3TextField
-import androidx.compose.material3.OutlinedButton as M3OutlinedButton
 import androidx.compose.material3.TextButton as M3TextButton
 import androidx.compose.material3.Icon
 
@@ -200,9 +199,9 @@ fun OutlinedButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     shape: Shape? = null,
-    colors: ButtonColors = ButtonDefaults.outlinedButtonColors(),
+    colors: ButtonColors = ButtonDefaults.filledTonalButtonColors(),
     elevation: ButtonElevation? = null,
-    border: BorderStroke? = ButtonDefaults.outlinedButtonBorder(enabled),
+    border: BorderStroke? = null,
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     glass: Boolean = true,
@@ -211,7 +210,8 @@ fun OutlinedButton(
     val source = interactionSource ?: remember { MutableInteractionSource() }
     val resolved = morphingShape(source, shape)
     val useGlass = kitGlass(glass)
-    M3OutlinedButton(
+    // Petal design rule: no outlined buttons. Rendered as a borderless tonal button (glass-aware).
+    M3FilledTonalButton(
         onClick = onClick,
         modifier = modifier.kitGlassChrome(useGlass, resolved),
         enabled = enabled,
@@ -304,7 +304,7 @@ fun FilterChip(
     shape: Shape = petalChipShape(),
     colors: SelectableChipColors? = null,
     elevation: SelectableChipElevation? = FilterChipDefaults.filterChipElevation(),
-    border: BorderStroke? = FilterChipDefaults.filterChipBorder(enabled, selected),
+    border: BorderStroke? = null,
     interactionSource: MutableInteractionSource? = null,
     glass: Boolean = true,
     // Design-system color role of the selected state (Primary / Secondary / Tertiary).

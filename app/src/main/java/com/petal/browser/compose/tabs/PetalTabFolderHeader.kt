@@ -55,7 +55,6 @@ fun PetalTabFolderHeader(
     Surface(
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (isGlass) 0.50f else 0.75f),
-        border = BorderStroke(1.dp, groupColor.copy(alpha = 0.35f)),
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)

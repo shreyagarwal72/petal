@@ -1,5 +1,6 @@
 package com.petal.browser.compose.find
 
+import com.petal.browser.ui.kit.FilterChip
 import com.petal.browser.ui.components.PetalSpring
 import com.petal.browser.ui.theme.PetalText
 

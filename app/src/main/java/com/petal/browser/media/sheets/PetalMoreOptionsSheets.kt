@@ -128,29 +128,15 @@ fun PetalSleepTimerSheet(
     val sheen = petalSheenIntensity("sp_liquid_glass_sheen", default = 0.35f)
     val sheetShape = BottomSheetDefaults.ExpandedShape
 
-    ModalBottomSheet(
-        scrimColor = com.petal.browser.ui.blur.rememberPetalSheetScrim(com.petal.browser.ui.blur.PetalBlurSurface.MEDIA),
+    com.petal.browser.ui.containment.PetalSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        shape = sheetShape,
-        containerColor = if (isGlass) Color.Transparent else audioPalette.surfaceContainerHighest,
-        contentColor = audioPalette.onSurface,
-        dragHandle = { BottomSheetDefaults.DragHandle() },
-        modifier = modifier
+        containerColor = if (isGlass) null else audioPalette.surfaceContainerHighest,
+        blurSurface = com.petal.browser.ui.blur.PetalBlurSurface.MEDIA,
+        modifier = modifier,
     ) {
-        com.petal.browser.ui.blur.PetalSheetBlur(com.petal.browser.ui.blur.PetalBlurSurface.MEDIA)
-        PetalGlassContainer(
-            modifier = Modifier.fillMaxWidth(),
-            enabled = isGlass,
-            live = true
-        ) {
-            Surface(
-                shape = sheetShape,
-                color = if (isGlass) petalGroupSurfaceColor() else audioPalette.surfaceContainerHighest,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .liquidGlassChrome(sheetShape, enabled = isGlass, sheenIntensity = sheen)
-            ) {
+androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides audioPalette.onSurface) {
+
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -319,8 +305,8 @@ fun PetalSleepTimerSheet(
 
             Spacer(Modifier.height(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding().coerceAtLeast(16.dp)))
                 }
-            }
-        }
+            
+}
     }
 }
 
@@ -360,29 +346,15 @@ fun PetalSongInfoSheet(
     val sheen = petalSheenIntensity("sp_liquid_glass_sheen", default = 0.35f)
     val sheetShape = BottomSheetDefaults.ExpandedShape
 
-    ModalBottomSheet(
-        scrimColor = com.petal.browser.ui.blur.rememberPetalSheetScrim(com.petal.browser.ui.blur.PetalBlurSurface.MEDIA),
+    com.petal.browser.ui.containment.PetalSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        shape = sheetShape,
-        containerColor = if (isGlass) Color.Transparent else audioPalette.surfaceContainerHighest,
-        contentColor = audioPalette.onSurface,
-        dragHandle = { BottomSheetDefaults.DragHandle() },
-        modifier = modifier
+        containerColor = if (isGlass) null else audioPalette.surfaceContainerHighest,
+        blurSurface = com.petal.browser.ui.blur.PetalBlurSurface.MEDIA,
+        modifier = modifier,
     ) {
-        com.petal.browser.ui.blur.PetalSheetBlur(com.petal.browser.ui.blur.PetalBlurSurface.MEDIA)
-        PetalGlassContainer(
-            modifier = Modifier.fillMaxWidth(),
-            enabled = isGlass,
-            live = true
-        ) {
-            Surface(
-                shape = sheetShape,
-                color = if (isGlass) petalGroupSurfaceColor() else audioPalette.surfaceContainerHighest,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .liquidGlassChrome(sheetShape, enabled = isGlass, sheenIntensity = sheen)
-            ) {
+androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides audioPalette.onSurface) {
+
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -475,8 +447,8 @@ fun PetalSongInfoSheet(
 
             Spacer(Modifier.height(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding().coerceAtLeast(16.dp)))
                 }
-            }
-        }
+            
+}
     }
 }
 
@@ -501,29 +473,15 @@ fun PetalSpeedSelectorSheet(
     val sheen = petalSheenIntensity("sp_liquid_glass_sheen", default = 0.35f)
     val sheetShape = BottomSheetDefaults.ExpandedShape
 
-    ModalBottomSheet(
-        scrimColor = com.petal.browser.ui.blur.rememberPetalSheetScrim(com.petal.browser.ui.blur.PetalBlurSurface.MEDIA),
+    com.petal.browser.ui.containment.PetalSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        shape = sheetShape,
-        containerColor = if (isGlass) Color.Transparent else audioPalette.surfaceContainerHighest,
-        contentColor = audioPalette.onSurface,
-        dragHandle = { BottomSheetDefaults.DragHandle() },
-        modifier = modifier
+        containerColor = if (isGlass) null else audioPalette.surfaceContainerHighest,
+        blurSurface = com.petal.browser.ui.blur.PetalBlurSurface.MEDIA,
+        modifier = modifier,
     ) {
-        com.petal.browser.ui.blur.PetalSheetBlur(com.petal.browser.ui.blur.PetalBlurSurface.MEDIA)
-        PetalGlassContainer(
-            modifier = Modifier.fillMaxWidth(),
-            enabled = isGlass,
-            live = true
-        ) {
-            Surface(
-                shape = sheetShape,
-                color = if (isGlass) petalGroupSurfaceColor() else audioPalette.surfaceContainerHighest,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .liquidGlassChrome(sheetShape, enabled = isGlass, sheenIntensity = sheen)
-            ) {
+androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides audioPalette.onSurface) {
+
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -621,8 +579,8 @@ fun PetalSpeedSelectorSheet(
 
             Spacer(Modifier.height(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding().coerceAtLeast(16.dp)))
                 }
-            }
-        }
+            
+}
     }
 }
 
@@ -672,29 +630,15 @@ fun PetalAudioRouteSheet(
     val sheen = petalSheenIntensity("sp_liquid_glass_sheen", default = 0.35f)
     val sheetShape = BottomSheetDefaults.ExpandedShape
 
-    ModalBottomSheet(
-        scrimColor = com.petal.browser.ui.blur.rememberPetalSheetScrim(com.petal.browser.ui.blur.PetalBlurSurface.MEDIA),
+    com.petal.browser.ui.containment.PetalSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        shape = sheetShape,
-        containerColor = if (isGlass) Color.Transparent else audioPalette.surfaceContainerHighest,
-        contentColor = audioPalette.onSurface,
-        dragHandle = { BottomSheetDefaults.DragHandle() },
-        modifier = modifier
+        containerColor = if (isGlass) null else audioPalette.surfaceContainerHighest,
+        blurSurface = com.petal.browser.ui.blur.PetalBlurSurface.MEDIA,
+        modifier = modifier,
     ) {
-        com.petal.browser.ui.blur.PetalSheetBlur(com.petal.browser.ui.blur.PetalBlurSurface.MEDIA)
-        PetalGlassContainer(
-            modifier = Modifier.fillMaxWidth(),
-            enabled = isGlass,
-            live = true
-        ) {
-            Surface(
-                shape = sheetShape,
-                color = if (isGlass) petalGroupSurfaceColor() else audioPalette.surfaceContainerHighest,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .liquidGlassChrome(sheetShape, enabled = isGlass, sheenIntensity = sheen)
-            ) {
+androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides audioPalette.onSurface) {
+
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -787,7 +731,7 @@ fun PetalAudioRouteSheet(
 
             Spacer(Modifier.height(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding().coerceAtLeast(16.dp)))
                 }
-            }
-        }
+            
+}
     }
 }

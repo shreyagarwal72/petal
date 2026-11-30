@@ -982,24 +982,24 @@ fun PetalDownloadManagerScreen(
             }
         }
         if (showManualDialog) {
-            androidx.compose.material3.AlertDialog(
+            com.petal.browser.ui.containment.PetalMaterialAlertDialog(
                 onDismissRequest = { showManualDialog = false },
                 title = { Text("Add link") },
                 text = {
-                    androidx.compose.material3.OutlinedTextField(
+                    com.petal.browser.ui.kit.TextField(
                         value = manualText, onValueChange = { manualText = it },
                         placeholder = { Text("https://… or magnet:?…") }, minLines = 2
                     )
                 },
                 confirmButton = {
-                    androidx.compose.material3.TextButton(onClick = {
+                    com.petal.browser.ui.kit.TextButton(onClick = {
                         val found = com.petal.browser.download.PetalLinkImport.extract(manualText)
                         showManualDialog = false
                         manualText = ""
                         if (found.isEmpty()) com.petal.browser.view.PetalToast.show(context, "That is not a valid link") else importLinks = found
                     }) { Text("Next") }
                 },
-                dismissButton = { androidx.compose.material3.TextButton(onClick = { showManualDialog = false }) { Text("Cancel") } }
+                dismissButton = { com.petal.browser.ui.kit.TextButton(onClick = { showManualDialog = false }) { Text("Cancel") } }
             )
         }
         importLinks?.let { PetalLinkImportSheet(links = it, isPrivate = false, onDismiss = { importLinks = null }) }

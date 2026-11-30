@@ -1428,7 +1428,7 @@ fun PetalSelectableOptionCard(title: String, selected: Boolean, onClick: () -> U
     val scale = rememberPetalGroupPressScale(source)
     val defaultContainer = if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHigh
     val container by animateColorAsState(if (selected) MaterialTheme.colorScheme.primaryContainer else defaultContainer, animationSpec = PetalSpring.quick(), label = "petalOptionContainer")
-    val border = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+    val border = MaterialTheme.colorScheme.primary
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().scale(scale).liquidGlassChrome(shape = cardShape, enabled = isGlass, sheenIntensity = sheen, pressFx = true),
@@ -1436,7 +1436,7 @@ fun PetalSelectableOptionCard(title: String, selected: Boolean, onClick: () -> U
         color = container,
         contentColor = MaterialTheme.colorScheme.onSurface,
         interactionSource = source,
-        border = BorderStroke(if (selected) 2.dp else 1.dp, border)
+        border = if (selected) BorderStroke(2.dp, border) else null
     ) {
         Row(Modifier.heightIn(min = 70.dp).padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             leading?.invoke(); if (leading != null) Spacer(Modifier.width(16.dp))

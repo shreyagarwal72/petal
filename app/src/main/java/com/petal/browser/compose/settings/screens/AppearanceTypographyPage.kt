@@ -35,11 +35,9 @@ import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -574,7 +572,7 @@ fun AppearanceTypographyPage(
     }
 
     if (showImportJsonDialog) {
-        AlertDialog(
+        com.petal.browser.ui.containment.PetalMaterialAlertDialog(
             onDismissRequest = { showImportJsonDialog = false },
             title = { Text("Import Font Settings") },
             text = {
@@ -583,7 +581,7 @@ fun AppearanceTypographyPage(
                         "Paste previously exported Petal font configuration JSON.",
                         style = PetalText.dialogBody
                     )
-                    OutlinedTextField(
+                    com.petal.browser.ui.kit.TextField(
                         value = importJsonText,
                         onValueChange = { importJsonText = it },
                         label = { Text("Font JSON") },

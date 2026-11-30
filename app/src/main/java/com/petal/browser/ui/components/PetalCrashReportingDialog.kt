@@ -310,33 +310,11 @@ fun PetalCrashRecoveryHost(
         val isGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
         val sheen = com.petal.browser.ui.glass.rememberGlassSheen(isGlass)
 
-        BasicAlertDialog(onDismissRequest = { showFullTraceDialog = false }) {
-            val dialogWindow = (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
-            androidx.compose.runtime.SideEffect {
-                if (isGlass) {
-                    dialogWindow?.setDimAmount(0.12f)
-                }
-            }
-            com.petal.browser.ui.glass.PetalGlassContainer(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .fillMaxHeight(0.85f),
-                live = true,
-                enabled = isGlass
-            ) {
-                Surface(
-                    shape = MaterialTheme.shapes.extraLarge,
-                    color = if (isGlass) com.petal.browser.ui.containment.petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHigh,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .then(
-                            if (isGlass) Modifier.liquidGlassChrome(
-                                shape = MaterialTheme.shapes.extraLarge,
-                                enabled = true,
-                                sheenIntensity = sheen
-                            ) else Modifier
-                        )
-                ) {
+        com.petal.browser.ui.containment.PetalDialogFrame(
+        onDismissRequest = { showFullTraceDialog = false },
+        heightFraction = 0.85f,
+    ) {
+
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -456,8 +434,7 @@ fun PetalCrashRecoveryHost(
                         }
                     }
                 }
-            }
-        }
+            
     }
 }
 }

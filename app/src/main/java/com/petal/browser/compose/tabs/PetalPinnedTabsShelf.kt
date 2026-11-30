@@ -73,8 +73,7 @@ fun PetalPinnedTabsShelf(
                 }
             ),
         shape = shelfShape,
-        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = if (isGlass) 0.55f else 0.85f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = if (isGlass) 0.55f else 0.85f)
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)

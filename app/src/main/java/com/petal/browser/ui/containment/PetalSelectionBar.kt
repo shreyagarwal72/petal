@@ -1,6 +1,7 @@
 package com.petal.browser.ui.containment
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -79,20 +80,24 @@ fun PetalSelectionBar(
     }
 
     if (showMore) {
-        ModalBottomSheet(onDismissRequest = { showMore = false }) {
-            Column(Modifier.padding(bottom = 16.dp)) {
+        PetalSheet(onDismissRequest = { showMore = false }) {
+            Column(
+                Modifier.padding(horizontal = 18.dp).padding(bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 overflow.forEach { action ->
-                    ListItem(
-                        headlineContent = { Text(action.label) },
-                        leadingContent = { Icon(action.icon, contentDescription = null) },
-                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        modifier = Modifier.clickable(enabled = action.enabled) {
-                            showMore = false
-                            action.onClick()
-                        }
+                    PetalSheetListRow(
+                        title = action.label,
+                        icon = action.icon,
+                        tone = if (action.destructive) PetalSheetTone.Danger else PetalSheetTone.Secondary,
+                        onClick = {
+                            if (action.enabled) {
+                                showMore = false
+                                action.onClick()
+                            }
+                        },
                     )
                 }
-                Spacer(Modifier.height(8.dp))
             }
         }
     }

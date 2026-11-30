@@ -1,5 +1,9 @@
 package com.petal.browser.account
 
+import com.petal.browser.ui.kit.IconButton
+import com.petal.browser.ui.kit.TextButton
+import com.petal.browser.ui.kit.FilledTonalButton
+import com.petal.browser.ui.kit.Button
 import com.petal.browser.ui.components.PetalSpring
 import com.petal.browser.ui.theme.PetalText
 
@@ -466,7 +470,7 @@ fun PetalAccountScreen(
                                                     leadingIcon = { Icon(Icons.Rounded.Refresh, null) }
                                                 )
                                             }
-                                            OutlinedTextField(
+                                            com.petal.browser.ui.kit.TextField(
                                                 value = deviceName, onValueChange = { deviceName = it.take(40) }, singleLine = true,
                                                 label = { Text("This device's name") }, modifier = Modifier.fillMaxWidth(),
                                                 trailingIcon = {
@@ -649,7 +653,7 @@ fun PetalAccountScreen(
             onDismissRequest = { showNameDialog = false },
             title = { Text("Display name", fontWeight = FontWeight.Bold) },
             text = {
-                OutlinedTextField(
+                com.petal.browser.ui.kit.TextField(
                     value = input,
                     onValueChange = { if (it.length <= PetalUserProfileManager.MAX_NAME) input = it },
                     singleLine = true,
@@ -672,7 +676,7 @@ fun PetalAccountScreen(
             onDismissRequest = { showBioDialog = false },
             title = { Text("Bio", fontWeight = FontWeight.Bold) },
             text = {
-                OutlinedTextField(
+                com.petal.browser.ui.kit.TextField(
                     value = input,
                     onValueChange = { if (it.length <= PetalUserProfileManager.MAX_BIO) input = it },
                     maxLines = 3,
@@ -732,7 +736,7 @@ fun PetalAccountScreen(
                             "Use the same folder and passphrase on each device.",
                         style = PetalText.dialogBody
                     )
-                    OutlinedButton(onClick = { folderLauncher.launch(null) }, modifier = Modifier.fillMaxWidth()) {
+                    FilledTonalButton(onClick = { folderLauncher.launch(null) }, modifier = Modifier.fillMaxWidth()) {
                         Icon(Icons.Rounded.Storage, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(
@@ -741,14 +745,14 @@ fun PetalAccountScreen(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
-                    OutlinedTextField(
+                    com.petal.browser.ui.kit.TextField(
                         value = pass, onValueChange = { pass = it }, singleLine = true,
                         label = { Text("Passphrase (8+ characters)") },
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         modifier = Modifier.fillMaxWidth()
                     )
-                    OutlinedTextField(
+                    com.petal.browser.ui.kit.TextField(
                         value = confirm, onValueChange = { confirm = it }, singleLine = true,
                         label = { Text("Repeat passphrase") },
                         visualTransformation = PasswordVisualTransformation(),
@@ -797,21 +801,21 @@ fun PetalAccountScreen(
                             "leave the current one empty.",
                         style = PetalText.caption
                     )
-                    OutlinedTextField(
+                    com.petal.browser.ui.kit.TextField(
                         value = old, onValueChange = { old = it }, singleLine = true,
                         label = { Text("Current passphrase (optional)") },
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         modifier = Modifier.fillMaxWidth()
                     )
-                    OutlinedTextField(
+                    com.petal.browser.ui.kit.TextField(
                         value = pass, onValueChange = { pass = it }, singleLine = true,
                         label = { Text("Passphrase (8+ characters)") },
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         modifier = Modifier.fillMaxWidth()
                     )
-                    OutlinedTextField(
+                    com.petal.browser.ui.kit.TextField(
                         value = confirm, onValueChange = { confirm = it }, singleLine = true,
                         label = { Text("Repeat passphrase") },
                         visualTransformation = PasswordVisualTransformation(),

@@ -1,5 +1,7 @@
 package com.petal.browser.ui.components
 
+import com.petal.browser.ui.kit.IconButton
+import com.petal.browser.ui.kit.TextButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -503,11 +505,11 @@ fun PetalAiChatSheet(
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
-                                DropdownMenu(
+                                com.petal.browser.ui.containment.PetalPopupMenu(
                                     expanded = menuExpanded,
                                     onDismissRequest = { menuExpanded = false }
                                 ) {
-                                    DropdownMenuItem(
+                                    com.petal.browser.ui.containment.PetalPopupMenuItem(
                                         text = { Text(stringResource(R.string.ui_petal_ai_page_research)) },
                                         leadingIcon = {
                                             Icon(
@@ -521,7 +523,7 @@ fun PetalAiChatSheet(
                                             showPageResearchSheet = true
                                         }
                                     )
-                                    DropdownMenuItem(
+                                    com.petal.browser.ui.containment.PetalPopupMenuItem(
                                         text = { Text(stringResource(R.string.ui_petal_ai_translate_page)) },
                                         leadingIcon = {
                                             Icon(
@@ -535,7 +537,7 @@ fun PetalAiChatSheet(
                                             showTranslateDialog = true
                                         }
                                     )
-                                    DropdownMenuItem(
+                                    com.petal.browser.ui.containment.PetalPopupMenuItem(
                                         text = { Text(stringResource(R.string.ui_petal_ai_chat_history)) },
                                         leadingIcon = {
                                             Icon(
@@ -549,7 +551,7 @@ fun PetalAiChatSheet(
                                             showChatHistoryDialog = true
                                         }
                                     )
-                                    DropdownMenuItem(
+                                    com.petal.browser.ui.containment.PetalPopupMenuItem(
                                         text = { Text(stringResource(R.string.ui_petal_ai_clear_chat)) },
                                         leadingIcon = {
                                             Icon(
@@ -563,7 +565,7 @@ fun PetalAiChatSheet(
                                             viewModel.clearAiConversation(activeTabId)
                                         }
                                     )
-                                    DropdownMenuItem(
+                                    com.petal.browser.ui.containment.PetalPopupMenuItem(
                                         text = { Text(stringResource(R.string.ui_petal_ai_ai_settings)) },
                                         leadingIcon = {
                                             Icon(
@@ -1250,12 +1252,12 @@ fun PetalAiChatSheet(
                                     )
                                 }
 
-                                DropdownMenu(
+                                com.petal.browser.ui.containment.PetalPopupMenu(
                                     expanded = showAttachMenu,
                                     onDismissRequest = { showAttachMenu = false }
                                 ) {
                                     // Attach Open Tab
-                                    DropdownMenuItem(
+                                    com.petal.browser.ui.containment.PetalPopupMenuItem(
                                         text = { Text(stringResource(R.string.ui_petal_ai_attach_open_tab)) },
                                         leadingIcon = {
                                             Icon(Icons.Rounded.Tab, contentDescription = null)
@@ -1267,7 +1269,7 @@ fun PetalAiChatSheet(
                                     )
 
                                     // Attach Image
-                                    DropdownMenuItem(
+                                    com.petal.browser.ui.containment.PetalPopupMenuItem(
                                         text = { Text(stringResource(R.string.ui_petal_ai_attach_image)) },
                                         leadingIcon = {
                                             Icon(Icons.Rounded.Image, contentDescription = null)
@@ -1282,7 +1284,7 @@ fun PetalAiChatSheet(
                                     val canCaptureScreenshot = !isPrivate &&
                                         pageContext?.hasPasswordInput != true &&
                                         PetalAiPageContextManager.isEligibleUrl(activeUrl)
-                                    DropdownMenuItem(
+                                    com.petal.browser.ui.containment.PetalPopupMenuItem(
                                         text = {
                                             Text(
                                                 text = stringResource(R.string.ui_petal_ai_attach_page_screenshot),
@@ -1354,7 +1356,7 @@ fun PetalAiChatSheet(
 
                                     // YouTube Video Transcript (if on YouTube)
                                     if (PetalYouTubeTranscriptExtractor.isYouTubeUrl(activeUrl)) {
-                                        DropdownMenuItem(
+                                        com.petal.browser.ui.containment.PetalPopupMenuItem(
                                             text = { Text(stringResource(R.string.ui_petal_ai_attach_transcript)) },
                                             leadingIcon = {
                                                 Icon(Icons.Rounded.Subtitles, contentDescription = null)
@@ -1716,7 +1718,7 @@ fun PetalAiChatSheet(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         // Search bar
-                        OutlinedTextField(
+                        com.petal.browser.ui.kit.TextField(
                             value = historySearchQuery,
                             onValueChange = { historySearchQuery = it },
                             placeholder = { Text(stringResource(R.string.ui_petal_ai_history_search_hint)) },

@@ -126,20 +126,13 @@ object PetalMediaPickerBridge {
                         androidx.compose.runtime.CompositionLocalProvider(
                             com.petal.browser.ui.glass.LocalPetalGlassSource provides hostSource
                         ) {
-                            ModalBottomSheet(
-                                scrimColor = com.petal.browser.ui.blur.rememberPetalSheetScrim(com.petal.browser.ui.blur.PetalBlurSurface.MEDIA),
-                                onDismissRequest = dismissAction,
-                                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                                shape = BottomSheetDefaults.ExpandedShape,
-                                containerColor = if (isGlass) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
-                                dragHandle = { BottomSheetDefaults.DragHandle() }
-                            ) {
-                                com.petal.browser.ui.blur.PetalSheetBlur(com.petal.browser.ui.blur.PetalBlurSurface.MEDIA)
-                                com.petal.browser.ui.glass.PetalGlassContainer(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    enabled = isGlass,
-                                    live = true
-                                ) {
+                            com.petal.browser.ui.containment.PetalSheet(
+        onDismissRequest = dismissAction,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = if (isGlass) null else MaterialTheme.colorScheme.surfaceContainerHigh,
+        blurSurface = com.petal.browser.ui.blur.PetalBlurSurface.MEDIA,
+    ) {
+
                                     PetalMediaPickerBottomSheet(
                                         allowMultiple = allowMultiple,
                                         acceptTypes = acceptTypes,
@@ -155,8 +148,8 @@ object PetalMediaPickerBridge {
                                             onBrowseSystemFallback()
                                         }
                                     )
-                                }
-                            }
+                                
+    }
                         }
                     }
                 }

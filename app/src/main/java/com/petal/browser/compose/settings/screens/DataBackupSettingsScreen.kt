@@ -542,7 +542,7 @@ fun DataBackupSettingsScreen(
                         style = PetalText.dialogBody,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    OutlinedTextField(
+                    com.petal.browser.ui.kit.TextField(
                         value = vaultPassword,
                         onValueChange = { vaultPassword = it },
                         label = { Text("Backup password") },

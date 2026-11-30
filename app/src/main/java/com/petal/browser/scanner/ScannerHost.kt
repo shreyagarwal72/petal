@@ -1,5 +1,6 @@
 package com.petal.browser.scanner
 
+import com.petal.browser.ui.kit.Button
 import android.Manifest
 import com.petal.browser.ui.theme.PetalText
 import android.content.Context

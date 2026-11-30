@@ -370,23 +370,16 @@ object PetalBiometricOverlayBridge {
                     androidx.compose.runtime.CompositionLocalProvider(
                         com.petal.browser.ui.glass.LocalPetalGlassSource provides hostSource
                     ) {
-                        ModalBottomSheet(
-                            scrimColor = com.petal.browser.ui.blur.rememberPetalSheetScrim(com.petal.browser.ui.blur.PetalBlurSurface.SHEETS),
-                            onDismissRequest = {
+                        com.petal.browser.ui.containment.PetalSheet(
+        onDismissRequest = {
                                 dismissAction()
                                 onCancel.run()
                             },
-                            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                            shape = BottomSheetDefaults.ExpandedShape,
-                            containerColor = if (isGlass) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
-                            dragHandle = { BottomSheetDefaults.DragHandle() }
-                        ) {
-                            com.petal.browser.ui.blur.PetalSheetBlur(com.petal.browser.ui.blur.PetalBlurSurface.SHEETS)
-                            com.petal.browser.ui.glass.PetalGlassContainer(
-                                modifier = Modifier.fillMaxWidth(),
-                                enabled = isGlass,
-                                live = true
-                            ) {
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = if (isGlass) null else MaterialTheme.colorScheme.surfaceContainerHigh,
+        blurSurface = com.petal.browser.ui.blur.PetalBlurSurface.SHEETS,
+    ) {
+
                                 PetalBiometricExpressiveSheet(
                                     title = title,
                                     subtitle = subtitle,
@@ -406,8 +399,8 @@ object PetalBiometricOverlayBridge {
                                         }
                                     }
                                 )
-                            }
-                        }
+                            
+    }
                     }
                 }
             }

@@ -21,7 +21,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
@@ -97,7 +96,7 @@ fun FontTestScreen(
 
         when (selectedTab) {
             0 -> {
-                OutlinedTextField(
+                com.petal.browser.ui.kit.TextField(
                     value = customText,
                     onValueChange = { customText = it },
                     label = { Text("Interactive Text") },

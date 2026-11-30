@@ -332,23 +332,10 @@ private fun CreateNewRedirectDialog(
     val sheen = com.petal.browser.ui.glass.rememberGlassSheen(isGlass)
     val dialogShape = MaterialTheme.shapes.extraLarge
 
-    androidx.compose.material3.BasicAlertDialog(
+    com.petal.browser.ui.containment.PetalDialogFrame(
         onDismissRequest = onDismiss,
-        modifier = Modifier.fillMaxWidth(0.90f)
     ) {
-        com.petal.browser.ui.glass.PetalGlassContainer(
-            modifier = Modifier.fillMaxWidth(),
-            enabled = isGlass,
-            live = true
-        ) {
-            Surface(
-                shape = dialogShape,
-                color = if (isGlass) com.petal.browser.ui.containment.petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHigh,
-                tonalElevation = if (isGlass) 0.dp else 8.dp,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .then(if (isGlass) Modifier.liquidGlassChrome(dialogShape, enabled = true, sheenIntensity = sheen) else Modifier)
-            ) {
+
             Column(
                 modifier = Modifier.padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -421,7 +408,6 @@ private fun CreateNewRedirectDialog(
                     }
                 }
             }
-        }
-        }
+        
     }
 }

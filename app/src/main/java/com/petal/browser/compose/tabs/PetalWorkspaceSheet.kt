@@ -40,8 +40,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import com.petal.browser.ui.kit.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import com.petal.browser.ui.kit.TextButton
@@ -61,7 +59,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.petal.browser.ui.containment.PetalSheet
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 
 // Zen Browser-style Workspace Sheet. Bottom sheet interface for creating and customizing workspaces (name, accent color, and vector icon).
@@ -122,8 +119,7 @@ fun PetalWorkspaceSheet(
                 // Mini preview pill
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = activeColor.copy(alpha = 0.16f),
-                    border = BorderStroke(1.dp, activeColor.copy(alpha = 0.6f))
+                    color = activeColor.copy(alpha = 0.24f)
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -146,7 +142,7 @@ fun PetalWorkspaceSheet(
             }
 
             // Name field
-            OutlinedTextField(
+            com.petal.browser.ui.kit.TextField(
                 value = name,
                 onValueChange = { name = it },
                 label = { Text("Workspace Name") },
@@ -154,10 +150,6 @@ fun PetalWorkspaceSheet(
                 singleLine = true,
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth(),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
-                )
             )
 
             // Color Palette Selector
@@ -326,7 +318,7 @@ fun PetalWorkspaceSheet(
     }
 
     if (showDeleteConfirmDialog && targetWorkspace != null) {
-        AlertDialog(
+        com.petal.browser.ui.containment.PetalMaterialAlertDialog(
             onDismissRequest = { showDeleteConfirmDialog = false },
             title = { Text("Delete Workspace?") },
             text = {

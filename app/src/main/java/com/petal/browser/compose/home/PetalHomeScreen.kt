@@ -741,8 +741,7 @@ fun PetalHomeScreen(
                                         ?: if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.85f),
                                     border = when {
                                         headerGlass != null -> BorderStroke(0.75.dp, headerGlass.content.copy(alpha = 0.16f))
-                                        isGlass -> null
-                                        else -> BorderStroke(1.dp, currentProfile.getComposeColor().copy(alpha = 0.5f))
+                                        else -> null
                                     },
                                     modifier = Modifier
                                         .height(34.dp)

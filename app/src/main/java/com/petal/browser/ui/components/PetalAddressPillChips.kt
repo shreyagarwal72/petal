@@ -447,7 +447,7 @@ fun PetalTranslateSheet(tabId: String, onDismiss: () -> Unit) {
                     style = PetalText.rowTitle,
                     modifier = Modifier.weight(1f)
                 )
-                Switch(
+                com.petal.browser.ui.components.PetalSwitch(
                     checked = always,
                     enabled = from.isNotEmpty(),
                     onCheckedChange = {

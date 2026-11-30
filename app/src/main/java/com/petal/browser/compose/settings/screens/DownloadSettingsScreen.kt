@@ -1,4 +1,6 @@
 package com.petal.browser.compose.settings.screens
+import com.petal.browser.ui.kit.TextButton
+import com.petal.browser.ui.kit.Button
 import com.petal.browser.ui.components.scrollMotionBlur
 import com.petal.browser.ui.theme.PetalText
 

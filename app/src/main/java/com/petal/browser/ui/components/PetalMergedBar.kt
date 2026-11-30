@@ -566,7 +566,7 @@ private fun MergedOverflowButton(
             visualWidth = visualWidth,
             onClick = { expanded = true }
         )
-        DropdownMenu(
+        com.petal.browser.ui.containment.PetalPopupMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false }
         ) {
@@ -582,7 +582,7 @@ private fun MergedOverflowButton(
                 } else {
                     action.localizedLabel()
                 }
-                DropdownMenuItem(
+                com.petal.browser.ui.containment.PetalPopupMenuItem(
                     text = { Text(label) },
                     leadingIcon = { Icon(icon, contentDescription = null) },
                     enabled = enabled,

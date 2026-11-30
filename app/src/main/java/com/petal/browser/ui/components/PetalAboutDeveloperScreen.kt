@@ -1,5 +1,6 @@
 package com.petal.browser.ui.components
 
+import com.petal.browser.ui.kit.TextButton
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager

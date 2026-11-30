@@ -570,6 +570,78 @@ fun PetalDialog(
 }
 
 /**
+ * Chrome-only dialog shell: the same live blur, spring entry, glass container and Material surface as
+ * [PetalDialog], but with no padding or column so callers with their own layout (full-height lists,
+ * media cards, forms) share one dialog look in both Material 3 Expressive and Liquid Glass.
+ */
+@Composable
+fun PetalDialogFrame(
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    shape: androidx.compose.ui.graphics.Shape = MaterialTheme.shapes.extraLarge,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    properties: DialogProperties = DialogProperties(usePlatformDefaultWidth = false),
+    heightFraction: Float? = null,
+    maxWidth: Dp = 520.dp,
+    content: @Composable () -> Unit,
+) {
+    val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
+    val sheen = com.petal.browser.ui.glass.rememberGlassSheen(isGlass)
+
+    Dialog(onDismissRequest = onDismissRequest, properties = properties) {
+        var isEntering by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) { isEntering = true }
+        val dialogScale by animateFloatAsState(
+            targetValue = if (isEntering) 1f else 0.85f,
+            animationSpec = PetalSpring.calm(),
+            label = "dialog_frame_scale"
+        )
+        val dialogAlpha by animateFloatAsState(
+            targetValue = if (isEntering) 1f else 0f,
+            animationSpec = PetalSpring.calm(),
+            label = "dialog_frame_alpha"
+        )
+        val dialogWindow = (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
+        androidx.compose.runtime.SideEffect {
+            dialogWindow?.let { win -> com.petal.browser.ui.blur.keepTransparentWindowBackground(win) }
+        }
+        com.petal.browser.ui.blur.PetalWindowBlurEffect(
+            state = com.petal.browser.ui.blur.rememberPetalBlurState(com.petal.browser.ui.blur.PetalBlurSurface.DIALOGS),
+            fallbackDim = if (isGlass) 0.16f else 0.35f,
+            visible = isEntering
+        )
+        val maxDialogHeight = (LocalConfiguration.current.screenHeightDp * 0.85f).dp
+        val sizing = if (heightFraction != null) Modifier.fillMaxHeight(heightFraction)
+        else Modifier.heightIn(max = maxDialogHeight).wrapContentHeight()
+        com.petal.browser.ui.glass.PetalGlassContainer(
+            modifier = modifier
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .fillMaxWidth(0.92f)
+                .widthIn(max = maxWidth)
+                .then(sizing)
+                .graphicsLayer {
+                    scaleX = dialogScale
+                    scaleY = dialogScale
+                    alpha = dialogAlpha
+                },
+            enabled = isGlass,
+            live = true
+        ) {
+            Surface(
+                modifier = (if (heightFraction != null) Modifier.fillMaxSize() else Modifier.fillMaxWidth().then(sizing))
+                    .liquidGlassChrome(shape = shape, enabled = isGlass, sheenIntensity = sheen),
+                shape = shape,
+                color = if (isGlass) petalGroupSurfaceColor() else containerColor,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                tonalElevation = 0.dp,
+                shadowElevation = if (isGlass) 0.dp else 12.dp,
+                border = null,
+            ) { content() }
+        }
+    }
+}
+
+/**
  * Shape calculation for stacked tonal content blocks within sheets and dialogs.
  * Following PixelPlayer specifications:
  * - Single item (count <= 1): 18.dp on all corners
@@ -755,6 +827,8 @@ fun PetalSheet(
     scrimColor: Color? = null,
     dragHandle: (@Composable () -> Unit)? = { BottomSheetDefaults.DragHandle() },
     blurSurface: com.petal.browser.ui.blur.PetalBlurSurface = com.petal.browser.ui.blur.PetalBlurSurface.SHEETS,
+    // Tall sheets (lyrics, queue) whose content uses weight(1f) / fillMaxHeight inside a height-constrained [modifier].
+    fillMaxContentHeight: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
@@ -824,6 +898,7 @@ fun PetalSheet(
             Box(
                 Modifier
                     .fillMaxWidth()
+                    .then(if (fillMaxContentHeight) Modifier.fillMaxHeight() else Modifier)
                     .graphicsLayer { translationY = animatedDragOffset }
                     .onGloballyPositioned {
                         val top = it.positionInWindow().y
@@ -854,6 +929,7 @@ fun PetalSheet(
                 Column(
                     Modifier
                         .fillMaxWidth()
+                        .then(if (fillMaxContentHeight) Modifier.fillMaxHeight() else Modifier)
                         .padding(top = with(density) { statusOverlapPx.toDp() })
                         .navigationBarsPadding()
                         .imePadding()
@@ -906,6 +982,7 @@ fun PetalSheet(
                     Column(
                         Modifier
                             .fillMaxWidth()
+                            .then(if (fillMaxContentHeight) Modifier.weight(1f) else Modifier)
                             .then(if (hasModernHeaderOrFooter) Modifier.padding(horizontal = 18.dp) else Modifier),
                         content = content
                     )

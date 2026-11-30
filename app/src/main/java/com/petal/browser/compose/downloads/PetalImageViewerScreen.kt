@@ -1177,27 +1177,13 @@ private fun ImageInfoBottomSheet(
     val sheetShape = BottomSheetDefaults.ExpandedShape
     val sheen = com.petal.browser.ui.glass.rememberGlassSheen(isGlass)
 
-    ModalBottomSheet(
-        scrimColor = com.petal.browser.ui.blur.rememberPetalSheetScrim(com.petal.browser.ui.blur.PetalBlurSurface.SHEETS),
+    com.petal.browser.ui.containment.PetalSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        shape = sheetShape,
-        containerColor = if (isGlass) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
-        dragHandle = { BottomSheetDefaults.DragHandle() }
+        containerColor = if (isGlass) null else MaterialTheme.colorScheme.surfaceContainerHigh,
+        blurSurface = com.petal.browser.ui.blur.PetalBlurSurface.SHEETS,
     ) {
-        com.petal.browser.ui.blur.PetalSheetBlur(com.petal.browser.ui.blur.PetalBlurSurface.SHEETS)
-        PetalGlassContainer(
-            modifier = Modifier.fillMaxWidth(),
-            enabled = isGlass,
-            live = true
-        ) {
-            Surface(
-                shape = sheetShape,
-                color = if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .liquidGlassChrome(sheetShape, enabled = isGlass, sheenIntensity = sheen)
-            ) {
+
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1244,8 +1230,7 @@ private fun ImageInfoBottomSheet(
                 }
             }
                 }
-            }
-        }
+            
     }
 }
 

@@ -40,7 +40,6 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material3.AlertDialog
 import com.petal.browser.ui.kit.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -825,7 +824,7 @@ private fun ActionSlotRow(label: String, action: PetalWidgetAction, onClick: () 
 
 @Composable
 private fun ActionPickerDialog(current: PetalWidgetAction, onPick: (PetalWidgetAction) -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
+    com.petal.browser.ui.containment.PetalMaterialAlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.pw_cancel)) } },
         title = { Text(stringResource(R.string.pw_pick_action)) },
@@ -858,7 +857,7 @@ private fun ColorPickerDialog(initial: Int, onPick: (Int) -> Unit, onDismiss: ()
     var value by remember(initial) { mutableStateOf(hsv[2] * 100f) }
     val color = Color.hsv(hue, sat / 100f, value / 100f)
 
-    AlertDialog(
+    com.petal.browser.ui.containment.PetalMaterialAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.pw_pick_color)) },
         confirmButton = {

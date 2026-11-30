@@ -576,8 +576,7 @@ private fun PetalPreReleaseSheet(
     onConfirm: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(scrimColor = com.petal.browser.ui.blur.rememberPetalSheetScrim(com.petal.browser.ui.blur.PetalBlurSurface.SHEETS), onDismissRequest = onDismiss, sheetState = sheetState) {
-        com.petal.browser.ui.blur.PetalSheetBlur(com.petal.browser.ui.blur.PetalBlurSurface.SHEETS)
+    com.petal.browser.ui.containment.PetalSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -605,12 +604,12 @@ private fun PetalPreReleaseSheet(
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
+                FilledTonalButton(onClick = onDismiss, shape = com.petal.browser.ui.containment.petalConnectedShape(0, 2), modifier = Modifier.weight(1f)) {
                     Text(stringResource(R.string.ui_prerelease_abort))
                 }
-                androidx.compose.material3.Button(onClick = onConfirm, modifier = Modifier.weight(1f)) {
+                com.petal.browser.ui.kit.Button(onClick = onConfirm, shape = com.petal.browser.ui.containment.petalConnectedShape(1, 2), modifier = Modifier.weight(1f)) {
                     Text(stringResource(R.string.ui_prerelease_continue))
                 }
             }

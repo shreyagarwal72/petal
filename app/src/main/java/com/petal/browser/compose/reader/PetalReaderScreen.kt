@@ -433,7 +433,7 @@ fun PetalReaderScreen(
                                                 style = PetalText.rowSubtitle,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
-                                            Switch(
+                                            com.petal.browser.ui.components.PetalSwitch(
                                                 checked = appFontState.readerFollowsAppFont,
                                                 onCheckedChange = {
                                                     com.petal.browser.ui.theme.PetalFontPrefs.setReaderFollowsAppFont(sp, it)

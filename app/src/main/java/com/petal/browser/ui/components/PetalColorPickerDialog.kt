@@ -111,31 +111,10 @@ fun PetalColorPickerDialog(
     val sheen = com.petal.browser.ui.glass.rememberGlassSheen(isGlass)
     val dialogShape = MaterialTheme.shapes.extraLarge
 
-    BasicAlertDialog(
+    com.petal.browser.ui.containment.PetalDialogFrame(
         onDismissRequest = onDismiss,
-        modifier = Modifier.padding(16.dp).fillMaxWidth(),
-        properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        val dialogWindow = (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
-        androidx.compose.runtime.SideEffect {
-            if (isGlass) {
-                dialogWindow?.setDimAmount(0.12f)
-            }
-        }
-        com.petal.browser.ui.glass.PetalGlassContainer(
-            modifier = Modifier.fillMaxWidth(),
-            enabled = isGlass,
-            live = true
-        ) {
-            Surface(
-                shape = dialogShape,
-                color = if (isGlass) com.petal.browser.ui.containment.petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHigh,
-                tonalElevation = if (isGlass) 0.dp else 6.dp,
-                border = null,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .then(if (isGlass) Modifier.liquidGlassChrome(dialogShape, enabled = true, sheenIntensity = sheen) else Modifier)
-            ) {
+
             Column {
                 Box(
                     modifier = Modifier.fillMaxWidth().height(132.dp).background(animatedColor),
@@ -213,8 +192,7 @@ fun PetalColorPickerDialog(
                     }
                 }
             }
-        }
-        }
+        
     }
 }
 

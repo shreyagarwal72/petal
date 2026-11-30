@@ -276,26 +276,18 @@ object PetalImageScannerBridge {
                             colorStyle = colorStyle,
                             paletteId = paletteId
                         ) {
-                            ModalBottomSheet(
-                                scrimColor = com.petal.browser.ui.blur.rememberPetalSheetScrim(com.petal.browser.ui.blur.PetalBlurSurface.SHEETS),
-                                onDismissRequest = dismissAction,
-                                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                                shape = BottomSheetDefaults.ExpandedShape,
-                                containerColor = Color.Transparent,
-                                dragHandle = { BottomSheetDefaults.DragHandle() }
-                            ) {
-                                com.petal.browser.ui.blur.PetalSheetBlur(com.petal.browser.ui.blur.PetalBlurSurface.SHEETS)
-                                PetalGlassContainer(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    enabled = isLiquidGlassEnabled("sp_liquid_glass_containments"),
-                                    live = true
-                                ) {
+                            com.petal.browser.ui.containment.PetalSheet(
+        onDismissRequest = dismissAction,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        blurSurface = com.petal.browser.ui.blur.PetalBlurSurface.SHEETS,
+    ) {
+
                                     PetalImageScanResultSheet(
                                         imageUrl = imageUrl,
                                         onDismiss = dismissAction
                                     )
-                                }
-                            }
+                                
+    }
                         }
                     }
                 }

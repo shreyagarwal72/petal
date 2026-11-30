@@ -1,5 +1,7 @@
 package com.petal.browser.scanner
 
+import com.petal.browser.ui.kit.FilledTonalButton
+import com.petal.browser.ui.kit.Button
 import androidx.compose.animation.AnimatedVisibility
 import com.petal.browser.ui.theme.PetalText
 import androidx.compose.foundation.background
@@ -61,13 +63,9 @@ fun PetalScanResultSheet(
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
 
-    ModalBottomSheet(
+    com.petal.browser.ui.containment.PetalSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        containerColor = if (isLiquidGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHigh,
-        dragHandle = { BottomSheetDefaults.DragHandle() },
-        modifier = if (isLiquidGlass) Modifier.liquidGlassChrome(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), enabled = true) else Modifier
     ) {
         Column(
             modifier = Modifier

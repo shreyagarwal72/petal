@@ -62,27 +62,13 @@ object PetalExtensionPopupSheet {
                     com.petal.browser.ui.glass.LocalPetalGlassSource provides hostSource
                 ) {
                     PetalExpressiveTheme {
-                        ModalBottomSheet(
-                            scrimColor = com.petal.browser.ui.blur.rememberPetalSheetScrim(com.petal.browser.ui.blur.PetalBlurSurface.SHEETS),
-                            onDismissRequest = dismissAction,
-                            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                            shape = sheetShape,
-                            containerColor = if (isGlass) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
-                            dragHandle = { BottomSheetDefaults.DragHandle() }
-                        ) {
-                            com.petal.browser.ui.blur.PetalSheetBlur(com.petal.browser.ui.blur.PetalBlurSurface.SHEETS)
-                            com.petal.browser.ui.glass.PetalGlassContainer(
-                                modifier = Modifier.fillMaxWidth(),
-                                enabled = isGlass,
-                                live = true
-                            ) {
-                                androidx.compose.material3.Surface(
-                                    shape = sheetShape,
-                                    color = if (isGlass) com.petal.browser.ui.containment.petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .then(if (isGlass) Modifier.liquidGlassChrome(sheetShape, enabled = true, sheenIntensity = sheen) else Modifier)
-                                ) {
+                        com.petal.browser.ui.containment.PetalSheet(
+        onDismissRequest = dismissAction,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = if (isGlass) null else MaterialTheme.colorScheme.surfaceContainerHigh,
+        blurSurface = com.petal.browser.ui.blur.PetalBlurSurface.SHEETS,
+    ) {
+
                                     AndroidView(
                                         factory = { ctx ->
                                             val engineView = PetalEngineStore.createEngineView(ctx)
@@ -93,9 +79,8 @@ object PetalExtensionPopupSheet {
                                             .fillMaxWidth()
                                             .heightIn(min = 200.dp, max = 500.dp)
                                     )
-                                }
-                            }
-                        }
+                                
+    }
                     }
                 }
             }

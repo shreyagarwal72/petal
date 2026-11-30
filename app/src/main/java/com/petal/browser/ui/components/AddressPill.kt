@@ -603,12 +603,12 @@ fun AddressPill(
                                     }
                                 }
                             }
-                            DropdownMenu(
+                            com.petal.browser.ui.containment.PetalPopupMenu(
                                 expanded = showPillOverflowMenu,
                                 onDismissRequest = { showPillOverflowMenu = false }
                             ) {
                                 overflowChips.forEach { entry ->
-                                    DropdownMenuItem(
+                                    com.petal.browser.ui.containment.PetalPopupMenuItem(
                                         text = { Text(entry.label) },
                                         leadingIcon = {
                                             Icon(entry.icon, contentDescription = null)

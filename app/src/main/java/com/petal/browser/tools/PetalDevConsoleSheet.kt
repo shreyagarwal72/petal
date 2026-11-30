@@ -154,7 +154,7 @@ fun PetalDevConsoleSheet(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 presetSnippets.forEach { (snippet, label) ->
-                    SuggestionChip(
+                    com.petal.browser.ui.containment.PetalSuggestionChip(
                         onClick = { inputText = snippet },
                         label = { Text(label, style = PetalText.chip) },
                         shape = RoundedCornerShape(12.dp),

@@ -1,5 +1,6 @@
 package com.petal.browser.account.progress
 
+import com.petal.browser.ui.kit.FilledTonalButton
 import android.content.Context
 import com.petal.browser.ui.theme.PetalText
 import android.content.Intent
@@ -188,7 +189,7 @@ fun PetalFuelTheCodeSheet(
             }
 
             // Secondary Action: Rate on Play Store & Star on GitHub
-            OutlinedButton(
+            FilledTonalButton(
                 onClick = {
                     if (onOpenFeedbackStars != null) {
                         onOpenFeedbackStars()
