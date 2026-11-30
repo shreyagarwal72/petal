@@ -867,14 +867,23 @@ fun PetalSubPageHost(
     val reduceMotion = com.petal.browser.ui.components.rememberReduceMotion()
     val blockedByOuterSubPage = LocalBlockSubPageBack.current
     val outerState = LocalPredictiveBackState.current
+    // A committed gesture has already walked the parent from its depth pose to its resting pose, so
+    // the parent must stay at rest. Easing [fraction] down from 1 here re-applied the dim and 24dp
+    // blur for a moment after the swipe finished (blurred list lingering, black flash). Arrow / button
+    // back still eases normally.
+    var gestureCommitted by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(visible) { if (visible) gestureCommitted = false }
     val fraction by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (visible) 1f else 0f,
-        animationSpec = PetalSpring.calm(),
+        animationSpec = if (!visible && gestureCommitted) androidx.compose.animation.core.snap() else PetalSpring.calm(),
         label = "subPageBehindFraction",
     )
     PetalPredictiveBackSurface(
         enabled = visible && !blockedByOuterSubPage,
-        onBack = onBack,
+        onBack = {
+            gestureCommitted = true
+            onBack()
+        },
         holdDismissedPose = false,
         useLiveUnderlay = false,
     ) {

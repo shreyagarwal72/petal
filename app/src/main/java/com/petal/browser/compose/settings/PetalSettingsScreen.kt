@@ -329,7 +329,9 @@ fun PetalSettingsScreen(
                 currentHighlightId = null
                 categoryWallpaper.ready = false
                 categoryWallpaper.hasRecorded = false
-                scope.launch { push.snapTo(0f) }
+                // Run the snap immediately (not on the next dispatch) so the hub never re-applies its
+                // depth pose for a frame after the swipe finished.
+                scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { push.snapTo(0f) }
             } else {
                 onBackPress()
             }
