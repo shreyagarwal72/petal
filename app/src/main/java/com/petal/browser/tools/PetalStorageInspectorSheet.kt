@@ -172,7 +172,9 @@ fun PetalStorageInspectorSheet(
                     Text(
                         text = domain,
                         style = PetalText.pageSubtitle,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                 }
 
@@ -347,7 +349,7 @@ fun PetalStorageInspectorSheet(
             ) {
                 Icon(Icons.Rounded.DeleteForever, null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Clear All Site Data (${domain})")
+                Text("Clear All Site Data (${domain})", maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
         }
     }

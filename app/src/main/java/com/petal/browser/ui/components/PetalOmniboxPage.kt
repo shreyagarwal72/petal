@@ -226,7 +226,9 @@ private fun SlashCommandRow(spec: SlashCommandSpec, onRun: (PetalOmniboxCommand)
             Text(
                 text = spec.name,
                 style = PetalText.rowTitle,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
             Text(
                 text = spec.description,
@@ -1049,7 +1051,9 @@ fun PetalOmniboxPage(
                                             Text(
                                                 text = if (pageTitle.isNotBlank()) pageTitle else (pageDomain.ifBlank { cleanPageUrl }),
                                                 style = PetalText.cardTitle,
-                                                color = MaterialTheme.colorScheme.onSurface
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 1,
+                                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                             )
                                             Text(
                                                 text = if (pageDomain.isNotBlank()) pageDomain else cleanPageUrl,
@@ -1190,7 +1194,9 @@ fun PetalOmniboxPage(
                                             Text(
                                                 text = if (isClipboardUrl) "Link from clipboard" else "Search from clipboard",
                                                 style = PetalText.cardTitle,
-                                                color = MaterialTheme.colorScheme.onSurface
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 1,
+                                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                             )
                                             Text(
                                                 text = clip,

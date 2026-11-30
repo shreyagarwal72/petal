@@ -1059,7 +1059,9 @@ private fun ExtensionMenuRowItem(
         Text(
             text = extension.name,
             style = PetalText.rowTitle,
-            modifier = Modifier.weight(1f).padding(end = 6.dp)
+            modifier = Modifier.weight(1f).padding(end = 6.dp),
+            maxLines = 2,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
         )
         IconButton(
             onClick = {

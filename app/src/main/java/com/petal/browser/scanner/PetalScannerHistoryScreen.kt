@@ -325,6 +325,8 @@ private fun HistoryItemRow(
                         text = item.title,
                         style = PetalText.listItemTitle,
                         color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                 }
                 Text(

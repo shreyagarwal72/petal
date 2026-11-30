@@ -260,7 +260,9 @@ fun SettingsHubScreen(
                                 Text(
                                     item.title,
                                     style = PetalText.rowTitle,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 2,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                 )
                                 Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer,
                                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer) {
@@ -311,7 +313,9 @@ fun SettingsHubScreen(
                                 Text(
                                     category.title,
                                     style = PetalText.rowTitle,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 2,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                 )
                                 Text(
                                     category.subtitle,

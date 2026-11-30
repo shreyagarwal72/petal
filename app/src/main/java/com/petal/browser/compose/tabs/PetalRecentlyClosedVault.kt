@@ -668,6 +668,8 @@ private fun UnlockedVaultContent(
                         Text(
                             text = rec.title.ifBlank { rec.url },
                             style = PetalText.listItemTitle,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                         )
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),

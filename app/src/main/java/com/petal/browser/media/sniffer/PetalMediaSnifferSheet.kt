@@ -345,6 +345,8 @@ private fun PetalMediaSheet(
                                                 Text(
                                                     item.quality ?: item.type.name,
                                                     style = PetalText.listItemTitle,
+                                                    maxLines = 2,
+                                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                                 )
                                             }
                                             Text(

@@ -232,6 +232,7 @@ fun PetalReaderScreen(
                                     fontSize = (fontSizeSp + 8).sp,
                                     lineHeight = ((fontSizeSp + 8) * 1.3f).sp
                                 ),
+                                // text-overflow-ok: reader headline/byline shown in full
                                 color = contentTextColor
                             )
 
@@ -256,6 +257,7 @@ fun PetalReaderScreen(
                                         style = PetalText.caption.copy(
                                             fontStyle = FontStyle.Italic
                                         ),
+                                        // text-overflow-ok: reader byline shown in full
                                         color = subtitleTextColor
                                     )
                                 }

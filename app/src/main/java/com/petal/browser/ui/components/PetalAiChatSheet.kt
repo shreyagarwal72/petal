@@ -1606,7 +1606,9 @@ fun PetalAiChatSheet(
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
                                                 text = t.title.ifBlank { t.url },
-                                                style = PetalText.listItemTitle
+                                                style = PetalText.listItemTitle,
+                                                maxLines = 1,
+                                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                             )
                                             Text(
                                                 text = t.url,
@@ -1759,7 +1761,9 @@ fun PetalAiChatSheet(
                                             Column(modifier = Modifier.weight(1f)) {
                                                 Text(
                                                     text = item.title,
-                                                    style = PetalText.listItemTitle
+                                                    style = PetalText.listItemTitle,
+                                                    maxLines = 2,
+                                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                                 )
                                                 val preview = item.messages.lastOrNull()?.text ?: ""
                                                 Text(

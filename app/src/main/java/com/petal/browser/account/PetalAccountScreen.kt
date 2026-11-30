@@ -496,7 +496,7 @@ fun PetalAccountScreen(
                                                             Icon(Icons.Rounded.Devices, null, Modifier.size(20.dp))
                                                             Spacer(Modifier.width(10.dp))
                                                             Column(Modifier.weight(1f)) {
-                                                                Text(d.name, style = PetalText.listItemTitle)
+                                                                Text(d.name, style = PetalText.listItemTitle, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                                                                 Text(
                                                                     "Seen ${DateUtils.getRelativeTimeSpanString(d.lastSeen)} · ${d.tabs.size} tab${if (d.tabs.size == 1) "" else "s"}",
                                                                     style = PetalText.listItemMeta,

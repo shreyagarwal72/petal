@@ -164,7 +164,9 @@ fun PetalAdBlockSettingsScreen(
                                 ) {
                                     Text(
                                         text = domain,
-                                        style = PetalText.listItemTitle
+                                        style = PetalText.listItemTitle,
+                                        maxLines = 1,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                     )
                                     IconButton(
                                         onClick = {
@@ -250,7 +252,9 @@ fun PetalAdBlockSettingsScreen(
                     Text(
                         "Enter the URL of an EasyList, uBlock, or hosts format filter list.",
                         style = PetalText.dialogBody,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                     TextField(
                         value = customListNameInput,
@@ -267,7 +271,7 @@ fun PetalAdBlockSettingsScreen(
                             customListUrlInput = it
                             customListError = null
                         },
-                        label = { Text("List URL") },
+                        label = { Text("List URL", maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                         placeholder = { Text("https://example.com/filters.txt") },
                         singleLine = true,
                         isError = customListError != null,
@@ -640,7 +644,9 @@ fun PetalAdBlockSettingsScreen(
                                 content = {
                                     Text(
                                         text = sub.name,
-                                        style = PetalText.rowTitle
+                                        style = PetalText.rowTitle,
+                                        maxLines = 2,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                     )
                                     Text(
                                         text = sub.description,

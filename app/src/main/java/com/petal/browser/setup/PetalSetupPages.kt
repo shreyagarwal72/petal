@@ -765,7 +765,7 @@ internal fun SearchPage(
                         )
                     }
                     Column(Modifier.weight(1f)) {
-                        Text(engine.name, style = PetalText.rowTitle)
+                        Text(engine.name, style = PetalText.rowTitle, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         Text(engine.description, style = PetalText.rowSubtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     RadioButton(selected = selected, onClick = { onSelectEngine(engine.index) })

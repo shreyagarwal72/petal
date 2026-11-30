@@ -212,7 +212,9 @@ fun PetalProfileSwitchSheet(
                                     Text(
                                         text = profile.name,
                                         style = PetalText.rowTitle,
-                                        color = MaterialTheme.colorScheme.onSurface
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 2,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                     )
                                     Text(
                                         text = if (profile.isDefault) "Default Profile" else "Custom Profile",

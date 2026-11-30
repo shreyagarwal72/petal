@@ -355,7 +355,7 @@ fun PetalSearchEngineSheetContent(
                     onClick = { selectedIndex = engine.index },
                     leading = { PetalGroupIconBadge(badgeIcon, size = 40.dp, iconSize = 20.dp) },
                     content = {
-                        Text(engine.name, style = PetalText.rowTitle)
+                        Text(engine.name, style = PetalText.rowTitle, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         Text(engine.description, style = PetalText.rowSubtitle)
                     },
                     trailing = {

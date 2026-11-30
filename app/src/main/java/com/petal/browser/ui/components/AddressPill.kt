@@ -867,7 +867,9 @@ fun AddressPill(
                                     Text(
                                         text = item.title,
                                         style = PetalText.rowTitle,
-                                        color = MaterialTheme.colorScheme.onSurface
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 2,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                     )
                                     Text(
                                         text = item.subtitle,

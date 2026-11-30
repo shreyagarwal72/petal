@@ -970,7 +970,9 @@ fun AddressBarSettingsScreen(
                             Text(
                                 text = if (forLeading) "Placed before the URL address pill" else "Placed after the URL address pill",
                                 style = PetalText.pageSubtitle,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
                         }
                     }

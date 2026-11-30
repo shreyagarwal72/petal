@@ -137,7 +137,9 @@ fun PetalTabHistorySheet(
                                 text = entry.title.ifBlank { entry.uri },
                                 style = PetalText.listItemTitle,
                                 color = if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer
-                                else MaterialTheme.colorScheme.onSurface
+                                else MaterialTheme.colorScheme.onSurface,
+                                maxLines = 2,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
                             Text(
                                 text = entry.uri,

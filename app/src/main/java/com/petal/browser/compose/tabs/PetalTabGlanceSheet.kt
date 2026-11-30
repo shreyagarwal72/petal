@@ -211,7 +211,9 @@ fun PetalTabGlanceSheet(
                                         text = ws.name,
                                         style = PetalText.rowTitle,
                                         color = MaterialTheme.colorScheme.onSurface,
-                                        modifier = Modifier.weight(1f)
+                                        modifier = Modifier.weight(1f),
+                                        maxLines = 2,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                     )
                                     if (isCurrent) Text("Current", style = PetalText.badge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
@@ -241,7 +243,9 @@ fun PetalTabGlanceSheet(
                                     Text(
                                         text = grp.title,
                                         style = PetalText.rowTitle,
-                                        color = MaterialTheme.colorScheme.onSurface
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 2,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                     )
                                 }
                             }
@@ -336,7 +340,9 @@ private fun GlanceLeading(tab: PetalTabItem) {
                 text = tab.title.take(1).uppercase().ifBlank { "?" },
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
         }
     }

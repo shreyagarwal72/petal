@@ -555,7 +555,9 @@ fun SafeLockerScreen(
                                                     Text(
                                                         item.name,
                                                         style = PetalText.listItemTitle,
-                                                        color = MaterialTheme.colorScheme.onSurface
+                                                        color = MaterialTheme.colorScheme.onSurface,
+                                                        maxLines = 2,
+                                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                                     )
                                                     Spacer(Modifier.height(2.dp))
                                                     Text(

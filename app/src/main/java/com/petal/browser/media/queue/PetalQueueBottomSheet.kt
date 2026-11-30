@@ -294,6 +294,8 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                                         fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
                                     ),
                                     color = if (isCurrent) audioPalette.seed else audioPalette.onSurface,
+                                    maxLines = 2,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = item.artist,

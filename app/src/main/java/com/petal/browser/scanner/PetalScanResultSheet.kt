@@ -217,7 +217,9 @@ fun PetalScanResultSheet(
                     Text(
                         text = payload.name,
                         style = PetalText.sheetTitle,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                     payload.phone?.let {
                         Text(text = it, style = PetalText.cardBody, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -230,7 +232,9 @@ fun PetalScanResultSheet(
                     Text(
                         text = payload.title,
                         style = PetalText.sheetTitle,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                     payload.location?.let {
                         Text(text = "Location: $it", style = PetalText.cardBody, color = MaterialTheme.colorScheme.onSurfaceVariant)

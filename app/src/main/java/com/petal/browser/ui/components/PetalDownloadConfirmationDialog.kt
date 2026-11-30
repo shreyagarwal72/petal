@@ -348,7 +348,9 @@ fun PetalFirstTimeDownloadEngineDialog(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = mode.title,
-                                    style = PetalText.rowTitle
+                                    style = PetalText.rowTitle,
+                                    maxLines = 2,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(

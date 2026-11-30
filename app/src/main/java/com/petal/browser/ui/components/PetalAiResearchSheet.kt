@@ -459,7 +459,7 @@ fun PetalAiResearchSheet(
                             )
                         },
                         content = {
-                            Text(option.title, style = PetalText.rowTitle)
+                            Text(option.title, style = PetalText.rowTitle, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                             Text(
                                 option.subtitle,
                                 style = PetalText.rowSubtitle

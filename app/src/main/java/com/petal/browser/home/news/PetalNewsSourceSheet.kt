@@ -187,6 +187,8 @@ fun PetalNewsSourceSheet(
                             Text(
                                 text = source.name,
                                 style = PetalText.rowTitle,
+                                maxLines = 2,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
                             Text(
                                 text = source.category,

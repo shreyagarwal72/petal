@@ -523,6 +523,8 @@ private fun RowScope.FeaturedStepCard(
                             text = item.title,
                             style = PetalText.cardTitle,
                             color = contentColor,
+                            maxLines = 2,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                         )
                         Text(
                             text = item.description,

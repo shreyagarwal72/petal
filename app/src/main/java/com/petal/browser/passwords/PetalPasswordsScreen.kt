@@ -527,7 +527,9 @@ fun PetalPasswordsScreen(
                                                                     "Logins saved in Petal or imported from Chrome, Firefox, or Bitwarden will appear here."
                                                                 else "Try searching for a different domain, username, or note.",
                                                                 style = PetalText.pageSubtitle,
-                                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                maxLines = 1,
+                                                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                                             )
                                                         }
                                                     }
@@ -1181,7 +1183,9 @@ private fun PasswordDetailsSheet(
                     Text(
                         text = credential.domain.take(1).uppercase(),
                         style = PetalText.badge,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
@@ -1497,7 +1501,7 @@ private fun PasswordEditSheet(
                         originUrl = if (clean.startsWith("app://")) clean else "https://$clean"
                     }
                 },
-                label = { Text("Website Domain (e.g. google.com or app://pkg)") },
+                label = { Text("Website Domain (e.g. google.com or app://pkg)", maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                 singleLine = true,
                 shape = fieldShape,
                 colors = fieldColors,

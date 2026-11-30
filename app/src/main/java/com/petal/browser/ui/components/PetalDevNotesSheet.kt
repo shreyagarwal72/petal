@@ -86,7 +86,9 @@ fun PetalDevNotesSheet(
                 Text(
                     text = domain.ifEmpty { "Global Notes" },
                     style = PetalText.rowSubtitle,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
 
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {

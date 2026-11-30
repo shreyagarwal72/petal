@@ -478,6 +478,8 @@ private fun SniffedResourceRow(
                     text = resource.title,
                     style = PetalText.listItemTitle,
                     color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
                 Row(
                     verticalAlignment = Alignment.CenterVertically,

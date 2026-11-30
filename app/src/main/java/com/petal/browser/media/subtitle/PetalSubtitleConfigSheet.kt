@@ -133,7 +133,9 @@ fun PetalSubtitleConfigSheet(
                         Text(
                             text = if (hasActiveSubtitles) (activeSubtitleName ?: "Active Subtitles") else "No Subtitle Loaded",
                             color = Color.White,
-                            style = PetalText.rowTitle
+                            style = PetalText.rowTitle,
+                            maxLines = 2,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(

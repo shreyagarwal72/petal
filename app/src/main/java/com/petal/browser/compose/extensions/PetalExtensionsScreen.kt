@@ -694,7 +694,9 @@ private fun ExtensionRow(
                 Text(
                     extension.name,
                     style = PetalText.rowTitle,
-                    modifier = Modifier.weight(1f, fill = false)
+                    modifier = Modifier.weight(1f, fill = false),
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
                 actionState?.badgeText?.takeIf { it.isNotBlank() }?.let { badge ->
                     val bg = actionState.badgeBackgroundColor?.takeIf { it != 0 }?.let { Color(it) } ?: MaterialTheme.colorScheme.primary
@@ -937,7 +939,9 @@ private fun ExploreExtensionsTab(
                             Text(
                                 entry.name,
                                 style = PetalText.rowTitle,
-                                modifier = Modifier.weight(1f, fill = false)
+                                modifier = Modifier.weight(1f, fill = false),
+                                maxLines = 2,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
                             if (isInstalled) {
                                 Surface(
@@ -1174,7 +1178,7 @@ private fun TweaksExtensionsTab(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text(ext.name, style = PetalText.listItemTitle)
+                                    Text(ext.name, style = PetalText.listItemTitle, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                                     Icon(Icons.Rounded.Code, contentDescription = null, modifier = Modifier.size(18.dp))
                                 }
                             }
@@ -1257,7 +1261,7 @@ private fun TweaksExtensionsTab(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                                        Text(addon.name, style = PetalText.rowTitle)
+                                        Text(addon.name, style = PetalText.rowTitle, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                                         if (addon.description.isNotBlank()) {
                                             Text(addon.description, style = PetalText.rowSubtitle)
                                         }
@@ -1320,7 +1324,7 @@ private fun TweaksExtensionsTab(
         PetalMaterialAlertDialog(
             onDismissRequest = { manifestInspectExt = null },
             title = {
-                Text("${ext.name} manifest.json", style = PetalText.dialogTitle)
+                Text("${ext.name} manifest.json", style = PetalText.dialogTitle, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             },
             text = {
                 Box(
@@ -1491,6 +1495,8 @@ private fun ExtensionDetailSheet(
                     Text(
                         text = extension.name,
                         style = PetalText.sheetTitle,
+                        maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                     Text(
                         text = "Version ${extension.version}",
@@ -1632,7 +1638,7 @@ private fun ExtensionDetailSheet(
                                     Icon(perm.icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(perm.title, style = PetalText.rowTitle)
+                                    Text(perm.title, style = PetalText.rowTitle, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                                     Text(perm.description, style = PetalText.rowSubtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }

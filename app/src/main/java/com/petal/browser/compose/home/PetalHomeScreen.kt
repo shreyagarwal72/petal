@@ -894,7 +894,9 @@ fun PetalHomeScreen(
                                                             Text(
                                                                 text = col.name,
                                                                 style = PetalText.cardTitle,
-                                                                color = MaterialTheme.colorScheme.onSurface
+                                                                color = MaterialTheme.colorScheme.onSurface,
+                                                                maxLines = 2,
+                                                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                                             )
                                                             Text(
                                                                 text = stringResource(R.string.ui_tabs_3, col.items.size),
@@ -958,6 +960,8 @@ fun PetalHomeScreen(
                                                                             text = tabItem.title.ifBlank { tabItem.url },
                                                                             style = PetalText.listItemTitle,
                                                                             color = MaterialTheme.colorScheme.onSurface,
+                                                                            maxLines = 1,
+                                                                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                                                         )
                                                                         Text(
                                                                             text = tabItem.url,

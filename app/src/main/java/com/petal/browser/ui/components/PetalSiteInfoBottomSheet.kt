@@ -250,7 +250,9 @@ fun PetalSiteInfoBottomSheet(
                                 } else {
                                     "Protection is disabled for this domain"
                                 },
-                                style = PetalText.cardBody
+                                style = PetalText.cardBody,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
                         }
 

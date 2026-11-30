@@ -261,7 +261,9 @@ fun PetalFloatingStatusCard(
                             Text(
                                 text = data.title,
                                 style = PetalText.cardTitle,
-                                color = effectiveContentColor
+                                color = effectiveContentColor,
+                                maxLines = 2,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
 
                             if (!data.subtitle.isNullOrBlank()) {

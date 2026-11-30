@@ -570,7 +570,7 @@ private fun FeaturedAddonsRow(
                         }
                     }
                     Column {
-                        Text(addon.name, style = PetalText.cardTitle)
+                        Text(addon.name, style = PetalText.cardTitle, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         Text(
                             text = if (isInstalled) stringResource(R.string.ui_store_installed_short) else addon.category.displayName,
                             style = PetalText.cardBody,
@@ -632,7 +632,9 @@ private fun StoreAddonRow(
                 Text(
                     text = addon.name,
                     style = PetalText.rowTitle,
-                    modifier = Modifier.weight(1f, fill = false)
+                    modifier = Modifier.weight(1f, fill = false),
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
                 Surface(
                     shape = RoundedCornerShape(50),
@@ -790,7 +792,9 @@ private fun StoreScriptsPage(
                                     Text(
                                         text = script.name,
                                         style = PetalText.rowTitle,
-                                        modifier = Modifier.weight(1f, fill = false)
+                                        modifier = Modifier.weight(1f, fill = false),
+                                        maxLines = 2,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                     )
                                     if (isVerified) {
                                         Surface(
@@ -945,7 +949,9 @@ private fun StoreFilterListsPage(
                                     Text(
                                         text = filter.name,
                                         style = PetalText.rowTitle,
-                                        modifier = Modifier.weight(1f, fill = false)
+                                        modifier = Modifier.weight(1f, fill = false),
+                                        maxLines = 2,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                     )
                                     Surface(
                                         shape = RoundedCornerShape(50),

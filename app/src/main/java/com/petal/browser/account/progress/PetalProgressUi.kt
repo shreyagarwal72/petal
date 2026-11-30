@@ -490,7 +490,7 @@ fun PetalRewardsSheet(onDismiss: () -> Unit) {
                         }
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text(focus.title, style = PetalText.cardTitle)
+                            Text(focus.title, style = PetalText.cardTitle, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                             Text(
                                 if (isUnlocked) "Unlocked & Active" else "Locked",
                                 style = PetalText.badge,
@@ -607,7 +607,7 @@ fun PetalBadgesSheet(onDismiss: () -> Unit) {
             val (cur, goal) = PetalProgressStore.badgeProgress(focus)
             Surface(shape = RoundedCornerShape(28.dp), color = cs.secondaryContainer, contentColor = cs.onSecondaryContainer, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(18.dp)) {
-                    Text(focus.title, style = PetalText.cardTitle)
+                    Text(focus.title, style = PetalText.cardTitle, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     Text(focus.hint, style = PetalText.cardBody)
                     Spacer(Modifier.height(8.dp))
                     if (unlocked) {

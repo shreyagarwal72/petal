@@ -355,7 +355,7 @@ fun PrivacySettingsScreenContent(
                                     PetalAdBlockEngine.removeDomainFromWhitelist(context, domain)
                                     whitelistedDomainsState = PetalAdBlockEngine.getWhitelistedDomains()
                                 },
-                                label = { Text(domain) },
+                                label = { Text(domain, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                                 trailingIcon = {
                                     Icon(
                                         Icons.Rounded.Close,
@@ -926,7 +926,9 @@ fun PrivacySettingsScreenContent(
                                             Text(
                                                 text = entry.title,
                                                 style = PetalText.rowTitle,
-                                                color = MaterialTheme.colorScheme.onSurface
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 2,
+                                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                             )
                                             Text(
                                                 text = entry.desc,

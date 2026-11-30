@@ -909,7 +909,7 @@ private fun FilePickerRowItem(
             }
         },
         content = {
-            Text(file.name, style = PetalText.listItemTitle)
+            Text(file.name, style = PetalText.listItemTitle, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Text(detailText, style = PetalText.listItemMeta, color = MaterialTheme.colorScheme.onSurfaceVariant)
         },
         trailing = {

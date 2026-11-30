@@ -46,6 +46,9 @@ jobs:
         with:
           fetch-depth: 1
 
+      - name: Check text overflow rule
+        run: python3 scripts/check_text_overflow.py
+
       - name: Check design.md rules
         run: sh scripts/check_design_rules.sh
 
