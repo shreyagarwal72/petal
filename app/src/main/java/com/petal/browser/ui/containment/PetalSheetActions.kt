@@ -264,14 +264,25 @@ fun PetalSheetHeader(
     ) {
         Box(Modifier.size(80.dp), contentAlignment = Alignment.Center) { leading() }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+            // Filenames, hosts and URLs are unbroken strings: the big wide headline tier wrapped them
+            // mid-word over many lines. They get the compact normal-width tier, a hard line cap and a
+            // middle ellipsis that keeps the extension; ordinary titles keep the large headline.
+            val unbroken = ' ' !in title.trim()
+            val compactTitle = unbroken && title.length > 14
             Text(
-                text = title,
-                style = PetalText.sheetTitle,
+                text = if (unbroken && title.length > 36) {
+                    com.petal.browser.ui.components.formatMiddleEllipsisFileName(title, 36)
+                } else title,
+                style = if (compactTitle) PetalText.sheetTitleCompact else PetalText.sheetTitle,
+                maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
             if (!subtitle.isNullOrBlank()) {
                 Text(
                     text = subtitle,
-                    style = PetalText.rowSubtitle,
+                    style = if ("://" in subtitle) PetalText.urlText else PetalText.rowSubtitle,
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 )
             }
         }
