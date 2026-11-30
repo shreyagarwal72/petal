@@ -203,7 +203,7 @@ object PetalQuickToolsBridge {
                                     .fillMaxSize()
                                     .drawBehind {
                                         drawRect(Color.Black.copy(alpha = (0.40f * (1f - predictiveBackProgress.value)).coerceIn(0f, 1f)))
-                                    })
+                                    }
                                     .clickable(
                                         interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
                                         indication = null,
