@@ -364,10 +364,11 @@ fun PetalRootApp(
     val predictiveBlurEnabled by PetalPredictiveJunction.isDepthBlurEnabled.collectAsStateWithLifecycle()
 
     val lastExitBackAt = remember { longArrayOf(0L) }
-    val progressAnim = remember { Animatable(0f) }
+    // Bounded 0..1: springs finish on reaching their target instead of ringing past it (see PetalPredictiveBackSurface).
+    val progressAnim = remember { Animatable(0f).apply { updateBounds(0f, 1f) } }
     // Back gesture progress for overlays that have no predictive surface of their own (menu, AI
     // sheet, omnibox, dev console, extension popup). The page itself must not shrink for these.
-    val overlayBackProgress = remember { Animatable(0f) }
+    val overlayBackProgress = remember { Animatable(0f).apply { updateBounds(0f, 1f) } }
     var overlayBackEdge by remember { mutableIntStateOf(BackEventCompat.EDGE_LEFT) }
     var overlayCommitting by remember { mutableStateOf(false) }
     var overlayRelease by remember { mutableFloatStateOf(0f) }
@@ -674,7 +675,8 @@ fun PetalRootApp(
                     } else if (currentStyle.usesSpringCommit) {
                         progressAnim.animateTo(
                             targetValue = 1f,
-                            animationSpec = PetalSpring.quick()
+                            animationSpec = PetalSpring.quick(),
+                            initialVelocity = velocity.coerceIn(0f, 6f),
                         ) {
                             settleTime = ((value - release) / (1f - release).coerceAtLeast(0.01f)).coerceIn(0f, 1f)
                         }

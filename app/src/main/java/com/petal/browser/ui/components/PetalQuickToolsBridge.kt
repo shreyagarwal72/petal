@@ -149,7 +149,7 @@ object PetalQuickToolsBridge {
                         try { ColorStyle.valueOf(styleName) } catch (_: Exception) { ColorStyle.TONAL_SPOT }
                     }
 
-                    val predictiveBackProgress = remember { androidx.compose.animation.core.Animatable(0f) }
+                    val predictiveBackProgress = remember { androidx.compose.animation.core.Animatable(0f).apply { updateBounds(0f, 1f) } }
                     val predictiveBackEnabled by com.petal.browser.predictive.PetalPredictiveJunction.isPredictiveBackEnabled.collectAsState()
                     val reduceMotion = com.petal.browser.ui.components.rememberReduceMotion()
                     val coroutineScope = rememberCoroutineScope()
@@ -160,6 +160,9 @@ object PetalQuickToolsBridge {
                                 progressFlow.collect { backEvent ->
                                     predictiveBackProgress.snapTo(backEvent.progress)
                                 }
+                                // Finish the dismissal pose before removing the view; removing it at the
+                                // release pose made the sheet pop out of existence mid-swipe.
+                                predictiveBackProgress.animateTo(1f, PetalSpring.quick())
                                 cleanup()
                             } catch (_: kotlinx.coroutines.CancellationException) {
                                 coroutineScope.launch {
@@ -193,11 +196,12 @@ object PetalQuickToolsBridge {
                             com.petal.browser.ui.glass.LocalPetalGlassSource provides hostSource,
                             com.petal.browser.ui.glass.LocalPetalGlassWallpaper provides wallpaper
                         ) {
-                            val backProgress = predictiveBackProgress.value
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = (0.40f * (1f - backProgress)).coerceAtLeast(0f)))
+                                    .then(androidx.compose.ui.Modifier.drawBehind {
+                                        drawRect(androidx.compose.ui.graphics.Color.Black.copy(alpha = (0.40f * (1f - predictiveBackProgress.value)).coerceIn(0f, 1f)))
+                                    })
                                     .clickable(
                                         interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
                                         indication = null,
@@ -209,6 +213,7 @@ object PetalQuickToolsBridge {
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .graphicsLayer {
+                                            val backProgress = predictiveBackProgress.value
                                             val scale = (1f - (backProgress * 0.08f)).coerceIn(0.92f, 1f)
                                             scaleX = scale
                                             scaleY = scale

@@ -268,7 +268,10 @@ fun PetalPredictiveBackSurface(
     val junctionPredictiveEnabled by PetalPredictiveJunction.isPredictiveBackEnabled.collectAsStateWithLifecycle()
     val junctionBlurEnabled by PetalPredictiveJunction.isDepthBlurEnabled.collectAsStateWithLifecycle()
     val isUnderlayPreview = LocalIsUnderlayPreview.current
-    val progressAnim = remember { Animatable(0f) }
+    // Bounded to 0..1 so the commit / cancel springs END the moment they reach their target. Unbounded,
+    // the underdamped springs kept oscillating around 1 (or 0) for several hundred ms after the pose
+    // had already clamped, which delayed onBack() and made the dismissal feel like it hung or stuttered.
+    val progressAnim = remember { Animatable(0f).apply { updateBounds(0f, 1f) } }
     var backState by remember { mutableStateOf(PredictiveBackState.Idle) }
     val disposedSignal = remember { kotlinx.coroutines.CompletableDeferred<Unit>() }
     var activeLiveUnderlay by remember { mutableStateOf(false) }
@@ -354,7 +357,9 @@ fun PetalPredictiveBackSurface(
                         progressAnim.snapTo(release)
                         progressAnim.animateTo(
                             targetValue = 1f,
-                            animationSpec = PetalSpring.quick()
+                            animationSpec = PetalSpring.quick(),
+                            // Continue at the finger's speed instead of restarting from rest at release.
+                            initialVelocity = velocity.coerceIn(0f, 6f),
                         ) {
                             val settle = ((value - release) / (1f - release).coerceAtLeast(0.01f)).coerceIn(0f, 1f)
                             backState = backState.copy(progress = value, settleTime = settle)
