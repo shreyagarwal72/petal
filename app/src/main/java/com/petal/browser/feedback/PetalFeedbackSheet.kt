@@ -53,7 +53,8 @@ fun PetalFeedbackSheet(
     onDismiss: () -> Unit,
     isAutoPrompt: Boolean = false,
     initialStars: Int = 0,
-    onMessage: (String) -> Unit = {}
+    onMessage: (String) -> Unit = {},
+    onOpenReviews: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val activity: Activity? = remember(context) { PetalAppIcons.findActivity(context) }
@@ -292,6 +293,27 @@ fun PetalFeedbackSheet(
                         color = cs.primary,
                         modifier = Modifier.padding(top = 10.dp)
                     )
+                }
+            }
+
+            // Public reviews shared with the website (/reviews)
+            if (onOpenReviews != null) {
+                PetalSheetCard(
+                    color = cs.surfaceContainerHighest,
+                    contentPadding = PaddingValues(14.dp)
+                ) {
+                    PetalSheetSectionLabel("Public reviews", modifier = Modifier.padding(0.dp))
+                    Text(
+                        text = "Post a review everyone can read, in the app and on Petal's website. No account needed.",
+                        style = PetalText.rowSubtitle,
+                        color = cs.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
+                    )
+                    com.petal.browser.ui.kit.FilledTonalButton(onClick = onOpenReviews) {
+                        Icon(Icons.Rounded.Reviews, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Read & write reviews", style = PetalText.button)
+                    }
                 }
             }
 

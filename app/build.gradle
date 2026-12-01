@@ -39,6 +39,9 @@ android {
         buildConfigField "boolean", "IS_PLAY_STORE_BUILD", "false"
         buildConfigField "boolean", "IS_FDROID_BUILD", "false"
         buildConfigField "String", "DISTRIBUTION_CHANNEL", "\"release\""
+        // Ratings & reviews (Firebase, free Spark plan). Public web values; Firestore rules protect data.
+        buildConfigField "String", "FIREBASE_API_KEY", "\"${project.findProperty('PETAL_FIREBASE_API_KEY') ?: ''}\""
+        buildConfigField "String", "FIREBASE_PROJECT_ID", "\"${project.findProperty('PETAL_FIREBASE_PROJECT_ID') ?: ''}\""
     }
 
     def isBundleTask = gradle.startParameter.taskNames.any { it.toLowerCase().contains('bundle') }

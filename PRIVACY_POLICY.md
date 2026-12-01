@@ -40,6 +40,8 @@ Petal Browser includes Google Mobile Ads SDK (AdMob) to provide non-intrusive, s
 - **AdMob Privacy Policy:** You can review Google's advertising policies and opt-out preferences at [https://policies.google.com/technologies/ads](https://policies.google.com/technologies/ads) and [https://policies.google.com/privacy](https://policies.google.com/privacy).
 - **Ad Customization / Consent:** Users can manage advertising preferences, reset their Advertising ID, or opt out of personalized ads at any time via Android device settings (**Settings > Google > Ads**).
 
+- **Ratings & reviews (optional):** If you post a public review in the app or on Petal's website, it is stored in Google Firebase (Cloud Firestore) and shown publicly. A review holds your star rating, the optional name and text you type, where it was posted from and the app version. Firebase creates an anonymous ID for your install or browser so you can edit or delete your review; it is not linked to your name, email or Google account. Nothing is sent unless you post a review. F-Droid builds open the website page instead of contacting Firebase from the app.
+
 ---
 
 ## 4. Web Engine & Cookies

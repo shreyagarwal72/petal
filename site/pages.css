@@ -104,3 +104,46 @@
 .prose .upstream details.faq .release { background: var(--surface); }
 .table-wrap { overflow-x: auto; margin: 0 0 16px; border-radius: 20px; background: var(--surface-container); }
 .license-text { max-height: 70vh; overflow: auto; padding: 20px; border-radius: 20px; background: var(--surface-container); font-family: var(--font-code); font-size: .8125rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--on-surface); }
+
+/* Ratings & reviews */
+.rv-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start;margin-top:8px}
+.rv-summary{background:var(--primary-container);color:var(--on-primary-container);border-radius:40px 40px 40px 12px}
+.rv-form{background:var(--surface-container);border-radius:40px 12px 40px 40px}
+.rv-form h2{margin:0}
+.rv-form[inert]{opacity:.6}
+.rv-summary__score{display:flex;flex-direction:column;gap:4px}
+.rv-avg{font-family:var(--font-display);font-size:clamp(3rem,8vw,4.5rem);line-height:1;font-weight:700}
+.rv-avg-stars{--pct:0%;font-size:1.5rem;letter-spacing:2px;background:linear-gradient(90deg,var(--primary) var(--pct),var(--outline-variant) var(--pct));-webkit-background-clip:text;background-clip:text;color:transparent}
+.rv-meta{font-size:.875rem;color:var(--on-surface-variant);margin:0}
+.rv-summary .rv-meta{color:inherit;opacity:.8}
+.rv-bars{display:grid;gap:4px}
+.rv-bar{display:grid;grid-template-columns:2.6em 1fr 2.6em;align-items:center;gap:10px;padding:6px 10px;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:left;transition:background .15s var(--ease)}
+.rv-bar:hover,.rv-bar.is-on{background:color-mix(in srgb,currentColor 12%,transparent)}
+.rv-bar__track{height:10px;border-radius:999px;background:color-mix(in srgb,currentColor 15%,transparent);overflow:hidden}
+.rv-bar__track span{display:block;height:100%;background:var(--primary);border-radius:inherit;transition:width .5s var(--ease)}
+.rv-stars{display:flex;gap:4px}
+.rv-stars button{width:48px;height:48px;border:0;border-radius:50%;background:transparent;font-size:2rem;line-height:1;color:var(--outline-variant);cursor:pointer;transition:transform .15s var(--ease),color .15s}
+.rv-stars button.is-on{color:var(--primary)}
+.rv-stars button:hover{transform:scale(1.15)}
+.rv-stars button:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.rv-field{display:grid;gap:6px;font-weight:600}
+.rv-field span{display:flex;justify-content:space-between}
+.rv-field small{font-weight:400;color:var(--on-surface-variant)}
+.rv-field input,.rv-field textarea{font:inherit;font-weight:400;color:var(--on-surface);background:var(--surface-highest);border:2px solid transparent;border-radius:16px;padding:12px 16px;resize:vertical}
+.rv-field input:focus,.rv-field textarea:focus{outline:none;border-color:var(--primary)}
+.rv-actions{display:flex;gap:8px;flex-wrap:wrap}
+.rv-spin{display:none;width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:rv-spin .8s linear infinite}
+[aria-busy="true"] .rv-spin{display:inline-block}
+@keyframes rv-spin{to{transform:rotate(1turn)}}
+.rv-list-title{margin:40px 0 16px}
+.rv-list{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:12px}
+.rv-card{background:var(--surface-low);border-radius:28px;padding:18px 22px}
+.rv-card.is-mine{box-shadow:inset 0 0 0 2px var(--primary)}
+.rv-card__head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.rv-card__stars{color:var(--primary);letter-spacing:1px}
+.rv-card__meta{flex-basis:100%;font-size:.85rem;color:var(--on-surface-variant)}
+.rv-card p{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.rv-empty{text-align:center;color:var(--on-surface-variant);padding:24px}
+.rv-more-wrap{text-align:center}
+.rv-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;pointer-events:none;background:var(--inverse-surface);color:var(--inverse-on-surface);padding:12px 20px;border-radius:999px;font-weight:600;z-index:100;transition:transform .3s var(--ease),opacity .3s}
+.rv-toast.is-on{transform:translate(-50%,0);opacity:1}

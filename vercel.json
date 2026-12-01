@@ -6,11 +6,11 @@
       "destination": "/site/index.html"
     },
     {
-      "source": "/(styles\\.css|pages\\.css|app\\.js|page\\.js|changelog\\.js|robots\\.txt|app-ads\\.txt|ads\\.txt|sitemap\\.xml|site\\.webmanifest|favicon\\.ico|google[a-zA-Z0-9]+\\.html)",
+      "source": "/(styles\\.css|pages\\.css|app\\.js|page\\.js|changelog\\.js|reviews\\.js|reviews-config\\.js|robots\\.txt|app-ads\\.txt|ads\\.txt|sitemap\\.xml|site\\.webmanifest|favicon\\.ico|google[a-zA-Z0-9]+\\.html)",
       "destination": "/site/$1"
     },
     {
-      "source": "/(privacy|terms|faq|support|download|licenses|changelog|prd|design|architecture|code-of-conduct|gpl)",
+      "source": "/(privacy|terms|faq|support|download|licenses|changelog|prd|design|architecture|code-of-conduct|gpl|reviews)",
       "destination": "/site/$1.html"
     },
     {

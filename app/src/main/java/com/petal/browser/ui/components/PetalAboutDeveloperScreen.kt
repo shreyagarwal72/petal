@@ -173,6 +173,7 @@ fun PetalAboutDeveloperScreen(
 
     var showFuelSheet by remember { mutableStateOf(false) }
     var showFeedbackSheet by remember { mutableStateOf(false) }
+    var showReviewsSheet by remember { mutableStateOf(false) }
     var showBuildInfoDialog by remember { mutableStateOf(false) }
     var showNoticesDialog by remember { mutableStateOf(false) }
 
@@ -280,11 +281,12 @@ fun PetalAboutDeveloperScreen(
         com.petal.browser.feedback.PetalFeedbackManager.sendFeedbackReport(context)
     }
 
-    val hasSubOverlay = showFuelSheet || showFeedbackSheet || showBuildInfoDialog || showNoticesDialog
+    val hasSubOverlay = showFuelSheet || showFeedbackSheet || showReviewsSheet || showBuildInfoDialog || showNoticesDialog
     if (hasSubOverlay) {
         BackHandler(enabled = true) {
             showFuelSheet = false
             showFeedbackSheet = false
+            showReviewsSheet = false
             showBuildInfoDialog = false
             showNoticesDialog = false
         }
@@ -575,6 +577,24 @@ fun PetalAboutDeveloperScreen(
         com.petal.browser.feedback.PetalFeedbackSheet(
             onDismiss = { showFeedbackSheet = false },
             isAutoPrompt = false,
+            onMessage = { msg ->
+                coroutineScope.launch { snackbarHostState.showSnackbar(msg) }
+            },
+            onOpenReviews = {
+                showFeedbackSheet = false
+                // F-Droid builds stay free of Google network services: open the website page instead.
+                if (com.petal.browser.BuildConfig.IS_FDROID_BUILD) {
+                    openUrl(PetalWebLinks.WEBSITE.trimEnd('/') + "/reviews")
+                } else {
+                    showReviewsSheet = true
+                }
+            }
+        )
+    }
+
+    if (showReviewsSheet) {
+        com.petal.browser.feedback.PetalReviewsSheet(
+            onDismiss = { showReviewsSheet = false },
             onMessage = { msg ->
                 coroutineScope.launch { snackbarHostState.showSnackbar(msg) }
             }
