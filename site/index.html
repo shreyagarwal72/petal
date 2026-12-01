@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Primary Meta Tags -->
-  <title>Petal Browser — Firefox engine, Material 3 Expressive design, for Android</title>
+  <title>Petal Browser: Private Firefox-Engine Browser for Android</title>
   <meta name="title" content="Petal Browser — Firefox engine, Material 3 Expressive design, for Android">
-  <meta name="description" content="Petal is a free, open-source Android browser on Mozilla GeckoView 161. Firefox add-ons, built-in ad and tracker blocking, encrypted folder sync and a Material 3 Expressive interface written in Kotlin and Jetpack Compose. GPL-3.0.">
+  <meta name="description" content="Petal is a free, open-source Android browser on Firefox's GeckoView engine, with Firefox add-ons, built-in ad blocking and a Material 3 Expressive design.">
   <meta name="keywords" content="Petal Browser, Android browser, GeckoView, Material 3 Expressive, Firefox add-ons, open source browser, Kotlin, Jetpack Compose">
   <meta name="author" content="Vanshu Agarwal">
   <meta name="google-site-verification" content="zSTdL39e1QNIV1d1ztA2T9CU52CLI9fd3guegCONwWY" />
@@ -24,8 +24,8 @@
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://my-petal-browser.vercel.app/">
-  <meta property="og:title" content="Petal Browser — Firefox engine, Material 3 Expressive design, for Android">
-  <meta property="og:description" content="A free, open-source Android browser on Mozilla GeckoView 161 with Firefox add-ons, built-in blocking and a Material 3 Expressive interface.">
+  <meta property="og:title" content="Petal Browser: Private Firefox-Engine Browser for Android">
+  <meta property="og:description" content="Petal is a free, open-source Android browser on Firefox's GeckoView engine, with Firefox add-ons, built-in ad blocking and a Material 3 Expressive design.">
   <meta property="og:image" content="https://my-petal-browser.vercel.app/assets/banner.jpg">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
@@ -34,8 +34,8 @@
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://my-petal-browser.vercel.app/">
-  <meta name="twitter:title" content="Petal Browser — Firefox engine, Material 3 Expressive design">
-  <meta name="twitter:description" content="Mozilla GeckoView 161 and Material 3 Expressive in one open-source Android browser.">
+  <meta name="twitter:title" content="Petal Browser: Private Firefox-Engine Browser for Android">
+  <meta name="twitter:description" content="Petal is a free, open-source Android browser on Firefox's GeckoView engine, with Firefox add-ons, built-in ad blocking and a Material 3 Expressive design.">
   <meta name="twitter:image" content="https://my-petal-browser.vercel.app/assets/banner.jpg">
   <meta name="twitter:image:alt" content="Petal Browser interface preview banner">
 
@@ -49,16 +49,35 @@
 
   <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
+[
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
+    "@id": "https://my-petal-browser.vercel.app/#app",
     "name": "Petal Browser",
-    "operatingSystem": "Android",
-    "applicationCategory": "WebBrowser",
-    "description": "Open-source Android browser on Mozilla GeckoView 161 with Firefox add-ons and a Material 3 Expressive interface.",
+    "alternateName": "Petal",
+    "operatingSystem": "Android 8.0 or later",
+    "applicationCategory": "BrowserApplication",
+    "applicationSubCategory": "Web browser",
+    "description": "Free, open-source Android browser on Mozilla GeckoView with Firefox add-ons, built-in ad and tracker blocking, encrypted folder sync and a Material 3 Expressive interface.",
     "url": "https://my-petal-browser.vercel.app/",
     "image": "https://my-petal-browser.vercel.app/assets/favicons/icon-512.png",
     "screenshot": "https://my-petal-browser.vercel.app/assets/banner.jpg",
+    "softwareVersion": "4.9",
+    "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "isAccessibleForFree": true,
+    "downloadUrl": "https://github.com/shreyagarwal72/petal/releases/latest",
+    "installUrl": "https://play.google.com/store/apps/details?id=com.petal.browser",
+    "featureList": [
+      "Mozilla GeckoView (Firefox) engine",
+      "Firefox add-ons from addons.mozilla.org",
+      "Built-in ad and tracker blocking",
+      "Private browsing with strict isolation",
+      "Encrypted folder sync for bookmarks, history, logins and tabs",
+      "Material 3 Expressive design with liquid glass",
+      "Built-in media grabber",
+      "Quick Settings tiles"
+    ],
     "offers": {
       "@type": "Offer",
       "price": "0",
@@ -66,11 +85,31 @@
     },
     "author": {
       "@type": "Person",
-      "name": "Vanshu Agarwal"
+      "name": "Vanshu Agarwal",
+      "url": "https://github.com/shreyagarwal72"
     },
-    "softwareVersion": "4.8.0",
-    "downloadUrl": "https://github.com/shreyagarwal72/petal/releases/latest"
+    "sameAs": [
+      "https://github.com/shreyagarwal72/petal",
+      "https://play.google.com/store/apps/details?id=com.petal.browser",
+      "https://t.me/championworkspace"
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://my-petal-browser.vercel.app/#website",
+    "name": "Petal Browser",
+    "url": "https://my-petal-browser.vercel.app/",
+    "inLanguage": "en",
+    "about": {
+      "@id": "https://my-petal-browser.vercel.app/#app"
+    },
+    "publisher": {
+      "@type": "Person",
+      "name": "Vanshu Agarwal"
+    }
   }
+]
   </script>
 
   <!-- Apply saved / system theme before first paint so the page never flashes -->
