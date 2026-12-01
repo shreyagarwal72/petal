@@ -16,6 +16,7 @@
         "storage",
         "dns"
     ],
+    "content_security_policy": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'",
     "background": {
         "scripts": ["blocker_background.js"]
     },

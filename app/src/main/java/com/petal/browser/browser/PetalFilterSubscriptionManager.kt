@@ -145,6 +145,70 @@ object PetalFilterSubscriptionManager {
             isCustom = false
         ),
         PetalFilterSubscription(
+            id = "brave_firstparty_regional",
+            name = "Brave First-Party Regional",
+            description = "Brave Shields first-party rules for region-specific sites.",
+            url = "https://raw.githubusercontent.com/brave/adblock-lists/master/brave-lists/brave-firstparty-regional.txt",
+            isEnabled = true,
+            isCustom = false
+        ),
+        PetalFilterSubscription(
+            id = "brave_android",
+            name = "Brave Android-Specific Rules",
+            description = "Brave rules that only apply to the Android browser.",
+            url = "https://raw.githubusercontent.com/brave/adblock-lists/master/brave-lists/brave-android-specific.txt",
+            isEnabled = true,
+            isCustom = false
+        ),
+        PetalFilterSubscription(
+            id = "brave_sugarcoat",
+            name = "Brave SugarCoat Rules",
+            description = "Brave rules that replace tracking scripts with safe stand-ins so pages keep working.",
+            url = "https://raw.githubusercontent.com/brave/adblock-lists/master/brave-lists/brave-sugarcoat.txt",
+            isEnabled = true,
+            isCustom = false
+        ),
+        PetalFilterSubscription(
+            id = "ubo_resource_abuse",
+            name = "uBlock Origin Resource Abuse",
+            description = "Blocks cryptominers and scripts that abuse your device's resources.",
+            url = "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/resource-abuse.txt",
+            isEnabled = true,
+            isCustom = false
+        ),
+        PetalFilterSubscription(
+            id = "urlhaus",
+            name = "URLhaus Malicious URL Blocklist",
+            description = "Blocks URLs that are known to spread malware.",
+            url = "https://malware-filter.gitlab.io/malware-filter/urlhaus-filter-agh-online.txt",
+            isEnabled = true,
+            isCustom = false
+        ),
+        PetalFilterSubscription(
+            id = "ubo_cookies",
+            name = "uBlock Origin Cookie Notices",
+            description = "Hides cookie consent pop-ups.",
+            url = "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/annoyances-cookies.txt",
+            isEnabled = true,
+            isCustom = false
+        ),
+        PetalFilterSubscription(
+            id = "fanboy_cookie",
+            name = "EasyList Cookie Notices",
+            description = "Fanboy's list that hides cookie consent pop-ups.",
+            url = "https://secure.fanboy.co.nz/fanboy-cookiemonster_ubo.txt",
+            isEnabled = true,
+            isCustom = false
+        ),
+        PetalFilterSubscription(
+            id = "fanboy_mobile_promo",
+            name = "Mobile App Promo Blocker",
+            description = "Hides banners that push you to install a website's mobile app.",
+            url = "https://secure.fanboy.co.nz/fanboy-mobile-notifications.txt",
+            isEnabled = true,
+            isCustom = false
+        ),
+        PetalFilterSubscription(
             id = "peter_lowe",
             name = "Peter Lowe's Ad & Tracker List",
             description = "Lightweight, highly optimized list targeting known ad & tracking servers.",
@@ -153,6 +217,18 @@ object PetalFilterSubscriptionManager {
             isCustom = false
         )
     )
+
+    /**
+     * Lists that Brave only applies to third-party requests. Every other list (including custom
+     * ones) also protects first-party requests in Standard mode, like Brave's
+     * `first_party_protections` flag in its list catalog.
+     */
+    private val THIRD_PARTY_ONLY_IDS = setOf("ubo_cookies", "fanboy_cookie", "fanboy_mobile_promo", "brave_cookie_specific")
+
+    internal fun isFirstPartyProtected(id: String): Boolean = id !in THIRD_PARTY_ONLY_IDS
+
+    /** One list's text, handed to the ad-block engine. */
+    data class CompiledRuleList(val text: String, val hosts: Boolean, val firstParty: Boolean)
 
     fun getSubscriptions(context: Context): List<PetalFilterSubscription> {
         val sp = PreferenceManager.getDefaultSharedPreferences(context.applicationContext ?: context)
@@ -264,6 +340,7 @@ object PetalFilterSubscriptionManager {
         // Delete cache file
         val rulesDir = getRulesDir(context)
         File(rulesDir, "$id.txt").delete()
+        File(rulesDir, "$id.txt.includes").delete()
         reloadActiveRules(context)
     }
 
@@ -294,6 +371,7 @@ object PetalFilterSubscriptionManager {
         val current = getSubscriptions(context).toMutableList()
         val rulesDir = getRulesDir(context)
         var updatedCount = 0
+        var anyListChanged = false
 
         try {
             for ((index, sub) in current.withIndex()) {
@@ -301,15 +379,16 @@ object PetalFilterSubscriptionManager {
                 if (!sub.isEnabled && !force) continue
 
                 val cachedFile = File(rulesDir, "${sub.id}.txt")
-                val (newEtag, ruleCount) = fetchAndCacheList(sub.url, cachedFile, if (force) null else sub.etag)
+                val fetched = fetchAndCacheList(sub.url, cachedFile, if (force) null else sub.etag)
 
-                if (ruleCount > 0) {
+                if (fetched.ruleCount > 0) {
                     current[index] = sub.copy(
-                        rulesCount = ruleCount,
+                        rulesCount = fetched.ruleCount,
                         lastUpdatedMs = System.currentTimeMillis(),
-                        etag = newEtag ?: sub.etag
+                        etag = fetched.etag ?: sub.etag
                     )
                     updatedCount++
+                    if (fetched.changed) anyListChanged = true
                 } else if (cachedFile.exists()) {
                     current[index] = sub.copy(
                         rulesCount = countRulesInFile(cachedFile),
@@ -318,7 +397,8 @@ object PetalFilterSubscriptionManager {
                 }
             }
             saveSubscriptions(context, current)
-            reloadActiveRules(context)
+            // Rebuilding the engine is expensive, so only do it when a list really changed.
+            if (anyListChanged) reloadActiveRules(context)
         } finally {
             isUpdating.set(false)
             onProgress?.invoke(current.size, current.size, "Done")
@@ -327,54 +407,166 @@ object PetalFilterSubscriptionManager {
         updatedCount
     }
 
-    private fun fetchAndCacheList(urlString: String, outputFile: File, etag: String?): Pair<String?, Int> {
-        return try {
-            val connection = URI(urlString).toURL().openConnection() as HttpURLConnection
-            connection.connectTimeout = 10_000
-            connection.readTimeout = 15_000
-            connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Android; Mobile; PetalBrowser/1.0)")
-            etag?.let { connection.setRequestProperty("If-None-Match", it) }
+    /** True when at least one enabled list has never been downloaded (fresh install or new default). */
+    fun hasMissingDownloads(context: Context): Boolean {
+        val rulesDir = getRulesDir(context)
+        return getSubscriptions(context).any { it.isEnabled && !File(rulesDir, "${it.id}.txt").exists() }
+    }
 
+    internal data class FetchResult(val etag: String?, val ruleCount: Int, val changed: Boolean)
+
+    private enum class StreamStatus { OK, NOT_MODIFIED, FAILED }
+
+    private class StreamResult(val status: StreamStatus, val etag: String? = null)
+
+    private const val MAX_INCLUDE_DEPTH = 2
+    private const val MAX_INCLUDES_PER_LIST = 24
+
+    /**
+     * True for lines the engine must see. Comments are dropped. Cosmetic and scriptlet rules that
+     * begin with '#' ("##.ad-banner", "#@#.ad", "#?#...", "#$#...") are kept: the old filter threw
+     * away every line starting with '#', which silently removed all generic cosmetic rules.
+     */
+    internal fun shouldKeepListLine(trimmed: String): Boolean {
+        if (trimmed.isEmpty() || trimmed.startsWith("!")) return false
+        if (trimmed.startsWith("#")) {
+            if (trimmed.all { it == '#' } || trimmed.startsWith("# ")) return false
+            return trimmed.startsWith("##") || trimmed.startsWith("#@") || trimmed.startsWith("#?") ||
+                trimmed.startsWith("#$") || trimmed.startsWith("#%")
+        }
+        return true
+    }
+
+    /** "!#include filters-2026.txt" -> "filters-2026.txt"; null for any other line. */
+    internal fun parseIncludeTarget(trimmed: String): String? {
+        if (!trimmed.startsWith("!#include")) return null
+        val target = trimmed.removePrefix("!#include").trim()
+        return target.ifEmpty { null }
+    }
+
+    private fun streamList(
+        urlString: String,
+        conditionalEtag: String?,
+        onLine: (String) -> Unit,
+        onInclude: (String) -> Unit
+    ): StreamResult {
+        val connection = URI(urlString).toURL().openConnection() as HttpURLConnection
+        try {
+            connection.connectTimeout = 15_000
+            connection.readTimeout = 30_000
+            connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Android; Mobile; PetalBrowser/1.0)")
+            conditionalEtag?.let { connection.setRequestProperty("If-None-Match", it) }
             connection.connect()
             val code = connection.responseCode
-            if (code == HttpURLConnection.HTTP_NOT_MODIFIED) {
-                connection.disconnect()
-                return Pair(etag, countRulesInFile(outputFile))
-            }
-
-            if (code != HttpURLConnection.HTTP_OK) {
-                connection.disconnect()
-                return Pair(null, 0)
-            }
-
+            if (code == HttpURLConnection.HTTP_NOT_MODIFIED) return StreamResult(StreamStatus.NOT_MODIFIED, conditionalEtag)
+            if (code != HttpURLConnection.HTTP_OK) return StreamResult(StreamStatus.FAILED)
             val newEtag = connection.getHeaderField("ETag")
-            val tempFile = File(outputFile.parentFile, "${outputFile.name}.tmp")
-            var lines = 0
-
             connection.inputStream.bufferedReader().use { reader ->
-                tempFile.bufferedWriter().use { writer ->
-                    reader.forEachLine { line ->
-                        val trimmed = line.trim()
-                        if (trimmed.isNotEmpty() && !trimmed.startsWith("!") && !trimmed.startsWith("#")) {
-                            writer.write(trimmed)
-                            writer.newLine()
-                            lines++
-                        }
+                reader.forEachLine { line ->
+                    val trimmed = line.trim()
+                    val include = parseIncludeTarget(trimmed)
+                    if (include != null) {
+                        onInclude(include)
+                    } else if (shouldKeepListLine(trimmed)) {
+                        onLine(trimmed)
                     }
                 }
             }
+            return StreamResult(StreamStatus.OK, newEtag)
+        } finally {
             connection.disconnect()
+        }
+    }
 
-            if (tempFile.exists() && tempFile.length() > 0) {
-                if (outputFile.exists()) outputFile.delete()
-                tempFile.renameTo(outputFile)
-            } else {
-                tempFile.delete()
+    private fun sameContent(a: File, b: File): Boolean {
+        if (!a.exists() || !b.exists() || a.length() != b.length()) return false
+        return try {
+            fun digest(f: File): ByteArray {
+                val md = java.security.MessageDigest.getInstance("SHA-256")
+                f.inputStream().use { input ->
+                    val buf = ByteArray(64 * 1024)
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        md.update(buf, 0, n)
+                    }
+                }
+                return md.digest()
+            }
+            digest(a).contentEquals(digest(b))
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    /**
+     * Downloads one list into [outputFile], resolving `!#include` lines the way uBlock Origin's
+     * own lists use them (filters.txt is mostly a set of includes). If any part fails, the old
+     * cached copy is kept untouched.
+     */
+    private fun fetchAndCacheList(urlString: String, outputFile: File, etag: String?): FetchResult {
+        val includesMarker = File(outputFile.parentFile, outputFile.name + ".includes")
+        val tempFile = File(outputFile.parentFile, "${outputFile.name}.tmp")
+        return try {
+            // A list with includes cannot use a conditional request: an included file can change
+            // while the main file's ETag stays the same.
+            val conditionalEtag = if (includesMarker.exists()) null else etag
+            var lines = 0
+            var includeCount = 0
+            var includeFailed = false
+            val visited = HashSet<String>()
+            visited.add(urlString)
+            var mainResult: StreamResult? = null
+
+            tempFile.bufferedWriter().use { writer ->
+                val onLine: (String) -> Unit = { line ->
+                    writer.write(line)
+                    writer.newLine()
+                    lines++
+                }
+                fun fetchOne(url: String, conditional: String?, depth: Int): StreamResult {
+                    val pending = ArrayList<String>()
+                    val result = streamList(url, conditional, onLine) { pending.add(it) }
+                    if (result.status != StreamStatus.OK) return result
+                    for (target in pending) {
+                        if (depth >= MAX_INCLUDE_DEPTH || includeCount >= MAX_INCLUDES_PER_LIST) continue
+                        val resolved = runCatching { URI(url).resolve(target).toString() }.getOrNull() ?: continue
+                        if (!resolved.startsWith("http", ignoreCase = true) || !visited.add(resolved)) continue
+                        includeCount++
+                        val included = fetchOne(resolved, null, depth + 1)
+                        if (included.status != StreamStatus.OK) {
+                            includeFailed = true
+                            return result
+                        }
+                    }
+                    return result
+                }
+                mainResult = fetchOne(urlString, conditionalEtag, 0)
             }
 
-            Pair(newEtag, lines)
+            val main = mainResult
+            if (main == null || main.status == StreamStatus.NOT_MODIFIED) {
+                tempFile.delete()
+                return FetchResult(etag, countRulesInFile(outputFile), false)
+            }
+            if (main.status != StreamStatus.OK || includeFailed || lines == 0 || tempFile.length() == 0L) {
+                tempFile.delete()
+                return FetchResult(null, 0, false)
+            }
+            if (sameContent(tempFile, outputFile)) {
+                tempFile.delete()
+                return FetchResult(main.etag, lines, false)
+            }
+            if (outputFile.exists()) outputFile.delete()
+            if (!tempFile.renameTo(outputFile)) {
+                tempFile.delete()
+                return FetchResult(null, 0, false)
+            }
+            if (includeCount > 0) includesMarker.writeText("1") else includesMarker.delete()
+            FetchResult(main.etag, lines, true)
         } catch (_: Exception) {
-            Pair(null, 0)
+            tempFile.delete()
+            FetchResult(null, 0, false)
         }
     }
 
@@ -389,7 +581,19 @@ object PetalFilterSubscriptionManager {
         return count
     }
 
-    fun reloadActiveRules(context: Context) {
+    /**
+     * Bumped on every rules change. The engine builder echoes it back when saving its cache, so a
+     * slow build that finishes after the lists changed can never overwrite the invalidated cache.
+     */
+    private val rulesGeneration = java.util.concurrent.atomic.AtomicLong(0L)
+
+    fun getRulesGeneration(): Long = rulesGeneration.get()
+
+    /**
+     * @param invalidateEngineBlob pass false on app start: the cached engine still matches the
+     * lists on disk, and deleting it there forced a full rebuild on every launch.
+     */
+    fun reloadActiveRules(context: Context, invalidateEngineBlob: Boolean = true) {
         val rulesDir = getRulesDir(context)
         val activeSubscriptions = getSubscriptions(context).filter { it.isEnabled }
         val newSet = HashSet<String>()
@@ -422,67 +626,111 @@ object PetalFilterSubscriptionManager {
 
         compiledRulesCache.clear()
         compiledRulesCache.addAll(newSet)
-        invalidateCachedEngineBlob(context)
-        runCatching { com.petal.browser.extensions.PetalBuiltInExtensionManager.pushBlockerRulesReload(context.applicationContext) }
+        if (invalidateEngineBlob) {
+            rulesGeneration.incrementAndGet()
+            invalidateCachedEngineBlob(context)
+            runCatching { com.petal.browser.extensions.PetalBuiltInExtensionManager.pushBlockerRulesReload(context.applicationContext) }
+        }
     }
 
     const val ENGINE_BLOB_FILE = "adblock_engine.blob"
+    const val FIRST_PARTY_ENGINE_BLOB_FILE = "adblock_engine_fp.blob"
 
-    fun getCachedEngineBlobBase64(context: Context): String? {
-        val file = File(context.filesDir, ENGINE_BLOB_FILE)
+    private fun readBlobBase64(file: File): String? {
         if (!file.exists() || file.length() == 0L) return null
         return try {
-            val bytes = file.readBytes()
-            android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+            android.util.Base64.encodeToString(file.readBytes(), android.util.Base64.NO_WRAP)
         } catch (_: Exception) {
             null
         }
     }
 
-    fun saveCachedEngineBlobBase64(context: Context, base64: String) {
-        try {
-            val bytes = android.util.Base64.decode(base64, android.util.Base64.DEFAULT)
-            val file = File(context.filesDir, ENGINE_BLOB_FILE)
-            file.writeBytes(bytes)
-        } catch (_: Exception) {}
+    fun getCachedEngineBlobBase64(context: Context): String? =
+        readBlobBase64(File(context.filesDir, ENGINE_BLOB_FILE))
+
+    fun getCachedFirstPartyEngineBlobBase64(context: Context): String? =
+        readBlobBase64(File(context.filesDir, FIRST_PARTY_ENGINE_BLOB_FILE))
+
+    /**
+     * Saves the engine cache built by the extension.
+     * @return false when the lists changed since [generation] was handed out (the blob is stale).
+     */
+    fun saveCachedEngineBlobBase64(
+        context: Context,
+        base64: String,
+        firstPartyBase64: String? = null,
+        generation: Long = rulesGeneration.get()
+    ): Boolean {
+        if (generation != rulesGeneration.get()) return false
+        return try {
+            File(context.filesDir, ENGINE_BLOB_FILE)
+                .writeBytes(android.util.Base64.decode(base64, android.util.Base64.DEFAULT))
+            val fpFile = File(context.filesDir, FIRST_PARTY_ENGINE_BLOB_FILE)
+            if (firstPartyBase64.isNullOrEmpty()) {
+                fpFile.delete()
+            } else {
+                fpFile.writeBytes(android.util.Base64.decode(firstPartyBase64, android.util.Base64.DEFAULT))
+            }
+            true
+        } catch (_: Exception) {
+            false
+        }
     }
 
     fun invalidateCachedEngineBlob(context: Context) {
         try {
             File(context.filesDir, ENGINE_BLOB_FILE).delete()
+            File(context.filesDir, FIRST_PARTY_ENGINE_BLOB_FILE).delete()
         } catch (_: Exception) {}
     }
 
-    fun getCompiledRules(context: Context): List<String> {
-        val rulesDir = getRulesDir(context)
-        val activeSubscriptions = getSubscriptions(context).filter { it.isEnabled }
-        val allRules = ArrayList<String>()
+    /** True when some enabled list must be skipped for first-party requests in Standard mode. */
+    fun needsDistinctFirstPartyEngine(context: Context): Boolean =
+        getSubscriptions(context).any { it.isEnabled && !isFirstPartyProtected(it.id) }
 
-        for (sub in activeSubscriptions) {
+    private val HOSTS_LINE_REGEX = Regex("^(0\\.0\\.0\\.0|127\\.0\\.0\\.1)\\s+\\S+")
+
+    /** Peter Lowe's list and similar are hosts files; the engine needs to be told the format. */
+    internal fun looksLikeHostsFile(text: String): Boolean {
+        var sampled = 0
+        var hostsLines = 0
+        for (line in text.lineSequence()) {
+            val t = line.trim()
+            if (t.isEmpty() || t.startsWith("#") || t.startsWith("!")) continue
+            sampled++
+            if (HOSTS_LINE_REGEX.containsMatchIn(t)) hostsLines++
+            if (sampled >= 200) break
+        }
+        return hostsLines >= 5 && hostsLines * 10 >= sampled * 8
+    }
+
+    /** Every enabled list as the engine should receive it, with its format and first-party flag. */
+    fun getCompiledRuleLists(context: Context): List<CompiledRuleList> {
+        val rulesDir = getRulesDir(context)
+        val result = ArrayList<CompiledRuleList>()
+
+        for (sub in getSubscriptions(context).filter { it.isEnabled }) {
             val file = File(rulesDir, "${sub.id}.txt")
-            if (file.exists()) {
-                try {
-                    allRules.add(file.readText())
-                } catch (_: Exception) {}
-            }
+            if (!file.exists()) continue
+            try {
+                val text = file.readText()
+                result.add(CompiledRuleList(text, looksLikeHostsFile(text), isFirstPartyProtected(sub.id)))
+            } catch (_: Exception) {}
         }
         val custom = getCustomUserRules(context)
         if (custom.isNotBlank()) {
-            allRules.add(custom)
+            result.add(CompiledRuleList(custom, false, true))
         }
-        if (allRules.isEmpty()) {
-            try {
-                context.assets.open("petal_default_rules.txt").bufferedReader().use {
-                    allRules.add(it.readText())
-                }
-            } catch (_: Exception) {}
-            try {
-                context.assets.open("uassets_advanced_filters.txt").bufferedReader().use {
-                    allRules.add(it.readText())
-                }
-            } catch (_: Exception) {}
+        if (result.isEmpty()) {
+            for (asset in listOf("petal_default_rules.txt", "uassets_advanced_filters.txt")) {
+                try {
+                    context.assets.open(asset).bufferedReader().use {
+                        result.add(CompiledRuleList(it.readText(), false, true))
+                    }
+                } catch (_: Exception) {}
+            }
         }
-        return allRules
+        return result
     }
 
     fun getLastUpdatedVersion(context: Context): Long {

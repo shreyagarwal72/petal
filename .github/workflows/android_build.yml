@@ -125,7 +125,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: app/src/main/assets/web_extensions/petal_network_blocker/wasm
-          key: wasm-${{ hashFiles('native/adblock_rs/**') }}
+          key: wasm-nomodules-v2-${{ hashFiles('native/adblock_rs/**') }}
 
       - name: Install wasm-pack
         if: steps.wasm.outputs.cache-hit != 'true'
@@ -146,8 +146,23 @@ jobs:
           echo "🦀 Setting up Rust & wasm32-unknown-unknown target..."
           rustup target add wasm32-unknown-unknown
           cd native/adblock_rs
-          wasm-pack build --target web --release --out-dir ../../app/src/main/assets/web_extensions/petal_network_blocker/wasm
+          # Engine behaviour tests run natively before the WASM build.
+          cargo test --release
+          # no-modules gives a classic script (global wasm_bindgen) that the extension's
+          # background page loads with a <script> tag.
+          wasm-pack build --target no-modules --release --out-dir ../../app/src/main/assets/web_extensions/petal_network_blocker/wasm
           echo "✅ adblock-rust WASM compiled successfully"
+
+      - name: Refresh ad-block redirect resources (uBlock Origin + Brave)
+        # Same sources Brave uses. If a download fails, the committed resources.json is kept.
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          git clone --depth 1 https://github.com/gorhill/uBlock.git "$tmp/ubo"
+          curl -fsSL https://raw.githubusercontent.com/brave/adblock-resources/master/dist/resources.json -o "$tmp/brave_resources.json"
+          node scripts/build_adblock_resources.mjs --ubo "$tmp/ubo" --brave "$tmp/brave_resources.json" --out "$tmp/resources.json"
+          cp "$tmp/resources.json" app/src/main/assets/web_extensions/petal_network_blocker/resources.json
 
       - name: Verify adblock-rust WASM output
         run: |

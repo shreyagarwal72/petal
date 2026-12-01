@@ -112,6 +112,7 @@
     let cosmeticStyleElement = null;
     let batchStyleElement = null;
     const knownHiddenSelectors = new Set();
+    let cosmeticExceptions = [];
     const pendingClasses = new Set();
     const pendingIds = new Set();
     let batchTimer = null;
@@ -200,6 +201,8 @@
     }, function (response) {
         if (!response || response.enabled === false || response.whitelisted === true) return;
 
+        if (Array.isArray(response.exceptions)) cosmeticExceptions = response.exceptions;
+
         if (!response.generichide) {
             injectGenericCosmetics();
         }
@@ -233,7 +236,8 @@
             type: "BATCH_CLASS_ID_SELECTORS",
             url: location.href,
             classes: classes,
-            ids: ids
+            ids: ids,
+            exceptions: cosmeticExceptions
         }, function (response) {
             if (response && Array.isArray(response.hide_selectors) && response.hide_selectors.length > 0) {
                 batchStyleElement = getOrCreateStyle("petal-adblock-batch-cosmetics");

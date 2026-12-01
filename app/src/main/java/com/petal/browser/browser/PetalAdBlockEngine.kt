@@ -68,7 +68,12 @@ object PetalAdBlockEngine {
 
             // Initialize active filter subscriptions
             // Multi-MB host lists: parse off the main thread so cold start isn't blocked.
-            Thread({ PetalFilterSubscriptionManager.reloadActiveRules(appContext) }, "petal-adblock-rules")
+            Thread({
+                // Keep the cached engine: it already matches the lists on disk.
+                PetalFilterSubscriptionManager.reloadActiveRules(appContext, invalidateEngineBlob = false)
+                // Brave refreshes its lists automatically; do the same instead of waiting for a manual tap.
+                runCatching { PetalFilterUpdateWorker.schedule(appContext) }
+            }, "petal-adblock-rules")
                 .apply { isDaemon = true; priority = Thread.MIN_PRIORITY }
                 .start()
 

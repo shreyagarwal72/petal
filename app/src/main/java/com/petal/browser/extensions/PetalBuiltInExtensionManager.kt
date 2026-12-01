@@ -207,22 +207,48 @@ object PetalBuiltInExtensionManager {
                     return GeckoResult.fromValue(buildBlockerConfigJson(ctx, "BLOCKER_CONFIG_RESPONSE"))
                 }
                 "GET_ENGINE_DATA" -> {
-                    val rawSerialized = com.petal.browser.browser.PetalFilterSubscriptionManager.getCachedEngineBlobBase64(ctx)
-                    val rules = if (rawSerialized.isNullOrEmpty()) com.petal.browser.browser.PetalFilterSubscriptionManager.getCompiledRules(ctx) else emptyList()
+                    val subs = com.petal.browser.browser.PetalFilterSubscriptionManager
+                    // The extension sets "rebuild" when a cached engine could not be loaded
+                    // (for example after an app update changed the engine format).
+                    val rebuild = json.optBoolean("rebuild", false)
+                    val distinctFirstParty = subs.needsDistinctFirstPartyEngine(ctx)
+                    val mainBlob = if (rebuild) null else subs.getCachedEngineBlobBase64(ctx)
+                    val firstPartyBlob =
+                        if (rebuild || !distinctFirstParty) null else subs.getCachedFirstPartyEngineBlobBase64(ctx)
+                    val blobsUsable = !mainBlob.isNullOrEmpty() && (!distinctFirstParty || !firstPartyBlob.isNullOrEmpty())
+                    val rulesJson = org.json.JSONArray()
+                    if (!blobsUsable) {
+                        for (list in subs.getCompiledRuleLists(ctx)) {
+                            rulesJson.put(JSONObject().apply {
+                                put("text", list.text)
+                                put("format", if (list.hosts) "hosts" else "standard")
+                                put("firstParty", list.firstParty)
+                            })
+                        }
+                    }
                     val resp = JSONObject().apply {
                         put("type", "ENGINE_DATA_RESPONSE")
-                        put("serializedEngine", rawSerialized ?: "")
-                        put("rules", org.json.JSONArray(rules))
-                        put("rulesVersion", com.petal.browser.browser.PetalFilterSubscriptionManager.getLastUpdatedVersion(ctx))
+                        put("serializedEngine", if (blobsUsable) mainBlob else "")
+                        put("serializedFirstPartyEngine", if (blobsUsable) (firstPartyBlob ?: "") else "")
+                        put("firstPartyDistinct", distinctFirstParty)
+                        put("rules", rulesJson)
+                        put("generation", subs.getRulesGeneration())
+                        put("rulesVersion", subs.getLastUpdatedVersion(ctx))
                     }
                     return GeckoResult.fromValue(resp)
                 }
                 "SAVE_SERIALIZED_ENGINE" -> {
                     val blobBase64 = json.optString("serializedEngine")
+                    var saved = false
                     if (blobBase64.isNotBlank()) {
-                        com.petal.browser.browser.PetalFilterSubscriptionManager.saveCachedEngineBlobBase64(ctx, blobBase64)
+                        saved = com.petal.browser.browser.PetalFilterSubscriptionManager.saveCachedEngineBlobBase64(
+                            ctx,
+                            blobBase64,
+                            json.optString("serializedFirstPartyEngine").takeIf { it.isNotBlank() },
+                            json.optLong("generation", -1L)
+                        )
                     }
-                    return GeckoResult.fromValue(JSONObject().apply { put("success", true) })
+                    return GeckoResult.fromValue(JSONObject().apply { put("success", saved) })
                 }
                 "RECORD_BLOCK" -> {
                     val pageUrl = json.optString("pageUrl").takeIf { it.isNotBlank() }
