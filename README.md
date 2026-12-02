@@ -84,11 +84,9 @@ Petal is an open-source Android browser built on Mozilla's GeckoView engine and 
 ## <img src="docs/readme/shape-2.svg" height="26" align="top"> Screenshots
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/shreyagarwal72/petal-assets/main/screenshots/petal-playstore-1.png" width="19%" alt="Petal home">
-  <img src="https://raw.githubusercontent.com/shreyagarwal72/petal-assets/main/screenshots/petal-playstore-2.png" width="19%" alt="Petal tabs">
-  <img src="https://raw.githubusercontent.com/shreyagarwal72/petal-assets/main/screenshots/petal-playstore-3.png" width="19%" alt="Petal shield">
-  <img src="https://raw.githubusercontent.com/shreyagarwal72/petal-assets/main/screenshots/petal-playstore-4.png" width="19%" alt="Petal AI">
-  <img src="https://raw.githubusercontent.com/shreyagarwal72/petal-assets/main/screenshots/petal-playstore-5.png" width="19%" alt="Petal settings">
+  <img src="docs/readme/petal_mockup_home.png" width="32%" alt="Petal home">
+  <img src="docs/readme/petal_mockup_tabs.png" width="32%" alt="Petal tabs">
+  <img src="docs/readme/petal_mockup_shield.png" width="32%" alt="Petal shield">
 </div>
 
 <p align="center">
