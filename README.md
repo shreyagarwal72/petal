@@ -11,27 +11,31 @@
 <br>
 
 <p align="center">
-  <a href="https://play.google.com/store/apps/details?id=com.petal.browser"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-playstore.svg"><img src="docs/readme/light/btn-playstore.svg" alt="Google Play Store" height="50"></picture></a>
-  <a href="https://appteka.store/app/4ccr317199"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-appteka.svg"><img src="docs/readme/light/btn-appteka.svg" alt="Get it on Appteka" height="50"></picture></a>
-  <a href="https://apkpure.com/petal-browser-fast-private/com.petal.browser"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-apkpure.svg"><img src="docs/readme/light/btn-apkpure.svg" alt="Get it on APKPure" height="50"></picture></a>
-  <a href="https://rookieenough.github.io/Orion-Data/app/?id=petal-browser"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-petal-store.svg"><img src="docs/readme/light/btn-petal-store.svg" alt="Get it on Orion Store" height="50"></picture></a>
-  <a href="https://github.com/shreyagarwal72/petal/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-download.svg"><img src="docs/readme/light/btn-download.svg" alt="Download APK" height="50"></picture></a>
-  <a href="https://my-petal-browser.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-website.svg"><img src="docs/readme/light/btn-website.svg" alt="Petal Website" height="50"></picture></a>
-  <a href="https://github.com/shreyagarwal72/petal"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-github.svg"><img src="docs/readme/light/btn-github.svg" alt="GitHub Source" height="50"></picture></a>
-  <a href="https://t.me/championworkspace"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-telegram.svg"><img src="docs/readme/light/btn-telegram.svg" alt="Telegram Channel" height="50"></picture></a>
-  <a href="https://github.com/shreyagarwal72/petal/issues"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-issues.svg"><img src="docs/readme/light/btn-issues.svg" alt="Report an Issue" height="50"></picture></a>
+  <a href="https://play.google.com/store/apps/details?id=com.petal.browser"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-playstore.svg"><img src="docs/readme/light/btn-playstore.svg" alt="Google Play Store" width="31%"></picture></a>
+  <a href="https://appteka.store/app/4ccr317199"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-appteka.svg"><img src="docs/readme/light/btn-appteka.svg" alt="Get it on Appteka" width="31%"></picture></a>
+  <a href="https://apkpure.com/petal-browser-fast-private/com.petal.browser"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-apkpure.svg"><img src="docs/readme/light/btn-apkpure.svg" alt="Get it on APKPure" width="31%"></picture></a>
+  <br>
+  <a href="https://rookieenough.github.io/Orion-Data/app/?id=petal-browser"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-petal-store.svg"><img src="docs/readme/light/btn-petal-store.svg" alt="Get it on Orion Store" width="31%"></picture></a>
+  <a href="https://github.com/shreyagarwal72/petal/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-download.svg"><img src="docs/readme/light/btn-download.svg" alt="Download APK" width="31%"></picture></a>
+  <a href="https://my-petal-browser.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-website.svg"><img src="docs/readme/light/btn-website.svg" alt="Petal Website" width="31%"></picture></a>
+  <br>
+  <a href="https://github.com/shreyagarwal72/petal"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-github.svg"><img src="docs/readme/light/btn-github.svg" alt="GitHub Source" width="31%"></picture></a>
+  <a href="https://t.me/championworkspace"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-telegram.svg"><img src="docs/readme/light/btn-telegram.svg" alt="Telegram Channel" width="31%"></picture></a>
+  <a href="https://github.com/shreyagarwal72/petal/issues"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-issues.svg"><img src="docs/readme/light/btn-issues.svg" alt="Report an Issue" width="31%"></picture></a>
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-gecko.svg"><img src="docs/readme/light/badge-gecko.svg" alt="GeckoView 161" height="28"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-m3e.svg"><img src="docs/readme/light/badge-m3e.svg" alt="Material 3 Expressive" height="28"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-extensions.svg"><img src="docs/readme/light/badge-extensions.svg" alt="Add-ons Ready" height="28"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-android.svg"><img src="docs/readme/light/badge-android.svg" alt="Android 8.0+" height="28"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-kotlin.svg"><img src="docs/readme/light/badge-kotlin.svg" alt="Kotlin 2.4 + Compose" height="28"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-gpl.svg"><img src="docs/readme/light/badge-gpl.svg" alt="GPL-3.0" height="28"></picture>
-  <a href="https://play.google.com/store/apps/details?id=com.petal.browser"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-playstore.svg"><img src="docs/readme/light/badge-playstore.svg" alt="Google Play" height="28"></picture></a>
-  <a href="https://my-petal-browser.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-website.svg"><img src="docs/readme/light/badge-website.svg" alt="Petal Web" height="28"></picture></a>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-prs.svg"><img src="docs/readme/light/badge-prs.svg" alt="PRs Welcome" height="28"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-gecko.svg"><img src="docs/readme/light/badge-gecko.svg" alt="GeckoView 161" height="26"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-m3e.svg"><img src="docs/readme/light/badge-m3e.svg" alt="Material 3 Expressive" height="26"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-extensions.svg"><img src="docs/readme/light/badge-extensions.svg" alt="Add-ons Ready" height="26"></picture>
+  <br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-android.svg"><img src="docs/readme/light/badge-android.svg" alt="Android 8.0+" height="26"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-kotlin.svg"><img src="docs/readme/light/badge-kotlin.svg" alt="Kotlin 2.4 + Compose" height="26"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-gpl.svg"><img src="docs/readme/light/badge-gpl.svg" alt="GPL-3.0" height="26"></picture>
+  <br>
+  <a href="https://play.google.com/store/apps/details?id=com.petal.browser"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-playstore.svg"><img src="docs/readme/light/badge-playstore.svg" alt="Google Play" height="26"></picture></a>
+  <a href="https://my-petal-browser.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-website.svg"><img src="docs/readme/light/badge-website.svg" alt="Petal Web" height="26"></picture></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-prs.svg"><img src="docs/readme/light/badge-prs.svg" alt="PRs Welcome" height="26"></picture>
 </p>
 
 <br>
@@ -84,9 +88,11 @@ Petal is an open-source Android browser built on Mozilla's GeckoView engine and 
 ## <img src="docs/readme/shape-2.svg" height="26" align="top"> Screenshots
 
 <div align="center">
-  <img src="docs/readme/petal_mockup_home.png" width="32%" alt="Petal home">
-  <img src="docs/readme/petal_mockup_tabs.png" width="32%" alt="Petal tabs">
-  <img src="docs/readme/petal_mockup_shield.png" width="32%" alt="Petal shield">
+  <img src="docs/readme/petal_mockup_home.png" width="100%" alt="Petal home">
+  <br><br>
+  <img src="docs/readme/petal_mockup_tabs.png" width="100%" alt="Petal tabs">
+  <br><br>
+  <img src="docs/readme/petal_mockup_shield.png" width="100%" alt="Petal shield">
 </div>
 
 <p align="center">
