@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/readme/hero-light.png" alt="Petal Browser" width="100%">
+<img src="docs/readme/banner-m3e.png" alt="Petal Browser" width="100%">
 
 <br><br>
 
