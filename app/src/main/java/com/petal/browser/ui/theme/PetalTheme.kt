@@ -242,6 +242,11 @@ fun PetalExpressiveTheme(
     var expressiveShapesState by androidx.compose.runtime.remember {
         androidx.compose.runtime.mutableStateOf(expressiveShapesEnabled)
     }
+    var expressiveHeaderState by androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf(
+            sp.getBoolean(com.petal.browser.ui.components.PetalHeaderState.PREF_EXPRESSIVE_HEADER_ENABLED, true)
+        )
+    }
 
     // Single live source of truth for switch/slider/shape/corner/fling/motion settings.
     com.petal.browser.ui.theme.layout.PetalLayoutState.install(androidx.compose.ui.platform.LocalContext.current)
@@ -254,7 +259,10 @@ fun PetalExpressiveTheme(
         PetalShapeState.enabled = expressiveShapesEnabled
         true
     }
-    androidx.compose.runtime.SideEffect { PetalShapeState.enabled = expressiveShapesState }
+    androidx.compose.runtime.SideEffect {
+        PetalShapeState.enabled = expressiveShapesState
+        com.petal.browser.ui.components.PetalHeaderState.enabled = expressiveHeaderState
+    }
 
     androidx.compose.runtime.DisposableEffect(sp) {
         val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -266,6 +274,8 @@ fun PetalExpressiveTheme(
                 hapticsEnabled = sp.getBoolean("sp_touch_haptics", true)
             } else if (key == PetalMaterialShapes.PREF_EXPRESSIVE_SHAPES_ENABLED) {
                 expressiveShapesState = sp.getBoolean(PetalMaterialShapes.PREF_EXPRESSIVE_SHAPES_ENABLED, true)
+            } else if (key == com.petal.browser.ui.components.PetalHeaderState.PREF_EXPRESSIVE_HEADER_ENABLED) {
+                expressiveHeaderState = sp.getBoolean(com.petal.browser.ui.components.PetalHeaderState.PREF_EXPRESSIVE_HEADER_ENABLED, true)
             }
         }
         sp.registerOnSharedPreferenceChangeListener(listener)

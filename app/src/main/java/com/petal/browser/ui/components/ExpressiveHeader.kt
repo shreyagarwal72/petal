@@ -85,11 +85,23 @@ import com.petal.browser.ui.containment.petalRealGlassSupported
 import com.petal.browser.ui.containment.petalHeaderGlass
 
 // Large continuous-curvature bottom corners (squircle) for the expressive header silhouette.
+object PetalHeaderState {
+    const val PREF_EXPRESSIVE_HEADER_ENABLED = "sp_expressive_header_enabled"
+    var enabled by mutableStateOf(true)
+}
+
 private val HeaderShape = com.petal.browser.ui.theme.SmoothRoundedShape(
     topStart = 0.dp,
     topEnd = 0.dp,
     bottomEnd = 36.dp,
     bottomStart = 36.dp,
+)
+
+private val FlatHeaderShape = com.petal.browser.ui.theme.SmoothRoundedShape(
+    topStart = 0.dp,
+    topEnd = 0.dp,
+    bottomEnd = 28.dp,
+    bottomStart = 28.dp,
 )
 
 /**
@@ -173,13 +185,19 @@ fun ExpressiveHeader(
     val glassOpacity = glassPrefs.getFloat("sp_liquid_glass_alpha", 0.70f).coerceIn(0.10f, 0.95f)
     val glassBlur = com.petal.browser.ui.glass.readGlassBlurDp(glassPrefs)
 
-    val shape: androidx.compose.ui.graphics.Shape = if (useLastWaveGlass) GlassHeaderShape else HeaderShape
+    val expressiveHeader = PetalHeaderState.enabled
+    val shape: androidx.compose.ui.graphics.Shape = when {
+        useLastWaveGlass -> GlassHeaderShape
+        expressiveHeader -> HeaderShape
+        else -> FlatHeaderShape
+    }
 
     val headerColor = when {
         glass -> Color.Transparent
         enableLiquidGlass -> com.petal.browser.ui.containment.petalGroupSurfaceColor()
         // Material 3 Expressive (glass off): a surface tinted toward the primary container.
-        else -> lerp(scheme.surfaceContainer, scheme.primaryContainer, if (isDarkSurface) 0.30f else 0.42f)
+        expressiveHeader -> lerp(scheme.surfaceContainer, scheme.primaryContainer, if (isDarkSurface) 0.30f else 0.42f)
+        else -> scheme.surfaceContainer
     }
 
     val showBottom = useLastWaveGlass && bottomContent != null
@@ -203,10 +221,14 @@ fun ExpressiveHeader(
             color = headerColor,
             contentColor = headerContentColor,
             tonalElevation = 0.dp,
-            shadowElevation = resolveHeaderShadowElevation(
-                enableLiquidGlass = enableLiquidGlass,
-                hasWallpaper = hasWallpaper || sharedWallpaper,
-            ),
+            shadowElevation = if (expressiveHeader) {
+                resolveHeaderShadowElevation(
+                    enableLiquidGlass = enableLiquidGlass,
+                    hasWallpaper = hasWallpaper || sharedWallpaper,
+                )
+            } else {
+                0.dp
+            },
             modifier = Modifier.fillMaxWidth().then(
                 if (useLastWaveGlass && effectiveBackdrop != null) {
                     Modifier.petalHeaderGlass(
@@ -234,7 +256,7 @@ fun ExpressiveHeader(
                 Modifier
                     .fillMaxWidth()
                     // Glass has its own look: no M3E colour blobs, the blurred page is the decoration.
-                    .then(if (useLastWaveGlass) Modifier else Modifier.expressiveHeaderDecor(decorColor, decorAccent, strong = !enableLiquidGlass))
+                    .then(if (useLastWaveGlass || !expressiveHeader) Modifier else Modifier.expressiveHeaderDecor(decorColor, decorAccent, strong = !enableLiquidGlass))
                     .statusBarsPadding()
                     .padding(horizontal = if (useLastWaveGlass) 16.dp else 20.dp)
                     .padding(

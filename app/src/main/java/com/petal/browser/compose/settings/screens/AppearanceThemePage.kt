@@ -338,12 +338,33 @@ fun AppearanceThemePage(
                         icon = Icons.Rounded.DarkMode,
                         checked = amoledMode && isDarkTheme,
                         enabled = isDarkTheme,
-                        position = com.petal.browser.ui.containment.PetalGroupPosition.BOTTOM,
+                        position = com.petal.browser.ui.containment.PetalGroupPosition.MIDDLE,
                         onCheckedChange = { newValue ->
                             reveal.reveal {
                                 onAmoledModeChange(newValue)
                                 PetalSearchWidgetProvider.updateAllWidgets(context)
                             }
+                        }
+                    )
+                    // Expressive Header Toggle
+                    val headerSp = remember { context.getSharedPreferences("petal_prefs", android.content.Context.MODE_PRIVATE) }
+                    var expressiveHeaderEnabled by remember {
+                        mutableStateOf(
+                            headerSp.getBoolean(com.petal.browser.ui.components.PetalHeaderState.PREF_EXPRESSIVE_HEADER_ENABLED, true)
+                        )
+                    }
+                    com.petal.browser.ui.containment.PetalSettingsToggleRow(
+                        title = "Expressive Header",
+                        subtitle = "Tinted M3E header with decorative accents",
+                        icon = Icons.Rounded.Palette,
+                        checked = expressiveHeaderEnabled,
+                        position = com.petal.browser.ui.containment.PetalGroupPosition.BOTTOM,
+                        onCheckedChange = { newValue ->
+                            expressiveHeaderEnabled = newValue
+                            headerSp.edit().putBoolean(
+                                com.petal.browser.ui.components.PetalHeaderState.PREF_EXPRESSIVE_HEADER_ENABLED,
+                                newValue,
+                            ).apply()
                         }
                     )
 
