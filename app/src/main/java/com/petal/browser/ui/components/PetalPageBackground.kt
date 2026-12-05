@@ -435,7 +435,7 @@ fun PetalBloomBackground(
     val allowMotion = !isReducedMotionEnabled() && !isBatterySaverEnabled() && !rememberLowEndDevice()
     val driftActive = allowMotion && isResumed &&
         !com.petal.browser.motion.MotionGate.isAnimating.value &&
-        !com.petal.browser.ui.glass.GeckoGlassBackend.isScrolling
+        !com.petal.browser.ui.glass.GeckoGlassBackend.isScrollingDerived
     var frozenDrift by remember { mutableStateOf(0f) }
     val driftProgress = if (driftActive) {
         val transition = rememberInfiniteTransition(label = "bloom_drift")
