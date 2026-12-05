@@ -140,16 +140,20 @@ object GeckoGlassBackend {
     private var processWantTexture: Boolean? = null
 
     @JvmStatic
+    fun wantTextureFromSettings(context: Context): Boolean {
+        GlassPrefs.init(context)
+        val s = GlassPrefs.state
+        return s.tier == GlassTier.FULL && s.masterEnabled && (s.addressBar || s.bottomNav)
+    }
+
+    @JvmStatic
     fun applyBackend(geckoView: GeckoView, context: Context) {
         // Never rebuild the SurfaceView/TextureView while a scroll or fling is in flight.
         if (isScrollingOrFlinging()) return
         // Choose the backend once per process start from the saved glass tier so the page view
         // is never rebuilt while a tab is live. SurfaceView is the default for Balanced & Performance.
-        val wantTexture = processWantTexture ?: run {
-            GlassPrefs.init(context)
-            val computed = (GlassPrefs.state.tier == GlassTier.FULL) && shouldSamplePage(context)
-            processWantTexture = computed
-            computed
+        val wantTexture = processWantTexture ?: wantTextureFromSettings(context).also {
+            processWantTexture = it
         }
         val hasTexture = findTextureView(geckoView) != null
         if (wantTexture == hasTexture) return
