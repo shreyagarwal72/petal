@@ -436,23 +436,22 @@ fun PetalBloomBackground(
     val driftActive = allowMotion && isResumed &&
         !com.petal.browser.motion.MotionGate.isAnimating.value &&
         !com.petal.browser.ui.glass.GeckoGlassBackend.isScrollingDerived
-    var frozenDrift by remember { mutableStateOf(0f) }
-    val driftProgress = if (driftActive) {
-        val transition = rememberInfiniteTransition(label = "bloom_drift")
-        val animated = transition.animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 24000, easing = LinearEasing),
-                repeatMode = RepeatMode.Reverse
-            ),
-            label = "bloom_drift_progress"
-        ).value
-        frozenDrift = animated
-        animated
-    } else {
-        frozenDrift
+    val driftAnim = remember { Animatable(0f) }
+    var driftForward by remember { mutableStateOf(true) }
+    LaunchedEffect(driftActive) {
+        if (!driftActive) return@LaunchedEffect
+        while (true) {
+            val target = if (driftForward) 1f else 0f
+            val remainingFraction = kotlin.math.abs(target - driftAnim.value).coerceIn(0f, 1f)
+            val durationMs = (24000f * remainingFraction).toInt().coerceAtLeast(1)
+            driftAnim.animateTo(
+                targetValue = target,
+                animationSpec = tween(durationMillis = durationMs, easing = LinearEasing)
+            )
+            driftForward = !driftForward
+        }
     }
+    val driftProgress = driftAnim.value
 
     val colorScheme = MaterialTheme.colorScheme
     val isDark = colorScheme.background.red * 0.299f + colorScheme.background.green * 0.587f + colorScheme.background.blue * 0.114f < 0.5f
