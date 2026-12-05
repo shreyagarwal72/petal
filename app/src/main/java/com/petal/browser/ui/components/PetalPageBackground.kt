@@ -451,7 +451,7 @@ fun PetalBloomBackground(
             driftForward = !driftForward
         }
     }
-    val driftProgress = driftAnim.value
+    // Read driftAnim.value inside draw lambdas only so drift never triggers per-frame recomposition.
 
     val colorScheme = MaterialTheme.colorScheme
     val isDark = colorScheme.background.red * 0.299f + colorScheme.background.green * 0.587f + colorScheme.background.blue * 0.114f < 0.5f
@@ -483,7 +483,7 @@ fun PetalBloomBackground(
 
     val glassCaptureModifier = if (isGlassTarget && wallpaper != null) {
         Modifier.captureGlassWallpaperLive(wallpaper) {
-            ((bloomAnim.value + driftProgress) * 1000f).toLong()
+            ((bloomAnim.value + driftAnim.value) * 1000f).toLong()
         }
     } else {
         Modifier
@@ -531,10 +531,11 @@ fun PetalBloomBackground(
                         val cy = h * shapeDef.centerRelY
 
                         // Morph progression combined with enter spring and subtle drift breathing
-                        val morphProgress = (bloomAnim.value * 0.85f + (driftProgress * 0.15f * shapeDef.driftSign)).coerceIn(0f, 1f)
-                        val breathe = 1f + (shapeDef.driftSign * 0.03f * sin(driftProgress * PI.toFloat()))
+                        val drift = driftAnim.value
+                        val morphProgress = (bloomAnim.value * 0.85f + (drift * 0.15f * shapeDef.driftSign)).coerceIn(0f, 1f)
+                        val breathe = 1f + (shapeDef.driftSign * 0.03f * sin(drift * PI.toFloat()))
                         val animatedRadius = shapeDef.radiusDp.dp.toPx() * bloomAnim.value * breathe
-                        val animatedRotation = shapeDef.baseRotation + (shapeDef.driftSign * driftProgress * 12f)
+                        val animatedRotation = shapeDef.baseRotation + (shapeDef.driftSign * drift * 12f)
 
                         if (animatedRadius > 2f) {
                             rotate(degrees = animatedRotation, pivot = Offset(cx, cy)) {
