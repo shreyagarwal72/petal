@@ -26,7 +26,6 @@
 ### Liquid Glass: ON
 | Scenario | Transition Name | Total Frames | Jank Frames | Jank % | Max Duration (ms) |
 |---|---|---:|---:|---:|---:|
-| Home idle | `home_idle` | | | | |
 | Page scroll | `page_scroll` | | | | |
 | Tab grid open | `tab_grid_open` | | | | |
 | Tab grid close | `tab_grid_close` | | | | |
@@ -36,7 +35,6 @@
 ### Liquid Glass: OFF
 | Scenario | Transition Name | Total Frames | Jank Frames | Jank % | Max Duration (ms) |
 |---|---|---:|---:|---:|---:|
-| Home idle | `home_idle` | | | | |
 | Page scroll | `page_scroll` | | | | |
 | Tab grid open | `tab_grid_open` | | | | |
 | Tab grid close | `tab_grid_close` | | | | |

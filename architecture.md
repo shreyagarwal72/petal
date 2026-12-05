@@ -98,14 +98,18 @@ Gesture and behavior are Mozilla's: `PetalVerticalSwipeRefreshLayout` (port of F
 
 ## Liquid Glass Architecture & Performance Rules
 
-1. **Single Glass State Holder (`GlassPrefs`)**:
-   - `com.petal.browser.ui.glass.GlassPrefs` registers a single strong-referenced `SharedPreferences.OnSharedPreferenceChangeListener` and exposes `GlassPrefsState` via `LocalGlassPrefs`.
+1. **Single Glass State Holder (`GlassPrefs` & `LocalGlassPrefs`)**:
+   - `com.petal.browser.ui.glass.GlassPrefs` is initialized in `PetalApplication.onCreate()` (main process only) and registers a single strong-referenced `SharedPreferences.OnSharedPreferenceChangeListener`.
+   - `LocalGlassPrefs.current` reads `GlassPrefs.state` directly (no `compositionLocalOf` default caching), so live preference updates propagate immediately without a restart.
    - `@Composable` functions must never call `PreferenceManager.getDefaultSharedPreferences` or `registerOnSharedPreferenceChangeListener` directly.
 2. **Glass Tiers (`GlassTier`)**:
-   - **Full**: Live backdrop recording, full blur, and `TextureView` page sampling.
+   - **Full**: Live backdrop recording, full blur, and `TextureView` page sampling (`wantTextureFromSettings`).
    - **Balanced** (default on mid-range): `SurfaceView` page rendering, backdrop frozen during scroll/fling and simplified with a smooth crossfade during transitions.
    - **Performance** (default on low-end): Solid tonal fill, no backdrop recording, `SurfaceView` page rendering.
-3. **Backdrop Recording Rules**:
+3. **Jank & Motion Gating (`PetalJankTracker` & `MotionGate`)**:
+   - `PetalJankTracker` samples every frame on API 24+ using a primitive ring buffer (allocation-free) and hysteresis (raises `isRollingJankHigh` above 15% over >= 30 frames, clears below 8%, resets on background).
+   - `MotionGate.trackOnly(name)` records screen-level JankStats without driving `isAnimating`.
+4. **Backdrop Recording Rules**:
    - `GlassBackdrop.recordSource()` records the source view once into `pageNode` and draws the page plus top/bottom mirrored strips from `pageNode`.
    - `GlassBackdrop.refresh()` skips recording during scroll/fling, when bars are collapsed or hidden, or when the window is unfocused.
    - `liveGlassWallpaperImpl` only re-records when `tick()` changes and respects `LIVE_RECORD_MIN_INTERVAL_NS`.

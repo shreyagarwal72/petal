@@ -49,6 +49,9 @@ jobs:
       - name: Check text overflow rule
         run: python3 scripts/check_text_overflow.py
 
+      - name: Check SharedPreferences listener rules
+        run: python3 scripts/check_pref_listeners.py
+
       - name: Check design.md rules
         run: sh scripts/check_design_rules.sh
 

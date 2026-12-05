@@ -309,6 +309,40 @@ fun AppearanceGlassPage(
 
                         // Glass Translucency Slider (Stride style PetalSlider)
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        // Glass Tier Selector (Full / Balanced / Performance)
+                        val currentTier = com.petal.browser.ui.glass.LocalGlassPrefs.current.tier
+                        var initialFullTier by remember { mutableStateOf(currentTier == com.petal.browser.ui.glass.GlassTier.FULL) }
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                text = "Glass Performance Tier",
+                                style = PetalText.sectionHeader,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                com.petal.browser.ui.glass.GlassTier.entries.forEach { tier ->
+                                    androidx.compose.material3.FilterChip(
+                                        selected = currentTier == tier,
+                                        onClick = {
+                                            sp.edit().putString("sp_liquid_glass_tier", tier.storageKey).apply()
+                                        },
+                                        label = { Text(text = tier.label, style = PetalText.label) },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
+                            if ((currentTier == com.petal.browser.ui.glass.GlassTier.FULL) != initialFullTier) {
+                                Text(
+                                    text = "Restart to apply GeckoView surface backend change",
+                                    style = PetalText.listItemMeta,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
