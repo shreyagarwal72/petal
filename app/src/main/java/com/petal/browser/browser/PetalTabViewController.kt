@@ -225,7 +225,7 @@ class PetalTabViewController private constructor(
                         }
                     }
                 } catch (t: Throwable) {
-                    Log.w("PetalTabViewController", "Failed to update desktop mode session settings", t)
+                    android.util.Log.w("PetalTabViewController", "Failed to update desktop mode session settings", t)
                 }
                 observedSession?.toggleDesktopMode(desktopEnabled, reload = false)
             }
