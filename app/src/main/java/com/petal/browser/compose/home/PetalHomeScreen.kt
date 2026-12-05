@@ -571,10 +571,6 @@ fun PetalHomeScreen(
     onOpenTabSwitcher: () -> Unit = {}
 ) {
     var context = LocalContext.current
-    DisposableEffect(Unit) {
-        val handle = com.petal.browser.motion.MotionGate.startTransition("home_idle")
-        onDispose { handle.end() }
-    }
     var shortcuts by remember { mutableStateOf(loadHomeShortcuts(context)) }
     var removedUrls by remember { mutableStateOf(loadRemovedShortcutUrls(context)) }
     var editingItem by remember { mutableStateOf<Pair<PetalShortcut, Boolean>?>(null) }

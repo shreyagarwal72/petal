@@ -44,6 +44,24 @@ object MotionGate {
     }
 
     /**
+     * Tracks a screen/scenario in [PetalJankTracker] without incrementing [activeTransitionCount]
+     * or driving [isAnimating]. Use for long-lived screens/sheets rather than short animations.
+     */
+    @JvmStatic
+    fun trackOnly(name: String): TransitionHandle {
+        PetalJankTracker.startTransition(name)
+        return object : TransitionHandle {
+            private var ended = false
+            override fun end() {
+                if (!ended) {
+                    ended = true
+                    PetalJankTracker.endTransition(name)
+                }
+            }
+        }
+    }
+
+    /**
      * Starts tracking a transition. Must be paired with a call to [endTransition]
      * or [TransitionHandle.release].
      *
