@@ -17,7 +17,7 @@ class Stage3TabEngineConsolidationTest {
     @Test
     fun testPlaceholderTabSurface_lightweightContract() {
         val placeholder = PlaceholderTabController(
-            null,
+            org.mockito.kotlin.mock(),
             "Example Domain",
             "https://example.com",
             null,
@@ -31,8 +31,8 @@ class Stage3TabEngineConsolidationTest {
         assertEquals("Example Domain", placeholder.title)
         assertEquals("https://example.com", placeholder.url)
         assertEquals("tab_12345", placeholder.tabId)
-        assertEquals("group_1", placeholder.tabGroupId)
-        assertEquals("Main Group", placeholder.tabGroupTitle)
+        assertEquals("group_1", placeholder.getTabGroupId())
+        assertEquals("Main Group", placeholder.getTabGroupTitle())
         assertFalse(placeholder.isIncognito)
         assertNotNull(placeholder.tabView)
     }

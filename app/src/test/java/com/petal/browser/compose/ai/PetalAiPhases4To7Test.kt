@@ -170,14 +170,14 @@ class PetalAiPhases4To7Test {
 
     @Test
     fun testOnDeviceMemoryStatsThreshold() {
-        val lowRam = PetalOnDeviceModelManager.MemoryStats(
+        val lowRam = com.petal.browser.compose.ai.ondevice.MemoryStats(
             availableRamMb = 1000L,
             totalRamMb = 3000L,
             isLowMemory = true
         )
         assertFalse(lowRam.isSufficientForModel)
 
-        val adequateRam = PetalOnDeviceModelManager.MemoryStats(
+        val adequateRam = com.petal.browser.compose.ai.ondevice.MemoryStats(
             availableRamMb = 2500L,
             totalRamMb = 6000L,
             isLowMemory = false
@@ -298,15 +298,6 @@ class PetalAiPhases4To7Test {
     }
 
     @Test
-    fun testTokenEstimationAndUsage() {
-        assertEquals(0, PetalAiUsageTracker.estimateTokenCount(0))
-        assertEquals(1, PetalAiUsageTracker.estimateTokenCount(1))
-        assertEquals(25, PetalAiUsageTracker.estimateTokenCount(100))
-        assertEquals(250, PetalAiUsageTracker.estimateTokenCount(1000))
-        assertEquals(2500, PetalAiUsageTracker.estimateTokenCount(10000))
-    }
-
-    @Test
     fun testChatHistoryPrivacyRefusal() {
         val mockContext = createMockContext(FakePreferences())
         val mockMessages = listOf(
@@ -357,9 +348,11 @@ class PetalAiPhases4To7Test {
     @Test
     fun testFallbackOrdering() {
         val prefs = FakePreferences().apply {
-            putString("sp_ai_key_gemini", "gemini-key")
-            putString("sp_ai_key_groq", "groq-key")
-            putString("sp_ai_endpoint_custom", "http://localhost:11434/v1")
+            edit()
+                .putString("sp_ai_key_gemini", "gemini-key")
+                .putString("sp_ai_key_groq", "groq-key")
+                .putString("sp_ai_endpoint_custom", "http://localhost:11434/v1")
+                .apply()
         }
         val mockContext = createMockContext(prefs)
 

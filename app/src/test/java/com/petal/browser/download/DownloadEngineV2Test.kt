@@ -104,7 +104,7 @@ class DownloadEngineV2Test {
 
     // ── Parallel client: 403 handling ─────────────────────────────────────────
 
-    private fun status(code: Int) = Response(url = "https://x.test/f", status = code, headers = Headers.EMPTY, body = Response.Body.empty())
+    private fun status(code: Int) = Response(url = "https://x.test/f", status = code, headers = MutableHeaders(), body = Response.Body.empty())
 
     @Test
     fun forbiddenIsRetriedOnceThenFailsWithClearReason() {
@@ -391,7 +391,7 @@ class DownloadEngineV2Test {
                 return Response(
                     url = request.url,
                     status = 200,
-                    headers = Headers.EMPTY,
+                    headers = MutableHeaders(),
                     body = Response.Body(payload.inputStream(), "application/octet-stream")
                 )
             }
@@ -421,7 +421,7 @@ class DownloadEngineV2Test {
                 return Response(
                     url = request.url,
                     status = 200,
-                    headers = Headers.EMPTY,
+                    headers = MutableHeaders(),
                     body = Response.Body(payload.inputStream(), "application/octet-stream")
                 )
             }

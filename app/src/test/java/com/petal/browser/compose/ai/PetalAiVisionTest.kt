@@ -165,11 +165,13 @@ class PetalAiVisionTest {
     @Test
     fun testVisionAwareProviderFilteringAndConsent() = runTest {
         val prefs = FakePreferences().apply {
-            putString("sp_ai_key_gemini", "gemini-key")
-            putString("sp_ai_key_groq", "groq-key")
-            putString("sp_ai_custom_endpoint", "http://localhost:11434/v1")
-            putString("sp_ai_model_custom", "llama3.3:70b")
-            putBoolean(PetalAiResearchEngine.KEY_CLOUD_CONSENT_ACCEPTED, false)
+            edit()
+                .putString("sp_ai_key_gemini", "gemini-key")
+                .putString("sp_ai_key_groq", "groq-key")
+                .putString("sp_ai_custom_endpoint", "http://localhost:11434/v1")
+                .putString("sp_ai_model_custom", "llama3.3:70b")
+                .putBoolean(PetalAiResearchEngine.KEY_CLOUD_CONSENT_ACCEPTED, false)
+                .apply()
         }
         val context = createMockContext(prefs)
 

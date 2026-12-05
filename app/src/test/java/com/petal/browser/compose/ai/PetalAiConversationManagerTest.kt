@@ -174,7 +174,7 @@ class PetalAiConversationManagerTest {
 
         val backend = MockAiBackend {
             flow {
-                throw AiBackendException.MissingApiKey("API key is not configured")
+                throw AiBackendException.MissingApiKeyException("API key is not configured")
             }
         }
 
@@ -185,7 +185,7 @@ class PetalAiConversationManagerTest {
         assertFalse(manager.isStreaming(tabId))
         val error = manager.tabErrors.value[tabId]
         assertNotNull(error)
-        assertTrue(error is AiBackendException.MissingApiKey)
+        assertTrue(error is AiBackendException.MissingApiKeyException)
     }
 
     @Test
