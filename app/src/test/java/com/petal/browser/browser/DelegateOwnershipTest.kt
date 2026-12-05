@@ -86,12 +86,12 @@ class DelegateOwnershipTest {
         // onAndroidPermissionsRequest calls activitySupplier() on the inner delegate.
         // We can't invoke it here (needs real GeckoSession), so verify via rebind state.
         // After rebind, the wrapper must use the NEW supplier.
-        permDelegate.rebind { queriedSupplier = "second"; null }
+        permDelegate.rebind(newActivitySupplier = { queriedSupplier = "second"; null })
 
         // Confirm the supplier field was updated (indirectly: class is not sealed, field is @Volatile var)
         // The rebind function is the only public mutation path — verify it doesn't throw.
         assertDoesNotThrow("rebind() must not throw") {
-            permDelegate.rebind { null }
+            permDelegate.rebind(newActivitySupplier = { null })
         }
     }
 

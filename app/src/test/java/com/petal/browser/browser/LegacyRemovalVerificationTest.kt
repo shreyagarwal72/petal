@@ -72,8 +72,8 @@ class LegacyRemovalVerificationTest {
 
     @Test
     fun `browser activity no longer declares activeGeckoView of legacy type`() {
-        val actClass = com.petal.browser.activity.BrowserActivity::class.java
+        val actClass = com.petal.browser.activity.MainActivity::class.java
         val field = actClass.declaredFields.firstOrNull { it.name == "activeGeckoView" }
-        assertNull("activeGeckoView field must be removed from BrowserActivity", field)
+        assertNull("activeGeckoView field must be removed from MainActivity", field)
     }
 }
