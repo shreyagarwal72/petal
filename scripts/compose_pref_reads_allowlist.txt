@@ -1,0 +1,21 @@
+# Existing @Composable SharedPreferences reads/listeners grandfathered in.
+# New @Composable functions must not read SharedPreferences or register listeners directly.
+app/src/main/java/com/petal/browser/account/progress/PetalProgressUi.kt
+app/src/main/java/com/petal/browser/compose/home/PetalHomeScreen.kt
+app/src/main/java/com/petal/browser/compose/settings/screens/PetalButtonShapePicker.kt
+app/src/main/java/com/petal/browser/compose/tabs/PetalWorkspaceManager.kt
+app/src/main/java/com/petal/browser/setup/PetalSetupScreen.kt
+app/src/main/java/com/petal/browser/ui/blur/PetalBlurSettingsSection.kt
+app/src/main/java/com/petal/browser/ui/blur/PetalWindowBlur.kt
+app/src/main/java/com/petal/browser/ui/components/PetalPageBackground.kt
+app/src/main/java/com/petal/browser/ui/components/PetalSearchEngineSheet.kt
+app/src/main/java/com/petal/browser/ui/components/PetalWelcomeScreen.kt
+app/src/main/java/com/petal/browser/ui/components/ScrollMotionBlurModifier.kt
+app/src/main/java/com/petal/browser/ui/containment/PetalContainment.kt
+app/src/main/java/com/petal/browser/ui/glass/GlassFxSettings.kt
+app/src/main/java/com/petal/browser/ui/glass/GlassPrefs.kt
+app/src/main/java/com/petal/browser/ui/glass/GlassTuning.kt
+app/src/main/java/com/petal/browser/ui/glass/PetalGlassWallpaper.kt
+app/src/main/java/com/petal/browser/ui/selection/PetalSelectionToolbar.kt
+app/src/main/java/com/petal/browser/ui/theme/PetalFontPrefs.kt
+app/src/main/java/com/petal/browser/ui/theme/PetalTheme.kt
