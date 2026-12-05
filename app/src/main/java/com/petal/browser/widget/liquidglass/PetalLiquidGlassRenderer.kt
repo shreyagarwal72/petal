@@ -241,7 +241,7 @@ object PetalLiquidGlassRenderer {
             while (image == null && tries < 40) {
                 image = imageReader.acquireLatestImage()
                 if (image == null) {
-                    try { Thread.sleep(8) } catch (_: InterruptedException) {}
+                    android.os.SystemClock.sleep(8L)
                     tries++
                 }
             }

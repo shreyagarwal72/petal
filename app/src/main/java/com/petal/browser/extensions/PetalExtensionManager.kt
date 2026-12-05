@@ -580,29 +580,43 @@ object PetalExtensionManager {
         }
     }
 
+    private var watchdogHandlerThread: android.os.HandlerThread? = null
+    private var watchdogBgHandler: android.os.Handler? = null
+    private var watchdogReported = false
+    private val watchdogCheckRunnable = object : Runnable {
+        override fun run() {
+            if (!watchdogRunning) return
+            val stall = android.os.SystemClock.uptimeMillis() - watchdogBeat
+            if (stall > 1500L && !watchdogReported) {
+                watchdogReported = true
+                Log.w(TAG, "PopupWatchdog: main thread stalled ${stall}ms\n" +
+                    Looper.getMainLooper().thread.stackTrace.joinToString("\n") { "    at $it" })
+            } else if (stall < 500L) {
+                watchdogReported = false
+            }
+            watchdogBgHandler?.postDelayed(this, 500L)
+        }
+    }
+
     private fun startPopupWatchdog() {
         stopPopupWatchdog()
         watchdogRunning = true
+        watchdogReported = false
         watchdogBeat = android.os.SystemClock.uptimeMillis()
         watchdogMain.post(watchdogBeater)
-        watchdogThread = Thread({
-            var reported = false
-            while (watchdogRunning) {
-                try { Thread.sleep(500L) } catch (_: InterruptedException) { return@Thread }
-                val stall = android.os.SystemClock.uptimeMillis() - watchdogBeat
-                if (stall > 1500L && !reported) {
-                    reported = true
-                    Log.w(TAG, "PopupWatchdog: main thread stalled ${stall}ms\n" +
-                        Looper.getMainLooper().thread.stackTrace.joinToString("\n") { "    at $it" })
-                } else if (stall < 500L) {
-                    reported = false
-                }
-            }
-        }, "petal-popup-watchdog").apply { isDaemon = true; start() }
+        val ht = android.os.HandlerThread("petal-popup-watchdog").apply { isDaemon = true; start() }
+        watchdogHandlerThread = ht
+        val h = android.os.Handler(ht.looper)
+        watchdogBgHandler = h
+        h.postDelayed(watchdogCheckRunnable, 500L)
     }
 
     private fun stopPopupWatchdog() {
         watchdogRunning = false
+        watchdogBgHandler?.removeCallbacks(watchdogCheckRunnable)
+        watchdogBgHandler = null
+        watchdogHandlerThread?.quitSafely()
+        watchdogHandlerThread = null
         watchdogThread?.interrupt()
         watchdogThread = null
         watchdogMain.removeCallbacks(watchdogBeater)

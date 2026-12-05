@@ -95,3 +95,17 @@ Gesture and behavior are Mozilla's: `PetalVerticalSwipeRefreshLayout` (port of F
 - `FIREFOX` is not drawn by Compose. In that style `PetalVerticalSwipeRefreshLayout` shows SwipeRefreshLayout's own circle (child 0, found by position because R8 renames `CircleImageView`), offset below the status/top bar with `setProgressViewOffset` and colored from MaterialTheme via `PetalPullRefreshNativeTheme`. In every other style the circle stays hidden (alpha 0, elevation 0, skipped in `drawChild`).
 - The layout observes `PetalLayoutState` itself (`SnapshotStateObserver`, re-checked at each `ACTION_DOWN`), so a style change, even mid-refresh, never leaves two spinners or none.
 - Settings previews (`PullRefreshStylePreview`) run the same composables on a fake progress; the Firefox preview is a Compose replica because the real view cannot be hosted in the sheet.
+
+## Liquid Glass Architecture & Performance Rules
+
+1. **Single Glass State Holder (`GlassPrefs`)**:
+   - `com.petal.browser.ui.glass.GlassPrefs` registers a single strong-referenced `SharedPreferences.OnSharedPreferenceChangeListener` and exposes `GlassPrefsState` via `LocalGlassPrefs`.
+   - `@Composable` functions must never call `PreferenceManager.getDefaultSharedPreferences` or `registerOnSharedPreferenceChangeListener` directly.
+2. **Glass Tiers (`GlassTier`)**:
+   - **Full**: Live backdrop recording, full blur, and `TextureView` page sampling.
+   - **Balanced** (default on mid-range): `SurfaceView` page rendering, backdrop frozen during scroll/fling and simplified with a smooth crossfade during transitions.
+   - **Performance** (default on low-end): Solid tonal fill, no backdrop recording, `SurfaceView` page rendering.
+3. **Backdrop Recording Rules**:
+   - `GlassBackdrop.recordSource()` records the source view once into `pageNode` and draws the page plus top/bottom mirrored strips from `pageNode`.
+   - `GlassBackdrop.refresh()` skips recording during scroll/fling, when bars are collapsed or hidden, or when the window is unfocused.
+   - `liveGlassWallpaperImpl` only re-records when `tick()` changes and respects `LIVE_RECORD_MIN_INTERVAL_NS`.
