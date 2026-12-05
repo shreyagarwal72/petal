@@ -70,7 +70,13 @@ object PetalTabMetadataStore {
     @JvmStatic
     fun preload(context: Context) {
         val app = context.applicationContext
-        Thread({ try { ensureLoaded(app) } catch (_: Throwable) {} }, "petal-tabmeta-preload").start()
+        Thread({
+            try {
+                ensureLoaded(app)
+            } catch (t: Throwable) {
+                Log.w(TAG, "Failed to preload tab metadata", t)
+            }
+        }, "petal-tabmeta-preload").start()
     }
 
     // Snapshot the cache and write it to Room on the writer thread; never touches the caller's thread.

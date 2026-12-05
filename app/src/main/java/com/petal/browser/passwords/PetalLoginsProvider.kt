@@ -74,7 +74,9 @@ object PetalLoginsProvider {
                             )
                             try {
                                 storage.addOrUpdate(entry)
-                            } catch (_: Throwable) {}
+                            } catch (t: Throwable) {
+                                Log.w(TAG, "Failed to migrate legacy credential entry", t)
+                            }
                         }
                     }
                     Log.i(TAG, "Migrated ${legacyCreds.size} legacy credentials into SyncableLoginsStorage.")
@@ -173,7 +175,9 @@ object PetalLoginsProvider {
         runBlocking(Dispatchers.IO) {
             try {
                 storage.delete(id)
-            } catch (_: Throwable) {}
+            } catch (t: Throwable) {
+                Log.w(TAG, "Failed to delete login entry", t)
+            }
         }
     }
 
@@ -186,7 +190,9 @@ object PetalLoginsProvider {
                     val updated = existing.toEntry().copy(password = newPassword)
                     storage.update(id, updated)
                 }
-            } catch (_: Throwable) {}
+            } catch (t: Throwable) {
+                Log.w(TAG, "Failed to update login password", t)
+            }
         }
     }
 
@@ -195,7 +201,9 @@ object PetalLoginsProvider {
         runBlocking(Dispatchers.IO) {
             try {
                 storage.touch(id)
-            } catch (_: Throwable) {}
+            } catch (t: Throwable) {
+                Log.w(TAG, "Failed to mark login entry as used", t)
+            }
         }
     }
 
@@ -204,7 +212,9 @@ object PetalLoginsProvider {
         runBlocking(Dispatchers.IO) {
             try {
                 storage.wipeLocal()
-            } catch (_: Throwable) {}
+            } catch (t: Throwable) {
+                Log.w(TAG, "Failed to wipe local logins storage", t)
+            }
         }
     }
 

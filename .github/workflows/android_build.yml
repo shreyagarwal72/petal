@@ -74,6 +74,9 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x gradlew
 
+      - name: Run unit tests
+        run: ./gradlew :app:testGithubDebugUnitTest --build-cache --parallel --stacktrace
+
       - name: Setup Signing Keystore
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}

@@ -377,7 +377,9 @@ object PetalSessionRestoreManager {
                 com.petal.browser.unit.TabThumbnailCache.retainOnly(
                     preExistingTabs.filter { !it.content.private }.map { it.id }
                 )
-            } catch (_: Throwable) {}
+            } catch (t: Throwable) {
+                Log.w(TAG, "Failed to prune tab thumbnails", t)
+            }
             PetalEngineStore.markRestoreComplete(activity)
             return false
         }
@@ -423,7 +425,9 @@ object PetalSessionRestoreManager {
                     val retainIds = (preExistingTabs.filter { !it.content.private }.map { it.id } +
                         toRestore.filter { !it.state.private }.map { it.state.id }).distinct()
                     com.petal.browser.unit.TabThumbnailCache.retainOnly(retainIds)
-                } catch (_: Throwable) {}
+                } catch (t: Throwable) {
+                    Log.w(TAG, "Failed to retain restored tab thumbnails", t)
+                }
                 true
             } else {
                 Log.i(TAG, "No recoverable tabs found in SessionStorage")
@@ -530,8 +534,14 @@ object PetalSessionRestoreManager {
             try {
                 com.petal.browser.unit.PetalRecentlyClosedManager.init(context)
                 com.petal.browser.unit.PetalRecentlyClosedManager.clear()
-            } catch (_: Throwable) {}
-            try { com.petal.browser.unit.TabThumbnailCache.clear() } catch (_: Throwable) {}
+            } catch (t: Throwable) {
+                Log.w(TAG, "Failed to clear recently closed tabs", t)
+            }
+            try {
+                com.petal.browser.unit.TabThumbnailCache.clear()
+            } catch (t: Throwable) {
+                Log.w(TAG, "Failed to clear tab thumbnail cache", t)
+            }
         } catch (t: Throwable) {
             Log.w(TAG, "Error clearing session storage", t)
         }

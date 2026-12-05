@@ -473,7 +473,9 @@ object PetalEngineStore {
                     telemetrySuffix = null
                 )
                 useCases.addSearchEngine(customEngine)
-            } catch (_: Throwable) {}
+            } catch (t: Throwable) {
+                Log.w(TAG, "Failed to migrate custom search engine", t)
+            }
         }
         sp.edit().putBoolean("sp_search_migrated_v1", true).apply()
     }
@@ -488,7 +490,9 @@ object PetalEngineStore {
                     storage.addPinnedSite(title = shortcut.label, url = shortcut.url)
                 }
                 sp.edit().putBoolean("sp_top_sites_migrated_v1", true).apply()
-            } catch (_: Throwable) {}
+            } catch (t: Throwable) {
+                Log.w(TAG, "Failed to migrate top sites", t)
+            }
         }
     }
 
@@ -868,7 +872,11 @@ object PetalEngineStore {
                 val reloadRestored = skipLoading && PreferenceManager.getDefaultSharedPreferences(context)
                     .getBoolean(com.petal.browser.browser.PetalSessionRestoreManager.PREF_RELOAD_TABS, false)
                 if (reloadRestored) {
-                    try { newSession.reload() } catch (_: Throwable) {}
+                    try {
+                        newSession.reload()
+                    } catch (t: Throwable) {
+                        Log.w(TAG, "Failed to reload restored session", t)
+                    }
                 }
                 newSession
             }
@@ -1038,7 +1046,11 @@ object PetalEngineStore {
             mozilla.components.browser.state.action.MediaSessionAction.ActivatedMediaSessionAction(tabId, controller)
         )
         if (com.petal.browser.browser.PetalTabMetadataStore.isMuted(tabId)) {
-            try { controller.muteAudio(true) } catch (_: Throwable) {}
+            try {
+                controller.muteAudio(true)
+            } catch (t: Throwable) {
+                Log.w(TAG, "Failed to mute activated media session", t)
+            }
             updateMediaMuted(context, tabId, true)
         }
     }

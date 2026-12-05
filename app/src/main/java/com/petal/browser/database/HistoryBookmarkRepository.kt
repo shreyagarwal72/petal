@@ -407,7 +407,9 @@ open class HistoryBookmarkRepository(context: Context?) {
         } finally {
             try {
                 db.endTransaction()
-            } catch (_: Exception) {}
+            } catch (e: Exception) {
+                Log.w("HistoryBookmarkRepo", "Failed to end transaction", e)
+            }
         }
     }
 
