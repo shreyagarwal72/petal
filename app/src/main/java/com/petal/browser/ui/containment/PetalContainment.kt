@@ -131,7 +131,7 @@ fun isLiquidGlassMaster(sp: android.content.SharedPreferences): Boolean {
         sp.getString("sp_ui_experience", null) == com.petal.browser.ui.theme.layout.UiExperience.LIQUID_GLASS.key
 }
 
-private fun defaultGlassComponentValue(context: android.content.Context, componentKey: String): Boolean =
+internal fun defaultGlassComponentValue(context: android.content.Context, componentKey: String): Boolean =
     if (componentKey == "sp_liquid_glass_address_bar" || componentKey == "sp_liquid_glass_bottom_nav") {
         com.petal.browser.ui.glass.GeckoGlassBackend.defaultBarGlassEnabled(context)
     } else {

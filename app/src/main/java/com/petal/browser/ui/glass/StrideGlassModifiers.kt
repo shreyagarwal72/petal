@@ -6,6 +6,7 @@ import android.view.View
 import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -151,6 +152,7 @@ private fun Modifier.liquidGlassBase(
     }
     // Liquid glass tint: authentic physical glass with pure light bending refraction,
     // beveled specular sheen, and clear optical depth.
+    val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(androidx.compose.ui.platform.LocalContext.current)
     val progressiveOn = progressiveEdge != 0 && prefs.getBoolean("sp_liquid_glass_progressive_blur", false)
     val look = with(density) {
         // Default 6 dp blur keeps standard refraction crisp; when progressive blur is active in

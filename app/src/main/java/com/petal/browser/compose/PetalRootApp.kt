@@ -1353,7 +1353,7 @@ fun PetalRootApp(
             androidx.compose.runtime.DisposableEffect(isTabSwitcherOpen) {
                 val transitionName = if (isTabSwitcherOpen) "tab_grid_open" else "tab_grid_close"
                 val handle = com.petal.browser.motion.MotionGate.trackOnly(transitionName)
-                onDispose { handle.end() }
+                onDispose { handle.close() }
             }
             if (isTabSwitcherOpen || switcherMounted) {
               androidx.compose.runtime.key(switcherHold.generation) {
@@ -1485,7 +1485,7 @@ fun PetalRootApp(
                 androidx.compose.runtime.DisposableEffect(Unit) {
                     val handle = com.petal.browser.motion.MotionGate.trackOnly("overflow_menu_open")
                     onDispose {
-                        handle.end()
+                        handle.close()
                         sp.edit().putBoolean(PREF_NEW_MAIN_MENU_BETA_PENDING, false).apply()
                     }
                 }
@@ -1895,7 +1895,7 @@ fun PetalRootApp(
             ) {
                 androidx.compose.runtime.DisposableEffect(Unit) {
                     val handle = com.petal.browser.motion.MotionGate.trackOnly("settings_push")
-                    onDispose { handle.end() }
+                    onDispose { handle.close() }
                 }
                 PetalSettingsScreen(
                     backgroundSnapshot = overlayPageSnapshot,

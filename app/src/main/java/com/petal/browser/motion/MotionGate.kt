@@ -52,7 +52,7 @@ object MotionGate {
         PetalJankTracker.startTransition(name)
         return object : TransitionHandle {
             private var ended = false
-            override fun end() {
+            override fun close() {
                 if (!ended) {
                     ended = true
                     PetalJankTracker.endTransition(name)
@@ -152,7 +152,7 @@ object MotionGate {
             val lowRam = am?.isLowRamDevice == true || (memInfo.totalMem in 1L..4_294_967_296L)
             val lowCpu = Runtime.getRuntime().availableProcessors() <= 4
             val lowPerfClass = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S &&
-                android.os.Build.MEDIA_PERFORMANCE_CLASS in 1 until 30
+                android.os.Build.VERSION.MEDIA_PERFORMANCE_CLASS in 1 until 30
             lowRam || lowCpu || lowPerfClass
         } catch (_: Exception) {
             false

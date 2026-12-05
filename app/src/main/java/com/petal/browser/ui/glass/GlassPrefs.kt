@@ -146,7 +146,7 @@ object GlassPrefs {
         am?.getMemoryInfo(memInfo)
         val totalRamGb = memInfo.totalMem / (1024L * 1024L * 1024L)
         val highPerf = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S &&
-            android.os.Build.MEDIA_PERFORMANCE_CLASS >= 31
+            android.os.Build.VERSION.MEDIA_PERFORMANCE_CLASS >= 31
         return if (totalRamGb >= 10L || highPerf) GlassTier.FULL else GlassTier.BALANCED
     }
 }
