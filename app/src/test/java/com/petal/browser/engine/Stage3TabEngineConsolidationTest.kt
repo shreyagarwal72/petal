@@ -40,7 +40,7 @@ class Stage3TabEngineConsolidationTest {
     @Test
     fun testPrivateTabPlaceholder_incognitoFlagPreserved() {
         val privatePlaceholder = PlaceholderTabController(
-            null,
+            org.mockito.kotlin.mock(),
             "Private Window",
             "https://secure.example.com",
             null,

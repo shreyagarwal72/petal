@@ -52,7 +52,6 @@ class BarCollapseMathTest {
     }
 
     @Test fun viewportSettleOnlyActiveInLegacyPaddingMode() {
-        BarCollapseState.uptimeMillisProvider = { 5000L }
         try {
             BarCollapseState.legacyPaddingViewport = false
             BarCollapseState.updateCollapsed(false)
@@ -66,7 +65,6 @@ class BarCollapseMathTest {
         } finally {
             BarCollapseState.legacyPaddingViewport = false
             BarCollapseState.updateCollapsed(false)
-            BarCollapseState.uptimeMillisProvider = { android.os.SystemClock.uptimeMillis() }
         }
     }
 

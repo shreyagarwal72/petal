@@ -52,7 +52,7 @@ class Stage4GeckoReflectionTest {
 
     @Test
     fun extractGeckoSession_nonGeckoSession_returnsNullSafely() {
-        val nonGecko = object : mozilla.components.concept.engine.EngineSession() {}
+        val nonGecko = org.mockito.kotlin.mock<mozilla.components.concept.engine.EngineSession>()
         val result = PetalEngineBridge.extractGeckoSession(nonGecko)
         assertNull("extractGeckoSession(nonGeckoSession) must return null without throwing", result)
     }

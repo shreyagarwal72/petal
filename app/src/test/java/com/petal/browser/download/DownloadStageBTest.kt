@@ -24,7 +24,7 @@ class DownloadStageBTest {
     fun testFallbackFetchClient_PrimarySuccessNeverCallsFallback() {
         val primaryMock: Client = mock()
         val fallbackMock: Client = mock()
-        val dummyResponse = Response(url = "https://example.com/file.zip", status = 200, headers = MutableHeaders(), body = Response.Body.empty())
+        val dummyResponse = Response(url = "https://example.com/file.zip", status = 200, headers = mozilla.components.concept.fetch.MutableHeaders(), body = Response.Body.empty())
 
         whenever(primaryMock.fetch(any())).thenReturn(dummyResponse)
 
@@ -79,7 +79,7 @@ class DownloadStageBTest {
     @Test
     fun testFallbackFetchClient_PrimaryNullNonPrivateRequestUsesFallback() {
         val fallbackMock: Client = mock()
-        val fallbackResponse = Response(url = "https://example.com/public.zip", status = 200, headers = MutableHeaders(), body = Response.Body.empty())
+        val fallbackResponse = Response(url = "https://example.com/public.zip", status = 200, headers = mozilla.components.concept.fetch.MutableHeaders(), body = Response.Body.empty())
 
         whenever(fallbackMock.fetch(any())).thenReturn(fallbackResponse)
 

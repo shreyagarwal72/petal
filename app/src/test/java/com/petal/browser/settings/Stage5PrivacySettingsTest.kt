@@ -38,7 +38,7 @@ class Stage5PrivacySettingsTest {
 
     @Test
     fun testPrivacySearchIndexIntegrity() {
-        val searchIndex = com.petal.browser.compose.settings.PetalSettingsSearchIndex.items
+        val searchIndex = com.petal.browser.compose.settings.PetalSettingsSearchIndex.allItems
         val privacyItems = searchIndex.filter { it.category == com.petal.browser.compose.settings.SettingsCategory.PRIVACY }
 
         assertTrue("Privacy search index should contain privacy_adblock", privacyItems.any { it.id == "privacy_adblock" })
