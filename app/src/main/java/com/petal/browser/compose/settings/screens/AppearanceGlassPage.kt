@@ -307,8 +307,6 @@ fun AppearanceGlassPage(
                             fx = com.petal.browser.ui.glass.rememberGlassFx()
                         )
 
-                        // Glass Translucency Slider (Stride style PetalSlider)
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         // Glass Tier Selector (Full / Balanced / Performance)
                         val currentTier = com.petal.browser.ui.glass.LocalGlassPrefs.current.tier
                         var initialFullTier by remember { mutableStateOf(currentTier == com.petal.browser.ui.glass.GlassTier.FULL) }
@@ -328,7 +326,7 @@ fun AppearanceGlassPage(
                                         onClick = {
                                             sp.edit().putString("sp_liquid_glass_tier", tier.storageKey).apply()
                                         },
-                                        label = { Text(text = tier.label, style = PetalText.label) },
+                                        label = { Text(text = tier.label, style = PetalText.chip) },
                                         modifier = Modifier.weight(1f)
                                     )
                                 }

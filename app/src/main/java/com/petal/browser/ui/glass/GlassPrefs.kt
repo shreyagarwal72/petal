@@ -83,32 +83,37 @@ object GlassPrefs {
             if (initialized) return
             val appContext = context.applicationContext
             val sp = PreferenceManager.getDefaultSharedPreferences(appContext)
-            state = readState(appContext, sp)
-            val l = SharedPreferences.OnSharedPreferenceChangeListener { sharedPrefs, key ->
-                if (key == null || key in RELEVANT_KEYS) {
-                    state = readState(appContext, sharedPrefs)
-                }
-            }
-            listener = l
-            sp.registerOnSharedPreferenceChangeListener(l)
+            initWithPreferences(appContext, sp)
             initialized = true
         }
     }
 
-    private fun readState(context: Context, sp: SharedPreferences): GlassPrefsState {
+    @androidx.annotation.VisibleForTesting
+    internal fun initWithPreferences(context: Context?, sp: SharedPreferences) {
+        state = readState(context, sp)
+        val l = SharedPreferences.OnSharedPreferenceChangeListener { sharedPrefs, key ->
+            if (key == null || key in RELEVANT_KEYS) {
+                state = readState(context, sharedPrefs)
+            }
+        }
+        listener = l
+        sp.registerOnSharedPreferenceChangeListener(l)
+    }
+
+    private fun readState(context: Context?, sp: SharedPreferences): GlassPrefsState {
         val master = isLiquidGlassMaster(sp)
         val rawEnabled = sp.getBoolean("sp_liquid_glass_enabled", false)
         val addrBar = master && sp.getBoolean(
             "sp_liquid_glass_address_bar",
-            defaultGlassComponentValue(context, "sp_liquid_glass_address_bar")
+            context?.let { defaultGlassComponentValue(it, "sp_liquid_glass_address_bar") } ?: false
         )
         val btmNav = master && sp.getBoolean(
             "sp_liquid_glass_bottom_nav",
-            defaultGlassComponentValue(context, "sp_liquid_glass_bottom_nav")
+            context?.let { defaultGlassComponentValue(it, "sp_liquid_glass_bottom_nav") } ?: false
         )
         val containments = master && sp.getBoolean(
             "sp_liquid_glass_containments",
-            defaultGlassComponentValue(context, "sp_liquid_glass_containments")
+            context?.let { defaultGlassComponentValue(it, "sp_liquid_glass_containments") } ?: false
         )
         val themeGlass = addrBar || btmNav || containments
         val alpha = sp.getFloat("sp_liquid_glass_alpha", 0.70f).coerceIn(0.10f, 0.95f)
@@ -116,7 +121,7 @@ object GlassPrefs {
         val derivedOpacity = if (themeGlass) (0.25f + alpha * 1.05f) else 1f
         val derivedBaseEdge = if (themeGlass) (sheen / 0.60f) else 1f
         val savedTier = GlassTier.fromKey(sp.getString("sp_liquid_glass_tier", null))
-        val tier = savedTier ?: defaultTierForDevice(context)
+        val tier = savedTier ?: context?.let { defaultTierForDevice(it) } ?: GlassTier.BALANCED
         return GlassPrefsState(
             masterEnabled = master,
             rawLiquidGlassEnabled = rawEnabled,
