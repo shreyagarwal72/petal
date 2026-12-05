@@ -1822,10 +1822,9 @@ private fun EditShortcutDialog(
                                 .clip(CircleShape)
                                 .background(swatchColor)
                                 .then(if (isGlass) Modifier.liquidGlassChrome(CircleShape, enabled = true, sheenIntensity = 0.35f) else Modifier)
-                                .border(
-                                    width = if (isColorSelected) 2.5.dp else 1.dp,
-                                    color = if (isColorSelected) MaterialTheme.colorScheme.onSurface else Color.White.copy(alpha = 0.28f),
-                                    shape = CircleShape
+                                .then(
+                                    if (isColorSelected) Modifier.border(2.5.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
+                                    else Modifier
                                 )
                                 .clickable { selectedColor = swatchColor }
                                 .semantics {
@@ -1888,10 +1887,9 @@ private fun EditShortcutDialog(
                                         )
                                     } else Modifier
                                 )
-                                .border(
-                                    width = if (catSelected) 1.5.dp else if (isGlass) 0.dp else 0.5.dp,
-                                    color = if (catSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                                    shape = catShape
+                                .then(
+                                    if (catSelected) Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, catShape)
+                                    else Modifier
                                 )
                                 .clickable { selectedGroup = group }
                                 .padding(horizontal = 12.dp, vertical = 6.dp)
@@ -1959,10 +1957,9 @@ private fun EditShortcutDialog(
                                         )
                                     } else Modifier
                                 )
-                                .border(
-                                    width = if (isSelected) 2.5.dp else if (isGlass) 0.dp else 0.75.dp,
-                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.outlineVariant,
-                                    shape = shape
+                                .then(
+                                    if (isSelected) Modifier.border(2.5.dp, MaterialTheme.colorScheme.onPrimaryContainer, shape)
+                                    else Modifier
                                 )
                                 .clickable {
                                     selectedShapeName = shapeHolder.name
