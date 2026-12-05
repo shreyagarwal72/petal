@@ -1,0 +1,115 @@
+package com.petal.browser.ui.glass
+
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.preference.PreferenceManager
+import com.petal.browser.ui.containment.defaultGlassComponentValue
+import com.petal.browser.ui.containment.isLiquidGlassMaster
+
+@Immutable
+data class GlassPrefsState(
+    val masterEnabled: Boolean = false,
+    val rawLiquidGlassEnabled: Boolean = false,
+    val addressBar: Boolean = false,
+    val bottomNav: Boolean = false,
+    val containments: Boolean = false,
+    val themeGlass: Boolean = false,
+    val alpha: Float = 0.70f,
+    val sheen: Float = 0.60f,
+    val derivedOpacity: Float = 1f,
+    val derivedBaseEdge: Float = 1f
+) {
+    fun isEnabled(componentKey: String): Boolean = when (componentKey) {
+        "sp_liquid_glass_address_bar" -> addressBar
+        "sp_liquid_glass_bottom_nav" -> bottomNav
+        "sp_liquid_glass_containments" -> containments
+        else -> masterEnabled
+    }
+}
+
+val LocalGlassPrefs = compositionLocalOf { GlassPrefs.state }
+
+/**
+ * Single app-level state holder for Liquid Glass preferences.
+ * Registers one strong-referenced SharedPreferences listener and exposes
+ * immutable [GlassPrefsState] via [LocalGlassPrefs] so composables never
+ * read SharedPreferences or register listeners during composition.
+ */
+object GlassPrefs {
+    private val RELEVANT_KEYS = setOf(
+        "sp_ui_experience",
+        "sp_liquid_glass_unlocked",
+        "sp_liquid_glass_enabled",
+        "sp_liquid_glass_address_bar",
+        "sp_liquid_glass_bottom_nav",
+        "sp_liquid_glass_containments",
+        "sp_liquid_glass_alpha",
+        "sp_liquid_glass_sheen"
+    )
+
+    var state by mutableStateOf(GlassPrefsState())
+        private set
+
+    @Volatile
+    private var initialized = false
+
+    private var listener: SharedPreferences.OnSharedPreferenceChangeListener? = null
+
+    @JvmStatic
+    fun init(context: Context) {
+        if (initialized) return
+        synchronized(this) {
+            if (initialized) return
+            val appContext = context.applicationContext
+            val sp = PreferenceManager.getDefaultSharedPreferences(appContext)
+            state = readState(appContext, sp)
+            val l = SharedPreferences.OnSharedPreferenceChangeListener { sharedPrefs, key ->
+                if (key == null || key in RELEVANT_KEYS) {
+                    state = readState(appContext, sharedPrefs)
+                }
+            }
+            listener = l
+            sp.registerOnSharedPreferenceChangeListener(l)
+            initialized = true
+        }
+    }
+
+    private fun readState(context: Context, sp: SharedPreferences): GlassPrefsState {
+        val master = isLiquidGlassMaster(sp)
+        val rawEnabled = sp.getBoolean("sp_liquid_glass_enabled", false)
+        val addrBar = master && sp.getBoolean(
+            "sp_liquid_glass_address_bar",
+            defaultGlassComponentValue(context, "sp_liquid_glass_address_bar")
+        )
+        val btmNav = master && sp.getBoolean(
+            "sp_liquid_glass_bottom_nav",
+            defaultGlassComponentValue(context, "sp_liquid_glass_bottom_nav")
+        )
+        val containments = master && sp.getBoolean(
+            "sp_liquid_glass_containments",
+            defaultGlassComponentValue(context, "sp_liquid_glass_containments")
+        )
+        val themeGlass = addrBar || btmNav || containments
+        val alpha = sp.getFloat("sp_liquid_glass_alpha", 0.70f).coerceIn(0.10f, 0.95f)
+        val sheen = sp.getFloat("sp_liquid_glass_sheen", 0.60f).coerceIn(0f, 1f)
+        val derivedOpacity = if (themeGlass) (0.25f + alpha * 1.05f) else 1f
+        val derivedBaseEdge = if (themeGlass) (sheen / 0.60f) else 1f
+        return GlassPrefsState(
+            masterEnabled = master,
+            rawLiquidGlassEnabled = rawEnabled,
+            addressBar = addrBar,
+            bottomNav = btmNav,
+            containments = containments,
+            themeGlass = themeGlass,
+            alpha = alpha,
+            sheen = sheen,
+            derivedOpacity = derivedOpacity,
+            derivedBaseEdge = derivedBaseEdge
+        )
+    }
+}

@@ -120,15 +120,21 @@ object MotionGate {
         }
     }
 
+    @Volatile
+    private var cachedLowEndDevice: Boolean? = null
+
     // True on low-RAM or constrained hardware devices.
     @JvmStatic
     fun isLowEndDevice(context: Context): Boolean {
-        return try {
-            val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+        cachedLowEndDevice?.let { return it }
+        val result = try {
+            val am = context.applicationContext.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
             am?.isLowRamDevice == true || Runtime.getRuntime().availableProcessors() <= 4
         } catch (_: Exception) {
             false
         }
+        cachedLowEndDevice = result
+        return result
     }
 
     // Returns true if liquid glass or expensive real-time blur should be simplified to a cheap static translucent fill (during transitions or on low-end devices).

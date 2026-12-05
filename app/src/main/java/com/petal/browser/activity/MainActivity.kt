@@ -208,6 +208,7 @@ class MainActivity : FragmentActivity(), BrowserController {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        com.petal.browser.ui.glass.GlassPrefs.init(this)
         com.petal.browser.motion.PetalJankTracker.attach(this)
         val playQuantumSplash = com.petal.browser.compose.splash.PetalSplashState.shouldPlayLaunchSplash(sp)
         val splashScreen = installSplashScreen()

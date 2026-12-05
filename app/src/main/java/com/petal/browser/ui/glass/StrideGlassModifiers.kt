@@ -64,13 +64,8 @@ fun Modifier.liquidGlass(
         return this.background(tint.copy(alpha = 0.52f), shape)
     }
     val fx = rememberGlassFx()
-    val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(
-        androidx.compose.ui.platform.LocalContext.current
-    )
-    val themeGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_address_bar") ||
-            com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_bottom_nav") ||
-            com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
-    val glassActive = bar != null || sp.getBoolean("sp_liquid_glass_enabled", false) || themeGlass
+    val glassPrefs = LocalGlassPrefs.current
+    val glassActive = bar != null || glassPrefs.rawLiquidGlassEnabled || glassPrefs.themeGlass
     if (!pressFx || !glassActive || !fx.any) {
         return liquidGlassBase(shape, tint, bar, progressiveEdge, scrollSolidFallback, alphaProvider)
     }
@@ -95,13 +90,10 @@ private fun Modifier.liquidGlassBase(
     val wallpaper = LocalPetalGlassWallpaper.current
     val density = LocalDensity.current
     val dark = tint.luminance() < 0.5f
-    val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(androidx.compose.ui.platform.LocalContext.current)
-    val themeGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_address_bar") ||
-            com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_bottom_nav") ||
-            com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
-    val alphaPref = prefs.getFloat("sp_liquid_glass_alpha", .70f).coerceIn(.10f, .95f)
-    val opacity = if (themeGlass) (0.25f + alphaPref * 1.05f) else 1f
-    val baseEdge = if (themeGlass) (prefs.getFloat("sp_liquid_glass_sheen", .60f).coerceIn(0f, 1f) / .60f) else 1f
+    val glassPrefs = LocalGlassPrefs.current
+    val themeGlass = glassPrefs.themeGlass
+    val opacity = glassPrefs.derivedOpacity
+    val baseEdge = glassPrefs.derivedBaseEdge
     // Frost level matched to the settings containments (~0.4 alpha), so the bar reads as
     // frosted glass even where the live page cannot be sampled.
     // The page is padded away from the bars at rest (see BarInsets), so the glass no longer has to

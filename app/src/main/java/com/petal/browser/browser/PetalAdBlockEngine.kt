@@ -46,6 +46,8 @@ object PetalAdBlockEngine {
         }
     }
 
+    private var prefListener: android.content.SharedPreferences.OnSharedPreferenceChangeListener? = null
+
     @JvmStatic
     fun ensureInitialized(context: Context) {
         storedAppContext = context.applicationContext ?: context
@@ -59,12 +61,14 @@ object PetalAdBlockEngine {
             val whitelistSet = sp.getStringSet("sp_adblock_whitelisted_domains", emptySet()) ?: emptySet()
             whitelistedDomains.addAll(whitelistSet)
 
-            sp.registerOnSharedPreferenceChangeListener { prefs, key ->
+            val l = android.content.SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
                 if (key == "sp_adblock_whitelisted_domains") {
                     whitelistedDomains.clear()
                     whitelistedDomains.addAll(prefs.getStringSet("sp_adblock_whitelisted_domains", emptySet()) ?: emptySet())
                 }
             }
+            prefListener = l
+            sp.registerOnSharedPreferenceChangeListener(l)
 
             // Initialize active filter subscriptions
             // Multi-MB host lists: parse off the main thread so cold start isn't blocked.

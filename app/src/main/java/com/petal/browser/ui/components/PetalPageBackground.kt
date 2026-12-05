@@ -420,11 +420,26 @@ fun PetalBloomBackground(
         )
     }
 
-    // Gentle kinetic drift at rest: disabled under low-power / reduced motion
+    // Gentle kinetic drift at rest: disabled under low-power / reduced motion, and paused when not RESUMED or scrolling/animating
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    var isResumed by remember(lifecycleOwner) {
+        mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED))
+    }
+    DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, _ ->
+            isResumed = lifecycleOwner.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     val allowMotion = !isReducedMotionEnabled() && !isBatterySaverEnabled() && !rememberLowEndDevice()
-    val driftProgress = if (allowMotion) {
+    val driftActive = allowMotion && isResumed &&
+        !com.petal.browser.motion.MotionGate.isAnimating.value &&
+        !com.petal.browser.ui.glass.GeckoGlassBackend.isScrolling
+    var frozenDrift by remember { mutableStateOf(0f) }
+    val driftProgress = if (driftActive) {
         val transition = rememberInfiniteTransition(label = "bloom_drift")
-        transition.animateFloat(
+        val animated = transition.animateFloat(
             initialValue = 0f,
             targetValue = 1f,
             animationSpec = infiniteRepeatable(
@@ -433,21 +448,35 @@ fun PetalBloomBackground(
             ),
             label = "bloom_drift_progress"
         ).value
+        frozenDrift = animated
+        animated
     } else {
-        0f
+        frozenDrift
     }
 
     val colorScheme = MaterialTheme.colorScheme
     val isDark = colorScheme.background.red * 0.299f + colorScheme.background.green * 0.587f + colorScheme.background.blue * 0.114f < 0.5f
     val scratchMatrix = remember { Matrix() }
 
-    val blurModifier = if (Build.VERSION.SDK_INT >= 31 && allowMotion) {
-        Modifier.graphicsLayer {
+    val cachedBlurEffect = remember {
+        if (Build.VERSION.SDK_INT >= 31) {
             try {
-                renderEffect = android.graphics.RenderEffect.createBlurEffect(
+                android.graphics.RenderEffect.createBlurEffect(
                     36f, 36f, android.graphics.Shader.TileMode.CLAMP
                 ).asComposeRenderEffect()
-            } catch (_: Throwable) {}
+            } catch (_: Throwable) {
+                null
+            }
+        } else {
+            null
+        }
+    }
+    val blurModifier = if (cachedBlurEffect != null && allowMotion) {
+        Modifier.graphicsLayer {
+            renderEffect = cachedBlurEffect
+            if (!driftActive) {
+                compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen
+            }
         }
     } else {
         Modifier

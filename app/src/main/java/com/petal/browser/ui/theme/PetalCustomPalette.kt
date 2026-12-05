@@ -61,17 +61,21 @@ object PetalCustomPalette {
 
     fun spec(context: Context): Spec = read(PreferenceManager.getDefaultSharedPreferences(context))
 
+    private var prefListener: android.content.SharedPreferences.OnSharedPreferenceChangeListener? = null
+
     // Keeps the cached spec fresh so non-Compose callers (widgets, paletteById) see new colours.
     fun install(context: Context) {
         val sp = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
         cachedSpec = read(sp)
         cachedStyle = ColorStyle.fromStorageKey(sp.getString("sp_color_style", null))
-        sp.registerOnSharedPreferenceChangeListener { prefs, key ->
+        val l = android.content.SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
             when (key) {
                 KEY_SEED, KEY_SECONDARY, KEY_TERTIARY -> cachedSpec = read(prefs)
                 "sp_color_style" -> cachedStyle = ColorStyle.fromStorageKey(prefs.getString(key, null))
             }
         }
+        prefListener = l
+        sp.registerOnSharedPreferenceChangeListener(l)
     }
 
     // The palette handed out by paletteById(CUSTOM_PALETTE_ID).
@@ -201,15 +205,19 @@ object PetalThemePrefs {
         "sp_high_refresh_rate", "sp_touch_haptics"
     )
 
+    private var prefListener: android.content.SharedPreferences.OnSharedPreferenceChangeListener? = null
+
     fun install(context: Context) {
         if (installed) return
         installed = true
-        PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
-            .registerOnSharedPreferenceChangeListener { _, key ->
-                if (key == null || key in keys || PetalFontPrefs.isFontKey(key)) {
-                    revision++
-                }
+        val l = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == null || key in keys || PetalFontPrefs.isFontKey(key)) {
+                revision++
             }
+        }
+        prefListener = l
+        PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
+            .registerOnSharedPreferenceChangeListener(l)
     }
 
     // Synchronously bumps theme revision to trigger instantaneous recomposition in Compose.

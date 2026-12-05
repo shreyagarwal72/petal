@@ -92,13 +92,15 @@ object PetalPaletteMix {
     @Volatile private var cachedStyle = ColorStyle.TONAL_SPOT
     @Volatile private var cachedCustom = PetalCustomPalette.Spec(PetalCustomPalette.DEFAULT_SEED)
 
+    private var prefListener: android.content.SharedPreferences.OnSharedPreferenceChangeListener? = null
+
     // Keeps a copy for non-Compose callers (home-screen widgets).
     fun install(context: Context) {
         val sp = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
         cached = read(sp)
         cachedStyle = ColorStyle.fromStorageKey(sp.getString("sp_color_style", null))
         cachedCustom = PetalCustomPalette.read(sp)
-        sp.registerOnSharedPreferenceChangeListener { prefs, key ->
+        val l = android.content.SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
             when (key) {
                 KEY_ENABLED, KEY_SECONDARY, KEY_TERTIARY -> cached = read(prefs)
                 "sp_color_style" -> cachedStyle = ColorStyle.fromStorageKey(prefs.getString(key, null))
@@ -106,6 +108,8 @@ object PetalPaletteMix {
                     cachedCustom = PetalCustomPalette.read(prefs)
             }
         }
+        prefListener = l
+        sp.registerOnSharedPreferenceChangeListener(l)
     }
 
     // The scheme whose PRIMARY colours feed a role, or null when the role stays automatic.

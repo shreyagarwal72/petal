@@ -146,22 +146,7 @@ fun isLiquidGlassDirect(context: android.content.Context, componentKey: String =
 // Checks whether Liquid Glass UI is enabled system-wide.
 @Composable
 fun isLiquidGlassEnabled(componentKey: String = "sp_liquid_glass_containments"): Boolean {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val sp = remember(context) { PreferenceManager.getDefaultSharedPreferences(context) }
-    val def = remember(context, componentKey) { defaultGlassComponentValue(context, componentKey) }
-    var enabled by remember(sp, componentKey, def) {
-        mutableStateOf(isLiquidGlassMaster(sp) && sp.getBoolean(componentKey, def))
-    }
-    DisposableEffect(sp, componentKey, def) {
-        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == "sp_ui_experience" || key == "sp_liquid_glass_unlocked" || key == "sp_liquid_glass_enabled" || key == componentKey) {
-                enabled = isLiquidGlassMaster(sp) && sp.getBoolean(componentKey, def)
-            }
-        }
-        sp.registerOnSharedPreferenceChangeListener(listener)
-        onDispose { sp.unregisterOnSharedPreferenceChangeListener(listener) }
-    }
-    return enabled
+    return com.petal.browser.ui.glass.LocalGlassPrefs.current.isEnabled(componentKey)
 }
 
 // Specular highlight, frosted refraction gradient, and chromatic reflection border for Liquid Glass containments.
@@ -183,9 +168,7 @@ fun Modifier.liquidGlassChrome(
     pressFx: Boolean = false
 ): Modifier {
     val fx = com.petal.browser.ui.glass.rememberGlassFx()
-    val masterOn = PreferenceManager
-        .getDefaultSharedPreferences(androidx.compose.ui.platform.LocalContext.current)
-        .let { sp -> isLiquidGlassMaster(sp) }
+    val masterOn = com.petal.browser.ui.glass.LocalGlassPrefs.current.masterEnabled
     val press = if (pressFx && enabled && masterOn && fx.any) {
         com.petal.browser.ui.glass.rememberGlassPress(fx)
     } else null
