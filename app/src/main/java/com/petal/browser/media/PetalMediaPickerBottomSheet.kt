@@ -385,33 +385,19 @@ fun PetalMediaPickerBottomSheet(
                 }
             }
 
-            // Filter Chips (All, Photos, Videos) if not constrained
+            // Filter segmented buttons (All, Photos, Videos) if not constrained
             if (initialFilter == MediaFilterType.ALL) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    MediaFilterType.values().forEach { filter ->
-                        FilterChip(
-                            selected = selectedFilter == filter,
-                            onClick = {
-                                com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
-                                selectedFilter = filter
-                            },
-                            label = { Text(filter.label) },
-                            shape = RoundedCornerShape(12.dp),
-                            colors = FilterChipDefaults.filterChipColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                labelColor = MaterialTheme.colorScheme.onSurface,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                            ),
-                            border = null
-                        )
-                    }
-                }
+                com.petal.browser.ui.components.PetalChoiceButtonGroup(
+                    options = MediaFilterType.values().map {
+                        com.petal.browser.ui.components.PetalButtonGroupItem(value = it, label = it.label)
+                    },
+                    selected = selectedFilter,
+                    onSelect = { filter ->
+                        com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
+                        selectedFilter = filter
+                    },
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)
+                )
             }
 
             // Main Media Content / Permission Card

@@ -400,30 +400,16 @@ fun PetalReaderScreen(
                                 // Font Family Selector
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Text(stringResource(R.string.ui_font_family), style = PetalText.sectionHeader)
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        ReaderFont.values().forEach { font ->
-                                            FilterChip(
-                                                selected = selectedFont == font,
-                                                onClick = {
-                                                    selectedFont = font
-                                                    sp.edit().putString("sp_reader_font", font.name).apply()
-                                                },
-                                                label = { Text(font.title, fontFamily = font.family) },
-                                                shape = RoundedCornerShape(12.dp),
-                                                colors = FilterChipDefaults.filterChipColors(
-                                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                                    labelColor = MaterialTheme.colorScheme.onSurface,
-                                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                                                ),
-                                                border = null,
-                                                modifier = Modifier.weight(1f)
-                                            )
+                                    com.petal.browser.ui.components.PetalChoiceButtonGroup(
+                                        options = ReaderFont.values().map {
+                                            com.petal.browser.ui.components.PetalButtonGroupItem(value = it, label = it.title)
+                                        },
+                                        selected = selectedFont,
+                                        onSelect = { font ->
+                                            selectedFont = font
+                                            sp.edit().putString("sp_reader_font", font.name).apply()
                                         }
-                                    }
+                                    )
                                     if (selectedFont == ReaderFont.SYSTEM) {
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
