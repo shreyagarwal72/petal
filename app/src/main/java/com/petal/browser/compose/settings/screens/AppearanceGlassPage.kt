@@ -309,7 +309,10 @@ fun AppearanceGlassPage(
 
                         // Glass Tier Selector (Full / Balanced / Performance)
                         val currentTier = com.petal.browser.ui.glass.LocalGlassPrefs.current.tier
-                        var initialFullTier by remember { mutableStateOf(currentTier == com.petal.browser.ui.glass.GlassTier.FULL) }
+                        val context = androidx.compose.ui.platform.LocalContext.current
+                        val lockedBackend = com.petal.browser.ui.glass.GeckoGlassBackend.lockedTextureBackend
+                        val pendingRestart = lockedBackend != null &&
+                            com.petal.browser.ui.glass.GeckoGlassBackend.wantTextureFromSettings(context) != lockedBackend
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
                                 text = "Glass Performance Tier",
@@ -331,7 +334,7 @@ fun AppearanceGlassPage(
                                     )
                                 }
                             }
-                            if ((currentTier == com.petal.browser.ui.glass.GlassTier.FULL) != initialFullTier) {
+                            if (pendingRestart) {
                                 Text(
                                     text = "Restart to apply GeckoView surface backend change",
                                     style = PetalText.listItemMeta,

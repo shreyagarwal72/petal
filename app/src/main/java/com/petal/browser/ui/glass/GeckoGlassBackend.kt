@@ -139,6 +139,9 @@ object GeckoGlassBackend {
     @Volatile
     private var processWantTexture: Boolean? = null
 
+    val lockedTextureBackend: Boolean?
+        get() = processWantTexture
+
     @JvmStatic
     fun wantTextureFromSettings(context: Context): Boolean {
         GlassPrefs.init(context)
