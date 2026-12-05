@@ -111,6 +111,10 @@ android {
             }
         }
         debug {
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+            minifyEnabled false
+            shrinkResources false
             signingConfig signingConfigs.debug
         }
     }

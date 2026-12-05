@@ -113,3 +113,7 @@ Gesture and behavior are Mozilla's: `PetalVerticalSwipeRefreshLayout` (port of F
    - `GlassBackdrop.recordSource()` records the source view once into `pageNode` and draws the page plus top/bottom mirrored strips from `pageNode`.
    - `GlassBackdrop.refresh()` skips recording during scroll/fling, when bars are collapsed or hidden, or when the window is unfocused.
    - `liveGlassWallpaperImpl` only re-records when `tick()` changes and respects `LIVE_RECORD_MIN_INTERVAL_NS`.
+
+## Test-Only Debug APK (arm64-v8a)
+- Trigger manually via GitHub Actions: `gh workflow run debug_apk.yml --ref ci/debug-apk-arm64` (or from the **Actions -> Debug APK (arm64, test only)** tab).
+- Download the `petal-browser-debug-arm64` artifact from the completed workflow run summary (retained for 7 days).
