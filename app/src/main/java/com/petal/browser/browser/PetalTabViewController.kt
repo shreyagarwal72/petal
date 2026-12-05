@@ -58,7 +58,7 @@ class PetalTabViewController private constructor(
     private val pageScrollHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private var pageScrollHandle: com.petal.browser.motion.MotionGate.TransitionHandle? = null
     private val pageScrollEndRunnable = Runnable {
-        pageScrollHandle?.close()
+        pageScrollHandle?.release()
         pageScrollHandle = null
     }
     private fun schedulePageScrollEnd() {

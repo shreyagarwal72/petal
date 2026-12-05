@@ -52,7 +52,7 @@ object MotionGate {
         PetalJankTracker.startTransition(name)
         return object : TransitionHandle {
             private var ended = false
-            override fun close() {
+            override fun release() {
                 if (!ended) {
                     ended = true
                     PetalJankTracker.endTransition(name)
