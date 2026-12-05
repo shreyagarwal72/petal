@@ -136,16 +136,22 @@ object GeckoGlassBackend {
         return isAddressBarGlassEnabled(sp, context) || isBottomNavGlassEnabled(sp, context)
     }
 
+    @Volatile
+    private var processWantTexture: Boolean? = null
+
     @JvmStatic
     fun applyBackend(geckoView: GeckoView, context: Context) {
         // Never rebuild the SurfaceView/TextureView while a scroll or fling is in flight.
         if (isScrollingOrFlinging()) return
-        // Match official Mozilla GeckoView standard: default to BACKEND_SURFACE_VIEW
-        // for optimal hardware composition and reliable web page rendering.
-        // Switch to BACKEND_TEXTURE_VIEW only when Liquid Glass requires sampling the page.
-        val wantTexture = shouldSamplePage(context)
+        // Choose the backend once per process start from the saved glass tier so the page view
+        // is never rebuilt while a tab is live. SurfaceView is the default for Balanced & Performance.
+        val wantTexture = processWantTexture ?: run {
+            GlassPrefs.init(context)
+            val computed = (GlassPrefs.state.tier == GlassTier.FULL) && shouldSamplePage(context)
+            processWantTexture = computed
+            computed
+        }
         val hasTexture = findTextureView(geckoView) != null
-        // Already correct: never rebuild the surface for nothing (every rebuild drops the frame).
         if (wantTexture == hasTexture) return
         switchBackend(geckoView, wantTexture)
     }
