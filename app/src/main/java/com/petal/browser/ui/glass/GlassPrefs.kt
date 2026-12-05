@@ -2,8 +2,8 @@ package com.petal.browser.ui.glass
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -43,7 +43,11 @@ data class GlassPrefsState(
     }
 }
 
-val LocalGlassPrefs = compositionLocalOf { GlassPrefs.state }
+object LocalGlassPrefs {
+    val current: GlassPrefsState
+        @Composable
+        get() = GlassPrefs.state
+}
 
 /**
  * Single app-level state holder for Liquid Glass preferences.

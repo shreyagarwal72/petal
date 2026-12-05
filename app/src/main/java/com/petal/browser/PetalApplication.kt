@@ -98,6 +98,7 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
         }
         com.petal.browser.download.PetalDownloadResumer.install(this)
         instance = this
+        com.petal.browser.ui.glass.GlassPrefs.init(this)
         // Initializes default user preferences and settings.
         com.petal.browser.account.progress.PetalProgressStore.init(this)
 
