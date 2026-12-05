@@ -2,6 +2,10 @@
 <!-- Android 12+: animated cookie + pinwheel. Replaces the static-icon style in values/themes.xml. -->
 <resources>
     <style name="Theme.Petal.Splash" parent="Theme.SplashScreen">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
         <item name="windowSplashScreenBackground">@color/petal_splash_bg</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_bloom_animated</item>
         <item name="windowSplashScreenAnimationDuration">900</item>
