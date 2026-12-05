@@ -55,6 +55,19 @@ class PetalTabViewController private constructor(
     @Volatile
     private var manualDesktopModeOverride: Boolean? = null
     private var engineScrollDelegate: org.mozilla.geckoview.GeckoSession.ScrollDelegate? = null
+    private val pageScrollHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var pageScrollHandle: com.petal.browser.motion.MotionGate.TransitionHandle? = null
+    private val pageScrollEndRunnable = Runnable {
+        pageScrollHandle?.end()
+        pageScrollHandle = null
+    }
+    private fun schedulePageScrollEnd() {
+        if (pageScrollHandle == null) {
+            pageScrollHandle = com.petal.browser.motion.MotionGate.startTransition("page_scroll")
+        }
+        pageScrollHandler.removeCallbacks(pageScrollEndRunnable)
+        pageScrollHandler.postDelayed(pageScrollEndRunnable, 250L)
+    }
     private var engineHistoryDelegate: org.mozilla.geckoview.GeckoSession.HistoryDelegate? = null
     private var engineTranslationsDelegate: org.mozilla.geckoview.TranslationsController.SessionTranslation.Delegate? = null
     private var engineContentBlockingDelegate: org.mozilla.geckoview.ContentBlocking.Delegate? = null
@@ -846,6 +859,7 @@ class PetalTabViewController private constructor(
                     currentScrollX = scrollX
                     currentScrollY = scrollY
                     lastScrollTime = android.os.SystemClock.uptimeMillis()
+                    schedulePageScrollEnd()
                 }
             } else {
                 engineScrollDelegate = existingScroll?.takeIf { it !is PetalOwnedDelegate }
@@ -853,6 +867,7 @@ class PetalTabViewController private constructor(
                     currentScrollX = scrollX
                     currentScrollY = scrollY
                     lastScrollTime = android.os.SystemClock.uptimeMillis()
+                    schedulePageScrollEnd()
                 }
             }
 
