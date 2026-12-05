@@ -315,28 +315,22 @@ fun AppearanceGlassPage(
                             com.petal.browser.ui.glass.GeckoGlassBackend.wantTextureFromSettings(context) != lockedBackend
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
-                                text = "Glass Performance Tier",
+                                text = androidx.compose.ui.res.stringResource(com.petal.browser.R.string.glass_performance_tier),
                                 style = PetalText.sectionHeader,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                com.petal.browser.ui.glass.GlassTier.entries.forEach { tier ->
-                                    androidx.compose.material3.FilterChip(
-                                        selected = currentTier == tier,
-                                        onClick = {
-                                            sp.edit().putString("sp_liquid_glass_tier", tier.storageKey).apply()
-                                        },
-                                        label = { Text(text = tier.label, style = PetalText.chip) },
-                                        modifier = Modifier.weight(1f)
-                                    )
+                            com.petal.browser.ui.components.PetalChoiceButtonGroup(
+                                options = com.petal.browser.ui.glass.GlassTier.entries.map { tier ->
+                                    com.petal.browser.ui.components.PetalButtonGroupItem(tier.storageKey, tier.label)
+                                },
+                                selected = currentTier.storageKey,
+                                onSelect = { selectedKey ->
+                                    sp.edit().putString("sp_liquid_glass_tier", selectedKey).apply()
                                 }
-                            }
+                            )
                             if (pendingRestart) {
                                 Text(
-                                    text = "Restart to apply GeckoView surface backend change",
+                                    text = androidx.compose.ui.res.stringResource(com.petal.browser.R.string.glass_tier_restart_note),
                                     style = PetalText.listItemMeta,
                                     color = MaterialTheme.colorScheme.primary
                                 )

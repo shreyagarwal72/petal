@@ -2280,5 +2280,7 @@
     <string name="shortcut_search">Search</string>
     <string name="shortcut_new_tab">New tab</string>
     <string name="shortcut_new_private_tab">New private tab</string>
+    <string name="glass_performance_tier">Glass Performance Tier</string>
+    <string name="glass_tier_restart_note">Restart to apply GeckoView surface backend change</string>
 </resources>
 
