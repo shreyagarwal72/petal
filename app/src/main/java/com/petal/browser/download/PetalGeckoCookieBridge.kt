@@ -116,11 +116,8 @@ object PetalGeckoCookieBridge {
 
     private fun extractHost(url: String): String? {
         return try {
-            val host = if (url.contains("://")) {
-                Uri.parse(url).host
-            } else {
-                Uri.parse("https://$url").host
-            }
+            val normalized = if (url.contains("://")) url else "https://$url"
+            val host = java.net.URI(normalized).host ?: Uri.parse(normalized).host
             host?.lowercase()?.removePrefix("www.")
         } catch (_: Throwable) {
             null

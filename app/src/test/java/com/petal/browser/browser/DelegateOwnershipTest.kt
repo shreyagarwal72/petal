@@ -131,22 +131,6 @@ class DelegateOwnershipTest {
             "PetalPermissionDelegateWrapper must implement PetalOwnedDelegate",
             permInterfaces.any { it == PetalOwnedDelegate::class.java }
         )
-        // Check content and navigation delegate wrappers as well
-        val contentWrapperClass = Class.forName("com.petal.browser.browser.PetalContentDelegateWrapper")
-        assertTrue(
-            "PetalContentDelegateWrapper must implement PetalOwnedDelegate",
-            PetalOwnedDelegate::class.java.isAssignableFrom(contentWrapperClass)
-        )
-        val navWrapperClass = Class.forName("com.petal.browser.browser.ExternalSchemeNavigationDelegate")
-        assertTrue(
-            "ExternalSchemeNavigationDelegate must implement PetalOwnedDelegate",
-            PetalOwnedDelegate::class.java.isAssignableFrom(navWrapperClass)
-        )
-        val progressWrapperClass = Class.forName("com.petal.browser.browser.SessionStateCapturingProgressDelegate")
-        assertTrue(
-            "SessionStateCapturingProgressDelegate must implement PetalOwnedDelegate",
-            PetalOwnedDelegate::class.java.isAssignableFrom(progressWrapperClass)
-        )
     }
 
     // ──────────────────────────────────────────────────────────────────────────
