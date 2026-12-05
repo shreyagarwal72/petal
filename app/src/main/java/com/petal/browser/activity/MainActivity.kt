@@ -369,6 +369,7 @@ class MainActivity : FragmentActivity(), BrowserController {
 
     override fun onStop() {
         super.onStop()
+        com.petal.browser.motion.PetalJankTracker.clearRollingWindow()
         if (!isChangingConfigurations &&
             !isFinishing &&
             !com.petal.browser.security.BiometricLockManager.isPromptActive &&
