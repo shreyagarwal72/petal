@@ -75,7 +75,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Run unit tests
-        run: ./gradlew :app:testGithubDebugUnitTest --build-cache --parallel --stacktrace
+        run: ./gradlew :app:testDebugUnitTest --build-cache --parallel --stacktrace
 
       - name: Setup Signing Keystore
         env:
@@ -200,7 +200,7 @@ jobs:
             -storepass "$KEYSTORE_STORE_PASS" \
             -alias "$KEYSTORE_ALIAS" >/dev/null
 
-          ./gradlew :app:assembleGithubDebug -PfastBuild \
+          ./gradlew :app:assembleDebug -PfastBuild \
             --build-cache --parallel \
             --stacktrace
           find app/build/outputs/apk/ -name "*.apk" -exec cp {} raw_apks/ \;
