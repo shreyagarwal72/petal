@@ -34,8 +34,9 @@ object GeckoGlassBackend {
     private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
 
     // Compose-observable scroll active flag so bar glass falls back to solid M3 during scroll/fling.
-    var isScrolling by mutableStateOf(false)
-        private set
+    private var _isScrolling by mutableStateOf(false)
+    val isScrollingDerived by androidx.compose.runtime.derivedStateOf { _isScrolling }
+    val isScrolling: Boolean get() = isScrollingVolatile
 
     @Volatile
     var isFlinging: Boolean = false
@@ -64,7 +65,7 @@ object GeckoGlassBackend {
                 idleCheckScheduled = false
                 isScrollingVolatile = false
                 isFlinging = false
-                isScrolling = false
+                _isScrolling = false
                 onScrollIdleCallback?.invoke()
             } else {
                 mainHandler.postDelayed(this, SCROLL_IDLE_DELAY_MS - elapsed)
@@ -79,7 +80,7 @@ object GeckoGlassBackend {
         if (flinging) isFlinging = true
         isScrollingVolatile = true
         val activateOnMain = Runnable {
-            isScrolling = true
+            _isScrolling = true
             if (!idleCheckScheduled) {
                 idleCheckScheduled = true
                 mainHandler.postDelayed(scrollIdleRunnable, SCROLL_IDLE_DELAY_MS)

@@ -280,8 +280,10 @@ private fun Modifier.liveGlassWallpaperImpl(
     }.drawWithCache {
         val srcLoc = IntArray(2)
         var lastLiveRecordNs = 0L
+        var lastTick = Long.MIN_VALUE
         onDrawWithContent {
-            tick() // reading per-frame state redraws (and re-records) every frame
+            val currentTick = tick()
+            val tickChanged = currentTick != lastTick
             val activeBlur = wallpaper.blurDp
             val blurChanged = wallpaper.appliedBlurDp != activeBlur
             if (blurChanged) {
@@ -290,8 +292,11 @@ private fun Modifier.liveGlassWallpaperImpl(
             }
             val nowNs = System.nanoTime()
             if (wallpaper.hasRecorded && !blurChanged) {
-                if (nowNs - lastLiveRecordNs < LIVE_RECORD_MIN_INTERVAL_NS) return@onDrawWithContent
+                if (!tickChanged || nowNs - lastLiveRecordNs < LIVE_RECORD_MIN_INTERVAL_NS) {
+                    return@onDrawWithContent
+                }
             }
+            lastTick = currentTick
             if (wallpaper.isRecordingLive || (host != null && isAncestor(source, host))) {
                 // Prevent recursive re-entry if source hierarchy includes the calling view
                 return@onDrawWithContent

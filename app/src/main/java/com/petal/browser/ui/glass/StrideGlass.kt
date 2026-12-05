@@ -50,6 +50,7 @@ import kotlin.math.ceil
 @RequiresApi(Build.VERSION_CODES.S)
 class GlassBackdrop internal constructor(private val source: View) {
     internal val node = RenderNode("PetalGlassBackdrop")
+    private val pageNode = RenderNode("PetalGlassPage")
     private val bars = LinkedHashSet<GlassBar>()
     private val sourceLoc = IntArray(2)
     private var listening: ViewTreeObserver? = null
@@ -89,12 +90,11 @@ class GlassBackdrop internal constructor(private val source: View) {
 
     // Records the source again, then every bar sampling it.
     internal fun refresh() {
-        // Keep TextureView backdrop sampling live during page scroll (~30 fps) instead of snapping solid.
-        if (GeckoGlassBackend.isScrolling) {
-            val now = android.os.SystemClock.uptimeMillis()
-            if (now - lastScrollRecordMs < 32L) return
-            lastScrollRecordMs = now
-        }
+        // Freeze the last recorded frame during scroll/fling; onScrollIdleCallback re-records once on idle.
+        if (GeckoGlassBackend.isScrollingOrFlinging()) return
+        if (com.petal.browser.ui.components.BarCollapseState.isCollapsed) return
+        if (!source.hasWindowFocus()) return
+        if (bars.none { it.host?.isShown == true }) return
         if (!recordSource()) return
         for (bar in bars) {
             // A minimized (INVISIBLE) bar draws nothing; skip it until it is shown again.
@@ -114,11 +114,19 @@ class GlassBackdrop internal constructor(private val source: View) {
         }
         isRecording = true
         try {
+            // Record the source view once into pageNode, then draw page + mirrored strips from it.
+            pageNode.setPosition(0, 0, w, h)
+            val pageCanvas = pageNode.beginRecording(w, h)
+            try {
+                source.draw(pageCanvas)
+            } finally {
+                pageNode.endRecording()
+            }
+
             node.setPosition(0, 0, w, h)
             val canvas = node.beginRecording(w, h)
             try {
-                // Background plus each child's display list, by reference.
-                source.draw(canvas)
+                canvas.drawRenderNode(pageNode)
                 // A top bar sits over the strip main_content reserves above the page, which is
                 // empty (the window shows black there). Fill it with the page's first rows,
                 // mirrored about the strip's lower edge, so the glass has real content to bend.
@@ -129,7 +137,7 @@ class GlassBackdrop internal constructor(private val source: View) {
                     canvas.clipRect(0, 0, w, strip)
                     canvas.translate(0f, 2f * strip - parentTx)
                     canvas.scale(1f, -1f)
-                    source.draw(canvas)
+                    canvas.drawRenderNode(pageNode)
                     canvas.restoreToCount(save)
                 }
                 // Same for a bottom bar (docked nav, bottom address bar): the padded strip below the
@@ -156,7 +164,7 @@ class GlassBackdrop internal constructor(private val source: View) {
                     canvas.clipRect(0, edge, w, h)
                     canvas.translate(0f, 2f * edge)
                     canvas.scale(1f, -1f)
-                    source.draw(canvas)
+                    canvas.drawRenderNode(pageNode)
                     canvas.restoreToCount(save)
                 }
             } catch (_: Throwable) {
