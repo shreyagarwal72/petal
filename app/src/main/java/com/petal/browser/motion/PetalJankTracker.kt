@@ -27,6 +27,15 @@ object PetalJankTracker {
     private var isAttached = false
     private var isEnabled = false
 
+    private const val ROLLING_WINDOW_NS = 3_000_000_000L
+    private const val JANK_RATIO_THRESHOLD = 0.15f
+    private val rollingSamples = java.util.ArrayDeque<Pair<Long, Boolean>>()
+    private var rollingJankCount = 0
+
+    @Volatile
+    var isRollingJankHigh: Boolean = false
+        private set
+
     private class TransitionMetrics(val name: String) {
         val totalFrames = AtomicInteger(0)
         val jankFrames = AtomicInteger(0)
@@ -56,6 +65,17 @@ object PetalJankTracker {
             }
             val durationMs = totalDurationNs / 1_000_000.0
             val isJank = totalDurationNs > deadlineNs
+            val nowNs = System.nanoTime()
+            synchronized(rollingSamples) {
+                rollingSamples.addLast(nowNs to isJank)
+                if (isJank) rollingJankCount++
+                while (rollingSamples.isNotEmpty() && nowNs - rollingSamples.first.first > ROLLING_WINDOW_NS) {
+                    val removed = rollingSamples.removeFirst()
+                    if (removed.second) rollingJankCount--
+                }
+                val count = rollingSamples.size
+                isRollingJankHigh = count >= 30 && (rollingJankCount.toFloat() / count) > JANK_RATIO_THRESHOLD
+            }
 
             for (m in activeTransitions.values) {
                 m.totalFrames.incrementAndGet()

@@ -123,13 +123,19 @@ object MotionGate {
     @Volatile
     private var cachedLowEndDevice: Boolean? = null
 
-    // True on low-RAM or constrained hardware devices.
+    // True on low-RAM or constrained hardware devices (uses RAM, media performance class, and CPU cores).
     @JvmStatic
     fun isLowEndDevice(context: Context): Boolean {
         cachedLowEndDevice?.let { return it }
         val result = try {
             val am = context.applicationContext.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
-            am?.isLowRamDevice == true || Runtime.getRuntime().availableProcessors() <= 4
+            val memInfo = ActivityManager.MemoryInfo()
+            am?.getMemoryInfo(memInfo)
+            val lowRam = am?.isLowRamDevice == true || (memInfo.totalMem in 1L..4_294_967_296L)
+            val lowCpu = Runtime.getRuntime().availableProcessors() <= 4
+            val lowPerfClass = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S &&
+                android.os.Build.MEDIA_PERFORMANCE_CLASS in 1 until 30
+            lowRam || lowCpu || lowPerfClass
         } catch (_: Exception) {
             false
         }
@@ -137,11 +143,15 @@ object MotionGate {
         return result
     }
 
-    // Returns true if liquid glass or expensive real-time blur should be simplified to a cheap static translucent fill (during transitions or on low-end devices).
+    // Returns true if liquid glass or expensive real-time blur should be simplified to a cheap static translucent fill.
     @Composable
     fun shouldSimplifyEffects(): Boolean {
         val context = LocalContext.current
-        return isAnimating.value || remember(context) { isLowEndDevice(context) }
+        val tier = com.petal.browser.ui.glass.LocalGlassPrefs.current.tier
+        if (tier == com.petal.browser.ui.glass.GlassTier.PERFORMANCE) return true
+        if (PetalJankTracker.isRollingJankHigh) return true
+        return (tier == com.petal.browser.ui.glass.GlassTier.BALANCED && isAnimating.value) ||
+            remember(context) { isLowEndDevice(context) }
     }
 
 

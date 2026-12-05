@@ -58,14 +58,21 @@ fun Modifier.liquidGlass(
     alphaProvider: (() -> Float)? = null
 ): Modifier {
     val context = androidx.compose.ui.platform.LocalContext.current
-    // Glass stays on during transitions: swapping to a flat fill while anything animates and back
-    // afterwards is what produced the visible "glass not ready" frame. Only low-end devices skip it.
-    if (com.petal.browser.motion.MotionGate.isLowEndDevice(context)) {
+    val glassPrefs = LocalGlassPrefs.current
+    val simplify = com.petal.browser.motion.MotionGate.shouldSimplifyEffects()
+    if (glassPrefs.tier == GlassTier.PERFORMANCE || com.petal.browser.motion.MotionGate.isLowEndDevice(context)) {
         return this.background(tint.copy(alpha = 0.52f), shape)
     }
     val fx = rememberGlassFx()
-    val glassPrefs = LocalGlassPrefs.current
     val glassActive = bar != null || glassPrefs.rawLiquidGlassEnabled || glassPrefs.themeGlass
+    if (simplify) {
+        // Crossfade to solid tonal fill during transitions in Balanced tier instead of snapping.
+        val fillAlpha by androidx.compose.animation.core.animateFloatAsState(
+            targetValue = if (simplify) 0.52f else 0.22f,
+            label = "glass_tier_crossfade"
+        )
+        return this.background(tint.copy(alpha = fillAlpha), shape)
+    }
     if (!pressFx || !glassActive || !fx.any) {
         return liquidGlassBase(shape, tint, bar, progressiveEdge, scrollSolidFallback, alphaProvider)
     }

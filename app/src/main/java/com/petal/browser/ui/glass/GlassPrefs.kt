@@ -11,6 +11,16 @@ import androidx.preference.PreferenceManager
 import com.petal.browser.ui.containment.defaultGlassComponentValue
 import com.petal.browser.ui.containment.isLiquidGlassMaster
 
+enum class GlassTier(val storageKey: String, val label: String) {
+    FULL("full", "Full"),
+    BALANCED("balanced", "Balanced"),
+    PERFORMANCE("performance", "Performance");
+
+    companion object {
+        fun fromKey(key: String?): GlassTier? = entries.firstOrNull { it.storageKey == key }
+    }
+}
+
 @Immutable
 data class GlassPrefsState(
     val masterEnabled: Boolean = false,
@@ -22,7 +32,8 @@ data class GlassPrefsState(
     val alpha: Float = 0.70f,
     val sheen: Float = 0.60f,
     val derivedOpacity: Float = 1f,
-    val derivedBaseEdge: Float = 1f
+    val derivedBaseEdge: Float = 1f,
+    val tier: GlassTier = GlassTier.BALANCED
 ) {
     fun isEnabled(componentKey: String): Boolean = when (componentKey) {
         "sp_liquid_glass_address_bar" -> addressBar
@@ -49,7 +60,8 @@ object GlassPrefs {
         "sp_liquid_glass_bottom_nav",
         "sp_liquid_glass_containments",
         "sp_liquid_glass_alpha",
-        "sp_liquid_glass_sheen"
+        "sp_liquid_glass_sheen",
+        "sp_liquid_glass_tier"
     )
 
     var state by mutableStateOf(GlassPrefsState())
@@ -99,6 +111,8 @@ object GlassPrefs {
         val sheen = sp.getFloat("sp_liquid_glass_sheen", 0.60f).coerceIn(0f, 1f)
         val derivedOpacity = if (themeGlass) (0.25f + alpha * 1.05f) else 1f
         val derivedBaseEdge = if (themeGlass) (sheen / 0.60f) else 1f
+        val savedTier = GlassTier.fromKey(sp.getString("sp_liquid_glass_tier", null))
+        val tier = savedTier ?: defaultTierForDevice(context)
         return GlassPrefsState(
             masterEnabled = master,
             rawLiquidGlassEnabled = rawEnabled,
@@ -109,7 +123,21 @@ object GlassPrefs {
             alpha = alpha,
             sheen = sheen,
             derivedOpacity = derivedOpacity,
-            derivedBaseEdge = derivedBaseEdge
+            derivedBaseEdge = derivedBaseEdge,
+            tier = tier
         )
+    }
+
+    fun defaultTierForDevice(context: Context): GlassTier {
+        if (com.petal.browser.motion.MotionGate.isLowEndDevice(context)) {
+            return GlassTier.PERFORMANCE
+        }
+        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
+        val memInfo = android.app.ActivityManager.MemoryInfo()
+        am?.getMemoryInfo(memInfo)
+        val totalRamGb = memInfo.totalMem / (1024L * 1024L * 1024L)
+        val highPerf = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S &&
+            android.os.Build.MEDIA_PERFORMANCE_CLASS >= 31
+        return if (totalRamGb >= 10L || highPerf) GlassTier.FULL else GlassTier.BALANCED
     }
 }
