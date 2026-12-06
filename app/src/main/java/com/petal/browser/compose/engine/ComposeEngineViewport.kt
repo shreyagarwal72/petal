@@ -322,6 +322,12 @@ fun ComposeEngineViewport(
     val dynamicTopPx = (fullTopPx - minTopPx).coerceAtLeast(0)
     val dynamicBottomPx = (fullBottomPx - minBottomPx).coerceAtLeast(0)
     val dynamicToolbarMaxPx = dynamicTopPx + dynamicBottomPx
+    // Gecko's dynamic toolbar model leaves a dead strip of roughly twice the bar height between the
+    // page and a docked bottom bar (fixed-bottom UI such as the YouTube tab bar floats above it).
+    // Whenever the page has to give up space at the bottom, size the view with plain padding so the
+    // page ends exactly where the bar starts. Floating bars reserve nothing and keep the dynamic path.
+    val useLegacyViewport = legacyPaddingViewport || dynamicBottomPx > 0
+    SideEffect { BarCollapseState.legacyPaddingViewport = useLegacyViewport }
     val lastDynamicMaxHeight = remember { intArrayOf(Int.MIN_VALUE) }
     val lastVerticalClipping = remember { intArrayOf(Int.MIN_VALUE) }
 
@@ -348,7 +354,7 @@ fun ComposeEngineViewport(
 
     // Keep the Firefox-style spinner below the bars.
     SideEffect {
-        swipeLayout.extraTopInsetPx = if (legacyPaddingViewport) fullTopPx else minTopPx
+        swipeLayout.extraTopInsetPx = if (useLegacyViewport) fullTopPx else minTopPx
     }
 
     LaunchedEffect(
@@ -358,10 +364,10 @@ fun ComposeEngineViewport(
         fullBottomPx,
         minTopPx,
         minBottomPx,
-        legacyPaddingViewport
+        useLegacyViewport
     ) {
         val v = engineView.asView()
-        if (legacyPaddingViewport) {
+        if (useLegacyViewport) {
             if (lastDynamicMaxHeight[0] != 0) {
                 lastDynamicMaxHeight[0] = 0
                 try { engineView.setDynamicToolbarMaxHeight(0) } catch (_: Throwable) {}
@@ -608,9 +614,9 @@ fun ComposeEngineViewport(
                 val collapsedLayout = BarCollapseState.viewportCollapsed
                 view.setPadding(
                     0,
-                    if (BarCollapseState.legacyPaddingViewport && !collapsedLayout) fullTopPx else minTopPx,
+                    if (useLegacyViewport && !collapsedLayout) fullTopPx else minTopPx,
                     0,
-                    if (BarCollapseState.legacyPaddingViewport && !collapsedLayout) fullBottomPx else minBottomPx
+                    if (useLegacyViewport && !collapsedLayout) fullBottomPx else minBottomPx
                 )
                 (view as? ViewGroup)?.clipToPadding = false
                 (view as? ViewGroup)?.clipChildren = false
