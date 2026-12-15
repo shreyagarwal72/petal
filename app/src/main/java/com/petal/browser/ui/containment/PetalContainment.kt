@@ -143,11 +143,9 @@ fun isLiquidGlassDirect(context: android.content.Context, componentKey: String =
     return isLiquidGlassMaster(sp) && sp.getBoolean(componentKey, defaultGlassComponentValue(context, componentKey))
 }
 
-// Checks whether Liquid Glass UI is enabled system-wide.
+// Liquid Glass UI is disabled.
 @Composable
-fun isLiquidGlassEnabled(componentKey: String = "sp_liquid_glass_containments"): Boolean {
-    return com.petal.browser.ui.glass.LocalGlassPrefs.current.isEnabled(componentKey)
-}
+fun isLiquidGlassEnabled(componentKey: String = "sp_liquid_glass_containments"): Boolean = false
 
 // Specular highlight, frosted refraction gradient, and chromatic reflection border for Liquid Glass containments.
 @Composable

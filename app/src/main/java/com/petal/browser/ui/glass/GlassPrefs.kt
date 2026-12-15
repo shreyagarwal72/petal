@@ -35,12 +35,7 @@ data class GlassPrefsState(
     val derivedBaseEdge: Float = 1f,
     val tier: GlassTier = GlassTier.BALANCED
 ) {
-    fun isEnabled(componentKey: String): Boolean = when (componentKey) {
-        "sp_liquid_glass_address_bar" -> addressBar
-        "sp_liquid_glass_bottom_nav" -> bottomNav
-        "sp_liquid_glass_containments" -> containments
-        else -> masterEnabled
-    }
+    fun isEnabled(componentKey: String): Boolean = false
 }
 
 object LocalGlassPrefs {

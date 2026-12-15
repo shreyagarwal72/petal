@@ -765,6 +765,8 @@ fun PetalWindowBlurEffect(
     visible: Boolean = true,
     manageDim: Boolean = true,
 ) {
+    // Window and view blur effects are disabled.
+    return
     val view = LocalView.current
     val context = LocalContext.current
     val density = LocalDensity.current.density
