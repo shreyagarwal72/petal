@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/homeFragment">
+
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.petal.browser.ui.browser.HomeFragment"
+        android:label="Home">
+        <action
+            android:id="@+id/action_home_to_browser"
+            app:destination="@id/browserFragment" />
+        <action
+            android:id="@+id/action_home_to_tabs"
+            app:destination="@id/tabsTrayFragment" />
+        <action
+            android:id="@+id/action_home_to_settings"
+            app:destination="@id/settingsFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/browserFragment"
+        android:name="com.petal.browser.ui.browser.BrowserFragment"
+        android:label="Browser">
+        <action
+            android:id="@+id/action_browser_to_home"
+            app:destination="@id/homeFragment" />
+        <action
+            android:id="@+id/action_browser_to_tabs"
+            app:destination="@id/tabsTrayFragment" />
+        <action
+            android:id="@+id/action_browser_to_settings"
+            app:destination="@id/settingsFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/tabsTrayFragment"
+        android:name="com.petal.browser.ui.browser.TabsTrayFragment"
+        android:label="Tabs">
+        <action
+            android:id="@+id/action_tabs_to_browser"
+            app:destination="@id/browserFragment" />
+        <action
+            android:id="@+id/action_tabs_to_home"
+            app:destination="@id/homeFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/settingsFragment"
+        android:name="com.petal.browser.ui.browser.SettingsFragment"
+        android:label="Settings" />
+
+</navigation>

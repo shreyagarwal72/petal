@@ -316,6 +316,12 @@ dependencies {
     implementation 'org.mozilla.components:feature-pwa:161.0b5'
     implementation 'org.mozilla.components:feature-contextmenu:161.0b5'
     implementation 'org.mozilla.components:feature-readerview:161.0b5'
+    implementation 'org.mozilla.components:browser-toolbar:161.0b5'
+    implementation 'org.mozilla.components:feature-toolbar:161.0b5'
+    implementation 'org.mozilla.components:feature-findinpage:161.0b5'
+    implementation 'androidx.coordinatorlayout:coordinatorlayout:1.2.0'
+    implementation 'androidx.navigation:navigation-fragment-ktx:2.8.5'
+    implementation 'androidx.navigation:navigation-ui-ktx:2.8.5'
 
     // Android Components Phase 3: Omnibox & Assets (161.0b5)
     implementation 'org.mozilla.components:feature-search:161.0b5'
