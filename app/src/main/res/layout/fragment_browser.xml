@@ -24,7 +24,6 @@
         android:layout_height="56dp"
         android:layout_gravity="bottom"
         android:elevation="4dp"
-        app:browserToolbarDisplayUrl="true"
         app:layout_behavior="mozilla.components.feature.toolbar.behavior.BrowserToolbarBottomBehavior" />
 
     <mozilla.components.feature.findinpage.view.FindInPageBar
