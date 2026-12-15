@@ -9,6 +9,11 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.petal.browser.R
+import com.petal.browser.compose.home.PetalHomeScreen
+import com.petal.browser.compose.theme.PetalExpressiveTheme
+import com.petal.browser.engine.gecko.PetalEngineStore
+import mozilla.components.feature.session.SessionUseCases
+import mozilla.components.feature.tabs.TabsUseCases
 
 /**
  * Thin Fenix-style Fragment hosting Petal's Compose Home screen.
@@ -21,8 +26,30 @@ class HomeFragment : Fragment() {
     ): View = ComposeView(requireContext()).apply {
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent {
-            // Hosted by MainActivity's existing Compose Home wiring;
-            // navigate to BrowserFragment via findNavController().navigate(R.id.action_home_to_browser)
+            PetalExpressiveTheme {
+                val ctx = requireContext()
+                val store = PetalEngineStore.getStore(ctx)
+                val sessionUseCases = SessionUseCases(store)
+                val tabsUseCases = TabsUseCases(store)
+
+                PetalHomeScreen(
+                    onSearch = { query ->
+                        sessionUseCases.loadUrl(query)
+                        openBrowser()
+                    },
+                    onOpenShortcutUrl = { url ->
+                        sessionUseCases.loadUrl(url)
+                        openBrowser()
+                    },
+                    onNewTabAction = {
+                        tabsUseCases.addTab("about:blank")
+                        openBrowser()
+                    },
+                    onOpenTabSwitcher = {
+                        openTabsTray()
+                    }
+                )
+            }
         }
     }
 
