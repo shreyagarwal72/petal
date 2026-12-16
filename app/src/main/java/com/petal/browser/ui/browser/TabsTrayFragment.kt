@@ -13,10 +13,10 @@ import androidx.navigation.fragment.findNavController
 import com.petal.browser.R
 import com.petal.browser.compose.tabs.PetalTabGridSwitcher
 import com.petal.browser.compose.tabs.PetalTabItem
-import com.petal.browser.compose.theme.PetalExpressiveTheme
 import com.petal.browser.engine.gecko.PetalEngineStore
+import com.petal.browser.ui.theme.PetalExpressiveTheme
 import mozilla.components.feature.tabs.TabsUseCases
-import mozilla.components.lib.state.ext.flowScoped
+import mozilla.components.lib.state.ext.flow
 
 /**
  * Thin Fenix-style Fragment hosting Petal's Compose Tab Switcher.
@@ -33,7 +33,7 @@ class TabsTrayFragment : Fragment() {
                 val ctx = requireContext()
                 val store = PetalEngineStore.getStore(ctx)
                 val tabsUseCases = TabsUseCases(store)
-                val browserState by store.flowScoped(viewLifecycleOwner).collectAsState(initial = store.state)
+                val browserState by store.flow().collectAsState(initial = store.state)
                 val tabItems = browserState.tabs.map { tab ->
                     PetalTabItem(
                         id = tab.id,

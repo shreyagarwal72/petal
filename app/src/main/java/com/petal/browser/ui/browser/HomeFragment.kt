@@ -10,8 +10,8 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.petal.browser.R
 import com.petal.browser.compose.home.PetalHomeScreen
-import com.petal.browser.compose.theme.PetalExpressiveTheme
 import com.petal.browser.engine.gecko.PetalEngineStore
+import com.petal.browser.ui.theme.PetalExpressiveTheme
 import mozilla.components.feature.session.SessionUseCases
 import mozilla.components.feature.tabs.TabsUseCases
 
