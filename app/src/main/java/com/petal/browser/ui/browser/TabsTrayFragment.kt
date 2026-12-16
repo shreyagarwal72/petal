@@ -39,7 +39,7 @@ class TabsTrayFragment : Fragment() {
                         id = tab.id,
                         title = tab.content.title.ifBlank { tab.content.url },
                         url = tab.content.url,
-                        isPrivate = tab.content.private,
+                        isIncognito = tab.content.private,
                         isSelected = tab.id == browserState.selectedTabId
                     )
                 }

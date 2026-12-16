@@ -134,7 +134,12 @@ class BrowserFragment : Fragment(), UserInteractionHandler {
                     context = context,
                     tabsUseCases = tabsUseCases,
                     contextMenuUseCases = ContextMenuUseCases(store),
-                    snackBarParentView = view
+                    snackBarParentView = view,
+                    downloadsLocation = {
+                        android.os.Environment.getExternalStoragePublicDirectory(
+                            android.os.Environment.DIRECTORY_DOWNLOADS
+                        ).absolutePath
+                    }
                 ),
                 engineView = engineView,
                 useCases = ContextMenuUseCases(store)
