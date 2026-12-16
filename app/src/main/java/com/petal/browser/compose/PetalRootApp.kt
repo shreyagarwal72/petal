@@ -1,5 +1,9 @@
 package com.petal.browser.compose
 
+import com.petal.browser.navigation.PetalScreen
+import com.petal.browser.navigation.PetalStackHost
+import com.petal.browser.navigation.petalRootBehind
+import com.petal.browser.navigation.rememberPetalStackState
 import android.app.Activity
 import androidx.activity.BackEventCompat
 import androidx.activity.ComponentActivity
@@ -427,11 +431,12 @@ fun PetalRootApp(
     // Live underlay: while a full-screen overlay (Settings, History, Account...) is dragged away, the
     // real page below animates with it (parallax, dim, depth blur) instead of relying on a snapshot,
     // which was null or stale for most of these screens so they showed no blur at all.
+    val stackState = rememberPetalStackState()
     var liveBehind by remember { mutableStateOf<FloatArray?>(null) }
     val liveEligible by androidx.compose.runtime.rememberUpdatedState(
         // Screens mounted as Android Views over this root (presentComposeScreen: bridges, viewers) sit
         // above the same live page, so they qualify too instead of falling back to a snapshot.
-        (isOverlayShowing || (activity as? MainActivity)?.hasPresentedScreens == true) &&
+        (activity as? MainActivity)?.hasPresentedScreens == true &&
             !isOmniboxOpen && !isTabSwitcherOpen && !isAiSheetOpen &&
             !isDevConsoleOpen && !isFindInPageOpen &&
             pendingExtensionPopup == null
@@ -801,6 +806,7 @@ fun PetalRootApp(
                         shadowElevation = 0f
                     }
                 }
+                .petalRootBehind(stackState)
                 .background(MaterialTheme.colorScheme.background)
         ) {
             if (isHome) {
@@ -1794,179 +1800,99 @@ fun PetalRootApp(
                 }
             }
 
-            val gestureDismissedNow = PetalPredictiveJunction.gestureDismissed
-            val overlayExit = if (gestureDismissedNow) {
-                androidx.compose.animation.ExitTransition.None
-            } else {
-                androidx.compose.animation.fadeOut(animationSpec = PetalSpring.calm()) +
-                    androidx.compose.animation.slideOutVertically(animationSpec = PetalSpring.calm()) { it / 10 }
-            }
-            LaunchedEffect(gestureDismissedNow) {
-                if (gestureDismissedNow) {
-                    kotlinx.coroutines.delay(90L)
-                    PetalPredictiveJunction.clearGestureDismissed()
-                }
-            }
-            LaunchedEffect(
-                isBookmarksOpen,
-                isHistoryOpen,
-                isDownloadsOpen,
-                isSettingsOpen,
-                isExtensionsOpen,
-                isAccountSyncOpen,
-                isDeleteOpen,
-                isSafeLockerOpen,
-            ) {
-                if (isBookmarksOpen || isHistoryOpen || isDownloadsOpen || isSettingsOpen ||
-                    isExtensionsOpen || isAccountSyncOpen || isDeleteOpen || isSafeLockerOpen
-                ) {
-                    PetalPredictiveJunction.clearGestureDismissed()
-                }
-            }
-
-            // Bookmarks Screen
-            androidx.compose.animation.AnimatedVisibility(
-                visible = isBookmarksOpen,
-                enter = androidx.compose.animation.fadeIn(animationSpec = PetalSpring.calm()) +
-                        androidx.compose.animation.slideInVertically(animationSpec = PetalSpring.calm()) { it / 10 },
-                exit = overlayExit,
-                modifier = Modifier.fillMaxSize().zIndex(8f)
-            ) {
-                PetalBookmarksScreen(
-                    backgroundSnapshot = overlayPageSnapshot,
-                    onOpenUrl = { url ->
-                        viewModel.setBookmarksOpen(false)
-                        viewModel.loadUrl(url)
-                    },
-                    onBookmarksChanged = { viewModel.notifyBookmarksChanged() },
-                    onDismiss = { viewModel.setBookmarksOpen(false) },
-                    isIncognito = isIncognito
-                )
-            }
-
-            // History Screen
-            androidx.compose.animation.AnimatedVisibility(
-                visible = isHistoryOpen,
-                enter = androidx.compose.animation.fadeIn(animationSpec = PetalSpring.calm()) +
-                        androidx.compose.animation.slideInVertically(animationSpec = PetalSpring.calm()) { it / 10 },
-                exit = overlayExit,
-                modifier = Modifier.fillMaxSize().zIndex(8f)
-            ) {
-                PetalHistoryScreen(
-                    backgroundSnapshot = overlayPageSnapshot,
-                    onOpenUrl = { url ->
-                        viewModel.setHistoryOpen(false)
-                        viewModel.loadUrl(url)
-                    },
-                    onOpenUrlInNewTab = { url ->
-                        viewModel.setHistoryOpen(false)
-                        viewModel.openNewTab(url, selectTab = true)
-                    },
-                    onClearBrowsingData = {
-                        viewModel.setHistoryOpen(false)
-                        viewModel.openDelete()
-                    },
-                    onDismiss = { viewModel.setHistoryOpen(false) },
-                    isIncognito = isIncognito
-                )
-            }
-
-            // Downloads Screen
-            androidx.compose.animation.AnimatedVisibility(
-                visible = isDownloadsOpen,
-                enter = androidx.compose.animation.fadeIn(animationSpec = PetalSpring.calm()) +
-                        androidx.compose.animation.slideInVertically(animationSpec = PetalSpring.calm()) { it / 10 },
-                exit = overlayExit,
-                modifier = Modifier.fillMaxSize().zIndex(8f)
-            ) {
-                PetalDownloadManagerScreen(
-                    backgroundSnapshot = overlayPageSnapshot,
-                    onBackPress = { viewModel.setDownloadsOpen(false) }
-                )
-            }
-
-            // Settings Screen
-            androidx.compose.animation.AnimatedVisibility(
-                visible = isSettingsOpen,
-                enter = androidx.compose.animation.fadeIn(animationSpec = PetalSpring.calm()) +
-                        androidx.compose.animation.slideInVertically(animationSpec = PetalSpring.calm()) { it / 10 },
-                exit = overlayExit,
-                modifier = Modifier.fillMaxSize().zIndex(8f)
-            ) {
-                androidx.compose.runtime.DisposableEffect(Unit) {
-                    val handle = com.petal.browser.motion.MotionGate.trackOnly("settings_push")
-                    onDispose { handle.release() }
-                }
-                PetalSettingsScreen(
-                    backgroundSnapshot = overlayPageSnapshot,
-                    initialCategory = settingsCategory,
-                    onBackPress = {
-                        viewModel.setSettingsOpen(false)
-                        val active = viewModel.activeTab.value
-                        if (active != null && !active.content.private && (active.content.url.isBlank() || active.content.url == "about:home")) {
-                            val effectiveHome = PetalBrowserUtils.getEffectiveHomepageUrl(context)
-                            if (effectiveHome != "about:home" && effectiveHome != "about:blank") {
-                                viewModel.loadUrl(effectiveHome)
+            PetalStackHost(
+                navigator = viewModel.navigator,
+                state = stackState,
+                // Anything drawn above the stack handles Back first.
+                enabled = !isTabSwitcherOpen && !isMenuOpen && !isOmniboxOpen && !isAiSheetOpen &&
+                    !isDevConsoleOpen && !isFindInPageOpen && pendingExtensionPopup == null &&
+                    (activity as? MainActivity)?.presentedScreenCount.let { it == null || it == 0 } &&
+                    (activity as? MainActivity)?.isReaderOverlayShowing != true,
+                backdrop = if (isHome || liveBlurCapable()) null else overlayPageSnapshot,
+                modifier = Modifier.zIndex(8f),
+            ) { screen ->
+                when (screen) {
+                    PetalScreen.SETTINGS -> {
+                    androidx.compose.runtime.DisposableEffect(Unit) {
+                        val handle = com.petal.browser.motion.MotionGate.trackOnly("settings_push")
+                        onDispose { handle.release() }
+                    }
+                    PetalSettingsScreen(
+                        backgroundSnapshot = null,
+                        initialCategory = settingsCategory,
+                        onBackPress = {
+                            viewModel.setSettingsOpen(false)
+                            val active = viewModel.activeTab.value
+                            if (active != null && !active.content.private && (active.content.url.isBlank() || active.content.url == "about:home")) {
+                                val effectiveHome = PetalBrowserUtils.getEffectiveHomepageUrl(context)
+                                if (effectiveHome != "about:home" && effectiveHome != "about:blank") {
+                                    viewModel.loadUrl(effectiveHome)
+                                }
                             }
                         }
+                    )
                     }
-                )
-            }
-
-            // Extensions Screen
-            androidx.compose.animation.AnimatedVisibility(
-                visible = isExtensionsOpen,
-                enter = androidx.compose.animation.fadeIn(animationSpec = PetalSpring.calm()) +
-                        androidx.compose.animation.slideInVertically(animationSpec = PetalSpring.calm()) { it / 10 },
-                exit = overlayExit,
-                modifier = Modifier.fillMaxSize().zIndex(8f)
-            ) {
-                PetalExtensionsScreen(
-                    backgroundSnapshot = overlayPageSnapshot,
-                    onDismiss = { viewModel.setExtensionsOpen(false) }
-                )
-            }
-
-            // Account & Sync Screen
-            androidx.compose.animation.AnimatedVisibility(
-                visible = isAccountSyncOpen,
-                enter = androidx.compose.animation.fadeIn(animationSpec = PetalSpring.calm()) +
-                        androidx.compose.animation.slideInVertically(animationSpec = PetalSpring.calm()) { it / 10 },
-                exit = overlayExit,
-                modifier = Modifier.fillMaxSize().zIndex(8f)
-            ) {
-                PetalAccountScreen(
-                    backgroundSnapshot = overlayPageSnapshot,
-                    onBack = { viewModel.setAccountSyncOpen(false) }
-                )
-            }
-
-            // Delete Browsing Data Screen Overlay
-            androidx.compose.animation.AnimatedVisibility(
-                visible = isDeleteOpen,
-                enter = androidx.compose.animation.fadeIn(animationSpec = PetalSpring.calm()) +
-                        androidx.compose.animation.slideInVertically(animationSpec = PetalSpring.calm()) { it / 10 },
-                exit = overlayExit,
-                modifier = Modifier.fillMaxSize().zIndex(8f)
-            ) {
-                PetalDeleteScreen(
-                    backgroundSnapshot = overlayPageSnapshot,
-                    onBackPress = { viewModel.setDeleteOpen(false) }
-                )
-            }
-
-            // Biometric Safe Locker Screen Overlay
-            androidx.compose.animation.AnimatedVisibility(
-                visible = isSafeLockerOpen,
-                enter = androidx.compose.animation.fadeIn(animationSpec = PetalSpring.calm()) +
-                        androidx.compose.animation.slideInVertically(animationSpec = PetalSpring.calm()) { it / 10 },
-                exit = overlayExit,
-                modifier = Modifier.fillMaxSize().zIndex(8f)
-            ) {
-                SafeLockerScreen(
-                    backgroundSnapshot = overlayPageSnapshot,
-                    onBackPress = { viewModel.setSafeLockerOpen(false) }
-                )
+                    PetalScreen.BOOKMARKS -> {
+                    PetalBookmarksScreen(
+                        backgroundSnapshot = null,
+                        onOpenUrl = { url ->
+                            viewModel.navigator.clear()
+                            viewModel.loadUrl(url)
+                        },
+                        onBookmarksChanged = { viewModel.notifyBookmarksChanged() },
+                        onDismiss = { viewModel.setBookmarksOpen(false) },
+                        isIncognito = isIncognito
+                    )
+                    }
+                    PetalScreen.HISTORY -> {
+                    PetalHistoryScreen(
+                        backgroundSnapshot = null,
+                        onOpenUrl = { url ->
+                            viewModel.navigator.clear()
+                            viewModel.loadUrl(url)
+                        },
+                        onOpenUrlInNewTab = { url ->
+                            viewModel.navigator.clear()
+                            viewModel.openNewTab(url, selectTab = true)
+                        },
+                        onClearBrowsingData = {
+                            viewModel.openDelete()
+                        },
+                        onDismiss = { viewModel.setHistoryOpen(false) },
+                        isIncognito = isIncognito
+                    )
+                    }
+                    PetalScreen.DOWNLOADS -> {
+                    PetalDownloadManagerScreen(
+                        backgroundSnapshot = null,
+                        onBackPress = { viewModel.setDownloadsOpen(false) }
+                    )
+                    }
+                    PetalScreen.EXTENSIONS -> {
+                    PetalExtensionsScreen(
+                        backgroundSnapshot = null,
+                        onDismiss = { viewModel.setExtensionsOpen(false) }
+                    )
+                    }
+                    PetalScreen.ACCOUNT -> {
+                    PetalAccountScreen(
+                        backgroundSnapshot = null,
+                        onBack = { viewModel.setAccountSyncOpen(false) }
+                    )
+                    }
+                    PetalScreen.DELETE_DATA -> {
+                    PetalDeleteScreen(
+                        backgroundSnapshot = null,
+                        onBackPress = { viewModel.setDeleteOpen(false) }
+                    )
+                    }
+                    PetalScreen.SAFE_LOCKER -> {
+                    SafeLockerScreen(
+                        backgroundSnapshot = null,
+                        onBackPress = { viewModel.setSafeLockerOpen(false) }
+                    )
+                    }
+                }
             }
 
             // WebExtension Interactive Popup Overlay

@@ -24,6 +24,8 @@
 package com.petal.browser.predictive
 
 import com.petal.browser.ui.components.PetalSpring
+import com.petal.browser.navigation.LocalPetalBackOwner
+import com.petal.browser.navigation.trackPetalBack
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
@@ -107,21 +109,6 @@ object PetalPredictiveJunction {
 
     private val _backExitDirection = MutableStateFlow(PetalBackExitDirection.AlwaysRight)
     val backExitDirection: StateFlow<PetalBackExitDirection> = _backExitDirection.asStateFlow()
-
-    /**
-     * Set immediately before calling `onBack()` on a committed predictive back dismissal so host
-     * containers (e.g. `PetalRootApp`'s `AnimatedVisibility`) skip their redundant exit animation.
-     */
-    var gestureDismissed by mutableStateOf(false)
-        private set
-
-    fun markGestureDismissed() {
-        gestureDismissed = true
-    }
-
-    fun clearGestureDismissed() {
-        gestureDismissed = false
-    }
 
     @JvmStatic
     fun setBackStyle(prefs: SharedPreferences, style: PetalBackStyle) {
@@ -268,10 +255,6 @@ fun PetalPredictiveBackSurface(
     val junctionPredictiveEnabled by PetalPredictiveJunction.isPredictiveBackEnabled.collectAsStateWithLifecycle()
     val junctionBlurEnabled by PetalPredictiveJunction.isDepthBlurEnabled.collectAsStateWithLifecycle()
     val isUnderlayPreview = LocalIsUnderlayPreview.current
-    // Bounded to 0..1 so the commit / cancel springs END the moment they reach their target. Unbounded,
-    // the underdamped springs kept oscillating around 1 (or 0) for several hundred ms after the pose
-    // had already clamped, which delayed onBack() and made the dismissal feel like it hung or stuttered.
-    val progressAnim = remember { Animatable(0f).apply { updateBounds(0f, 1f) } }
     var backState by remember { mutableStateOf(PredictiveBackState.Idle) }
     val disposedSignal = remember { kotlinx.coroutines.CompletableDeferred<Unit>() }
     var activeLiveUnderlay by remember { mutableStateOf(false) }
@@ -280,6 +263,10 @@ fun PetalPredictiveBackSurface(
     val density = LocalDensity.current.density
     val screenWidthPx = configuration.screenWidthDp * density
     val screenHeightPx = configuration.screenHeightDp * density
+    // Inside the navigation stack the host owns the gesture for a whole screen.
+    val stackOwner = LocalPetalBackOwner.current
+    val handledByHost = stackOwner != null && useLiveUnderlay
+    val currentOnBack by androidx.compose.runtime.rememberUpdatedState(onBack)
 
     DisposableEffect(Unit) {
         onDispose {
@@ -291,24 +278,22 @@ fun PetalPredictiveBackSurface(
         }
     }
 
-    if (!isUnderlayPreview && enabled) {
+    if (handledByHost) {
+        DisposableEffect(stackOwner, enabled) {
+            if (enabled) stackOwner?.onBack = { currentOnBack() }
+            onDispose { stackOwner?.onBack = null }
+        }
+    } else if (!isUnderlayPreview && enabled) {
         if (junctionPredictiveEnabled) {
             PredictiveBackHandler(enabled = true) { progressFlow ->
                 // The style is latched per gesture so changing it mid-swipe can't glitch the frame.
                 val style = PetalPredictiveJunction.backStyle.value
                 val exitDirection = PetalPredictiveJunction.backExitDirection.value
                 val holdPose = holdDismissedPose
-                val wantsLive = useLiveUnderlay
-                var liveUnderlay = false
-                var gestureStarted = false
-                var initialTouchY = 0f
-                var lastProgress = 0f
-                var lastNanos = 0L
-                var velocity = 0f
-                var cancelled = false
 
-                fun publishUnderlay(state: PredictiveBackState) {
-                    if (!liveUnderlay) return
+                fun publish(state: PredictiveBackState) {
+                    backState = state
+                    if (!activeLiveUnderlay || !state.isActive) return
                     val frame = PetalBackMotion.frame(
                         style,
                         state.toInput(style, exitDirection, junctionBlurEnabled, screenWidthPx, screenHeightPx, density),
@@ -317,119 +302,37 @@ fun PetalPredictiveBackSurface(
                     PetalLiveUnderlay.progress(state.progress, state.swipeEdge)
                 }
 
-                try {
-                    progressFlow.collect { backEvent ->
-                        val now = System.nanoTime()
-                        if (!gestureStarted) {
-                            gestureStarted = true
-                            initialTouchY = backEvent.touchY
-                            lastProgress = backEvent.progress
-                            lastNanos = now
-                            liveUnderlay = wantsLive && PetalLiveUnderlay.begin(backEvent.swipeEdge)
-                            activeLiveUnderlay = liveUnderlay
-                            liveCommitSucceeded = false
-                        } else {
-                            val dt = (now - lastNanos) / 1_000_000_000f
-                            if (dt > 0.001f) {
-                                val instant = (backEvent.progress - lastProgress) / dt
-                                velocity = velocity * 0.5f + instant * 0.5f
-                                lastProgress = backEvent.progress
-                                lastNanos = now
-                            }
-                        }
-                        progressAnim.snapTo(backEvent.progress)
-                        backState = PredictiveBackState(
-                            isActive = true,
-                            progress = backEvent.progress,
-                            swipeEdge = backEvent.swipeEdge,
-                            liveUnderlay = liveUnderlay,
-                            touchY = backEvent.touchY,
-                            initialTouchY = initialTouchY,
-                            releaseVelocity = velocity,
-                        )
-                        publishUnderlay(backState)
-                    }
+                val committed = trackPetalBack(
+                    events = progressFlow,
+                    style = style,
+                    liveUnderlay = { activeLiveUnderlay },
+                    onStart = { event ->
+                        liveCommitSucceeded = false
+                        activeLiveUnderlay = useLiveUnderlay && PetalLiveUnderlay.begin(event.swipeEdge)
+                    },
+                    publish = ::publish,
+                )
 
-                    // Finger lifted and the system committed the back: settle the dismissal to progress=1.
-                    val release = backState.progress
-                    backState = backState.copy(committing = true, releaseProgress = release, settleTime = 0f)
-                    if (style.usesSpringCommit) {
-                        progressAnim.snapTo(release)
-                        progressAnim.animateTo(
-                            targetValue = 1f,
-                            animationSpec = PetalSpring.quick(),
-                            // Continue at the finger's speed instead of restarting from rest at release.
-                            initialVelocity = velocity.coerceIn(0f, 6f),
-                        ) {
-                            val settle = ((value - release) / (1f - release).coerceAtLeast(0.01f)).coerceIn(0f, 1f)
-                            backState = backState.copy(progress = value, settleTime = settle)
-                            publishUnderlay(backState)
-                        }
-                    } else {
-                        val settleAnim = Animatable(0f)
-                        settleAnim.animateTo(
-                            targetValue = 1f,
-                            animationSpec = tween(style.commitDurationMs, easing = LinearEasing)
-                        ) {
-                            val eased = style.commitEasing.transform(value)
-                            backState = backState.copy(
-                                progress = release + (1f - release) * eased,
-                                settleTime = value,
-                            )
-                            publishUnderlay(backState)
-                        }
-                    }
-                    backState = backState.copy(progress = 1f, settleTime = 1f)
-                    publishUnderlay(backState)
-                } catch (_: CancellationException) {
-                    cancelled = true
-                    val from = backState.progress
-                    backState = backState.copy(committing = false)
-                    progressAnim.snapTo(from)
-                    progressAnim.animateTo(
-                        targetValue = 0f,
-                        animationSpec = if (style.usesSpringCommit) {
-                            PetalSpring.bouncy()
-                        } else {
-                            PetalSpring.quick()
-                        }
-                    ) {
-                        backState = backState.copy(isActive = true, progress = value)
-                        publishUnderlay(backState)
-                    }
-                    if (liveUnderlay) {
+                if (!committed) {
+                    if (activeLiveUnderlay) {
                         PetalLiveUnderlay.end(false)
-                        liveUnderlay = false
                         activeLiveUnderlay = false
                     }
-                    backState = PredictiveBackState.Idle
-                }
-
-                if (!cancelled) {
+                } else {
                     try {
                         liveCommitSucceeded = true
-                        if (holdPose) {
-                            PetalPredictiveJunction.markGestureDismissed()
-                            backState = backState.copy(
-                                isActive = true,
-                                progress = 1f,
-                                settleTime = 1f,
-                                dismissed = true,
-                            )
-                        }
-                        onBack()
+                        if (holdPose) backState = backState.copy(isActive = true, dismissed = true)
+                        currentOnBack()
                         if (holdPose) {
                             kotlinx.coroutines.withTimeoutOrNull(DISMISS_SAFETY_CAP_MS) {
                                 disposedSignal.await()
                             }
                         }
                     } finally {
-                        if (liveUnderlay && activeLiveUnderlay) {
+                        if (activeLiveUnderlay) {
                             PetalLiveUnderlay.end(true)
                             activeLiveUnderlay = false
                         }
-                        liveUnderlay = false
-                        progressAnim.snapTo(0f)
                         backState = PredictiveBackState.Idle
                     }
                 }
@@ -449,6 +352,8 @@ fun PetalPredictiveBackSurface(
         LocalPetalDepthBlurJunctionState provides junctionBlurEnabled,
         LocalPredictiveBackState provides backState,
         LocalZenithHeaderActive provides isZenithHeaderActive,
+        // Consumed here: surfaces nested in this one manage their own gesture.
+        LocalPetalBackOwner provides null,
     ) {
         content()
     }

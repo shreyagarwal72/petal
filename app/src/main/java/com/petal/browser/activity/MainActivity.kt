@@ -304,7 +304,7 @@ class MainActivity : FragmentActivity(), BrowserController {
 
         setContent {
             PetalExpressiveTheme {
-                com.petal.browser.ui.browser.PetalNavHostContainer()
+                com.petal.browser.compose.PetalRootApp(viewModel = viewModel)
             }
         }
 

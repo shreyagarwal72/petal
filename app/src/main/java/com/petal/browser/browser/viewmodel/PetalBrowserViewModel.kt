@@ -1,5 +1,7 @@
 package com.petal.browser.browser.viewmodel
 
+import com.petal.browser.navigation.PetalNavigator
+import com.petal.browser.navigation.PetalScreen
 import android.content.Context
 import android.content.Intent
 import androidx.preference.PreferenceManager
@@ -212,6 +214,18 @@ class PetalBrowserViewModel @Inject constructor(
 
     private val _isDevConsoleOpen = MutableStateFlow(false)
     val isDevConsoleOpen: StateFlow<Boolean> = _isDevConsoleOpen.asStateFlow()
+
+    /** The one back stack for full screens; the flags above mirror it. */
+    val navigator = PetalNavigator { stack ->
+        _isSettingsOpen.value = PetalScreen.SETTINGS in stack
+        _isBookmarksOpen.value = PetalScreen.BOOKMARKS in stack
+        _isHistoryOpen.value = PetalScreen.HISTORY in stack
+        _isDownloadsOpen.value = PetalScreen.DOWNLOADS in stack
+        _isExtensionsOpen.value = PetalScreen.EXTENSIONS in stack
+        _isAccountSyncOpen.value = PetalScreen.ACCOUNT in stack
+        _isDeleteOpen.value = PetalScreen.DELETE_DATA in stack
+        _isSafeLockerOpen.value = PetalScreen.SAFE_LOCKER in stack
+    }
 
     private val _isAdBlockEnabled = MutableStateFlow(
         com.petal.browser.browser.PetalAdBlockEngine.isAdBlockEnabled(context)
@@ -1194,58 +1208,61 @@ class PetalBrowserViewModel @Inject constructor(
 
     // Closes all open UI overlays so incoming navigation or a new fullscreen overlay never stacks invisibly.
     fun dismissAllOverlays() {
+        dismissTransientOverlays()
+        navigator.clear()
+    }
+
+    /** Sheets and bars that never belong under a newly opened screen. */
+    private fun dismissTransientOverlays() {
         _isMenuOpen.value = false
         _isOmniboxOpen.value = false
         _omniboxInitialQuery.value = null
         _isAiSheetOpen.value = false
         _isDevConsoleOpen.value = false
         if (_isFindInPageOpen.value) clearFindMatches()
-        _isSettingsOpen.value = false
-        _isBookmarksOpen.value = false
-        _isHistoryOpen.value = false
-        _isDownloadsOpen.value = false
-        _isExtensionsOpen.value = false
-        _isAccountSyncOpen.value = false
-        _isDeleteOpen.value = false
-        _isSafeLockerOpen.value = false
         if (_isTabSwitcherOpen.value) setTabSwitcherOpen(false)
     }
 
+    private fun show(screen: PetalScreen) {
+        dismissTransientOverlays()
+        navigator.push(screen)
+    }
+
+    private fun setShown(screen: PetalScreen, shown: Boolean) {
+        if (shown) navigator.push(screen) else navigator.remove(screen)
+    }
+
     fun openSettings(category: SettingsCategory = SettingsCategory.OVERVIEW) {
-        dismissAllOverlays()
         _settingsCategory.value = category
-        _isSettingsOpen.value = true
+        show(PetalScreen.SETTINGS)
     }
 
     fun setSettingsOpen(open: Boolean) {
-        _isSettingsOpen.value = open
+        setShown(PetalScreen.SETTINGS, open)
     }
 
     fun openBookmarks() {
-        dismissAllOverlays()
-        _isBookmarksOpen.value = true
+        show(PetalScreen.BOOKMARKS)
     }
 
     fun setBookmarksOpen(open: Boolean) {
-        _isBookmarksOpen.value = open
+        setShown(PetalScreen.BOOKMARKS, open)
     }
 
     fun openHistory() {
-        dismissAllOverlays()
-        _isHistoryOpen.value = true
+        show(PetalScreen.HISTORY)
     }
 
     fun setHistoryOpen(open: Boolean) {
-        _isHistoryOpen.value = open
+        setShown(PetalScreen.HISTORY, open)
     }
 
     fun openDownloads() {
-        dismissAllOverlays()
-        _isDownloadsOpen.value = true
+        show(PetalScreen.DOWNLOADS)
     }
 
     fun setDownloadsOpen(open: Boolean) {
-        _isDownloadsOpen.value = open
+        setShown(PetalScreen.DOWNLOADS, open)
     }
 
     fun openAiSheet(query: String = "", selectedQuote: String = "") {
@@ -1396,39 +1413,35 @@ class PetalBrowserViewModel @Inject constructor(
     }
 
     fun openExtensions() {
-        dismissAllOverlays()
-        _isExtensionsOpen.value = true
+        show(PetalScreen.EXTENSIONS)
     }
 
     fun setExtensionsOpen(open: Boolean) {
-        _isExtensionsOpen.value = open
+        setShown(PetalScreen.EXTENSIONS, open)
     }
 
     fun openAccountSync() {
-        dismissAllOverlays()
-        _isAccountSyncOpen.value = true
+        show(PetalScreen.ACCOUNT)
     }
 
     fun setAccountSyncOpen(open: Boolean) {
-        _isAccountSyncOpen.value = open
+        setShown(PetalScreen.ACCOUNT, open)
     }
 
     fun openDelete() {
-        dismissAllOverlays()
-        _isDeleteOpen.value = true
+        show(PetalScreen.DELETE_DATA)
     }
 
     fun setDeleteOpen(open: Boolean) {
-        _isDeleteOpen.value = open
+        setShown(PetalScreen.DELETE_DATA, open)
     }
 
     fun openSafeLocker() {
-        dismissAllOverlays()
-        _isSafeLockerOpen.value = true
+        show(PetalScreen.SAFE_LOCKER)
     }
 
     fun setSafeLockerOpen(open: Boolean) {
-        _isSafeLockerOpen.value = open
+        setShown(PetalScreen.SAFE_LOCKER, open)
     }
 
     fun openDevConsole() {
@@ -1560,15 +1573,8 @@ class PetalBrowserViewModel @Inject constructor(
         if (_isMenuOpen.value) { _isMenuOpen.value = false; return true }
         if (_isDevConsoleOpen.value) { _isDevConsoleOpen.value = false; return true }
         if (_isAiSheetOpen.value) { _isAiSheetOpen.value = false; return true }
-        if (_isExtensionsOpen.value) { _isExtensionsOpen.value = false; return true }
-        if (_isSafeLockerOpen.value) { _isSafeLockerOpen.value = false; return true }
-        if (_isDeleteOpen.value) { _isDeleteOpen.value = false; return true }
-        if (_isAccountSyncOpen.value) { _isAccountSyncOpen.value = false; return true }
         if (_isFindInPageOpen.value) { clearFindMatches(); return true }
-        if (_isDownloadsOpen.value) { _isDownloadsOpen.value = false; return true }
-        if (_isHistoryOpen.value) { _isHistoryOpen.value = false; return true }
-        if (_isBookmarksOpen.value) { _isBookmarksOpen.value = false; return true }
-        if (_isSettingsOpen.value) { _isSettingsOpen.value = false; return true }
+        if (navigator.pop() != null) return true
         if (_isTabSwitcherOpen.value) { _isTabSwitcherOpen.value = false; return true }
         return false
     }
