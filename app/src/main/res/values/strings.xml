@@ -2282,5 +2282,16 @@
     <string name="shortcut_new_private_tab">New private tab</string>
     <string name="glass_performance_tier">Glass Performance Tier</string>
     <string name="glass_tier_restart_note">Restart to apply GeckoView surface backend change</string>
+
+    <string name="profile_edit_toggle">Edit profile</string>
+    <string name="profile_edit_banner">Change banner</string>
+    <string name="profile_remove_banner">Remove banner</string>
+    <string name="profile_edit_avatar">Change avatar</string>
+    <string name="profile_remove_avatar">Remove avatar</string>
+    <string name="profile_edit_name">Edit name</string>
+    <string name="profile_edit_bio">Edit bio</string>
+    <string name="profile_default_name">Petal User</string>
+    <string name="profile_level_chip">Level %1$d</string>
+    <string name="profile_bio_empty">Tap to add a bio</string>
 </resources>
 
