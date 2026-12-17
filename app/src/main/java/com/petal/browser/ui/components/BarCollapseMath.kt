@@ -55,6 +55,14 @@ object BarCollapseMath {
         return if (style == BarCollapseStyle.PILL) (f / PILL_HANDOFF).coerceIn(0f, 1f) else f
     }
 
+    /**
+     * Value for GeckoView.setVerticalClipping. Same sign as Mozilla's EngineViewClippingBehavior:
+     * 0 while the bars are on screen, minus their total height once fully hidden.
+     */
+    @JvmStatic
+    fun verticalClippingPx(shownFraction: Float, dynamicToolbarMaxPx: Int): Int =
+        if (shownFraction > 0.001f) 0 else -dynamicToolbarMaxPx
+
     @JvmStatic
     fun compute(style: BarCollapseStyle, collapsedFraction: Float, isBottom: Boolean): Visuals {
         val f = collapsedFraction.coerceIn(0f, 1f)

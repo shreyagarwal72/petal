@@ -322,11 +322,9 @@ fun ComposeEngineViewport(
     val dynamicTopPx = (fullTopPx - minTopPx).coerceAtLeast(0)
     val dynamicBottomPx = (fullBottomPx - minBottomPx).coerceAtLeast(0)
     val dynamicToolbarMaxPx = dynamicTopPx + dynamicBottomPx
-    // Gecko's dynamic toolbar model leaves a dead strip of roughly twice the bar height between the
-    // page and a docked bottom bar (fixed-bottom UI such as the YouTube tab bar floats above it).
-    // Whenever the page has to give up space at the bottom, size the view with plain padding so the
-    // page ends exactly where the bar starts. Floating bars reserve nothing and keep the dynamic path.
-    val useLegacyViewport = legacyPaddingViewport || dynamicBottomPx > 0
+    // Docked and floating bars both use the dynamic toolbar, so scrolling never resizes the page.
+    // Padding resize remains only as the hidden fallback preference.
+    val useLegacyViewport = legacyPaddingViewport
     SideEffect { BarCollapseState.legacyPaddingViewport = useLegacyViewport }
     val lastDynamicMaxHeight = remember { intArrayOf(Int.MIN_VALUE) }
     val lastVerticalClipping = remember { intArrayOf(Int.MIN_VALUE) }
@@ -428,9 +426,9 @@ fun ComposeEngineViewport(
                     // fixed elements and re-composite. Pushing it every animation frame (while translationY
                     // is applied synchronously) left the page one or two frames out of sync with the bars,
                     // which showed up as a shutter/judder whenever the bars minimized mid-scroll.
-                    // Firefox-style: only push the two end states. Any visible bar => full clipping
-                    // (applied at expand start), fully collapsed => no clipping (applied at collapse end).
-                    val clipPx = if (remaining > 0.001f) dynamicToolbarMaxPx else 0
+                    // Only the two end states are pushed, to keep the judder fix above.
+                    val clipPx = com.petal.browser.ui.components.BarCollapseMath
+                        .verticalClippingPx(remaining, dynamicToolbarMaxPx)
                     if (lastVerticalClipping[0] != clipPx) {
                         lastVerticalClipping[0] = clipPx
                         try { engineView.setVerticalClipping(clipPx) } catch (_: Throwable) {}

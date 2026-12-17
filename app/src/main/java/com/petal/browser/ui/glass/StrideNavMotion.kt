@@ -116,6 +116,13 @@ class TabWeights<K>(keys: List<K>, selected: K) {
 
     operator fun get(key: K): Float = values[key]?.floatValue ?: 0f
 
+    fun snapTo(selected: K) {
+        for ((key, state) in values) {
+            state.floatValue = if (key == selected) 1f else 0f
+            velocity[key] = 0f
+        }
+    }
+
     suspend fun animateTo(selected: K) {
         var last = -1L
         while (true) {
