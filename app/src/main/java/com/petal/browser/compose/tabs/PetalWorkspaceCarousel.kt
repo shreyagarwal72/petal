@@ -26,20 +26,20 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.Explore
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Lightbulb
-import androidx.compose.material.icons.filled.MenuBook
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.School
-import androidx.compose.material.icons.filled.ShoppingCart
-import androidx.compose.material.icons.filled.SportsEsports
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Work
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.ShoppingCart
+import androidx.compose.material.icons.rounded.SportsEsports
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.Work
 import com.petal.browser.ui.kit.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -64,19 +64,19 @@ import androidx.compose.material3.Icon
 // Returns the corresponding ImageVector for a curated Zen Workspace icon name.
 fun getWorkspaceIconVector(iconName: String): ImageVector {
     return when (iconName) {
-        "Home" -> Icons.Filled.Home
-        "Work" -> Icons.Filled.Work
-        "Code" -> Icons.Filled.Code
-        "MenuBook" -> Icons.Filled.MenuBook
-        "Favorite" -> Icons.Filled.Favorite
-        "Star" -> Icons.Filled.Star
-        "ShoppingCart" -> Icons.Filled.ShoppingCart
-        "Explore" -> Icons.Filled.Explore
-        "School" -> Icons.Filled.School
-        "SportsEsports" -> Icons.Filled.SportsEsports
-        "Palette" -> Icons.Filled.Palette
-        "Lightbulb" -> Icons.Filled.Lightbulb
-        else -> Icons.Filled.Folder
+        "Home" -> Icons.Rounded.Home
+        "Work" -> Icons.Rounded.Work
+        "Code" -> Icons.Rounded.Code
+        "MenuBook" -> Icons.Rounded.MenuBook
+        "Favorite" -> Icons.Rounded.Favorite
+        "Star" -> Icons.Rounded.Star
+        "ShoppingCart" -> Icons.Rounded.ShoppingCart
+        "Explore" -> Icons.Rounded.Explore
+        "School" -> Icons.Rounded.School
+        "SportsEsports" -> Icons.Rounded.SportsEsports
+        "Palette" -> Icons.Rounded.Palette
+        "Lightbulb" -> Icons.Rounded.Lightbulb
+        else -> Icons.Rounded.Folder
     }
 }
 
@@ -232,7 +232,7 @@ fun PetalWorkspaceCarousel(
                 ), glass = false
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Add,
+                    imageVector = Icons.Rounded.Add,
                     contentDescription = "Create Workspace",
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp)

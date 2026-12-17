@@ -10,7 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.Card
 import androidx.compose.runtime.*
@@ -96,7 +96,7 @@ fun MiscSettingsScreenContent(
                 // External Applications & Custom Tabs Card
                 PetalSettingsSection(
                     title = stringResource(R.string.ui_custom_tabs_external_links),
-                    icon = Icons.Filled.OpenInBrowser,
+                    icon = Icons.Rounded.OpenInBrowser,
                     cardId = "misc_apps",
                     highlightIds = listOf("misc_custom_tabs", "misc_auto_open_apps"),
                     targetHighlightId = targetHighlightItemId
@@ -105,7 +105,7 @@ fun MiscSettingsScreenContent(
                         position = com.petal.browser.ui.containment.PetalGroupPosition.TOP,
                         title = stringResource(R.string.ui_petal_custom_tabs),
                         subtitle = stringResource(R.string.ui_open_links_from_external_apps),
-                        icon = Icons.Filled.OpenInBrowser,
+                        icon = Icons.Rounded.OpenInBrowser,
                         checked = customTabsEnabled,
                         onCheckedChange = onCustomTabsEnabledChange
                     )
@@ -114,7 +114,7 @@ fun MiscSettingsScreenContent(
                         position = com.petal.browser.ui.containment.PetalGroupPosition.MIDDLE,
                         title = stringResource(R.string.ui_enhanced_tracking_protection),
                         subtitle = stringResource(R.string.ui_isolate_cross_site_trackers_and),
-                        icon = Icons.Filled.Security,
+                        icon = Icons.Rounded.Security,
                         checked = customTabsEtp,
                         onCheckedChange = onCustomTabsEtpChange
                     )
@@ -123,7 +123,7 @@ fun MiscSettingsScreenContent(
                         position = com.petal.browser.ui.containment.PetalGroupPosition.BOTTOM,
                         title = stringResource(R.string.ui_auto_open_external_apps),
                         subtitle = stringResource(R.string.ui_allow_youtube_maps_play_store),
-                        icon = Icons.Filled.Launch,
+                        icon = Icons.Rounded.Launch,
                         checked = autoOpenApps,
                         onCheckedChange = onAutoOpenAppsChange
                     )
@@ -144,7 +144,7 @@ fun MiscSettingsScreenContent(
                 }
                 PetalSettingsSection(
                     title = stringResource(R.string.offline_game_section_title),
-                    icon = Icons.Filled.SportsEsports,
+                    icon = Icons.Rounded.SportsEsports,
                     cardId = "misc_offline_game",
                     targetHighlightId = targetHighlightItemId
                 ) {
@@ -152,7 +152,7 @@ fun MiscSettingsScreenContent(
                         position = com.petal.browser.ui.containment.PetalGroupPosition.SINGLE,
                         title = stringResource(R.string.offline_game_setting_title),
                         subtitle = stringResource(R.string.offline_game_setting_subtitle),
-                        icon = Icons.Filled.SportsEsports,
+                        icon = Icons.Rounded.SportsEsports,
                         checked = offlineGameEnabled,
                         onCheckedChange = { enabled ->
                             offlineGameEnabled = enabled
@@ -172,7 +172,7 @@ fun MiscSettingsScreenContent(
 
                 PetalSettingsSection(
                     title = stringResource(R.string.quick_settings_tiles_title),
-                    icon = Icons.Filled.Widgets,
+                    icon = Icons.Rounded.Widgets,
                     cardId = "misc_quick_settings",
                     targetHighlightId = targetHighlightItemId
                 ) {
@@ -180,7 +180,7 @@ fun MiscSettingsScreenContent(
                         title = stringResource(R.string.quick_settings_tiles_title),
                         subtitle = stringResource(R.string.quick_settings_tiles_desc),
                         position = com.petal.browser.ui.containment.PetalGroupPosition.SINGLE,
-                        leadingIcon = { Icon(Icons.Filled.Widgets, contentDescription = null) },
+                        leadingIcon = { Icon(Icons.Rounded.Widgets, contentDescription = null) },
                         onClick = {
                             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
                                 showQsDialog = true

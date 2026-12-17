@@ -39,8 +39,8 @@ import com.petal.browser.compose.settings.screens.*
 import com.petal.browser.ui.components.PetalSpring
 import com.petal.browser.motion.MotionGate
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.petal.browser.predictive.LocalZenithHeaderActive
 import com.petal.browser.predictive.LocalZenithHeaderHoisted

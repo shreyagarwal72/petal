@@ -24,7 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.IconButton
 import androidx.compose.runtime.*
@@ -406,26 +406,26 @@ fun PetalOverflowMenuSheet(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     CircularIconButton(
-                        icon = Icons.Filled.ArrowBack,
+                        icon = Icons.Rounded.ArrowBack,
                         contentDescription = stringResource(R.string.ui_back),
                         enabled = canGoBack,
                         onClick = onGoBack
                     )
                     CircularIconButton(
-                        icon = Icons.Filled.Refresh,
+                        icon = Icons.Rounded.Refresh,
                         contentDescription = stringResource(R.string.ui_reload),
                         enabled = true,
                         onClick = onReload
                     )
                     CircularIconButton(
-                        icon = if (isBookmarked && !isHomePage) Icons.Filled.Star else Icons.Filled.StarBorder,
+                        icon = if (isBookmarked && !isHomePage) Icons.Rounded.Star else Icons.Rounded.StarBorder,
                         contentDescription = stringResource(R.string.ui_toggle_bookmark),
                         enabled = !isHomePage,
                         tint = if (isBookmarked && !isHomePage) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                         onClick = onToggleBookmark
                     )
                     CircularIconButton(
-                        icon = Icons.Filled.Share,
+                        icon = Icons.Rounded.Share,
                         contentDescription = stringResource(R.string.ui_share_link),
                         enabled = !isHomePage,
                         onClick = onShareLink
@@ -440,12 +440,12 @@ fun PetalOverflowMenuSheet(
 
                 // Tier 2: Tabs & Shield
                 MenuRowItem(
-                    icon = Icons.Filled.Add,
+                    icon = Icons.Rounded.Add,
                     title = stringResource(R.string.ui_new_tab_2),
                     onClick = onNewTab
                 )
                 MenuRowItem(
-                    icon = Icons.Filled.VisibilityOff,
+                    icon = Icons.Rounded.VisibilityOff,
                     title = stringResource(R.string.ui_new_private_incognito_tab),
                     subtitle = stringResource(R.string.ui_browse_without_saving_search_history),
                     onClick = onNewIncognitoTab
@@ -465,7 +465,7 @@ fun PetalOverflowMenuSheet(
                             contentAlignment = Alignment.CenterStart
                         ) {
                             Icon(
-                                imageVector = Icons.Filled.Shield,
+                                imageVector = Icons.Rounded.Shield,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
@@ -484,7 +484,7 @@ fun PetalOverflowMenuSheet(
                         }
                         IconSwitch(
                             checked = isAdBlockEnabled,
-                            icon = Icons.Filled.Shield,
+                            icon = Icons.Rounded.Shield,
                             onCheckedChange = onToggleAdBlock
                         )
                     }
@@ -499,24 +499,24 @@ fun PetalOverflowMenuSheet(
                 // Tier 3: Current Page Controls (when active)
                 if (!isHomePage) {
                     MenuRowSwitchItem(
-                        icon = Icons.Filled.DesktopWindows,
+                        icon = Icons.Rounded.DesktopWindows,
                         title = stringResource(R.string.ui_desktop_site),
                         subtitle = stringResource(R.string.ui_request_desktop_version),
                         checked = isDesktopSite,
                         onCheckedChange = onToggleDesktopSite
                     )
                     MenuRowItem(
-                        icon = Icons.Filled.FindInPage,
+                        icon = Icons.Rounded.FindInPage,
                         title = stringResource(R.string.ui_find_in_page),
                         onClick = onSearchOnSite
                     )
                     MenuRowItem(
-                        icon = Icons.Filled.MenuBook,
+                        icon = Icons.Rounded.MenuBook,
                         title = stringResource(R.string.ui_reading_mode),
                         onClick = onShowReadingMode
                     )
                     MenuRowItem(
-                        icon = Icons.Filled.InstallMobile,
+                        icon = Icons.Rounded.InstallMobile,
                         title = stringResource(R.string.ui_install_as_app),
                         onClick = onInstallPwa
                     )
@@ -524,7 +524,7 @@ fun PetalOverflowMenuSheet(
 
                 if (isMediaPlaying) {
                     MenuRowItem(
-                        icon = Icons.Filled.PictureInPicture,
+                        icon = Icons.Rounded.PictureInPicture,
                         title = stringResource(R.string.ui_play_in_picture_in_picture),
                         subtitle = stringResource(R.string.ui_floating_video_window),
                         onClick = onTriggerMediaMode
@@ -539,22 +539,22 @@ fun PetalOverflowMenuSheet(
 
                 // Tier 4: Library & Navigation
                 MenuRowItem(
-                    icon = Icons.Filled.History,
+                    icon = Icons.Rounded.History,
                     title = stringResource(R.string.ui_history),
                     onClick = onOpenHistory
                 )
                 MenuRowItem(
-                    icon = Icons.Filled.Bookmark,
+                    icon = Icons.Rounded.Bookmark,
                     title = stringResource(R.string.ui_bookmarks),
                     onClick = onOpenBookmarks
                 )
                 MenuRowItem(
-                    icon = Icons.Filled.Download,
+                    icon = Icons.Rounded.Download,
                     title = stringResource(R.string.ui_downloads),
                     onClick = onOpenDownloads
                 )
                 MenuRowItem(
-                    icon = Icons.Filled.DeleteSweep,
+                    icon = Icons.Rounded.DeleteSweep,
                     title = stringResource(R.string.ui_delete_browsing_data),
                     onClick = onDeleteBrowsingData
                 )
@@ -580,20 +580,20 @@ fun PetalOverflowMenuSheet(
                 }
 
                 MenuRowItem(
-                    icon = Icons.Filled.Extension,
+                    icon = Icons.Rounded.Extension,
                     title = stringResource(R.string.ui_extensions),
                     subtitle = extSubtitle,
                     badgeCount = if (enabledExtensions.isNotEmpty()) enabledExtensions.size else null,
-                    trailingIcon = Icons.Filled.ChevronRight,
+                    trailingIcon = Icons.Rounded.ChevronRight,
                     onClick = onOpenExtensionsMenu
                 )
 
                 // Tier 6: Advanced & Quick Tools (Quarantined power tools)
                 MenuRowItem(
-                    icon = Icons.Filled.Build,
+                    icon = Icons.Rounded.Build,
                     title = stringResource(R.string.ui_more_tools),
                     subtitle = "Quick tools, DevTools, Clean link & PDF",
-                    trailingIcon = if (isMoreToolsExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                    trailingIcon = if (isMoreToolsExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                     onClick = { isMoreToolsExpanded = !isMoreToolsExpanded }
                 )
 
@@ -604,45 +604,45 @@ fun PetalOverflowMenuSheet(
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         MenuRowItem(
-                            icon = Icons.Filled.Widgets,
+                            icon = Icons.Rounded.Widgets,
                             title = stringResource(R.string.ui_quick_tools),
                             subtitle = stringResource(R.string.ui_qr_translator_pdf_devtools_inspector),
                             isSubItem = true,
                             onClick = onOpenQuickTools
                         )
                         MenuRowItem(
-                            icon = Icons.Filled.LinkOff,
+                            icon = Icons.Rounded.LinkOff,
                             title = stringResource(R.string.ui_copy_clean_link),
                             subtitle = stringResource(R.string.ui_strip_tracking_referral_tags),
                             isSubItem = true,
                             onClick = onCopyCleanLink
                         )
                         MenuRowItem(
-                            icon = Icons.Filled.Print,
+                            icon = Icons.Rounded.Print,
                             title = stringResource(R.string.ui_print_to_pdf),
                             isSubItem = true,
                             onClick = onPrintPdf
                         )
                         MenuRowItem(
-                            icon = Icons.Filled.SaveAlt,
+                            icon = Icons.Rounded.SaveAlt,
                             title = stringResource(R.string.ui_save_page),
                             isSubItem = true,
                             onClick = onSavePage
                         )
                         MenuRowItem(
-                            icon = Icons.Filled.Code,
+                            icon = Icons.Rounded.Code,
                             title = "View Page Source",
                             isSubItem = true,
                             onClick = onViewSource
                         )
                         MenuRowItem(
-                            icon = Icons.Filled.Terminal,
+                            icon = Icons.Rounded.Terminal,
                             title = stringResource(R.string.ui_developer_console),
                             isSubItem = true,
                             onClick = onOpenDevConsole
                         )
                         MenuRowItem(
-                            icon = Icons.Filled.Lock,
+                            icon = Icons.Rounded.Lock,
                             title = stringResource(R.string.ui_safe_locker),
                             isSubItem = true,
                             onClick = onOpenSafeLocker
@@ -657,7 +657,7 @@ fun PetalOverflowMenuSheet(
                 )
 
                 MenuRowItem(
-                    icon = Icons.Filled.Settings,
+                    icon = Icons.Rounded.Settings,
                     title = stringResource(R.string.ui_settings),
                     onClick = onOpenSettings
                 )
@@ -1048,7 +1048,7 @@ private fun ExtensionMenuRowItem(
                 )
             } else {
                 Icon(
-                    imageVector = Icons.Filled.Extension,
+                    imageVector = Icons.Rounded.Extension,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp)
@@ -1070,7 +1070,7 @@ private fun ExtensionMenuRowItem(
             modifier = Modifier.size(36.dp)
         ) {
             Icon(
-                imageVector = Icons.Filled.Settings,
+                imageVector = Icons.Rounded.Settings,
                 contentDescription = stringResource(R.string.ui_extension_settings),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp)

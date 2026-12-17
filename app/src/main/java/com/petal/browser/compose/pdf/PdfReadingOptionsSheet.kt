@@ -25,17 +25,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoStories
-import androidx.compose.material.icons.filled.Coffee
-import androidx.compose.material.icons.filled.CropFree
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.ViewCarousel
-import androidx.compose.material.icons.filled.ViewDay
+import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.Coffee
+import androidx.compose.material.icons.rounded.CropFree
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.ViewCarousel
+import androidx.compose.material.icons.rounded.ViewDay
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -123,7 +123,7 @@ internal fun PdfReadingOptionsSheet(
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            Icons.Filled.AutoStories,
+                            Icons.Rounded.AutoStories,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(40.dp),
@@ -167,8 +167,8 @@ internal fun PdfReadingOptionsSheet(
 
             PetalSheetSegmentedBar(
                 segments = listOf(
-                    PetalSheetSegment(stringResource(R.string.ui_pdf_options_display), Icons.Filled.Palette),
-                    PetalSheetSegment(stringResource(R.string.ui_pdf_options_scroll), Icons.Filled.Speed),
+                    PetalSheetSegment(stringResource(R.string.ui_pdf_options_display), Icons.Rounded.Palette),
+                    PetalSheetSegment(stringResource(R.string.ui_pdf_options_scroll), Icons.Rounded.Speed),
                 ),
                 selectedIndex = page,
                 onSelect = { page = it },
@@ -191,14 +191,14 @@ private fun DisplayPage(
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         PetalSheetChoicePill(
             text = stringResource(R.string.ui_pdf_continuous),
-            icon = Icons.Filled.ViewDay,
+            icon = Icons.Rounded.ViewDay,
             selected = viewMode == PdfViewMode.CONTINUOUS_VERTICAL,
             onClick = { onViewModeChange(PdfViewMode.CONTINUOUS_VERTICAL) },
             modifier = Modifier.weight(1f),
         )
         PetalSheetChoicePill(
             text = stringResource(R.string.ui_pdf_page_by_page),
-            icon = Icons.Filled.ViewCarousel,
+            icon = Icons.Rounded.ViewCarousel,
             selected = viewMode == PdfViewMode.PAGE_PAGER_HORIZONTAL,
             onClick = { onViewModeChange(PdfViewMode.PAGE_PAGER_HORIZONTAL) },
             modifier = Modifier.weight(1f),
@@ -206,11 +206,11 @@ private fun DisplayPage(
     }
 
     PetalSheetSectionLabel(stringResource(R.string.ui_pdf_reading_tone), Modifier.padding(horizontal = 4.dp))
-    ToneRow(stringResource(R.string.ui_pdf_tone_default), Icons.Filled.LightMode, PetalSheetTone.Primary,
+    ToneRow(stringResource(R.string.ui_pdf_tone_default), Icons.Rounded.LightMode, PetalSheetTone.Primary,
         readingTone == PdfReadingTone.DEFAULT) { onReadingToneChange(PdfReadingTone.DEFAULT) }
-    ToneRow(stringResource(R.string.ui_pdf_tone_sepia), Icons.Filled.Coffee, PetalSheetTone.Tertiary,
+    ToneRow(stringResource(R.string.ui_pdf_tone_sepia), Icons.Rounded.Coffee, PetalSheetTone.Tertiary,
         readingTone == PdfReadingTone.SEPIA) { onReadingToneChange(PdfReadingTone.SEPIA) }
-    ToneRow(stringResource(R.string.ui_pdf_tone_night), Icons.Filled.DarkMode, PetalSheetTone.Neutral,
+    ToneRow(stringResource(R.string.ui_pdf_tone_night), Icons.Rounded.DarkMode, PetalSheetTone.Neutral,
         readingTone == PdfReadingTone.DARK_INVERTED) { onReadingToneChange(PdfReadingTone.DARK_INVERTED) }
 }
 
@@ -242,11 +242,11 @@ private fun ScrollPage(
                 title = stringResource(R.string.ui_pdf_auto_scroll),
                 subtitle = stringResource(R.string.ui_pdf_scroll_speed) + ": " +
                     String.format(Locale.getDefault(), "%.1fx", autoScrollSpeed),
-                icon = Icons.Filled.PlayArrow,
+                icon = Icons.Rounded.PlayArrow,
                 tone = PetalSheetTone.Primary,
                 checked = isAutoScrolling,
                 onCheckedChange = onAutoScrollChange,
-                switchIcon = Icons.Filled.PlayArrow,
+                switchIcon = Icons.Rounded.PlayArrow,
             )
             PetalSlider(
                 value = autoScrollSpeed,
@@ -266,7 +266,7 @@ private fun ScrollPage(
                 .padding(horizontal = 18.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Filled.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
+            Icon(Icons.Rounded.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
             Spacer(Modifier.width(12.dp))
             Text(
                 text = stringResource(R.string.ui_pdf_auto_scroll_unavailable),
@@ -278,10 +278,10 @@ private fun ScrollPage(
 
     PetalSheetToggleRow(
         title = stringResource(R.string.ui_pdf_crop_margins),
-        icon = Icons.Filled.CropFree,
+        icon = Icons.Rounded.CropFree,
         tone = PetalSheetTone.Secondary,
         checked = isCropMarginsEnabled,
         onCheckedChange = onCropMarginsChange,
-        switchIcon = Icons.Filled.CropFree,
+        switchIcon = Icons.Rounded.CropFree,
     )
 }

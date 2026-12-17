@@ -17,7 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextField
 import com.petal.browser.ui.kit.Button
@@ -275,7 +275,7 @@ fun PrivacySettingsScreenContent(
             },
             dismissText = stringResource(R.string.ui_cancel),
             onDismiss = { showResetPrivacyDialog = false },
-            icon = Icons.Filled.RestartAlt,
+            icon = Icons.Rounded.RestartAlt,
             content = {
                 Text(
                     "Restore default Hardened profile, tracking protection, fingerprinting, connection, and content privacy settings?",
@@ -297,7 +297,7 @@ fun PrivacySettingsScreenContent(
             confirmText = stringResource(R.string.ui_done),
             onConfirm = { showWhitelistDialog = false },
             dismissText = null,
-            icon = Icons.Filled.FilterList,
+            icon = Icons.Rounded.FilterList,
             content = {
                 Text(
                     stringResource(R.string.ui_domains_added_here_will_bypass),
@@ -358,7 +358,7 @@ fun PrivacySettingsScreenContent(
                                 label = { Text(domain, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                                 trailingIcon = {
                                     Icon(
-                                        Icons.Filled.Close,
+                                        Icons.Rounded.Close,
                                         contentDescription = stringResource(R.string.ui_remove),
                                         modifier = Modifier.size(16.dp)
                                     )
@@ -434,7 +434,7 @@ fun PrivacySettingsScreenContent(
                     // 1. Privacy Profile (Standard / Hardened / Strict)
                     PetalSettingsSection(
                         title = "Privacy Profile",
-                        icon = Icons.Filled.Security,
+                        icon = Icons.Rounded.Security,
                         cardId = "privacy_profile",
                         targetHighlightId = targetHighlightItemId
                     ) {
@@ -465,9 +465,9 @@ fun PrivacySettingsScreenContent(
                                 leading = {
                                     PetalGroupIconBadge(
                                         icon = when (key) {
-                                            "STRICT" -> Icons.Filled.PrivacyTip
-                                            "HARDENED" -> Icons.Filled.Security
-                                            else -> Icons.Filled.Shield
+                                            "STRICT" -> Icons.Rounded.PrivacyTip
+                                            "HARDENED" -> Icons.Rounded.Security
+                                            else -> Icons.Rounded.Shield
                                         },
                                         variant = if (isSelected) PetalBadgeVariant.PRIMARY else PetalBadgeVariant.SURFACE_TONAL
                                     )
@@ -487,7 +487,7 @@ fun PrivacySettingsScreenContent(
                                 trailing = {
                                     if (isSelected) {
                                         Icon(
-                                            Icons.Filled.CheckCircle,
+                                            Icons.Rounded.CheckCircle,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(22.dp)
@@ -501,7 +501,7 @@ fun PrivacySettingsScreenContent(
                     // 2. Ad & Tracker Shield (Stats + Master Switch + Filter Lists + Site Exceptions)
                     PetalSettingsSection(
                         title = "Ad & Tracker Shield",
-                        icon = Icons.Filled.Shield,
+                        icon = Icons.Rounded.Shield,
                         cardId = "privacy_adblock",
                         targetHighlightId = targetHighlightItemId
                     ) {
@@ -514,7 +514,7 @@ fun PrivacySettingsScreenContent(
                                 horizontalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
                                 PetalGroupIconBadge(
-                                    icon = if (adBlockEnabled) Icons.Filled.VerifiedUser else Icons.Filled.Shield,
+                                    icon = if (adBlockEnabled) Icons.Rounded.VerifiedUser else Icons.Rounded.Shield,
                                     variant = if (adBlockEnabled) PetalBadgeVariant.PRIMARY else PetalBadgeVariant.SURFACE_TONAL,
                                     size = 48.dp
                                 )
@@ -538,7 +538,7 @@ fun PrivacySettingsScreenContent(
                             position = PetalGroupPosition.TOP,
                             title = "Ad & Tracker Shield",
                             subtitle = "Intercepts ads, analytics, and third-party trackers via WebExtension blocker and Gecko ETP",
-                            icon = Icons.Filled.Block,
+                            icon = Icons.Rounded.Block,
                             checked = adBlockEnabled,
                             onCheckedChange = { newValue ->
                                 onAdBlockEnabledChange(newValue)
@@ -552,7 +552,7 @@ fun PrivacySettingsScreenContent(
                             subtitle = "EasyList, uAssets, Hagezi, and custom subscriptions",
                             position = PetalGroupPosition.MIDDLE,
                             onClick = { showAdBlockSettings = true },
-                            leadingIcon = { Icon(Icons.Filled.FilterList, contentDescription = null) }
+                            leadingIcon = { Icon(Icons.Rounded.FilterList, contentDescription = null) }
                         )
 
                         PetalGroupNavigationRow(
@@ -561,14 +561,14 @@ fun PrivacySettingsScreenContent(
                             subtitle = "${whitelistedDomainsState.size} domains allowed",
                             position = PetalGroupPosition.BOTTOM,
                             onClick = { showWhitelistDialog = true },
-                            leadingIcon = { Icon(Icons.Filled.Rule, contentDescription = null) }
+                            leadingIcon = { Icon(Icons.Rounded.Rule, contentDescription = null) }
                         )
                     }
 
                     // 3. Browsing Protection (HTTPS-Only, Block Pop-ups, Auto-Reject Cookie Banners)
                     PetalSettingsSection(
                         title = "Browsing Protection",
-                        icon = Icons.Filled.Https,
+                        icon = Icons.Rounded.Https,
                         cardId = "privacy_https_only",
                         highlightIds = listOf("privacy_popups", "privacy_cookie_banners"),
                         targetHighlightId = targetHighlightItemId
@@ -578,7 +578,7 @@ fun PrivacySettingsScreenContent(
                             position = PetalGroupPosition.TOP,
                             title = "HTTPS-Only Mode",
                             subtitle = "Automatically upgrade connections to HTTPS and warn on insecure HTTP",
-                            icon = Icons.Filled.Https,
+                            icon = Icons.Rounded.Https,
                             checked = httpsOnly,
                             onCheckedChange = onHttpsOnlyChange
                         )
@@ -588,7 +588,7 @@ fun PrivacySettingsScreenContent(
                             position = PetalGroupPosition.MIDDLE,
                             title = "Block Pop-up Windows",
                             subtitle = "Prevents unwanted new windows and intrusive pop-ups",
-                            icon = Icons.Filled.OpenInNew,
+                            icon = Icons.Rounded.OpenInNew,
                             checked = blockPopups,
                             onCheckedChange = onBlockPopupsChange
                         )
@@ -598,7 +598,7 @@ fun PrivacySettingsScreenContent(
                             position = PetalGroupPosition.BOTTOM,
                             title = "Auto-Reject Cookie Banners (GDPR)",
                             subtitle = "Automatically declines cookie consent popups and modals",
-                            icon = Icons.Filled.VerifiedUser,
+                            icon = Icons.Rounded.VerifiedUser,
                             checked = cookieBannerAutoReject,
                             onCheckedChange = onCookieBannerAutoRejectChange
                         )
@@ -607,7 +607,7 @@ fun PrivacySettingsScreenContent(
                     // 4. Data, Lock & Passwords (Clear Data, Exit Purge, App Lock, Biometric Tab Lock, Password Manager)
                     PetalSettingsSection(
                         title = "Data, Lock & Passwords",
-                        icon = Icons.Filled.Lock,
+                        icon = Icons.Rounded.Lock,
                         cardId = "privacy_incognito",
                         highlightIds = listOf("privacy_clear_data", "privacy_app_lock", "privacy_passwords"),
                         targetHighlightId = targetHighlightItemId
@@ -616,7 +616,7 @@ fun PrivacySettingsScreenContent(
                             position = PetalGroupPosition.TOP,
                             title = "Clear Browsing Data",
                             subtitle = "Permanently remove history, cache, cookies, and local database storage",
-                            icon = Icons.Filled.DeleteOutline,
+                            icon = Icons.Rounded.DeleteOutline,
                             onClick = { showDeleteScreenDialog = true }
                         )
 
@@ -625,7 +625,7 @@ fun PrivacySettingsScreenContent(
                             position = PetalGroupPosition.MIDDLE,
                             title = "Clear Data on Exit",
                             subtitle = "Automatically purge cache, cookies, and browsing sessions when closing Petal",
-                            icon = Icons.Filled.DeleteSweep,
+                            icon = Icons.Rounded.DeleteSweep,
                             checked = clearOnExit,
                             onCheckedChange = onClearOnExitChange
                         )
@@ -636,7 +636,7 @@ fun PrivacySettingsScreenContent(
                             subtitle = "Fingerprint or passcode protection for Petal",
                             position = PetalGroupPosition.MIDDLE,
                             onClick = onNavigateToAppLock,
-                            leadingIcon = { Icon(Icons.Filled.Lock, contentDescription = null) }
+                            leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null) }
                         )
 
                         PetalSettingsToggleRow(
@@ -644,7 +644,7 @@ fun PrivacySettingsScreenContent(
                             position = PetalGroupPosition.MIDDLE,
                             title = "Biometric Tab Lock",
                             subtitle = "Require biometric authentication (fingerprint/face) to view incognito tabs",
-                            icon = Icons.Filled.Fingerprint,
+                            icon = Icons.Rounded.Fingerprint,
                             checked = biometricTabLock,
                             onCheckedChange = onBiometricTabLockChange
                         )
@@ -655,14 +655,14 @@ fun PrivacySettingsScreenContent(
                             subtitle = "Encrypted local credentials, passkeys, and breach alert monitoring",
                             position = PetalGroupPosition.BOTTOM,
                             onClick = { showPasswordsScreen = true },
-                            leadingIcon = { Icon(Icons.Filled.VpnKey, contentDescription = null) }
+                            leadingIcon = { Icon(Icons.Rounded.VpnKey, contentDescription = null) }
                         )
                     }
 
                     // 5. Advanced (Collapsed by default; auto-expands on search target match)
                     PetalSettingsSection(
                         title = "Advanced",
-                        icon = Icons.Filled.Tune,
+                        icon = Icons.Rounded.Tune,
                         cardId = "privacy_advanced",
                         highlightIds = advancedHighlightIds,
                         targetHighlightId = targetHighlightItemId,
@@ -700,7 +700,7 @@ fun PrivacySettingsScreenContent(
                                 onClick = { onCrossSiteTrackingChange(strictMode) },
                                 leading = {
                                     PetalGroupIconBadge(
-                                        icon = if (strictMode) Icons.Filled.Security else Icons.Filled.Shield,
+                                        icon = if (strictMode) Icons.Rounded.Security else Icons.Rounded.Shield,
                                         variant = if (isSelected) PetalBadgeVariant.PRIMARY else PetalBadgeVariant.SURFACE_TONAL
                                     )
                                 },
@@ -719,7 +719,7 @@ fun PrivacySettingsScreenContent(
                                 trailing = {
                                     if (isSelected) {
                                         Icon(
-                                            Icons.Filled.CheckCircle,
+                                            Icons.Rounded.CheckCircle,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(22.dp)
@@ -734,7 +734,7 @@ fun PrivacySettingsScreenContent(
                             position = PetalGroupPosition.TOP,
                             title = "Total Cookie Protection",
                             subtitle = "Dynamic first-party cookie jar isolation and state partitioning",
-                            icon = Icons.Filled.Cookie,
+                            icon = Icons.Rounded.Cookie,
                             checked = totalCookieProtection,
                             onCheckedChange = onTotalCookieProtectionChange
                         )
@@ -744,7 +744,7 @@ fun PrivacySettingsScreenContent(
                             position = PetalGroupPosition.MIDDLE,
                             title = "Unlinkable Session Partitioning",
                             subtitle = "Isolates client network state per tab session to prevent cross-site linkability",
-                            icon = Icons.Filled.Splitscreen,
+                            icon = Icons.Rounded.Splitscreen,
                             checked = sessionPartitioning,
                             onCheckedChange = onSessionPartitioningChange
                         )
@@ -754,7 +754,7 @@ fun PrivacySettingsScreenContent(
                             position = PetalGroupPosition.MIDDLE,
                             title = "Block Third-Party Cookies",
                             subtitle = "Prevent cross-site tracking cookies across sites",
-                            icon = Icons.Filled.Block,
+                            icon = Icons.Rounded.Block,
                             checked = blockThirdPartyCookies,
                             onCheckedChange = onBlockThirdPartyCookiesChange
                         )
@@ -764,7 +764,7 @@ fun PrivacySettingsScreenContent(
                             position = PetalGroupPosition.BOTTOM,
                             title = "Bounce Tracking Protection",
                             subtitle = "Purges redirect tracker state when traversing bounce redirect intermediaries",
-                            icon = Icons.Filled.AltRoute,
+                            icon = Icons.Rounded.AltRoute,
                             checked = bounceTracking,
                             onCheckedChange = onBounceTrackingChange
                         )
@@ -777,7 +777,7 @@ fun PrivacySettingsScreenContent(
                             position = PetalGroupPosition.TOP,
                             title = "Resist Fingerprinting (Gecko RFP)",
                             subtitle = "Uniform canvas, audio context, hardware metrics, and reduced timer precision",
-                            icon = Icons.Filled.Fingerprint,
+                            icon = Icons.Rounded.Fingerprint,
                             checked = fingerprintProtection,
                             onCheckedChange = onFingerprintProtectionChange
                         )
@@ -788,7 +788,7 @@ fun PrivacySettingsScreenContent(
                             modifier = Modifier.padding(start = 16.dp),
                             title = "Canvas Letterboxing",
                             subtitle = "Nested under Resist Fingerprinting: adds viewport margins to mask display size (may break some sites)",
-                            icon = Icons.Filled.AspectRatio,
+                            icon = Icons.Rounded.AspectRatio,
                             checked = canvasLetterboxing,
                             onCheckedChange = onCanvasLetterboxingChange
                         )
@@ -801,7 +801,7 @@ fun PrivacySettingsScreenContent(
                             position = PetalGroupPosition.TOP,
                             title = "Strict Referrer Trimming",
                             subtitle = "Strips cross-origin URL paths and query parameters from HTTP Referer headers",
-                            icon = Icons.Filled.LinkOff,
+                            icon = Icons.Rounded.LinkOff,
                             checked = trimReferrers,
                             onCheckedChange = onTrimReferrersChange
                         )
@@ -811,7 +811,7 @@ fun PrivacySettingsScreenContent(
                             position = PetalGroupPosition.MIDDLE,
                             title = "Privacy Signals (GPC + DNT)",
                             subtitle = "Broadcasts Global Privacy Control and Do Not Track signals with every HTTP request",
-                            icon = Icons.Filled.Security,
+                            icon = Icons.Rounded.Security,
                             checked = dntGpc,
                             onCheckedChange = onDntGpcChange
                         )
@@ -821,7 +821,7 @@ fun PrivacySettingsScreenContent(
                             position = PetalGroupPosition.MIDDLE,
                             title = "WebRTC IP Leak Protection",
                             subtitle = "Prevents leaking local private IP address via WebRTC peer connections",
-                            icon = Icons.Filled.WifiProtectedSetup,
+                            icon = Icons.Rounded.WifiProtectedSetup,
                             checked = webrtcProtection,
                             onCheckedChange = onWebrtcProtectionChange
                         )
@@ -831,7 +831,7 @@ fun PrivacySettingsScreenContent(
                             position = PetalGroupPosition.MIDDLE,
                             title = "WebGL 3D Graphics",
                             subtitle = "Allow WebGL canvas rendering (disabling reduces GPU fingerprinting)",
-                            icon = Icons.Filled.Widgets,
+                            icon = Icons.Rounded.Widgets,
                             checked = webglEnabled,
                             onCheckedChange = onWebglEnabledChange
                         )
@@ -841,7 +841,7 @@ fun PrivacySettingsScreenContent(
                             position = PetalGroupPosition.MIDDLE,
                             title = "Passkeys & Security Keys (WebAuthn)",
                             subtitle = "Allow websites to use hardware security keys and FIDO2 passkeys",
-                            icon = Icons.Filled.Key,
+                            icon = Icons.Rounded.Key,
                             checked = webauthnEnabled,
                             onCheckedChange = onWebauthnEnabledChange
                         )
@@ -851,7 +851,7 @@ fun PrivacySettingsScreenContent(
                             position = PetalGroupPosition.MIDDLE,
                             title = "DRM Content Playback",
                             subtitle = "Allow playing DRM-protected digital media (Widevine)",
-                            icon = Icons.Filled.PlayCircle,
+                            icon = Icons.Rounded.PlayCircle,
                             checked = drmEnabled,
                             onCheckedChange = onDrmEnabledChange
                         )
@@ -861,7 +861,7 @@ fun PrivacySettingsScreenContent(
                             position = PetalGroupPosition.MIDDLE,
                             title = "Autofill Logins & Passwords",
                             subtitle = "Automatically suggest and fill saved credentials on web forms",
-                            icon = Icons.Filled.Password,
+                            icon = Icons.Rounded.Password,
                             checked = loginAutofillEnabled,
                             onCheckedChange = onLoginAutofillEnabledChange
                         )
@@ -871,7 +871,7 @@ fun PrivacySettingsScreenContent(
                             position = PetalGroupPosition.MIDDLE,
                             title = "JavaScript",
                             subtitle = "Enable JavaScript execution for web pages",
-                            icon = Icons.Filled.Code,
+                            icon = Icons.Rounded.Code,
                             checked = javaScriptEnabled,
                             onCheckedChange = onJavaScriptEnabledChange
                         )
@@ -881,7 +881,7 @@ fun PrivacySettingsScreenContent(
                             position = PetalGroupPosition.BOTTOM,
                             title = stringResource(R.string.ui_shortcut_favicon_fetching),
                             subtitle = stringResource(R.string.ui_shortcut_favicon_fetching_desc),
-                            icon = Icons.Filled.Public,
+                            icon = Icons.Rounded.Public,
                             checked = fetchShortcutFavicons,
                             onCheckedChange = onFetchShortcutFaviconsChange
                         )
@@ -918,7 +918,7 @@ fun PrivacySettingsScreenContent(
                                         },
                                         leading = {
                                             PetalGroupIconBadge(
-                                                icon = if (entry.custom) Icons.Filled.Dns else Icons.Filled.Security,
+                                                icon = if (entry.custom) Icons.Rounded.Dns else Icons.Rounded.Security,
                                                 variant = if (isSelected) PetalBadgeVariant.PRIMARY else PetalBadgeVariant.SURFACE_TONAL
                                             )
                                         },
@@ -939,7 +939,7 @@ fun PrivacySettingsScreenContent(
                                         trailing = {
                                             if (isSelected) {
                                                 Icon(
-                                                    Icons.Filled.CheckCircle,
+                                                    Icons.Rounded.CheckCircle,
                                                     contentDescription = null,
                                                     tint = MaterialTheme.colorScheme.primary,
                                                     modifier = Modifier.size(22.dp)
@@ -962,7 +962,7 @@ fun PrivacySettingsScreenContent(
                                             onClick = { expandedDns = if (isExpanded) null else entry.provider },
                                             leading = {
                                                 PetalGroupIconBadge(
-                                                    icon = Icons.Filled.Security,
+                                                    icon = Icons.Rounded.Security,
                                                     variant = if (activeChoice != null) PetalBadgeVariant.PRIMARY else PetalBadgeVariant.SURFACE_TONAL
                                                 )
                                             },
@@ -982,7 +982,7 @@ fun PrivacySettingsScreenContent(
                                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                                     if (activeChoice != null) {
                                                         Icon(
-                                                            Icons.Filled.CheckCircle,
+                                                            Icons.Rounded.CheckCircle,
                                                             contentDescription = null,
                                                             tint = MaterialTheme.colorScheme.primary,
                                                             modifier = Modifier.size(22.dp)
@@ -990,7 +990,7 @@ fun PrivacySettingsScreenContent(
                                                         Spacer(Modifier.width(6.dp))
                                                     }
                                                     Icon(
-                                                        Icons.Filled.ExpandMore,
+                                                        Icons.Rounded.ExpandMore,
                                                         contentDescription = if (isExpanded) "Collapse" else "Expand",
                                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                         modifier = Modifier.rotate(chevronAngle)
@@ -1015,7 +1015,7 @@ fun PrivacySettingsScreenContent(
                                                         minHeight = 56.dp,
                                                         leading = {
                                                             PetalGroupIconBadge(
-                                                                icon = Icons.Filled.Dns,
+                                                                icon = Icons.Rounded.Dns,
                                                                 variant = if (chosen) PetalBadgeVariant.PRIMARY else PetalBadgeVariant.SURFACE_TONAL,
                                                                 size = 36.dp,
                                                                 iconSize = 18.dp
@@ -1036,7 +1036,7 @@ fun PrivacySettingsScreenContent(
                                                         trailing = {
                                                             if (chosen) {
                                                                 Icon(
-                                                                    Icons.Filled.CheckCircle,
+                                                                    Icons.Rounded.CheckCircle,
                                                                     contentDescription = null,
                                                                     tint = MaterialTheme.colorScheme.primary,
                                                                     modifier = Modifier.size(22.dp)
@@ -1070,7 +1070,7 @@ fun PrivacySettingsScreenContent(
                                         },
                                         isError = nextDnsProfileId.isNotBlank() &&
                                             !com.petal.browser.unit.PetalDnsCatalog.isValidNextDnsProfileId(nextDnsProfileId),
-                                        leadingIcon = { Icon(Icons.Filled.Dns, contentDescription = null) },
+                                        leadingIcon = { Icon(Icons.Rounded.Dns, contentDescription = null) },
                                         singleLine = true,
                                         shape = RoundedCornerShape(14.dp),
                                         colors = TextFieldDefaults.colors(
@@ -1093,7 +1093,7 @@ fun PrivacySettingsScreenContent(
                                         onValueChange = onCustomDohUrlChange,
                                         label = { Text(stringResource(R.string.ui_custom_doh_endpoint_url)) },
                                         placeholder = { Text("https://dns.adguard-dns.com/dns-query") },
-                                        leadingIcon = { Icon(Icons.Filled.Dns, contentDescription = null) },
+                                        leadingIcon = { Icon(Icons.Rounded.Dns, contentDescription = null) },
                                         singleLine = true,
                                         shape = RoundedCornerShape(14.dp),
                                         colors = TextFieldDefaults.colors(
@@ -1112,13 +1112,13 @@ fun PrivacySettingsScreenContent(
                     // 6. Reset Privacy to Recommended Action
                     PetalSettingsSection(
                         title = "Reset",
-                        icon = Icons.Filled.RestartAlt,
+                        icon = Icons.Rounded.RestartAlt,
                         cardId = "privacy_reset",
                         targetHighlightId = targetHighlightItemId
                     ) {
                         com.petal.browser.ui.containment.PetalGroupRow(
                             position = PetalGroupPosition.SINGLE,
-                            icon = Icons.Filled.RestartAlt,
+                            icon = Icons.Rounded.RestartAlt,
                             title = "Reset privacy to recommended",
                             subtitle = "Restore default Hardened profile, tracking, fingerprinting, connection, and content protections",
                             onClick = { showResetPrivacyDialog = true }

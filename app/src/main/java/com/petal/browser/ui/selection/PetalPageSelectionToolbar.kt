@@ -9,13 +9,13 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.ContentCut
-import androidx.compose.material.icons.filled.ContentPaste
-import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.SelectAll
-import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.ContentCut
+import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SelectAll
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
@@ -133,31 +133,31 @@ object PetalPageSelectionToolbar {
         val out = ArrayList<PetalSelectionAction>()
 
         if (available(Sel.ACTION_CUT)) {
-            out += PetalSelectionAction("cut", "Cut", Icons.Filled.ContentCut) { run(Sel.ACTION_CUT) }
+            out += PetalSelectionAction("cut", "Cut", Icons.Rounded.ContentCut) { run(Sel.ACTION_CUT) }
         }
         if (available(Sel.ACTION_COPY)) {
-            out += PetalSelectionAction("copy", "Copy", Icons.Filled.ContentCopy) { run(Sel.ACTION_COPY) }
+            out += PetalSelectionAction("copy", "Copy", Icons.Rounded.ContentCopy) { run(Sel.ACTION_COPY) }
         }
         if (available(Sel.ACTION_PASTE)) {
-            out += PetalSelectionAction("paste", "Paste", Icons.Filled.ContentPaste) { run(Sel.ACTION_PASTE) }
+            out += PetalSelectionAction("paste", "Paste", Icons.Rounded.ContentPaste) { run(Sel.ACTION_PASTE) }
         }
         if (available(Sel.ACTION_SELECT_ALL)) {
-            out += PetalSelectionAction("select_all", "Select all", Icons.Filled.SelectAll) {
+            out += PetalSelectionAction("select_all", "Select all", Icons.Rounded.SelectAll) {
                 try { selection.execute(Sel.ACTION_SELECT_ALL) } catch (_: Throwable) {}
             }
         }
         if (browser != null && text.isNotBlank()) {
-            out += PetalSelectionAction("search", "Search", Icons.Filled.Search) {
+            out += PetalSelectionAction("search", "Search", Icons.Rounded.Search) {
                 hide(activity)
                 val query = PetalBrowserUtils.queryWrapper(browser, text)
                 browser.addAlbum(text.take(24), query, false)
             }
-            out += PetalSelectionAction("share", "Share", Icons.Filled.Share) {
+            out += PetalSelectionAction("share", "Share", Icons.Rounded.Share) {
                 hide(activity)
                 browser.shareLink("Shared Text", text)
             }
             // Everything the old selection sheet offered stays one tap away.
-            out += PetalSelectionAction("more", "More", Icons.Filled.MoreHoriz) {
+            out += PetalSelectionAction("more", "More", Icons.Rounded.MoreHoriz) {
                 hide(activity)
                 BrowserContextMenuManager.showSelectionContextMenu(browser, text)
             }

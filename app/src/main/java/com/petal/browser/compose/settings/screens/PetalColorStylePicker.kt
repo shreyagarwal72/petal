@@ -20,7 +20,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -234,7 +234,7 @@ private fun RowScope.StyleSegment(
                 .then(if (glass) Modifier.border(1.dp, Color.White.copy(alpha = .55f), CircleShape) else Modifier)
             Box(badge, contentAlignment = Alignment.Center) {
                 Icon(
-                    Icons.Filled.Check,
+                    Icons.Rounded.Check,
                     contentDescription = null,
                     tint = Color(0xFF1B1B1F),
                     modifier = Modifier.size(height * .38f),

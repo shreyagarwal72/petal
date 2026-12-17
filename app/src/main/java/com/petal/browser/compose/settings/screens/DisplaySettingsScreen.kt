@@ -14,7 +14,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.Button
 import androidx.compose.runtime.*
@@ -234,7 +234,7 @@ fun DisplaySettingsScreenContent(
                 "Responds to 6DoF gyroscope sensor motion tracking or customizable manual touch tilt.",
                 "Zero battery overhead when browsing static 2D web pages."
             ),
-            icon = Icons.Filled.Animation,
+            icon = Icons.Rounded.Animation,
             iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
             iconTint = MaterialTheme.colorScheme.primary
         ),
@@ -303,7 +303,7 @@ fun DisplaySettingsScreenContent(
                                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                     title = stringResource(R.string.ui_immersive_fullscreen),
                                     subtitle = stringResource(R.string.ui_immersive_fullscreen_summary),
-                                    icon = Icons.Filled.Fullscreen,
+                                    icon = Icons.Rounded.Fullscreen,
                                     checked = immersiveFullScreen,
                                     position = position,
                                     onCheckedChange = onImmersiveFullScreenChange
@@ -313,7 +313,7 @@ fun DisplaySettingsScreenContent(
                                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                     title = stringResource(R.string.ui_predictive_back_animations),
                                     subtitle = stringResource(R.string.ui_enable_fluid_predictive_back_gesture),
-                                    icon = Icons.Filled.Animation,
+                                    icon = Icons.Rounded.Animation,
                                     checked = predictiveBack,
                                     position = position,
                                     onCheckedChange = onPredictiveBackChange
@@ -327,7 +327,7 @@ fun DisplaySettingsScreenContent(
                                     } else {
                                         "Requires Predictive Back Animations above."
                                     },
-                                    icon = Icons.Filled.BlurOn,
+                                    icon = Icons.Rounded.BlurOn,
                                     checked = depthBlur,
                                     position = position,
                                     onCheckedChange = onDepthBlurChange,
@@ -338,7 +338,7 @@ fun DisplaySettingsScreenContent(
                                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                     title = "Haptics",
                                     subtitle = "Tactile feedback for button presses, gestures, and scrolling",
-                                    icon = Icons.Filled.Vibration,
+                                    icon = Icons.Rounded.Vibration,
                                     checked = hapticsEnabled,
                                     position = position,
                                     onCheckedChange = { newValue ->
@@ -489,7 +489,7 @@ fun DisplaySettingsScreenContent(
                                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                     title = stringResource(R.string.ui_force_enable_zoom_override_viewport),
                                     subtitle = stringResource(R.string.ui_override_website_viewport_locks_user),
-                                    icon = Icons.Filled.ZoomIn,
+                                    icon = Icons.Rounded.ZoomIn,
                                     checked = forceZoom,
                                     position = position,
                                     onCheckedChange = onForceZoomChange
@@ -497,14 +497,14 @@ fun DisplaySettingsScreenContent(
                             }
                             1 -> {
                                 com.petal.browser.ui.containment.PetalGroupRow(
-                                    icon = Icons.Filled.ClosedCaption,
+                                    icon = Icons.Rounded.ClosedCaption,
                                     title = stringResource(R.string.ui_system_captions_preferences),
                                     subtitle = stringResource(R.string.ui_configure_system_level_closed_captioni),
                                     position = position,
                                     onClick = { PetalAccessibilityEngine.launchCaptionSettings(context) },
                                     trailing = {
                                         Icon(
-                                            imageVector = Icons.Filled.OpenInNew,
+                                            imageVector = Icons.Rounded.OpenInNew,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(20.dp)
@@ -519,7 +519,7 @@ fun DisplaySettingsScreenContent(
                 // Experimental & Advanced Section (collapsed by default; auto-expands on search match)
                 PetalSettingsSection(
                     title = "Experimental & Advanced",
-                    icon = Icons.Filled.Science,
+                    icon = Icons.Rounded.Science,
                     cardId = "display_experimental",
                     highlightIds = experimentalHighlightIds,
                     targetHighlightId = targetHighlightItemId,
@@ -534,7 +534,7 @@ fun DisplaySettingsScreenContent(
                                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                     title = stringResource(R.string.ui_touchpad_two_finger_navigation),
                                     subtitle = stringResource(R.string.ui_swipe_horizontally_with_two_fingers),
-                                    icon = Icons.Filled.Swipe,
+                                    icon = Icons.Rounded.Swipe,
                                     checked = touchpadSwipeNav,
                                     position = position,
                                     onCheckedChange = onTouchpadSwipeNavChange
@@ -544,7 +544,7 @@ fun DisplaySettingsScreenContent(
                                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                     title = stringResource(R.string.ui_simplified_view_for_webpages),
                                     subtitle = stringResource(R.string.ui_detect_article_content_and_enable),
-                                    icon = Icons.Filled.Article,
+                                    icon = Icons.Rounded.Article,
                                     checked = readerModeDetection,
                                     position = position,
                                     onCheckedChange = onReaderModeDetectionChange
@@ -554,7 +554,7 @@ fun DisplaySettingsScreenContent(
                                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                     title = stringResource(R.string.ui_double_back_to_exit),
                                     subtitle = stringResource(R.string.ui_press_back_twice_quickly_to),
-                                    icon = Icons.Filled.ExitToApp,
+                                    icon = Icons.Rounded.ExitToApp,
                                     checked = doubleBackExit,
                                     position = position,
                                     onCheckedChange = onDoubleBackExitChange
@@ -564,7 +564,7 @@ fun DisplaySettingsScreenContent(
                                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                     title = stringResource(R.string.ui_caret_browsing_f7_shortcut),
                                     subtitle = stringResource(R.string.ui_navigate_and_select_text_within),
-                                    icon = Icons.Filled.TextFormat,
+                                    icon = Icons.Rounded.TextFormat,
                                     checked = caretBrowsing,
                                     position = position,
                                     onCheckedChange = { newValue ->
@@ -578,7 +578,7 @@ fun DisplaySettingsScreenContent(
                                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                     title = "Open redirects in background",
                                     subtitle = "Open external redirect links in the background without stealing active tab focus",
-                                    icon = Icons.Filled.OpenInNew,
+                                    icon = Icons.Rounded.OpenInNew,
                                     checked = openRedirectsInBackground,
                                     position = position,
                                     onCheckedChange = onOpenRedirectsInBackgroundChange
@@ -589,7 +589,7 @@ fun DisplaySettingsScreenContent(
                                     position = position,
                                     title = stringResource(R.string.menu_beta_setting_title),
                                     subtitle = stringResource(R.string.menu_beta_setting_subtitle),
-                                    icon = Icons.Filled.Science,
+                                    icon = Icons.Rounded.Science,
                                     checked = newMainMenuBeta,
                                     onCheckedChange = onNewMainMenuBetaChange,
                                     titleSuffix = {
@@ -623,7 +623,7 @@ fun DisplaySettingsScreenContent(
                     com.petal.browser.ui.containment.PetalSettingsToggleRow(
                         title = stringResource(R.string.ui_enable_apple_duo_fold_effect),
                         subtitle = stringResource(R.string.ui_apply_dynamic_frosted_glass_fold),
-                        icon = Icons.Filled.Animation,
+                        icon = Icons.Rounded.Animation,
                         checked = appleDuoEnabled,
                         onCheckedChange = onAppleDuoEnabledChange
                     )
@@ -632,7 +632,7 @@ fun DisplaySettingsScreenContent(
                         com.petal.browser.ui.containment.PetalSettingsToggleRow(
                             title = stringResource(R.string.ui_show_in_websites),
                             subtitle = stringResource(R.string.ui_keep_the_3d_frosted_fold),
-                            icon = Icons.Filled.Language,
+                            icon = Icons.Rounded.Language,
                             checked = appleDuoWebsites,
                             onCheckedChange = onAppleDuoWebsitesChange
                         )
@@ -640,7 +640,7 @@ fun DisplaySettingsScreenContent(
                         com.petal.browser.ui.containment.PetalSettingsToggleRow(
                             title = if (appleDuoUseSensor && appleDuoHasSensor) "Sensor Motion Tracking" else "Manual Tilt Control",
                             subtitle = if (!appleDuoHasSensor) "Rotation sensor unavailable on this device — manual mode active" else "Use gyroscope and game rotation sensors for 6DoF tilt",
-                            icon = if (appleDuoUseSensor && appleDuoHasSensor) Icons.Filled.ScreenRotation else Icons.Filled.Tune,
+                            icon = if (appleDuoUseSensor && appleDuoHasSensor) Icons.Rounded.ScreenRotation else Icons.Rounded.Tune,
                             checked = appleDuoUseSensor && appleDuoHasSensor,
                             enabled = appleDuoHasSensor,
                             onCheckedChange = onAppleDuoUseSensorChange
@@ -682,7 +682,7 @@ fun DisplaySettingsScreenContent(
                             com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                 title = stringResource(R.string.ui_auto_recenter_washout),
                                 subtitle = stringResource(R.string.ui_live_tilt_1f_hinge_s).format(appleDuoCurrentTilt, if (appleDuoCurrentHinge >= 0f) "Right" else "Left"),
-                                icon = Icons.Filled.Autorenew,
+                                icon = Icons.Rounded.Autorenew,
                                 checked = appleDuoAutoRecenter,
                                 onCheckedChange = onAppleDuoAutoRecenterChange
                             )
@@ -694,7 +694,7 @@ fun DisplaySettingsScreenContent(
                                         modifier = Modifier.fillMaxWidth(),
                                         shape = RoundedCornerShape(14.dp)
                                     ) {
-                                        Icon(Icons.Filled.FilterCenterFocus, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        Icon(Icons.Rounded.FilterCenterFocus, contentDescription = null, modifier = Modifier.size(18.dp))
                                         Spacer(Modifier.width(8.dp))
                                         Text(stringResource(R.string.ui_recalibrate_zero_pose))
                                     }

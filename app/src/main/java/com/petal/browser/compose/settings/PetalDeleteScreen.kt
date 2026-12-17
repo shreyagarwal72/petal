@@ -21,7 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextButton
 import com.petal.browser.ui.kit.Button
@@ -251,7 +251,7 @@ fun PetalDeleteScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
-                                PetalGroupIconBadge(Icons.Filled.DeleteSweep)
+                                PetalGroupIconBadge(Icons.Rounded.DeleteSweep)
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = stringResource(R.string.ui_clear_browsing_data),
@@ -331,7 +331,7 @@ fun PetalDeleteScreen(
                             variant = com.petal.browser.ui.containment.PetalBadgeVariant.PRIMARY,
                             leadingIcon = {
                                 Icon(
-                                    Icons.Filled.History,
+                                    Icons.Rounded.History,
                                     contentDescription = null,
                                 )
                             }
@@ -349,7 +349,7 @@ fun PetalDeleteScreen(
                             variant = com.petal.browser.ui.containment.PetalBadgeVariant.SECONDARY,
                             leadingIcon = {
                                 Icon(
-                                    Icons.Filled.CleaningServices,
+                                    Icons.Rounded.CleaningServices,
                                     contentDescription = null,
                                 )
                             }
@@ -367,7 +367,7 @@ fun PetalDeleteScreen(
                             variant = com.petal.browser.ui.containment.PetalBadgeVariant.TERTIARY,
                             leadingIcon = {
                                 Icon(
-                                    Icons.Filled.Storage,
+                                    Icons.Rounded.Storage,
                                     contentDescription = null,
                                 )
                             }
@@ -385,7 +385,7 @@ fun PetalDeleteScreen(
                             variant = com.petal.browser.ui.containment.PetalBadgeVariant.PRIMARY,
                             leadingIcon = {
                                 Icon(
-                                    Icons.Filled.Cookie,
+                                    Icons.Rounded.Cookie,
                                     contentDescription = null,
                                 )
                             }
@@ -403,7 +403,7 @@ fun PetalDeleteScreen(
                             variant = com.petal.browser.ui.containment.PetalBadgeVariant.TERTIARY,
                             leadingIcon = {
                                 Icon(
-                                    Icons.Filled.Security,
+                                    Icons.Rounded.Security,
                                     contentDescription = null,
                                 )
                             }
@@ -421,7 +421,7 @@ fun PetalDeleteScreen(
                             variant = com.petal.browser.ui.containment.PetalBadgeVariant.PRIMARY,
                             leadingIcon = {
                                 Icon(
-                                    Icons.Filled.Password,
+                                    Icons.Rounded.Password,
                                     contentDescription = null,
                                 )
                             }
@@ -439,7 +439,7 @@ fun PetalDeleteScreen(
                             variant = com.petal.browser.ui.containment.PetalBadgeVariant.SECONDARY,
                             leadingIcon = {
                                 Icon(
-                                    Icons.Filled.Tab,
+                                    Icons.Rounded.Tab,
                                     contentDescription = null,
                                 )
                             }
@@ -457,7 +457,7 @@ fun PetalDeleteScreen(
                             variant = com.petal.browser.ui.containment.PetalBadgeVariant.SECONDARY,
                             leadingIcon = {
                                 Icon(
-                                    Icons.Filled.FolderSpecial,
+                                    Icons.Rounded.FolderSpecial,
                                     contentDescription = null,
                                 )
                             }
@@ -475,7 +475,7 @@ fun PetalDeleteScreen(
                             variant = com.petal.browser.ui.containment.PetalBadgeVariant.SURFACE_TONAL,
                             leadingIcon = {
                                 Icon(
-                                    Icons.Filled.Tune,
+                                    Icons.Rounded.Tune,
                                     contentDescription = null,
                                 )
                             }
@@ -493,7 +493,7 @@ fun PetalDeleteScreen(
                             variant = com.petal.browser.ui.containment.PetalBadgeVariant.ERROR,
                             leadingIcon = {
                                 Icon(
-                                    Icons.Filled.PowerSettingsNew,
+                                    Icons.Rounded.PowerSettingsNew,
                                     contentDescription = null,
                                 )
                             }
@@ -516,7 +516,7 @@ fun PetalDeleteScreen(
                                 .fillMaxWidth()
                                 .height(50.dp)
                         ) {
-                            Icon(Icons.Filled.DeleteSweep, contentDescription = null)
+                            Icon(Icons.Rounded.DeleteSweep, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 text = stringResource(R.string.ui_clear_selected_data),

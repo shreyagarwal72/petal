@@ -25,11 +25,11 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.EnhancedEncryption
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.rounded.EnhancedEncryption
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import com.petal.browser.ui.kit.Button
 import androidx.compose.material3.ButtonDefaults
 import com.petal.browser.ui.kit.Card
@@ -235,7 +235,7 @@ private fun BackupPasswordContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 PetalGroupIconBadge(
-                    icon = Icons.Filled.EnhancedEncryption,
+                    icon = Icons.Rounded.EnhancedEncryption,
                     variant = PetalBadgeVariant.PRIMARY,
                     size = 48.dp,
                     iconSize = 24.dp
@@ -253,7 +253,7 @@ private fun BackupPasswordContent(
                 }
             }
 
-            PetalSettingsSection(title = "Backup password", icon = Icons.Filled.Lock) {
+            PetalSettingsSection(title = "Backup password", icon = Icons.Rounded.Lock) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = petalGroupShape(PetalGroupPosition.SINGLE),
@@ -278,7 +278,7 @@ private fun BackupPasswordContent(
                             trailingIcon = {
                                 IconButton(onClick = { passwordVisible = !passwordVisible }) {
                                     Icon(
-                                        imageVector = if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                        imageVector = if (passwordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
                                         contentDescription = if (passwordVisible) "Hide password" else "Show password"
                                     )
                                 }
@@ -332,7 +332,7 @@ private fun BackupPasswordContent(
                         .weight(1f)
                         .heightIn(min = 48.dp)
                 ) {
-                    Icon(Icons.Filled.LockOpen, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Rounded.LockOpen, contentDescription = null, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("Unlock", fontWeight = FontWeight.SemiBold)
                 }

@@ -20,13 +20,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.RadioButtonUnchecked
-import androidx.compose.material.icons.filled.Spa
-import androidx.compose.material.icons.filled.WaterDrop
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.Spa
+import androidx.compose.material.icons.rounded.WaterDrop
 import com.petal.browser.ui.kit.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -123,7 +123,7 @@ fun AppIconSettingsScreen(
             ) {
                 PetalSettingsSection(
                     title = stringResource(R.string.app_icon_choose),
-                    icon = Icons.Filled.Spa,
+                    icon = Icons.Rounded.Spa,
                     cardId = "app_icon_choose",
                     targetHighlightId = targetHighlightItemId
                 ) {
@@ -175,7 +175,7 @@ fun AppIconSettingsScreen(
 
                 PetalSettingsSection(
                     title = "Launch style",
-                    icon = Icons.Filled.AutoAwesome,
+                    icon = Icons.Rounded.AutoAwesome,
                     cardId = "app_icon_intro",
                     highlightIds = listOf("app_icon_launch_style", "app_icon_quantum", "app_icon_ripple"),
                     targetHighlightId = targetHighlightItemId
@@ -201,7 +201,7 @@ fun AppIconSettingsScreen(
                             onClick = { viewModel.setLaunchStyle(styleKey) },
                             leading = {
                                 PetalGroupIconBadge(
-                                    icon = if (styleKey == PetalSplashState.STYLE_INTRO) Icons.Filled.Spa else Icons.Filled.AutoAwesome,
+                                    icon = if (styleKey == PetalSplashState.STYLE_INTRO) Icons.Rounded.Spa else Icons.Rounded.AutoAwesome,
                                     variant = if (isSelected) PetalBadgeVariant.PRIMARY else PetalBadgeVariant.SURFACE_TONAL
                                 )
                             },
@@ -228,7 +228,7 @@ fun AppIconSettingsScreen(
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                                 ) {
                                     Icon(
-                                        Icons.Filled.PlayArrow,
+                                        Icons.Rounded.PlayArrow,
                                         contentDescription = null,
                                         modifier = Modifier.size(16.dp)
                                     )
@@ -238,7 +238,7 @@ fun AppIconSettingsScreen(
                             },
                             trailing = {
                                 Icon(
-                                    imageVector = if (isSelected) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
+                                    imageVector = if (isSelected) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
                                     contentDescription = null,
                                     tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(22.dp)
@@ -257,7 +257,7 @@ fun AppIconSettingsScreen(
                     PetalSettingsToggleRow(
                         title = stringResource(R.string.ui_app_launch_ripple_effect),
                         subtitle = stringResource(R.string.ui_display_fluid_liquid_displacement_ripp),
-                        icon = Icons.Filled.WaterDrop,
+                        icon = Icons.Rounded.WaterDrop,
                         checked = launchRippleEnabled,
                         position = PetalGroupPosition.SINGLE,
                         onCheckedChange = viewModel::setLaunchRippleEnabled
@@ -274,7 +274,7 @@ fun AppIconSettingsScreen(
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
                         ) {
                             Icon(
-                                Icons.Filled.PlayArrow,
+                                Icons.Rounded.PlayArrow,
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -364,7 +364,7 @@ private fun IconChoice(icon: PetalAppIcon, selected: Boolean, onClick: (Offset?)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = Icons.Filled.Check,
+                            imageVector = Icons.Rounded.Check,
                             contentDescription = stringResource(R.string.app_icon_selected),
                             tint = scheme.onPrimary,
                             modifier = Modifier.size(14.dp)

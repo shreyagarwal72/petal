@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.IconButton
 import com.petal.browser.ui.kit.Button
@@ -271,7 +271,7 @@ private fun SavePasswordSheetContent(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = Icons.Filled.Key,
+                                    imageVector = Icons.Rounded.Key,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                     modifier = Modifier.size(26.dp)
@@ -305,7 +305,7 @@ private fun SavePasswordSheetContent(
                             }
                         ) {
                             Icon(
-                                imageVector = Icons.Filled.Close,
+                                imageVector = Icons.Rounded.Close,
                                 contentDescription = "Close",
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -333,7 +333,7 @@ private fun SavePasswordSheetContent(
                                 label = { Text("Username or Email") },
                                 leadingIcon = {
                                     Icon(
-                                        imageVector = Icons.Filled.Person,
+                                        imageVector = Icons.Rounded.Person,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.primary
                                     )
@@ -351,7 +351,7 @@ private fun SavePasswordSheetContent(
                                 label = { Text("Password") },
                                 leadingIcon = {
                                     Icon(
-                                        imageVector = Icons.Filled.Lock,
+                                        imageVector = Icons.Rounded.Lock,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.primary
                                     )
@@ -359,7 +359,7 @@ private fun SavePasswordSheetContent(
                                 trailingIcon = {
                                     IconButton(onClick = { passwordVisible = !passwordVisible }) {
                                         Icon(
-                                            imageVector = if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                            imageVector = if (passwordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
                                             contentDescription = if (passwordVisible) "Hide password" else "Show password",
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -395,7 +395,7 @@ private fun SavePasswordSheetContent(
                                 .height(50.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Filled.Block,
+                                imageVector = Icons.Rounded.Block,
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -432,7 +432,7 @@ private fun SavePasswordSheetContent(
                                 .height(50.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Filled.Check,
+                                imageVector = Icons.Rounded.Check,
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp)
                             )

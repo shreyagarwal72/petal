@@ -12,13 +12,13 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
-import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -229,9 +229,9 @@ fun PetalMinimizedPill(
                         if (isIncognito || showSecurity) {
                             Icon(
                                 imageVector = when {
-                                    isIncognito -> Icons.Filled.VisibilityOff
-                                    isHttps -> Icons.Filled.Lock
-                                    else -> Icons.Filled.LockOpen
+                                    isIncognito -> Icons.Rounded.VisibilityOff
+                                    isHttps -> Icons.Rounded.Lock
+                                    else -> Icons.Rounded.LockOpen
                                 },
                                 contentDescription = when {
                                     isIncognito -> null
@@ -266,7 +266,7 @@ fun PetalMinimizedPill(
 
                         // Expand indicator matching bar position
                         Icon(
-                            imageVector = if (isBottom) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                            imageVector = if (isBottom) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
                             contentDescription = stringResource(R.string.bar_expand_toolbar),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                             modifier = Modifier.size(16.dp)

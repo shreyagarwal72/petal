@@ -9,7 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.FilledTonalButton
 import com.petal.browser.ui.kit.Button
@@ -89,7 +89,7 @@ fun PetalDownloadConfirmationDialog(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = Icons.Filled.Download,
+                        imageVector = Icons.Rounded.Download,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(28.dp)
@@ -130,7 +130,7 @@ fun PetalDownloadConfirmationDialog(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                imageVector = Icons.Filled.Description,
+                                imageVector = Icons.Rounded.Description,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(20.dp)
@@ -172,7 +172,7 @@ fun PetalDownloadConfirmationDialog(
                         .heightIn(min = 44.dp)
                 ) {
                     Icon(
-                        Icons.Filled.OpenInNew,
+                        Icons.Rounded.OpenInNew,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )
@@ -219,7 +219,7 @@ fun PetalDownloadConfirmationDialog(
                         .heightIn(min = 48.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Download,
+                        imageVector = Icons.Rounded.Download,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )
@@ -275,7 +275,7 @@ fun PetalFirstTimeDownloadEngineDialog(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = Icons.Filled.Speed,
+                        imageVector = Icons.Rounded.Speed,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(28.dp)
@@ -335,8 +335,8 @@ fun PetalFirstTimeDownloadEngineDialog(
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         imageVector = when (mode) {
-                                            com.petal.browser.torrent.PetalTorrentEngineManager.TorrentEngineMode.ENGINE_1DM -> Icons.Filled.Speed
-                                            com.petal.browser.torrent.PetalTorrentEngineManager.TorrentEngineMode.ENGINE_EMBEDDED -> Icons.Filled.Download
+                                            com.petal.browser.torrent.PetalTorrentEngineManager.TorrentEngineMode.ENGINE_1DM -> Icons.Rounded.Speed
+                                            com.petal.browser.torrent.PetalTorrentEngineManager.TorrentEngineMode.ENGINE_EMBEDDED -> Icons.Rounded.Download
                                         },
                                         contentDescription = null,
                                         tint = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,

@@ -23,7 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextField
 import com.petal.browser.ui.kit.IconButton
@@ -117,7 +117,7 @@ fun PetalDevConsoleSheet(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                Icons.Filled.Terminal,
+                                Icons.Rounded.Terminal,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSecondaryContainer
                             )
@@ -139,7 +139,7 @@ fun PetalDevConsoleSheet(
 
                 if (messages.isNotEmpty()) {
                     IconButton(onClick = { messages.clear() }) {
-                        Icon(Icons.Filled.DeleteSweep, contentDescription = stringResource(R.string.ui_clear_logs), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(Icons.Rounded.DeleteSweep, contentDescription = stringResource(R.string.ui_clear_logs), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -245,7 +245,7 @@ fun PetalDevConsoleSheet(
                         containerColor = MaterialTheme.colorScheme.primary
                     )
                 ) {
-                    Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.ui_run), tint = MaterialTheme.colorScheme.onPrimary)
+                    Icon(Icons.Rounded.PlayArrow, contentDescription = stringResource(R.string.ui_run), tint = MaterialTheme.colorScheme.onPrimary)
                 }
             }
         }

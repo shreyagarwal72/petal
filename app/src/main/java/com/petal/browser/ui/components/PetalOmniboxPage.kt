@@ -64,8 +64,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CenterFocusWeak
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.CenterFocusWeak
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextField
 import com.petal.browser.ui.kit.IconButton
@@ -129,21 +129,21 @@ private class SlashCommandSpec(
 @Composable
 private fun rememberSlashCommandSpecs(): List<SlashCommandSpec> = listOf(
     SlashCommandSpec(PetalOmniboxCommand.TABS, "tabs", listOf("tab", "switcher"),
-        stringResource(R.string.ui_slash_tabs), stringResource(R.string.ui_slash_tabs_desc), Icons.Filled.Layers, PetalGroupRole.Primary),
+        stringResource(R.string.ui_slash_tabs), stringResource(R.string.ui_slash_tabs_desc), Icons.Rounded.Layers, PetalGroupRole.Primary),
     SlashCommandSpec(PetalOmniboxCommand.NEW_TAB, "new", listOf("newtab", "tab", "add"),
-        stringResource(R.string.ui_slash_new_tab), stringResource(R.string.ui_slash_new_tab_desc), Icons.Filled.Add, PetalGroupRole.Primary),
+        stringResource(R.string.ui_slash_new_tab), stringResource(R.string.ui_slash_new_tab_desc), Icons.Rounded.Add, PetalGroupRole.Primary),
     SlashCommandSpec(PetalOmniboxCommand.NEW_INCOGNITO_TAB, "incognito", listOf("private", "newincognito"),
-        stringResource(R.string.ui_slash_incognito), stringResource(R.string.ui_slash_incognito_desc), Icons.Filled.VisibilityOff, PetalGroupRole.Tertiary),
+        stringResource(R.string.ui_slash_incognito), stringResource(R.string.ui_slash_incognito_desc), Icons.Rounded.VisibilityOff, PetalGroupRole.Tertiary),
     SlashCommandSpec(PetalOmniboxCommand.HISTORY, "history", listOf("recent", "visited"),
-        stringResource(R.string.ui_slash_history), stringResource(R.string.ui_slash_history_desc), Icons.Filled.History, PetalGroupRole.Secondary),
+        stringResource(R.string.ui_slash_history), stringResource(R.string.ui_slash_history_desc), Icons.Rounded.History, PetalGroupRole.Secondary),
     SlashCommandSpec(PetalOmniboxCommand.BOOKMARKS, "bookmarks", listOf("saved", "favorites", "star"),
-        stringResource(R.string.ui_slash_bookmarks), stringResource(R.string.ui_slash_bookmarks_desc), Icons.Filled.Bookmark, PetalGroupRole.Secondary),
+        stringResource(R.string.ui_slash_bookmarks), stringResource(R.string.ui_slash_bookmarks_desc), Icons.Rounded.Bookmark, PetalGroupRole.Secondary),
     SlashCommandSpec(PetalOmniboxCommand.DOWNLOADS, "downloads", listOf("files", "download"),
-        stringResource(R.string.ui_slash_downloads), stringResource(R.string.ui_slash_downloads_desc), Icons.Filled.Download, PetalGroupRole.Secondary),
+        stringResource(R.string.ui_slash_downloads), stringResource(R.string.ui_slash_downloads_desc), Icons.Rounded.Download, PetalGroupRole.Secondary),
     SlashCommandSpec(PetalOmniboxCommand.SETTINGS, "settings", listOf("preferences", "options", "setting"),
-        stringResource(R.string.ui_slash_settings), stringResource(R.string.ui_slash_settings_desc), Icons.Filled.Settings, PetalGroupRole.Secondary),
+        stringResource(R.string.ui_slash_settings), stringResource(R.string.ui_slash_settings_desc), Icons.Rounded.Settings, PetalGroupRole.Secondary),
     SlashCommandSpec(PetalOmniboxCommand.READER_MODE, "reader", listOf("reading", "read"),
-        stringResource(R.string.ui_slash_reader), stringResource(R.string.ui_slash_reader_desc), Icons.Filled.AutoStories, PetalGroupRole.Primary),
+        stringResource(R.string.ui_slash_reader), stringResource(R.string.ui_slash_reader_desc), Icons.Rounded.AutoStories, PetalGroupRole.Primary),
 )
 
 // Matches the text after the leading slash against a command's trigger, keywords or translated name.
@@ -567,12 +567,12 @@ fun PetalOmniboxPage(
 
     val siteShortcuts = remember {
         listOf(
-            TopSiteShortcut("Google", "https://www.google.com", Icons.Filled.Search),
-            TopSiteShortcut("YouTube", "https://www.youtube.com", Icons.Filled.PlayCircle),
-            TopSiteShortcut("Wikipedia", "https://www.wikipedia.org", Icons.Filled.MenuBook),
-            TopSiteShortcut("GitHub", "https://github.com", Icons.Filled.Code),
-            TopSiteShortcut("Reddit", "https://www.reddit.com", Icons.Filled.Forum),
-            TopSiteShortcut("News", "https://news.google.com", Icons.Filled.RssFeed)
+            TopSiteShortcut("Google", "https://www.google.com", Icons.Rounded.Search),
+            TopSiteShortcut("YouTube", "https://www.youtube.com", Icons.Rounded.PlayCircle),
+            TopSiteShortcut("Wikipedia", "https://www.wikipedia.org", Icons.Rounded.MenuBook),
+            TopSiteShortcut("GitHub", "https://github.com", Icons.Rounded.Code),
+            TopSiteShortcut("Reddit", "https://www.reddit.com", Icons.Rounded.Forum),
+            TopSiteShortcut("News", "https://news.google.com", Icons.Rounded.RssFeed)
         )
     }
 
@@ -870,16 +870,16 @@ fun PetalOmniboxPage(
                                                 modifier = Modifier.size(38.dp)
                                             ) {
                                                 val engineIcon = when (currentEngine.name.lowercase()) {
-                                                    "google" -> Icons.Filled.Search
-                                                    "duckduckgo" -> Icons.Filled.Shield
-                                                    "startpage" -> Icons.Filled.VpnKey
-                                                    "brave search", "brave" -> Icons.Filled.Security
-                                                    "bing" -> Icons.Filled.Search
-                                                    "searxng", "searx" -> Icons.Filled.ManageSearch
-                                                    "qwant" -> Icons.Filled.TravelExplore
-                                                    "ecosia" -> Icons.Filled.Eco
-                                                    "torrays" -> Icons.Filled.CloudDownload
-                                                    else -> Icons.Filled.Search
+                                                    "google" -> Icons.Rounded.Search
+                                                    "duckduckgo" -> Icons.Rounded.Shield
+                                                    "startpage" -> Icons.Rounded.VpnKey
+                                                    "brave search", "brave" -> Icons.Rounded.Security
+                                                    "bing" -> Icons.Rounded.Search
+                                                    "searxng", "searx" -> Icons.Rounded.ManageSearch
+                                                    "qwant" -> Icons.Rounded.TravelExplore
+                                                    "ecosia" -> Icons.Rounded.Eco
+                                                    "torrays" -> Icons.Rounded.CloudDownload
+                                                    else -> Icons.Rounded.Search
                                                 }
                                                 Icon(
                                                     imageVector = engineIcon,
@@ -915,7 +915,7 @@ fun PetalOmniboxPage(
                                                                 )
                                                                 if (isSelected) {
                                                                     Icon(
-                                                                        Icons.Filled.Check,
+                                                                        Icons.Rounded.Check,
                                                                         contentDescription = null,
                                                                         tint = MaterialTheme.colorScheme.primary,
                                                                         modifier = Modifier.size(16.dp)
@@ -942,7 +942,7 @@ fun PetalOmniboxPage(
                                         if (queryState.text.isNotEmpty()) {
                                             IconButton(onClick = { queryState = TextFieldValue("") }) {
                                                 Icon(
-                                                    imageVector = Icons.Filled.Close,
+                                                    imageVector = Icons.Rounded.Close,
                                                     contentDescription = stringResource(R.string.ui_clear_text),
                                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
@@ -952,7 +952,7 @@ fun PetalOmniboxPage(
                                                 com.petal.browser.lens.PetalLensBridge.showPetalScannerDirectly(activity)
                                             }) {
                                                 Icon(
-                                                    imageVector = Icons.Filled.CenterFocusWeak,
+                                                    imageVector = Icons.Rounded.CenterFocusWeak,
                                                     contentDescription = stringResource(R.string.ui_petal_qr_scanner),
                                                     tint = MaterialTheme.colorScheme.primary
                                                 )
@@ -963,7 +963,7 @@ fun PetalOmniboxPage(
                                                 }
                                             }) {
                                                 Icon(
-                                                    imageVector = Icons.Filled.Mic,
+                                                    imageVector = Icons.Rounded.Mic,
                                                     contentDescription = stringResource(R.string.ui_voice_search),
                                                     tint = MaterialTheme.colorScheme.primary
                                                 )
@@ -1037,7 +1037,7 @@ fun PetalOmniboxPage(
                                                 contentAlignment = Alignment.Center
                                             ) {
                                                 Icon(
-                                                    imageVector = Icons.Filled.Language,
+                                                    imageVector = Icons.Rounded.Language,
                                                     contentDescription = null,
                                                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                                     modifier = Modifier.size(16.dp)
@@ -1093,7 +1093,7 @@ fun PetalOmniboxPage(
                                             modifier = Modifier.size(48.dp)
                                         ) {
                                             Icon(
-                                                imageVector = Icons.Filled.Share,
+                                                imageVector = Icons.Rounded.Share,
                                                 contentDescription = stringResource(R.string.ui_share_url),
                                                 tint = MaterialTheme.colorScheme.primary,
                                                 modifier = Modifier.size(20.dp)
@@ -1110,7 +1110,7 @@ fun PetalOmniboxPage(
                                             modifier = Modifier.size(48.dp)
                                         ) {
                                             Icon(
-                                                imageVector = Icons.Filled.ContentCopy,
+                                                imageVector = Icons.Rounded.ContentCopy,
                                                 contentDescription = stringResource(R.string.ui_copy_url),
                                                 tint = MaterialTheme.colorScheme.primary,
                                                 modifier = Modifier.size(20.dp)
@@ -1132,7 +1132,7 @@ fun PetalOmniboxPage(
                                             modifier = Modifier.size(36.dp)
                                         ) {
                                             Icon(
-                                                imageVector = Icons.Filled.Edit,
+                                                imageVector = Icons.Rounded.Edit,
                                                 contentDescription = stringResource(R.string.ui_edit_url),
                                                 tint = MaterialTheme.colorScheme.primary,
                                                 modifier = Modifier.size(20.dp)
@@ -1180,7 +1180,7 @@ fun PetalOmniboxPage(
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Icon(
-                                                imageVector = if (isClipboardUrl) Icons.Filled.Language else Icons.Filled.Search,
+                                                imageVector = if (isClipboardUrl) Icons.Rounded.Language else Icons.Rounded.Search,
                                                 contentDescription = if (isClipboardUrl) "Open Link" else "Search Clipboard",
                                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                                 modifier = Modifier.size(20.dp)
@@ -1224,7 +1224,7 @@ fun PetalOmniboxPage(
                                             modifier = Modifier.size(36.dp)
                                         ) {
                                             Icon(
-                                                imageVector = Icons.Filled.NorthWest,
+                                                imageVector = Icons.Rounded.NorthWest,
                                                 contentDescription = stringResource(R.string.ui_insert_into_search),
                                                 tint = MaterialTheme.colorScheme.primary,
                                                 modifier = Modifier.size(20.dp)
@@ -1428,12 +1428,12 @@ fun PetalOmniboxPage(
 
                                                     // Icon and tint per source group
                                                     val badgeIcon = when {
-                                                        isDirectEngineNav -> Icons.Filled.Language
-                                                        payload.source == SuggestionSource.SWITCH_TO_TAB -> Icons.Filled.Tab
-                                                        payload.source == SuggestionSource.BOOKMARK -> Icons.Filled.Bookmark
-                                                        payload.source == SuggestionSource.RECENT_SEARCH -> Icons.Filled.History
-                                                        payload.source == SuggestionSource.BROWSING_HISTORY -> Icons.Filled.History
-                                                        else -> Icons.Filled.Search
+                                                        isDirectEngineNav -> Icons.Rounded.Language
+                                                        payload.source == SuggestionSource.SWITCH_TO_TAB -> Icons.Rounded.Tab
+                                                        payload.source == SuggestionSource.BOOKMARK -> Icons.Rounded.Bookmark
+                                                        payload.source == SuggestionSource.RECENT_SEARCH -> Icons.Rounded.History
+                                                        payload.source == SuggestionSource.BROWSING_HISTORY -> Icons.Rounded.History
+                                                        else -> Icons.Rounded.Search
                                                     }
                                                     val badgeContainer = when (payload.source) {
                                                         SuggestionSource.SWITCH_TO_TAB -> MaterialTheme.colorScheme.tertiaryContainer
@@ -1537,7 +1537,7 @@ fun PetalOmniboxPage(
                                                                 onClick = { queryState = TextFieldValue(text = insertText, selection = TextRange(insertText.length)) },
                                                                 modifier = Modifier.size(36.dp),
                                                             ) {
-                                                                Icon(Icons.Filled.NorthWest, contentDescription = stringResource(R.string.ui_insert_query_into_omnibox), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                                                                Icon(Icons.Rounded.NorthWest, contentDescription = stringResource(R.string.ui_insert_query_into_omnibox), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
                                                             }
                                                         },
                                                     )
@@ -1562,7 +1562,7 @@ fun PetalOmniboxPage(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             icon = {
                 Icon(
-                    imageVector = if (item.isHistory) Icons.Filled.DeleteSweep else Icons.Filled.RemoveCircleOutline,
+                    imageVector = if (item.isHistory) Icons.Rounded.DeleteSweep else Icons.Rounded.RemoveCircleOutline,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.error,
                     modifier = Modifier.size(32.dp)

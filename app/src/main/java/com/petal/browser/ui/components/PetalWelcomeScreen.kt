@@ -46,9 +46,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextField
 import com.petal.browser.ui.kit.FilledTonalButton
@@ -360,9 +360,9 @@ private fun SetupBottomBar(
                         label = "FabIconAnim"
                     ) { lastPage ->
                         if (lastPage) {
-                            Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.ui_finish), modifier = Modifier.size(24.dp))
+                            Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.ui_finish), modifier = Modifier.size(24.dp))
                         } else {
-                            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = stringResource(R.string.ui_next), modifier = Modifier.size(24.dp))
+                            Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = stringResource(R.string.ui_next), modifier = Modifier.size(24.dp))
                         }
                     }
                 }
@@ -496,28 +496,28 @@ private fun WelcomeStepPage() {
                 com.petal.browser.ui.containment.PetalSuggestionChip(
                     onClick = {},
                     label = { Text(stringResource(R.string.ui_privacy_first)) },
-                    icon = { Icon(Icons.Filled.Shield, null, modifier = Modifier.size(16.dp)) },
+                    icon = { Icon(Icons.Rounded.Shield, null, modifier = Modifier.size(16.dp)) },
                     border = null,
                     colors = SuggestionChipDefaults.suggestionChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest)
                 )
                 com.petal.browser.ui.containment.PetalSuggestionChip(
                     onClick = {},
                     label = { Text(stringResource(R.string.ui_material_3_expressive)) },
-                    icon = { Icon(Icons.Filled.Palette, null, modifier = Modifier.size(16.dp)) },
+                    icon = { Icon(Icons.Rounded.Palette, null, modifier = Modifier.size(16.dp)) },
                     border = null,
                     colors = SuggestionChipDefaults.suggestionChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest)
                 )
                 com.petal.browser.ui.containment.PetalSuggestionChip(
                     onClick = {},
                     label = { Text(stringResource(R.string.ui_ai_deep_research)) },
-                    icon = { Icon(Icons.Filled.AutoAwesome, null, modifier = Modifier.size(16.dp)) },
+                    icon = { Icon(Icons.Rounded.AutoAwesome, null, modifier = Modifier.size(16.dp)) },
                     border = null,
                     colors = SuggestionChipDefaults.suggestionChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest)
                 )
                 com.petal.browser.ui.containment.PetalSuggestionChip(
                     onClick = {},
                     label = { Text(stringResource(R.string.ui_fast_mdm_downloads)) },
-                    icon = { Icon(Icons.Filled.Download, null, modifier = Modifier.size(16.dp)) },
+                    icon = { Icon(Icons.Rounded.Download, null, modifier = Modifier.size(16.dp)) },
                     border = null,
                     colors = SuggestionChipDefaults.suggestionChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest)
                 )
@@ -543,7 +543,7 @@ private fun EssentialPermissionsStepPage(activity: Activity?, context: Context) 
         modifier = Modifier.size(80.dp)
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.Security, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(38.dp))
+            Icon(Icons.Rounded.Security, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(38.dp))
         }
     }
 
@@ -577,7 +577,7 @@ private fun EssentialPermissionsStepPage(activity: Activity?, context: Context) 
             PermissionStatusRow(
                 title = stringResource(R.string.ui_camera_access),
                 description = stringResource(R.string.ui_for_qr_scanning_video_chats),
-                icon = Icons.Filled.Videocam,
+                icon = Icons.Rounded.Videocam,
                 isGranted = hasCamera,
                 onGrant = {
                     if (activity != null) {
@@ -593,7 +593,7 @@ private fun EssentialPermissionsStepPage(activity: Activity?, context: Context) 
             PermissionStatusRow(
                 title = stringResource(R.string.ui_microphone_access),
                 description = stringResource(R.string.ui_for_voice_search_audio_calls),
-                icon = Icons.Filled.Mic,
+                icon = Icons.Rounded.Mic,
                 isGranted = hasMic,
                 onGrant = {
                     if (activity != null) {
@@ -609,7 +609,7 @@ private fun EssentialPermissionsStepPage(activity: Activity?, context: Context) 
             PermissionStatusRow(
                 title = stringResource(R.string.ui_location_access),
                 description = stringResource(R.string.ui_for_web_maps_local_search),
-                icon = Icons.Filled.MyLocation,
+                icon = Icons.Rounded.MyLocation,
                 isGranted = hasLoc,
                 onGrant = {
                     if (activity != null) {
@@ -648,7 +648,7 @@ private fun PermissionStatusRow(
 
         if (isGranted) {
             FilledTonalButton(onClick = {}, enabled = false, shape = ExpressiveButtonShape, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
-                Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
                 Text(stringResource(R.string.ui_granted), style = PetalText.button)
             }
@@ -681,7 +681,7 @@ private fun NotificationPermissionStepPage(activity: Activity?, context: Context
         modifier = Modifier.size(80.dp)
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.Notifications, contentDescription = null, tint = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.size(38.dp))
+            Icon(Icons.Rounded.Notifications, contentDescription = null, tint = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.size(38.dp))
         }
     }
 
@@ -715,7 +715,7 @@ private fun NotificationPermissionStepPage(activity: Activity?, context: Context
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Icon(
-                imageVector = if (hasNotification) Icons.Filled.NotificationsActive else Icons.Filled.NotificationsOff,
+                imageVector = if (hasNotification) Icons.Rounded.NotificationsActive else Icons.Rounded.NotificationsOff,
                 contentDescription = null,
                 tint = if (hasNotification) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(48.dp)
@@ -787,7 +787,7 @@ private fun BackupFeatureStepPage(context: Context) {
         modifier = Modifier.size(80.dp)
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.Restore, contentDescription = null, tint = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.size(38.dp))
+            Icon(Icons.Rounded.Restore, contentDescription = null, tint = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.size(38.dp))
         }
     }
 
@@ -821,7 +821,7 @@ private fun BackupFeatureStepPage(context: Context) {
             Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Surface(shape = ExpressiveButtonShape, color = MaterialTheme.colorScheme.tertiaryContainer, modifier = Modifier.size(44.dp)) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Filled.Restore, contentDescription = null, tint = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.size(22.dp))
+                        Icon(Icons.Rounded.Restore, contentDescription = null, tint = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.size(22.dp))
                     }
                 }
                 Spacer(Modifier.width(14.dp))
@@ -829,7 +829,7 @@ private fun BackupFeatureStepPage(context: Context) {
                     Text(stringResource(R.string.ui_restore_existing_backup), style = PetalText.rowTitle, color = MaterialTheme.colorScheme.onSurface)
                     Text(stringResource(R.string.ui_select_a_json_backup_file), style = PetalText.rowSubtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
             }
         }
 
@@ -844,7 +844,7 @@ private fun BackupFeatureStepPage(context: Context) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Text(
                         text = restoreSuccessMessage!!,
                         style = PetalText.cardBody,
@@ -903,7 +903,7 @@ private fun ThemeAndLanguageStepPage(sp: SharedPreferences, activity: Activity?)
         modifier = Modifier.size(80.dp)
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.Palette, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(38.dp))
+            Icon(Icons.Rounded.Palette, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(38.dp))
         }
     }
 
@@ -938,9 +938,9 @@ private fun ThemeAndLanguageStepPage(sp: SharedPreferences, activity: Activity?)
 
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                 val themes = listOf(
-                    Triple("LIGHT", "Light", Icons.Filled.LightMode),
-                    Triple("DARK", "Dark", Icons.Filled.DarkMode),
-                    Triple("FOLLOW_SYSTEM", "System", Icons.Filled.Android)
+                    Triple("LIGHT", "Light", Icons.Rounded.LightMode),
+                    Triple("DARK", "Dark", Icons.Rounded.DarkMode),
+                    Triple("FOLLOW_SYSTEM", "System", Icons.Rounded.Android)
                 )
 
                 themes.forEachIndexed { index, (mode, label, icon) ->
@@ -1001,7 +1001,7 @@ private fun ThemeAndLanguageStepPage(sp: SharedPreferences, activity: Activity?)
                     }
                     IconSwitch(
                         checked = isAmoled,
-                        icon = Icons.Filled.Check,
+                        icon = Icons.Rounded.Check,
                         onCheckedChange = { checked ->
                             isAmoled = checked
                             sp.edit().putBoolean("sp_amoled", checked).apply()
@@ -1041,7 +1041,7 @@ private fun ThemeAndLanguageStepPage(sp: SharedPreferences, activity: Activity?)
                             modifier = Modifier.padding(horizontal = 12.dp)
                         ) {
                             if (isSelected) {
-                                Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
                             }
                             Text(lang.displayLabel, style = PetalText.chip.copy(fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium), color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
@@ -1076,7 +1076,7 @@ private fun SetupPetalAiKeyStepPage(sp: SharedPreferences) {
         modifier = Modifier.size(80.dp)
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.size(38.dp))
+            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.size(38.dp))
         }
     }
 
@@ -1196,7 +1196,7 @@ private fun SearchEngineStepPage(sp: SharedPreferences) {
         modifier = Modifier.size(80.dp)
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(38.dp))
+            Icon(Icons.Rounded.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(38.dp))
         }
     }
 
@@ -1230,7 +1230,7 @@ private fun SearchEngineStepPage(sp: SharedPreferences) {
                 searchEngineIndex = indexStr
                 sp.edit().putString("sp_search_engine", indexStr).putBoolean("sp_search_engine_chosen", true).putBoolean("searchEngineSwitch", false).apply()
             },
-            leading = { PetalGroupIconBadge(Icons.Filled.Search, size = 40.dp, iconSize = 20.dp) },
+            leading = { PetalGroupIconBadge(Icons.Rounded.Search, size = 40.dp, iconSize = 20.dp) },
             content = { Text(name, style = PetalText.rowTitle) },
             trailing = {
                 RadioButton(
@@ -1289,7 +1289,7 @@ private fun DefaultFontStepPage(sp: SharedPreferences) {
         modifier = Modifier.size(80.dp)
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.TextFields, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(38.dp))
+            Icon(Icons.Rounded.TextFields, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(38.dp))
         }
     }
 
@@ -1329,13 +1329,13 @@ private fun DefaultFontStepPage(sp: SharedPreferences) {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.FontDownload, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+                    Icon(Icons.Rounded.FontDownload, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
                     Spacer(Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text("Google Sans Flex", style = PetalText.rowTitle, color = MaterialTheme.colorScheme.onSurface)
                         Text(stringResource(R.string.ui_google_sans_flex_variable_font), style = PetalText.rowSubtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    if (isFlexSelected) Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    if (isFlexSelected) Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 }
             }
 
@@ -1349,13 +1349,13 @@ private fun DefaultFontStepPage(sp: SharedPreferences) {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(24.dp))
+                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(24.dp))
                     Spacer(Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text("Nunito", style = PetalText.rowTitle, color = MaterialTheme.colorScheme.onSurface)
                         Text("Soft geometric rounded variable font", style = PetalText.rowSubtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    if (isNunitoSelected) Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    if (isNunitoSelected) Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 }
             }
 
@@ -1369,13 +1369,13 @@ private fun DefaultFontStepPage(sp: SharedPreferences) {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Android, contentDescription = null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(24.dp))
+                    Icon(Icons.Rounded.Android, contentDescription = null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(24.dp))
                     Spacer(Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text("System Default", style = PetalText.rowTitle, color = MaterialTheme.colorScheme.onSurface)
                         Text("Follows device OS typography and accessibility scale", style = PetalText.rowSubtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    if (isSystemSelected) Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    if (isSystemSelected) Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 }
             }
 
@@ -1394,7 +1394,7 @@ private fun DefaultFontStepPage(sp: SharedPreferences) {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.FolderZip, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(24.dp))
+                    Icon(Icons.Rounded.FolderZip, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(24.dp))
                     Spacer(Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(stringResource(R.string.ui_custom_font_file), style = PetalText.rowTitle, color = MaterialTheme.colorScheme.onSurface)
@@ -1405,7 +1405,7 @@ private fun DefaultFontStepPage(sp: SharedPreferences) {
                         )
                     }
                     if (isCustomSelected) {
-                        Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.width(8.dp))
                     }
                     FilledTonalButton(onClick = { showFontPicker = true }) {
@@ -1432,7 +1432,7 @@ private fun AdBlockerStepPage(sp: SharedPreferences) {
         modifier = Modifier.size(80.dp)
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.Shield, contentDescription = null, tint = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.size(38.dp))
+            Icon(Icons.Rounded.Shield, contentDescription = null, tint = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.size(38.dp))
         }
     }
 
@@ -1482,7 +1482,7 @@ private fun AdBlockerStepPage(sp: SharedPreferences) {
                 }
                 IconSwitch(
                     checked = isAdBlockEnabled,
-                    icon = Icons.Filled.Check,
+                    icon = Icons.Rounded.Check,
                     onCheckedChange = { checked ->
                         isAdBlockEnabled = checked
                         sp.edit().putBoolean("sp_ad_block", checked).apply()

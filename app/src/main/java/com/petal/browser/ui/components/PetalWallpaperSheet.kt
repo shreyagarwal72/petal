@@ -29,7 +29,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.FilterChip
 import com.petal.browser.ui.kit.FilledTonalButton
@@ -523,7 +523,7 @@ private fun ThumbFallback(isVideo: Boolean) {
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            imageVector = if (isVideo) Icons.Filled.Movie else Icons.Filled.BrokenImage,
+            imageVector = if (isVideo) Icons.Rounded.Movie else Icons.Rounded.BrokenImage,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
             modifier = Modifier.size(28.dp)
@@ -839,7 +839,7 @@ fun PetalWallpaperSheet(
                         shape = RoundedCornerShape(12.dp),
                         modifier = if (isGlass) Modifier.liquidGlassChrome(RoundedCornerShape(12.dp), enabled = true) else Modifier, glass = false
                     ) {
-                        Icon(Icons.Filled.DeleteOutline, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.DeleteOutline, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(stringResource(R.string.ui_reset), maxLines = 1, softWrap = false)
                     }
@@ -864,7 +864,7 @@ fun PetalWallpaperSheet(
                     ),
                     shape = RoundedCornerShape(14.dp), glass = false
                 ) {
-                    Icon(Icons.Filled.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.ui_device_storage_crop_apply))
                 }
@@ -937,7 +937,7 @@ fun PetalWallpaperSheet(
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
-                                        Icons.Filled.Check,
+                                        Icons.Rounded.Check,
                                         contentDescription = "Selected",
                                         tint = MaterialTheme.colorScheme.onPrimary,
                                         modifier = Modifier.size(16.dp)
@@ -957,7 +957,7 @@ fun PetalWallpaperSheet(
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
-                                        Icons.Filled.PlayArrow,
+                                        Icons.Rounded.PlayArrow,
                                         contentDescription = stringResource(R.string.ui_video),
                                         tint = Color.White,
                                         modifier = Modifier.size(16.dp)
@@ -988,7 +988,7 @@ fun PetalWallpaperSheet(
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
-                                        Icons.Filled.Check,
+                                        Icons.Rounded.Check,
                                         contentDescription = stringResource(R.string.ui_selected),
                                         tint = Color.White,
                                         modifier = Modifier.size(16.dp)

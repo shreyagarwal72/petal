@@ -32,14 +32,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Extension
-import androidx.compose.material.icons.filled.ExtensionOff
-import androidx.compose.material.icons.filled.OpenInNew
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.ExtensionOff
+import androidx.compose.material.icons.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -241,7 +241,7 @@ private fun ExtensionsMenuSheetContent(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            Icons.Filled.Extension,
+                            Icons.Rounded.Extension,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(40.dp)
@@ -250,7 +250,7 @@ private fun ExtensionsMenuSheetContent(
                 },
                 trailing = {
                     PetalSheetIconPill(
-                        icon = Icons.Filled.Close,
+                        icon = Icons.Rounded.Close,
                         contentDescription = stringResource(R.string.ui_close),
                         modifier = Modifier.size(48.dp),
                         minHeight = 48.dp,
@@ -275,9 +275,9 @@ private fun ExtensionsMenuSheetContent(
                     firefoxExtensions.isEmpty() -> PetalSheetListRow(
                         title = stringResource(R.string.ui_find_firefox_extensions),
                         subtitle = "No add-ons installed yet",
-                        icon = Icons.Filled.Add,
+                        icon = Icons.Rounded.Add,
                         tone = PetalSheetTone.Primary,
-                        trailing = { Icon(Icons.Filled.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                        trailing = { Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                         onClick = {
                             closeThen { onOpenManager() }
                         }
@@ -285,9 +285,9 @@ private fun ExtensionsMenuSheetContent(
                     enabledExtensions.isEmpty() -> PetalSheetListRow(
                         title = "All add-ons are disabled",
                         subtitle = stringResource(R.string.ui_manage_extensions),
-                        icon = Icons.Filled.ExtensionOff,
+                        icon = Icons.Rounded.ExtensionOff,
                         tone = PetalSheetTone.Neutral,
-                        trailing = { Icon(Icons.Filled.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                        trailing = { Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                         onClick = { closeThen { onOpenManager() } }
                     )
                     else -> enabledExtensions.forEach { ext ->
@@ -322,7 +322,7 @@ private fun ExtensionsMenuSheetContent(
             ) {
                 PetalSheetPill(
                     text = stringResource(R.string.ui_manage_extensions),
-                    icon = Icons.Filled.Tune,
+                    icon = Icons.Rounded.Tune,
                     tone = PetalSheetTone.Primary,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
@@ -331,7 +331,7 @@ private fun ExtensionsMenuSheetContent(
                 )
                 PetalSheetPill(
                     text = "More on AMO",
-                    icon = Icons.Filled.OpenInNew,
+                    icon = Icons.Rounded.OpenInNew,
                     tone = PetalSheetTone.Secondary,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
@@ -386,7 +386,7 @@ private fun ExtensionSheetRow(
             if (bmp != null) {
                 Image(bitmap = bmp.asImageBitmap(), contentDescription = null, modifier = Modifier.size(30.dp).clip(CircleShape))
             } else {
-                Icon(Icons.Filled.Extension, null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(26.dp))
+                Icon(Icons.Rounded.Extension, null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(26.dp))
             }
         }
         Spacer(Modifier.width(14.dp))
@@ -423,7 +423,7 @@ private fun ExtensionSheetRow(
         }
         if (extension.optionsPageUrl != null) {
             PetalSheetIconPill(
-                icon = Icons.Filled.Settings,
+                icon = Icons.Rounded.Settings,
                 contentDescription = stringResource(R.string.ui_extension_settings),
                 tone = PetalSheetTone.Neutral,
                 minHeight = 44.dp,

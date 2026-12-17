@@ -32,7 +32,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -607,7 +607,7 @@ fun ScannerHost(
                             ) {
                                 val isPermanentlyDenied = cameraError == CameraErrorState.PERMISSION_PERMANENTLY_DENIED
                                 Icon(
-                                    imageVector = if (!hasCameraPermission) Icons.Filled.CameraAlt else Icons.Filled.Warning,
+                                    imageVector = if (!hasCameraPermission) Icons.Rounded.CameraAlt else Icons.Rounded.Warning,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(48.dp)
@@ -681,7 +681,7 @@ fun ScannerHost(
                     ) {
                         // Close Button
                         ControlIconButton(
-                            icon = Icons.Filled.Close,
+                            icon = Icons.Rounded.Close,
                             contentDescription = "Close Scanner",
                             isLiquidGlass = isLiquidGlass,
                             size = 40.dp,
@@ -696,7 +696,7 @@ fun ScannerHost(
                         ) {
                             ModeChip(
                                 label = "Scan",
-                                icon = Icons.Filled.QrCodeScanner,
+                                icon = Icons.Rounded.QrCodeScanner,
                                 isSelected = activeMode == ScannerMode.SCAN,
                                 isLiquidGlass = isLiquidGlass,
                                 onClick = { activeMode = ScannerMode.SCAN }
@@ -704,7 +704,7 @@ fun ScannerHost(
 
                             ModeChip(
                                 label = "Gallery",
-                                icon = Icons.Filled.PhotoLibrary,
+                                icon = Icons.Rounded.PhotoLibrary,
                                 isSelected = false,
                                 isLiquidGlass = isLiquidGlass,
                                 onClick = { launchSafePhotoPicker() }
@@ -712,7 +712,7 @@ fun ScannerHost(
 
                             ModeChip(
                                 label = "History",
-                                icon = Icons.Filled.History,
+                                icon = Icons.Rounded.History,
                                 isSelected = activeMode == ScannerMode.HISTORY,
                                 isLiquidGlass = isLiquidGlass,
                                 onClick = { activeMode = ScannerMode.HISTORY }
@@ -721,7 +721,7 @@ fun ScannerHost(
 
                         // Settings Button
                         ControlIconButton(
-                            icon = Icons.Filled.Settings,
+                            icon = Icons.Rounded.Settings,
                             contentDescription = "Scanner Settings",
                             isLiquidGlass = isLiquidGlass,
                             size = 40.dp,
@@ -755,7 +755,7 @@ fun ScannerHost(
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Icon(Icons.Filled.FlashlightOn, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Rounded.FlashlightOn, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(6.dp))
                                     Text(
                                         text = "Low light — tap for torch",
@@ -785,7 +785,7 @@ fun ScannerHost(
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Icon(Icons.Filled.ZoomIn, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Rounded.ZoomIn, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(6.dp))
                                     Text(
                                         text = "Small code — tap to zoom 2x",
@@ -850,7 +850,7 @@ fun ScannerHost(
                     ) {
                         // Torch Button (disabled if no flash unit)
                         ControlIconButton(
-                            icon = if (torchEnabled) Icons.Filled.FlashlightOff else Icons.Filled.FlashlightOn,
+                            icon = if (torchEnabled) Icons.Rounded.FlashlightOff else Icons.Rounded.FlashlightOn,
                             contentDescription = "Toggle Torch",
                             isLiquidGlass = isLiquidGlass,
                             enabled = hasFlashUnit,
@@ -877,7 +877,7 @@ fun ScannerHost(
                                     PetalContainedLoadingIndicator(size = 22.dp)
                                 } else {
                                     Icon(
-                                        imageVector = Icons.Filled.AddPhotoAlternate,
+                                        imageVector = Icons.Rounded.AddPhotoAlternate,
                                         contentDescription = "Scan from Gallery",
                                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                         modifier = Modifier.size(24.dp)
@@ -894,7 +894,7 @@ fun ScannerHost(
                         }
 
                         ControlIconButton(
-                            icon = Icons.Filled.Cameraswitch,
+                            icon = Icons.Rounded.Cameraswitch,
                             contentDescription = "Switch Camera",
                             isLiquidGlass = isLiquidGlass,
                             enabled = canSwitchCamera,

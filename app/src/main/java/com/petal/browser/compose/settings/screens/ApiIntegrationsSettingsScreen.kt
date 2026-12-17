@@ -22,25 +22,25 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.CloudQueue
-import androidx.compose.material.icons.filled.DataUsage
-import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Lightbulb
-import androidx.compose.material.icons.filled.Memory
-import androidx.compose.material.icons.filled.NetworkCheck
-import androidx.compose.material.icons.filled.OpenInNew
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Terminal
-import androidx.compose.material.icons.filled.VpnKey
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material.icons.filled.WarningAmber
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.CloudQueue
+import androidx.compose.material.icons.rounded.DataUsage
+import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.NetworkCheck
+import androidx.compose.material.icons.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Terminal
+import androidx.compose.material.icons.rounded.VpnKey
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.ButtonDefaults
 import com.petal.browser.ui.kit.Card
 import androidx.compose.material3.CardDefaults
@@ -78,7 +78,7 @@ import com.petal.browser.ui.components.ExpressiveHeader
 import com.petal.browser.ui.components.scrollMotionBlur
 import com.petal.browser.ui.containment.PetalBadgeVariant
 import com.petal.browser.ui.containment.PetalFilterChip
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.rounded.Check
 import com.petal.browser.ui.containment.PetalGroup
 import com.petal.browser.ui.containment.PetalGroupIconBadge
 import com.petal.browser.ui.containment.PetalGroupPosition
@@ -206,7 +206,7 @@ private fun HubChip(selected: Boolean, onClick: () -> Unit, label: @Composable (
         onClick = onClick,
         label = label,
         leadingIcon = if (selected) {
-            { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+            { Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
         } else null,
     )
 }
@@ -285,7 +285,7 @@ fun ApiIntegrationsSettingsScreenContent(
                         add { pos ->
                             HubBlock(
                                 position = pos,
-                                icon = Icons.Filled.AutoAwesome,
+                                icon = Icons.Rounded.AutoAwesome,
                                 title = stringResource(R.string.ui_active_ai_provider).trimEnd(':'),
                                 subtitle = stringResource(R.string.ui_configure_ai_providers_api_keys),
                             ) {
@@ -316,7 +316,7 @@ fun ApiIntegrationsSettingsScreenContent(
                             add { pos ->
                                 HubBlock(
                                     position = pos,
-                                    icon = Icons.Filled.CloudQueue,
+                                    icon = Icons.Rounded.CloudQueue,
                                     title = "Local & LAN Endpoint",
                                     subtitle = "OpenAI-compatible server on this phone or your network",
                                     variant = PetalBadgeVariant.SECONDARY,
@@ -357,14 +357,14 @@ fun ApiIntegrationsSettingsScreenContent(
                                         label = { Text("Endpoint URL", maxLines = 1) },
                                         placeholder = { Text("http://192.168.1.50:11434/v1", maxLines = 1) },
                                         singleLine = true,
-                                        leadingIcon = { Icon(Icons.Filled.CloudQueue, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                                        leadingIcon = { Icon(Icons.Rounded.CloudQueue, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                                         colors = hubFieldColors(),
                                         glass = false,
                                         modifier = Modifier.fillMaxWidth()
                                     )
                                     if (PetalAiResearchEngine.isLocalEndpoint(context)) {
                                         HubNote(
-                                            icon = Icons.Filled.CheckCircle,
+                                            icon = Icons.Rounded.CheckCircle,
                                             text = stringResource(R.string.ui_petal_ai_local_no_key_needed),
                                             container = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
                                             content = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -376,7 +376,7 @@ fun ApiIntegrationsSettingsScreenContent(
                             add { pos ->
                                 HubBlock(
                                     position = pos,
-                                    icon = Icons.Filled.Terminal,
+                                    icon = Icons.Rounded.Terminal,
                                     title = stringResource(R.string.ui_petal_ai_termux_help_title),
                                     variant = PetalBadgeVariant.TERTIARY,
                                 ) {
@@ -397,28 +397,28 @@ fun ApiIntegrationsSettingsScreenContent(
                                 val hasModel = remember { PetalOnDeviceModelManager.getModelFile(context) != null }
                                 HubBlock(
                                     position = pos,
-                                    icon = Icons.Filled.Memory,
+                                    icon = Icons.Rounded.Memory,
                                     title = stringResource(R.string.ui_petal_ai_ondevice_model_manager),
                                     subtitle = "Runs fully offline on this phone",
                                     variant = PetalBadgeVariant.TERTIARY,
                                 ) {
                                     if (!memStats.hasSufficientRam) {
                                         HubNote(
-                                            icon = Icons.Filled.WarningAmber,
+                                            icon = Icons.Rounded.WarningAmber,
                                             text = stringResource(R.string.ui_petal_ai_ondevice_ram_warning, "$freeMb MB"),
                                             container = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f),
                                             content = MaterialTheme.colorScheme.onErrorContainer,
                                         )
                                     } else {
                                         HubNote(
-                                            icon = Icons.Filled.CheckCircle,
+                                            icon = Icons.Rounded.CheckCircle,
                                             text = stringResource(R.string.ui_petal_ai_ondevice_ram_ok, "$freeMb MB"),
                                             container = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
                                             content = MaterialTheme.colorScheme.onPrimaryContainer,
                                         )
                                     }
                                     HubNote(
-                                        icon = if (hasModel) Icons.Filled.CheckCircle else Icons.Filled.ErrorOutline,
+                                        icon = if (hasModel) Icons.Rounded.CheckCircle else Icons.Rounded.ErrorOutline,
                                         text = if (hasModel) "Model loaded: Ready for offline inference" else "No model file found on device.",
                                         container = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.7f),
                                         content = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -432,7 +432,7 @@ fun ApiIntegrationsSettingsScreenContent(
                             add { pos ->
                                 HubBlock(
                                     position = pos,
-                                    icon = Icons.Filled.VpnKey,
+                                    icon = Icons.Rounded.VpnKey,
                                     title = if (isCustom) "API Key" else "${selectedProvider.displayName} API Key",
                                     subtitle = if (isCustom) "Optional for local AI" else "Stored on this device only",
                                     variant = PetalBadgeVariant.SECONDARY,
@@ -448,12 +448,12 @@ fun ApiIntegrationsSettingsScreenContent(
                                         placeholder = { Text(if (isCustom) "Leave blank if not required" else "Paste your key", maxLines = 1) },
                                         singleLine = true,
                                         visualTransformation = if (isKeyVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                                        leadingIcon = { Icon(Icons.Filled.VpnKey, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                                        leadingIcon = { Icon(Icons.Rounded.VpnKey, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                                         trailingIcon = {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 IconButton(onClick = { isKeyVisible = !isKeyVisible }) {
                                                     Icon(
-                                                        if (isKeyVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                                        if (isKeyVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
                                                         contentDescription = stringResource(R.string.ui_toggle_visibility)
                                                     )
                                                 }
@@ -463,7 +463,7 @@ fun ApiIntegrationsSettingsScreenContent(
                                                         PetalAiResearchEngine.setApiKey(context, selectedProvider, "")
                                                         testResultMsg = null
                                                     }) {
-                                                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ui_clear_key))
+                                                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_clear_key))
                                                     }
                                                 }
                                             }
@@ -487,7 +487,7 @@ fun ApiIntegrationsSettingsScreenContent(
                                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                                             glass = false,
                                         ) {
-                                            Icon(Icons.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
+                                            Icon(Icons.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
                                             Spacer(Modifier.width(8.dp))
                                             Text("Get API Key", style = PetalText.button, maxLines = 1)
                                         }
@@ -500,7 +500,7 @@ fun ApiIntegrationsSettingsScreenContent(
                         add { pos ->
                             HubBlock(
                                 position = pos,
-                                icon = Icons.Filled.NetworkCheck,
+                                icon = Icons.Rounded.NetworkCheck,
                                 title = stringResource(R.string.ui_test_connection),
                                 subtitle = "Check that ${selectedProvider.displayName} responds",
                             ) {
@@ -540,7 +540,7 @@ fun ApiIntegrationsSettingsScreenContent(
                                             if (isFetchingModels) {
                                                 com.petal.browser.compose.composable.PetalContainedLoadingIndicator(size = 16.dp)
                                             } else {
-                                                Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                                                Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                                             }
                                             Spacer(Modifier.width(6.dp))
                                             Text(
@@ -583,7 +583,7 @@ fun ApiIntegrationsSettingsScreenContent(
                                         if (isTestingKey) {
                                             com.petal.browser.compose.composable.PetalContainedLoadingIndicator(size = 16.dp)
                                         } else {
-                                            Icon(Icons.Filled.NetworkCheck, contentDescription = null, modifier = Modifier.size(18.dp))
+                                            Icon(Icons.Rounded.NetworkCheck, contentDescription = null, modifier = Modifier.size(18.dp))
                                         }
                                         Spacer(Modifier.width(6.dp))
                                         Text(
@@ -600,9 +600,9 @@ fun ApiIntegrationsSettingsScreenContent(
                                     val failed = msg.startsWith("✗")
                                     HubNote(
                                         icon = when {
-                                            ok -> Icons.Filled.CheckCircle
-                                            failed -> Icons.Filled.ErrorOutline
-                                            else -> Icons.Filled.NetworkCheck
+                                            ok -> Icons.Rounded.CheckCircle
+                                            failed -> Icons.Rounded.ErrorOutline
+                                            else -> Icons.Rounded.NetworkCheck
                                         },
                                         text = msg.removePrefix("✓").removePrefix("✗").trim(),
                                         container = when {
@@ -624,7 +624,7 @@ fun ApiIntegrationsSettingsScreenContent(
                         add { pos ->
                             HubBlock(
                                 position = pos,
-                                icon = Icons.Filled.Memory,
+                                icon = Icons.Rounded.Memory,
                                 title = stringResource(R.string.ui_preferred_model, selectedProvider.displayName).trimEnd(':'),
                                 variant = PetalBadgeVariant.TERTIARY,
                             ) {
@@ -638,7 +638,7 @@ fun ApiIntegrationsSettingsScreenContent(
                                         label = { Text(stringResource(R.string.ui_custom_model_id_name), maxLines = 1) },
                                         placeholder = { Text(stringResource(R.string.ui_e_g_llama3_latest_deepseek), maxLines = 1) },
                                         singleLine = true,
-                                        leadingIcon = { Icon(Icons.Filled.Memory, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                                        leadingIcon = { Icon(Icons.Rounded.Memory, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                                         colors = hubFieldColors(),
                                         glass = false,
                                         modifier = Modifier.fillMaxWidth()
@@ -674,7 +674,7 @@ fun ApiIntegrationsSettingsScreenContent(
                                 PetalSettingsToggleRow(
                                     title = stringResource(R.string.ui_petal_ai_custom_model_vision_title),
                                     subtitle = stringResource(R.string.ui_petal_ai_custom_model_vision_desc),
-                                    icon = Icons.Filled.Image,
+                                    icon = Icons.Rounded.Image,
                                     checked = customVisionChecked,
                                     enabled = selectedModel.isNotBlank(),
                                     position = pos,
@@ -697,7 +697,7 @@ fun ApiIntegrationsSettingsScreenContent(
                             0 -> PetalSettingsToggleRow(
                                 title = stringResource(R.string.ui_petal_ai_setting_auto_page_context),
                                 subtitle = stringResource(R.string.ui_petal_ai_setting_auto_page_context_desc),
-                                icon = Icons.Filled.Description,
+                                icon = Icons.Rounded.Description,
                                 checked = autoPageContext,
                                 position = position,
                                 onCheckedChange = {
@@ -708,7 +708,7 @@ fun ApiIntegrationsSettingsScreenContent(
                             else -> PetalSettingsToggleRow(
                                 title = stringResource(R.string.ui_petal_ai_setting_generate_suggestions),
                                 subtitle = stringResource(R.string.ui_petal_ai_setting_generate_suggestions_desc),
-                                icon = Icons.Filled.Lightbulb,
+                                icon = Icons.Rounded.Lightbulb,
                                 checked = generateSuggestions,
                                 position = position,
                                 onCheckedChange = {
@@ -726,13 +726,13 @@ fun ApiIntegrationsSettingsScreenContent(
                         when (index) {
                             0 -> HubBlock(
                                 position = position,
-                                icon = Icons.Filled.DataUsage,
+                                icon = Icons.Rounded.DataUsage,
                                 title = stringResource(R.string.ui_petal_ai_usage_today, todayTokens.toString()),
                                 subtitle = stringResource(R.string.ui_petal_ai_usage_month, monthTokens.toString()),
                                 variant = PetalBadgeVariant.SECONDARY,
                             ) {}
                             else -> PetalGroupRow(
-                                icon = Icons.Filled.DeleteSweep,
+                                icon = Icons.Rounded.DeleteSweep,
                                 title = stringResource(R.string.ui_petal_ai_usage_reset),
                                 position = position,
                                 onClick = {

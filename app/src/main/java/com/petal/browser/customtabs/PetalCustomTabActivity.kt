@@ -29,8 +29,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.IconButton
 import androidx.compose.runtime.*
@@ -513,7 +513,7 @@ private fun CustomTabTopBar(
                             )
                         } else {
                             Icon(
-                                imageVector = Icons.Filled.Close,
+                                imageVector = Icons.Rounded.Close,
                                 contentDescription = stringResource(R.string.ui_close_custom_tab),
                                 tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(22.dp)
@@ -552,13 +552,13 @@ private fun CustomTabTopBar(
                         ) {
                             when {
                                 isSecure -> Icon(
-                                    imageVector = Icons.Filled.Lock,
+                                    imageVector = Icons.Rounded.Lock,
                                     contentDescription = stringResource(R.string.ui_secure_connection),
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(12.dp)
                                 )
                                 !url.equals("about:blank", ignoreCase = true) -> Icon(
-                                    imageVector = Icons.Filled.Warning,
+                                    imageVector = Icons.Rounded.Warning,
                                     contentDescription = stringResource(R.string.ui_insecure_connection),
                                     tint = MaterialTheme.colorScheme.error,
                                     modifier = Modifier.size(12.dp)
@@ -583,7 +583,7 @@ private fun CustomTabTopBar(
                         modifier = Modifier.size(38.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                            imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
                             contentDescription = stringResource(R.string.ui_open_in_petal_browser),
                             modifier = Modifier.size(18.dp)
                         )
@@ -606,7 +606,7 @@ private fun CustomTabTopBar(
                                 .graphicsLayer { rotationZ = menuRotation }
                         ) {
                             Icon(
-                                imageVector = Icons.Filled.MoreVert,
+                                imageVector = Icons.Rounded.MoreVert,
                                 contentDescription = stringResource(R.string.ui_more_options),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(20.dp)
@@ -621,7 +621,7 @@ private fun CustomTabTopBar(
                                 text = stringResource(R.string.ui_open_in_petal_browser),
                                 leadingIcon = {
                                     Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                                        imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
                                         contentDescription = null,
                                         modifier = Modifier.size(20.dp),
                                         tint = MaterialTheme.colorScheme.primary
@@ -637,7 +637,7 @@ private fun CustomTabTopBar(
                                 text = "Reload page",
                                 leadingIcon = {
                                     Icon(
-                                        imageVector = Icons.Filled.Refresh,
+                                        imageVector = Icons.Rounded.Refresh,
                                         contentDescription = null,
                                         modifier = Modifier.size(20.dp)
                                     )
@@ -651,7 +651,7 @@ private fun CustomTabTopBar(
                                 text = stringResource(R.string.ui_share_link),
                                 leadingIcon = {
                                     Icon(
-                                        imageVector = Icons.Filled.Share,
+                                        imageVector = Icons.Rounded.Share,
                                         contentDescription = null,
                                         modifier = Modifier.size(20.dp)
                                     )
@@ -665,7 +665,7 @@ private fun CustomTabTopBar(
                                 text = stringResource(R.string.ui_copy_link),
                                 leadingIcon = {
                                     Icon(
-                                        imageVector = Icons.Filled.ContentCopy,
+                                        imageVector = Icons.Rounded.ContentCopy,
                                         contentDescription = null,
                                         modifier = Modifier.size(20.dp)
                                     )
@@ -680,7 +680,7 @@ private fun CustomTabTopBar(
                                 text = if (isDesktopMode) "Mobile site" else "Desktop site",
                                 leadingIcon = {
                                     Icon(
-                                        imageVector = if (isDesktopMode) Icons.Filled.PhoneAndroid else Icons.Filled.DesktopWindows,
+                                        imageVector = if (isDesktopMode) Icons.Rounded.PhoneAndroid else Icons.Rounded.DesktopWindows,
                                         contentDescription = null,
                                         modifier = Modifier.size(20.dp)
                                     )

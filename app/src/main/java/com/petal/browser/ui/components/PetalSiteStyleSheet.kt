@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -42,31 +42,31 @@ enum class SiteStylePreset(
     DEFAULT(
         "Default",
         "Original website styling",
-        Icons.Filled.Refresh,
+        Icons.Rounded.Refresh,
         ""
     ),
     WARM_SEPIA(
         "Warm Sepia",
         "Soft warm paper reading tint",
-        Icons.Filled.MenuBook,
+        Icons.Rounded.MenuBook,
         "html { filter: sepia(60%) !important; background-color: #fbf0d9 !important; }"
     ),
     INVERTED_DARK(
         "Dark Invert",
         "Inverts light background to dark",
-        Icons.Filled.InvertColors,
+        Icons.Rounded.InvertColors,
         "html { filter: invert(90%) hue-rotate(180deg) !important; background: #121212 !important; } img, video, canvas { filter: invert(100%) hue-rotate(180deg) !important; }"
     ),
     HIGH_CONTRAST(
         "OLED High Contrast",
         "Maximum contrast pure black",
-        Icons.Filled.Contrast,
+        Icons.Rounded.Contrast,
         "html, body { background: #000000 !important; color: #ffffff !important; } * { background-color: transparent !important; color: #f0f0f0 !important; border-color: #444 !important; }"
     ),
     DYSLEXIC_FONT(
         "Dyslexic Friendly",
         "Enhances text spacing & readability",
-        Icons.Filled.TextFields,
+        Icons.Rounded.TextFields,
         "* { line-height: 1.8 !important; letter-spacing: 0.08em !important; word-spacing: 0.16em !important; }"
     )
 }
@@ -163,7 +163,7 @@ fun PetalSiteStyleSheet(
 
                             if (isSelected) {
                                 Icon(
-                                    Icons.Filled.CheckCircle,
+                                    Icons.Rounded.CheckCircle,
                                     contentDescription = stringResource(R.string.ui_selected),
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(22.dp)

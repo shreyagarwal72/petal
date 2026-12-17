@@ -17,7 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -89,7 +89,7 @@ fun MediaSettingsScreen(
                 // Section 1: MEDIA ENGINE
                 PetalSettingsSection(
                     title = stringResource(R.string.ui_media_engine),
-                    icon = Icons.Filled.VideoLibrary,
+                    icon = Icons.Rounded.VideoLibrary,
                     cardId = "media_engine",
                     highlightIds = listOf(
                         "media_native_player",
@@ -107,7 +107,7 @@ fun MediaSettingsScreen(
                         position = PetalGroupPosition.TOP,
                         title = stringResource(R.string.ui_native_video_player),
                         subtitle = stringResource(R.string.ui_bypass_web_player_and_launch),
-                        icon = Icons.Filled.PlayCircle,
+                        icon = Icons.Rounded.PlayCircle,
                         checked = nativeVideoPlayer,
                         onCheckedChange = { checked ->
                             nativeVideoPlayer = checked
@@ -122,7 +122,7 @@ fun MediaSettingsScreen(
                         position = PetalGroupPosition.MIDDLE,
                         title = stringResource(R.string.ui_media_player_style),
                         subtitle = if (isLiquidGlass) stringResource(R.string.ui_style_liquid_glass) else stringResource(R.string.ui_style_material_expressive),
-                        icon = if (isLiquidGlass) Icons.Filled.BlurOn else Icons.Filled.Palette,
+                        icon = if (isLiquidGlass) Icons.Rounded.BlurOn else Icons.Rounded.Palette,
                         checked = isLiquidGlass,
                         onCheckedChange = { checked ->
                             val newStyle = if (checked) "LIQUID_GLASS" else "EXPRESSIVE"
@@ -137,7 +137,7 @@ fun MediaSettingsScreen(
                         position = PetalGroupPosition.MIDDLE,
                         title = stringResource(R.string.ui_detect_media_in_background),
                         subtitle = stringResource(R.string.ui_continuously_sniff_video_audio_streams),
-                        icon = Icons.Filled.Sensors,
+                        icon = Icons.Rounded.Sensors,
                         checked = detectBackground,
                         onCheckedChange = { checked ->
                             detectBackground = checked
@@ -151,7 +151,7 @@ fun MediaSettingsScreen(
                         position = PetalGroupPosition.MIDDLE,
                         title = stringResource(R.string.ui_show_media_button),
                         subtitle = stringResource(R.string.ui_display_quick_access_media_sniffer),
-                        icon = Icons.Filled.SmartDisplay,
+                        icon = Icons.Rounded.SmartDisplay,
                         checked = showMediaButton,
                         onCheckedChange = { checked ->
                             showMediaButton = checked
@@ -165,7 +165,7 @@ fun MediaSettingsScreen(
                         position = PetalGroupPosition.MIDDLE,
                         title = stringResource(R.string.ui_automatically_open_media_panel),
                         subtitle = stringResource(R.string.ui_pop_up_the_media_fetcher),
-                        icon = Icons.Filled.OpenInNew,
+                        icon = Icons.Rounded.OpenInNew,
                         checked = autoOpenPanel,
                         onCheckedChange = { checked ->
                             autoOpenPanel = checked
@@ -179,7 +179,7 @@ fun MediaSettingsScreen(
                         position = PetalGroupPosition.MIDDLE,
                         title = stringResource(R.string.ui_validate_media_before_showing),
                         subtitle = stringResource(R.string.ui_perform_lightweight_head_check_on),
-                        icon = Icons.Filled.Verified,
+                        icon = Icons.Rounded.Verified,
                         checked = validateStreams,
                         onCheckedChange = { checked ->
                             validateStreams = checked
@@ -193,7 +193,7 @@ fun MediaSettingsScreen(
                         position = PetalGroupPosition.MIDDLE,
                         title = "Background Media Playback",
                         subtitle = "Keep audio playing when switching apps, minimizing Petal, or locking the device",
-                        icon = Icons.Filled.GraphicEq,
+                        icon = Icons.Rounded.GraphicEq,
                         checked = backgroundPlay,
                         onCheckedChange = { checked ->
                             backgroundPlay = checked
@@ -207,7 +207,7 @@ fun MediaSettingsScreen(
                         position = PetalGroupPosition.BOTTOM,
                         title = "Picture-in-Picture (Auto-PiP)",
                         subtitle = "Automatically pop video or music into a floating mini-player when returning home",
-                        icon = Icons.Filled.PictureInPictureAlt,
+                        icon = Icons.Rounded.PictureInPictureAlt,
                         checked = autoPip,
                         onCheckedChange = { checked ->
                             autoPip = checked

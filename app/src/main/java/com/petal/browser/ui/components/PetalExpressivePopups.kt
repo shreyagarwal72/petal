@@ -2,7 +2,7 @@ package com.petal.browser.ui.components
 
 
 import com.petal.browser.ui.theme.ExpressiveButtonShape
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
@@ -10,7 +10,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextField
 import com.petal.browser.ui.kit.TextButton
@@ -85,7 +85,7 @@ fun PetalExpressiveAlertDialog(
     onDismissRequest: () -> Unit,
     title: String,
     message: String? = null,
-    icon: ImageVector = Icons.Filled.Info,
+    icon: ImageVector = Icons.Rounded.Info,
     iconContainerColor: Color = MaterialTheme.colorScheme.primaryContainer,
     iconContentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     confirmText: String = "OK",
@@ -567,7 +567,7 @@ fun PetalExpressiveColorDialog(
                 ) {
                     if (isSelected) {
                         Icon(
-                            imageVector = androidx.compose.material.icons.Icons.Filled.Check,
+                            imageVector = androidx.compose.material.icons.Icons.Rounded.Check,
                             contentDescription = null,
                             tint = if (Color(c).luminance() > 0.5f) Color.Black else Color.White,
                             modifier = Modifier.size(20.dp)

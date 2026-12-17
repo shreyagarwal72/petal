@@ -27,7 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.font.FontWeight
 import com.petal.browser.ui.containment.liquidGlassChrome
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.rounded.Close
 import com.petal.browser.ui.containment.PetalMaterialAlertDialog
 import com.petal.browser.ui.glass.PetalGlassContainer
 import androidx.compose.material3.AlertDialog
@@ -72,7 +72,7 @@ fun PetalExitConfirmationDialog(
             onDismissRequest = onDismissRequest,
             icon = {
                 Icon(
-                    imageVector = Icons.Filled.Close,
+                    imageVector = Icons.Rounded.Close,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -255,7 +255,7 @@ private fun ExitDialogContent(
             modifier = Modifier.padding(start = 24.dp, top = 22.dp, end = 24.dp, bottom = 18.dp),
         ) {
             Icon(
-                imageVector = Icons.Filled.Close,
+                imageVector = Icons.Rounded.Close,
                 contentDescription = stringResource(R.string.ui_close),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier

@@ -53,13 +53,13 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.QueueMusic
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ClearAll
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DragIndicator
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ClearAll
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.DragIndicator
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.petal.browser.ui.glass.PetalGlassContainer
@@ -182,7 +182,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                         ),
                         modifier = Modifier.size(38.dp)
                     ) {
-                        Icon(Icons.Filled.Add, contentDescription = "Add Track", modifier = Modifier.size(20.dp))
+                        Icon(Icons.Rounded.Add, contentDescription = "Add Track", modifier = Modifier.size(20.dp))
                     }
 
                     if (queueManager.queue.size > 1) {
@@ -197,7 +197,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                             ),
                             modifier = Modifier.size(38.dp)
                         ) {
-                            Icon(Icons.Filled.ClearAll, contentDescription = "Clear Queue", modifier = Modifier.size(20.dp))
+                            Icon(Icons.Rounded.ClearAll, contentDescription = "Clear Queue", modifier = Modifier.size(20.dp))
                         }
                     }
 
@@ -210,7 +210,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                         ),
                         modifier = Modifier.size(38.dp)
                     ) {
-                        Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Dismiss", modifier = Modifier.size(24.dp))
+                        Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Dismiss", modifier = Modifier.size(24.dp))
                     }
                 }
             }
@@ -274,7 +274,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                                             PlayingEqualizerBars(tint = audioPalette.seed)
                                         } else {
                                             Icon(
-                                                Icons.Filled.MusicNote,
+                                                Icons.Rounded.MusicNote,
                                                 contentDescription = null,
                                                 tint = if (isCurrent) audioPalette.seed else audioPalette.onSurfaceVariant,
                                                 modifier = Modifier.size(20.dp)
@@ -317,7 +317,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                                     ),
                                     modifier = Modifier.size(36.dp)
                                 ) {
-                                    Icon(Icons.Filled.Close, contentDescription = "Remove", modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Rounded.Close, contentDescription = "Remove", modifier = Modifier.size(18.dp))
                                 }
                             }
                         }

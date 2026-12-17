@@ -46,7 +46,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.Card
 import com.petal.browser.ui.kit.TextField
@@ -129,7 +129,7 @@ fun AppearanceMotionPage(
                         "Automatically paused during battery saver or low power states.",
                         "Fully tinted dynamically according to your active Material You color style."
                     ),
-                    icon = Icons.Filled.BubbleChart,
+                    icon = Icons.Rounded.BubbleChart,
                     iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
                     iconTint = MaterialTheme.colorScheme.primary
                 )
@@ -149,7 +149,7 @@ fun AppearanceMotionPage(
                         "Scalable blur intensity multiplier from 0.5x to 2.5x.",
                         "Adaptive frame pacing ensures 60+ FPS without dropped scroll frames."
                     ),
-                    icon = Icons.Filled.Speed,
+                    icon = Icons.Rounded.Speed,
                     iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
                     iconTint = MaterialTheme.colorScheme.primary
                 )
@@ -158,7 +158,7 @@ fun AppearanceMotionPage(
     ) {
         PetalSettingsSection(
             title = stringResource(R.string.ui_display_performance),
-            icon = Icons.Filled.Speed,
+            icon = Icons.Rounded.Speed,
             cardId = "appearance_refresh",
             targetHighlightId = targetHighlightItemId,
             onInfoClick = { showMotionBlurExplainer = true }
@@ -166,7 +166,7 @@ fun AppearanceMotionPage(
             com.petal.browser.ui.containment.PetalSettingsToggleRow(
                 title = stringResource(R.string.ui_high_refresh_rate_120hz),
                 subtitle = stringResource(R.string.ui_force_120hz_144hz_peak_display, maxDetectedRefreshRate.toInt()),
-                icon = Icons.Filled.Speed,
+                icon = Icons.Rounded.Speed,
                 checked = highRefreshRate,
                 position = com.petal.browser.ui.containment.PetalGroupPosition.TOP,
                 onCheckedChange = { newValue ->
@@ -215,7 +215,7 @@ fun AppearanceMotionPage(
             com.petal.browser.ui.components.EnhancedSliderItem(
                 value = layout.motionDurationScale,
                 title = "Motion duration scale",
-                icon = Icons.Filled.FastForward,
+                icon = Icons.Rounded.FastForward,
                 valueText = String.format(java.util.Locale.US, "%.2fx", layout.motionDurationScale),
                 defaultValue = 1f,
                 valueRange = 0.25f..3f,
@@ -237,7 +237,7 @@ fun AppearanceMotionPage(
             com.petal.browser.ui.containment.PetalSettingsToggleRow(
                 title = stringResource(R.string.ui_m3_expressive_morphing_shapes),
                 subtitle = stringResource(R.string.ui_display_ambient_morphing_background_sh),
-                icon = Icons.Filled.BubbleChart,
+                icon = Icons.Rounded.BubbleChart,
                 checked = expressiveBgShapes,
                 position = if (expressiveBgShapes) com.petal.browser.ui.containment.PetalGroupPosition.TOP else com.petal.browser.ui.containment.PetalGroupPosition.SINGLE,
                 onCheckedChange = onExpressiveBgShapesChange
@@ -263,8 +263,8 @@ fun AppearanceMotionPage(
 
                         ExpressiveButtonGroup(
                             items = listOf(
-                                ExpressiveSegmentItem(id = "ALWAYS", label = "Always", icon = Icons.Filled.Autorenew),
-                                ExpressiveSegmentItem(id = "PERIODIC", label = "Periodically", icon = Icons.Filled.Schedule)
+                                ExpressiveSegmentItem(id = "ALWAYS", label = "Always", icon = Icons.Rounded.Autorenew),
+                                ExpressiveSegmentItem(id = "PERIODIC", label = "Periodically", icon = Icons.Rounded.Schedule)
                             ),
                             selectedId = bgShapeChangeMode,
                             onItemSelected = onBgShapeChangeModeChange,

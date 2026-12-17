@@ -17,7 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.IconButton
 import com.petal.browser.ui.kit.Button
@@ -370,7 +370,7 @@ fun PetalImageScanResultSheet(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                Icons.Filled.DocumentScanner,
+                                Icons.Rounded.DocumentScanner,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(24.dp)
@@ -391,7 +391,7 @@ fun PetalImageScanResultSheet(
                         )
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ui_close))
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_close))
                     }
                 }
 
@@ -422,7 +422,7 @@ fun PetalImageScanResultSheet(
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Filled.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                                Icon(Icons.Rounded.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error)
                                 Spacer(Modifier.width(8.dp))
                                 Text(
                                     stringResource(R.string.ui_recognition_error),
@@ -451,7 +451,7 @@ fun PetalImageScanResultSheet(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Icon(
-                                Icons.Filled.SearchOff,
+                                Icons.Rounded.SearchOff,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(40.dp)
@@ -492,7 +492,7 @@ fun PetalImageScanResultSheet(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Icon(
-                                        Icons.Filled.QrCode,
+                                        Icons.Rounded.QrCode,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(24.dp)
@@ -512,7 +512,7 @@ fun PetalImageScanResultSheet(
                                                 PetalBrowserUtils.intentURL(context, Uri.parse(barcode.rawValue))
                                             } catch (e: Exception) { e.printStackTrace() }
                                         }) {
-                                            Icon(Icons.Filled.OpenInNew, contentDescription = stringResource(R.string.ui_open_link), tint = MaterialTheme.colorScheme.primary)
+                                            Icon(Icons.Rounded.OpenInNew, contentDescription = stringResource(R.string.ui_open_link), tint = MaterialTheme.colorScheme.primary)
                                         }
                                     }
                                     IconButton(onClick = {
@@ -520,7 +520,7 @@ fun PetalImageScanResultSheet(
                                         clipboard.setPrimaryClip(ClipData.newPlainText("Barcode Result", barcode.rawValue))
                                         com.petal.browser.view.PetalToast.show(context, "Barcode copied to clipboard")
                                     }) {
-                                        Icon(Icons.Filled.ContentCopy, contentDescription = stringResource(R.string.ui_copy_barcode), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Icon(Icons.Rounded.ContentCopy, contentDescription = stringResource(R.string.ui_copy_barcode), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
                             }
@@ -559,7 +559,7 @@ fun PetalImageScanResultSheet(
                                             com.petal.browser.view.PetalToast.show(context, "Text copied to clipboard")
                                         }
                                     ) {
-                                        Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(6.dp))
                                         Text(stringResource(R.string.ui_copy_text))
                                     }

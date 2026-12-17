@@ -10,13 +10,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.GppGood
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.OpenInBrowser
-import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Vibration
-import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.rounded.GppGood
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.OpenInBrowser
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -141,14 +141,14 @@ fun PetalScannerSettingsScreen(
         ) {
             PetalSettingsSection(
                 title = stringResource(R.string.scanner_settings_section_behavior),
-                icon = Icons.Filled.Tune,
+                icon = Icons.Rounded.Tune,
             ) {
                 PetalGroup(rowCount = 3) { index, position ->
                     when (index) {
                         0 -> PetalSettingsToggleRow(
                             title = autoOpenTitle,
                             subtitle = autoOpenDesc,
-                            icon = Icons.Filled.OpenInBrowser,
+                            icon = Icons.Rounded.OpenInBrowser,
                             checked = uiState.autoOpen,
                             onCheckedChange = stateHolder::setAutoOpenEnabled,
                             position = position,
@@ -163,7 +163,7 @@ fun PetalScannerSettingsScreen(
                         1 -> PetalSettingsToggleRow(
                             title = vibrateTitle,
                             subtitle = vibrateDesc,
-                            icon = Icons.Filled.Vibration,
+                            icon = Icons.Rounded.Vibration,
                             checked = uiState.vibrate,
                             onCheckedChange = stateHolder::setVibrateEnabled,
                             position = position,
@@ -178,7 +178,7 @@ fun PetalScannerSettingsScreen(
                         else -> PetalSettingsToggleRow(
                             title = beepTitle,
                             subtitle = beepDesc,
-                            icon = Icons.Filled.VolumeUp,
+                            icon = Icons.Rounded.VolumeUp,
                             checked = uiState.beep,
                             onCheckedChange = stateHolder::setBeepEnabled,
                             position = position,
@@ -196,14 +196,14 @@ fun PetalScannerSettingsScreen(
 
             PetalSettingsSection(
                 title = stringResource(R.string.scanner_settings_section_safety),
-                icon = Icons.Filled.Shield,
+                icon = Icons.Rounded.Shield,
             ) {
                 PetalGroup(rowCount = 2) { index, position ->
                     when (index) {
                         0 -> PetalSettingsToggleRow(
                             title = safetyTitle,
                             subtitle = safetyDesc,
-                            icon = Icons.Filled.GppGood,
+                            icon = Icons.Rounded.GppGood,
                             checked = uiState.safetyWarnings,
                             onCheckedChange = stateHolder::setSafetyWarningsEnabled,
                             position = position,
@@ -218,7 +218,7 @@ fun PetalScannerSettingsScreen(
                         else -> PetalSettingsToggleRow(
                             title = historyTitle,
                             subtitle = historyDesc,
-                            icon = Icons.Filled.History,
+                            icon = Icons.Rounded.History,
                             checked = uiState.historyEnabled,
                             onCheckedChange = stateHolder::setHistoryEnabled,
                             position = position,

@@ -5,10 +5,10 @@ import com.petal.browser.ui.theme.PetalText
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Animation
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Lens
-import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material.icons.rounded.Animation
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Lens
+import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,7 +46,7 @@ fun GlassEffectsSettings() {
             PetalSettingsToggleRow(
                 title = "Interactive glass effects",
                 subtitle = "Glass reacts when you touch it: bottom bar, address bar, buttons and cards",
-                icon = Icons.Filled.AutoAwesome,
+                icon = Icons.Rounded.AutoAwesome,
                 checked = fx.enabled,
                 position = if (fx.enabled) PetalGroupPosition.TOP else PetalGroupPosition.SINGLE,
                 onCheckedChange = { sp.edit().putBoolean(GlassFxPrefs.ENABLED, it).apply() }
@@ -55,7 +55,7 @@ fun GlassEffectsSettings() {
                 PetalSettingsToggleRow(
                     title = "Press highlight",
                     subtitle = "A soft light blooms under your finger and follows it across the glass",
-                    icon = Icons.Filled.TouchApp,
+                    icon = Icons.Rounded.TouchApp,
                     checked = fx.highlight,
                     position = PetalGroupPosition.MIDDLE,
                     onCheckedChange = { sp.edit().putBoolean(GlassFxPrefs.HIGHLIGHT, it).apply() }
@@ -63,7 +63,7 @@ fun GlassEffectsSettings() {
                 PetalSettingsToggleRow(
                     title = "Squish & stretch",
                     subtitle = "Glass swells under your finger; the bar's selection slab stretches as it moves",
-                    icon = Icons.Filled.Animation,
+                    icon = Icons.Rounded.Animation,
                     checked = fx.squish,
                     position = PetalGroupPosition.MIDDLE,
                     onCheckedChange = { sp.edit().putBoolean(GlassFxPrefs.SQUISH, it).apply() }
@@ -71,7 +71,7 @@ fun GlassEffectsSettings() {
                 PetalSettingsToggleRow(
                     title = "Lens on press",
                     subtitle = "Edge refraction deepens while the glass is held (Android 13+)",
-                    icon = Icons.Filled.Lens,
+                    icon = Icons.Rounded.Lens,
                     checked = fx.lens,
                     position = PetalGroupPosition.BOTTOM,
                     onCheckedChange = { sp.edit().putBoolean(GlassFxPrefs.LENS, it).apply() }

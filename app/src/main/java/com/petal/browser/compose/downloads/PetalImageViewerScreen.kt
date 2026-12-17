@@ -78,20 +78,20 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AutoStories
-import androidx.compose.material.icons.filled.BrokenImage
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Crop
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.DocumentScanner
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.OpenInNew
-import androidx.compose.material.icons.filled.RotateRight
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.ViewCarousel
-import androidx.compose.material.icons.filled.Wallpaper
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.BrokenImage
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Crop
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.DocumentScanner
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.RotateRight
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.ViewCarousel
+import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.petal.browser.ui.glass.PetalGlassContainer
@@ -728,7 +728,7 @@ private fun ZoomableImagePage(
                             size = 64.dp,
                             iconSize = 32.dp,
                         ) {
-                            Icon(Icons.Filled.BrokenImage, contentDescription = null)
+                            Icon(Icons.Rounded.BrokenImage, contentDescription = null)
                         }
                         Spacer(Modifier.height(8.dp))
                         Text(stringResource(R.string.ui_failed_to_load_image), color = Color.White.copy(alpha = 0.5f), style = PetalText.caption)
@@ -804,7 +804,7 @@ private fun ImageViewerTopBar(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                         contentDescription = stringResource(R.string.ui_back),
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(22.dp)
@@ -864,7 +864,7 @@ private fun ImageViewerTopBar(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Filled.DocumentScanner,
+                            imageVector = Icons.Rounded.DocumentScanner,
                             contentDescription = "Scan Text",
                             tint = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(20.dp)
@@ -883,7 +883,7 @@ private fun ImageViewerTopBar(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Filled.Share,
+                            imageVector = Icons.Rounded.Share,
                             contentDescription = stringResource(R.string.ui_share),
                             tint = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(20.dp)
@@ -909,7 +909,7 @@ private fun ImageViewerTopBar(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = Icons.Filled.MoreVert,
+                                imageVector = Icons.Rounded.MoreVert,
                                 contentDescription = stringResource(R.string.ui_more),
                                 tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(20.dp)
@@ -922,19 +922,19 @@ private fun ImageViewerTopBar(
                         ) {
                             com.petal.browser.ui.containment.PetalPopupMenuItem(
                                 text = "Extract Text (OCR)",
-                                leadingIcon = { Icon(Icons.Filled.DocumentScanner, null) },
+                                leadingIcon = { Icon(Icons.Rounded.DocumentScanner, null) },
                                 onClick = { moreMenuExpanded = false; onScanOcr() },
                             )
                             com.petal.browser.ui.containment.PetalMenuDivider()
                             com.petal.browser.ui.containment.PetalPopupMenuItem(
                                 text = stringResource(R.string.ui_open_in_external_app),
-                                leadingIcon = { Icon(Icons.Filled.OpenInNew, null) },
+                                leadingIcon = { Icon(Icons.Rounded.OpenInNew, null) },
                                 onClick = { moreMenuExpanded = false; onOpenExternal() },
                             )
                             com.petal.browser.ui.containment.PetalMenuDivider()
                             com.petal.browser.ui.containment.PetalPopupMenuItem(
                                 text = stringResource(R.string.ui_copy_url),
-                                leadingIcon = { Icon(Icons.Filled.ContentCopy, null) },
+                                leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) },
                                 onClick = { moreMenuExpanded = false; onCopyUrl() },
                             )
                         }
@@ -996,7 +996,7 @@ private fun ImageViewerBottomBar(
             ) {
                 // 1. Comic Mode Toggle (Soul Browser Style)
                 ExpressivePillActionChip(
-                    icon = if (isComicMode) Icons.Filled.ViewCarousel else Icons.Filled.AutoStories,
+                    icon = if (isComicMode) Icons.Rounded.ViewCarousel else Icons.Rounded.AutoStories,
                     label = if (isComicMode) "Gallery" else "Comic",
                     isActive = isComicMode,
                     onClick = onToggleComic,
@@ -1004,28 +1004,28 @@ private fun ImageViewerBottomBar(
 
                 // 2. Crop & Edit
                 ExpressivePillActionChip(
-                    icon = Icons.Filled.Crop,
+                    icon = Icons.Rounded.Crop,
                     label = "Crop",
                     onClick = onCrop,
                 )
 
                 // 3. Rotate 90°
                 ExpressivePillActionChip(
-                    icon = Icons.Filled.RotateRight,
+                    icon = Icons.Rounded.RotateRight,
                     label = stringResource(R.string.ui_rotate),
                     onClick = onRotate,
                 )
 
                 // 4. Wallpaper
                 ExpressivePillActionChip(
-                    icon = Icons.Filled.Wallpaper,
+                    icon = Icons.Rounded.Wallpaper,
                     label = stringResource(R.string.ui_wallpaper),
                     onClick = onWallpaper,
                 )
 
                 // 5. Details / Info
                 ExpressivePillActionChip(
-                    icon = Icons.Filled.Info,
+                    icon = Icons.Rounded.Info,
                     label = stringResource(R.string.ui_info),
                     onClick = onInfo,
                 )
@@ -1033,7 +1033,7 @@ private fun ImageViewerBottomBar(
                 // 6. Delete (Local downloaded file only)
                 if (isLocal) {
                     ExpressivePillActionChip(
-                        icon = Icons.Filled.Delete,
+                        icon = Icons.Rounded.Delete,
                         label = stringResource(R.string.ui_delete),
                         isDestructive = true,
                         onClick = onDelete,
@@ -1197,7 +1197,7 @@ private fun ImageInfoBottomSheet(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Info,
+                    imageVector = Icons.Rounded.Info,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(24.dp)

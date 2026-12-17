@@ -24,7 +24,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -158,7 +158,7 @@ internal fun PaletteSwatch(
                 .background(palette.seed),
             contentAlignment = Alignment.Center
         ) {
-            if (selected) Icon(Icons.Filled.Check, null, Modifier.size(24.dp), tint = Color.White)
+            if (selected) Icon(Icons.Rounded.Check, null, Modifier.size(24.dp), tint = Color.White)
         }
         Text(
             label,
@@ -223,7 +223,7 @@ internal fun MiniBrowserPreview(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Icon(Icons.Filled.Search, null, Modifier.size(16.dp), tint = cs.onSurfaceVariant)
+                Icon(Icons.Rounded.Search, null, Modifier.size(16.dp), tint = cs.onSurfaceVariant)
                 Text(
                     searchHint,
                     Modifier.weight(1f),
@@ -233,7 +233,7 @@ internal fun MiniBrowserPreview(
                     overflow = TextOverflow.Ellipsis
                 )
                 if (adBlock) {
-                    Icon(Icons.Filled.Shield, shieldLabel, Modifier.size(16.dp), tint = cs.primary)
+                    Icon(Icons.Rounded.Shield, shieldLabel, Modifier.size(16.dp), tint = cs.primary)
                 }
             }
         }
@@ -251,7 +251,7 @@ internal fun MiniBrowserPreview(
                     Modifier.size(46.dp).clip(PetalMaterialShapes.Flower.toShape()).background(cs.primary),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Filled.Favorite, null, Modifier.size(20.dp), tint = cs.onPrimary)
+                    Icon(Icons.Rounded.Favorite, null, Modifier.size(20.dp), tint = cs.onPrimary)
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
@@ -281,9 +281,9 @@ internal fun MiniBrowserPreview(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 listOf(
-                    Icons.Filled.Home to homeLabel,
-                    Icons.Filled.Bookmarks to bookmarksLabel,
-                    Icons.Filled.Tab to tabsLabel
+                    Icons.Rounded.Home to homeLabel,
+                    Icons.Rounded.Bookmarks to bookmarksLabel,
+                    Icons.Rounded.Tab to tabsLabel
                 ).forEachIndexed { i, (icon, label) ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(icon, label, Modifier.size(18.dp), tint = if (i == 0) cs.primary else cs.onSurfaceVariant)

@@ -28,7 +28,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.FilledTonalButton
 import com.petal.browser.ui.kit.Button
@@ -81,61 +81,61 @@ enum class PetalPermissionType(
     LOCATION(
         title = "Location",
         description = "Shows nearby results, local weather and accurate directions.",
-        icon = Icons.Filled.LocationOn,
+        icon = Icons.Rounded.LocationOn,
         accentColor = Color(0xFF00B4D8)
     ),
     CAMERA(
         title = "Camera",
         description = "Lets the site take photos, record video or scan QR codes.",
-        icon = Icons.Filled.PhotoCamera,
+        icon = Icons.Rounded.PhotoCamera,
         accentColor = Color(0xFFFF9400)
     ),
     MICROPHONE(
         title = "Microphone",
         description = "Lets the site record audio for voice search and calls.",
-        icon = Icons.Filled.Mic,
+        icon = Icons.Rounded.Mic,
         accentColor = Color(0xFFAB47BC)
     ),
     NOTIFICATION(
         title = "Web Notifications",
         description = "Lets the site send you alerts and updates directly to your device.",
-        icon = Icons.Filled.NotificationsActive,
+        icon = Icons.Rounded.NotificationsActive,
         accentColor = Color(0xFF2979FF)
     ),
     DRM(
         title = "Protected Media",
         description = "Lets the site play protected, encrypted video such as streaming shows.",
-        icon = Icons.Filled.Key,
+        icon = Icons.Rounded.Key,
         accentColor = Color(0xFF00C853)
     ),
     STORAGE(
         title = "Site Data",
         description = "Lets the site save offline data, settings and cache on this device.",
-        icon = Icons.Filled.Cookie,
+        icon = Icons.Rounded.Cookie,
         accentColor = Color(0xFFE91E63)
     ),
     CAMERA_AND_MICROPHONE(
         title = "Camera & Microphone",
         description = "Lets the site record video and capture audio for calls.",
-        icon = Icons.Filled.Videocam,
+        icon = Icons.Rounded.Videocam,
         accentColor = Color(0xFFFF9400)
     ),
     XR(
         title = "Virtual / Augmented Reality",
         description = "Lets the site access VR / AR headsets and spatial sensors.",
-        icon = Icons.Filled.ViewInAr,
+        icon = Icons.Rounded.ViewInAr,
         accentColor = Color(0xFF9C27B0)
     ),
     LOCAL_NETWORK(
         title = "Local Network Access",
         description = "Lets the site discover and connect to devices on your local network.",
-        icon = Icons.Filled.Router,
+        icon = Icons.Rounded.Router,
         accentColor = Color(0xFF009688)
     ),
     TRACKING(
         title = "Cross-Site Tracking",
         description = "Lets the site track your browsing activity across other websites.",
-        icon = Icons.Filled.Security,
+        icon = Icons.Rounded.Security,
         accentColor = Color(0xFFE53935)
     )
 }
@@ -299,7 +299,7 @@ fun PetalPermissionDialog(
                             modifier = Modifier.padding(start = 12.dp, end = 16.dp, top = 7.dp, bottom = 7.dp)
                         ) {
                             Icon(
-                                imageVector = if (isHttps) Icons.Filled.Lock else Icons.Filled.LockOpen,
+                                imageVector = if (isHttps) Icons.Rounded.Lock else Icons.Rounded.LockOpen,
                                 contentDescription = if (isHttps) "Secure connection" else "Not secure",
                                 tint = if (isHttps) accent.strong else scheme.error,
                                 modifier = Modifier.size(16.dp)
@@ -362,7 +362,7 @@ fun PetalPermissionDialog(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = Icons.Filled.History,
+                                imageVector = Icons.Rounded.History,
                                 contentDescription = null,
                                 tint = scheme.onSurfaceVariant,
                                 modifier = Modifier.size(22.dp)
@@ -381,7 +381,7 @@ fun PetalPermissionDialog(
                         PetalSwitch(
                             checked = rememberDecision,
                             onCheckedChange = null,
-                            thumbIcon = Icons.Filled.Check
+                            thumbIcon = Icons.Rounded.Check
                         )
                     }
 
@@ -405,7 +405,7 @@ fun PetalPermissionDialog(
                                 .weight(1f)
                                 .heightIn(min = 52.dp)
                         ) {
-                            Icon(Icons.Filled.Close, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Rounded.Close, contentDescription = null, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(
                                 text = "Don't allow",
@@ -427,7 +427,7 @@ fun PetalPermissionDialog(
                                 .weight(1f)
                                 .heightIn(min = 52.dp)
                         ) {
-                            Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(
                                 text = "Allow",

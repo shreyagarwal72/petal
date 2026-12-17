@@ -32,7 +32,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.Button
 import com.petal.browser.ui.kit.FilledTonalButton
@@ -341,7 +341,7 @@ fun PetalPasswordsScreen(
                                                 title = "Petal Secure Vault",
                                                 subtitle = "${credentials.size} saved logins • Hardware Keystore AES-256",
                                                 statusText = if (isWriteBlocked) "Read-Only" else "Encrypted",
-                                                icon = Icons.Filled.Security,
+                                                icon = Icons.Rounded.Security,
                                                 statusActive = !isWriteBlocked,
                                                 actionLabel = if (isAutofillEnabled) "Autofill Enabled" else "Set up Autofill",
                                                 onActionClick = {
@@ -389,12 +389,12 @@ fun PetalPasswordsScreen(
                                                     onValueChange = { searchQuery = it },
                                                     placeholder = { Text("Search logins, domains, notes...") },
                                                     leadingIcon = {
-                                                        Icon(Icons.Filled.Search, contentDescription = null)
+                                                        Icon(Icons.Rounded.Search, contentDescription = null)
                                                     },
                                                     trailingIcon = {
                                                         if (searchQuery.isNotEmpty()) {
                                                             IconButton(onClick = { searchQuery = "" }) {
-                                                                Icon(Icons.Filled.Clear, contentDescription = "Clear")
+                                                                Icon(Icons.Rounded.Clear, contentDescription = "Clear")
                                                             }
                                                         }
                                                     },
@@ -417,12 +417,12 @@ fun PetalPasswordsScreen(
                                             item {
                                                 PetalSettingsSection(
                                                     title = "Vault Management",
-                                                    icon = Icons.Filled.ManageAccounts
+                                                    icon = Icons.Rounded.ManageAccounts
                                                 ) {
                                                     PetalGroup(rowCount = 3) { index, position ->
                                                         when (index) {
                                                             0 -> PetalGroupRow(
-                                                                icon = Icons.Filled.AddCircle,
+                                                                icon = Icons.Rounded.AddCircle,
                                                                 title = "Add New Login",
                                                                 subtitle = "Save a website or app login",
                                                                 position = position,
@@ -433,7 +433,7 @@ fun PetalPasswordsScreen(
                                                                 }
                                                             )
                                                             1 -> PetalGroupRow(
-                                                                icon = Icons.Filled.FileDownload,
+                                                                icon = Icons.Rounded.FileDownload,
                                                                 title = "Import Passwords",
                                                                 subtitle = "Chrome, Firefox, Bitwarden, 1Password, Dashlane",
                                                                 position = position,
@@ -444,7 +444,7 @@ fun PetalPasswordsScreen(
                                                                 }
                                                             )
                                                             2 -> PetalGroupRow(
-                                                                icon = Icons.Filled.FileUpload,
+                                                                icon = Icons.Rounded.FileUpload,
                                                                 title = "Export Vault Backup",
                                                                 subtitle = "Password-encrypted (.petal) or standard JSON",
                                                                 position = position,
@@ -510,7 +510,7 @@ fun PetalPasswordsScreen(
                                                             ) {
                                                                 Box(contentAlignment = Alignment.Center) {
                                                                     Icon(
-                                                                        Icons.Filled.Lock,
+                                                                        Icons.Rounded.Lock,
                                                                         contentDescription = null,
                                                                         tint = MaterialTheme.colorScheme.primary,
                                                                         modifier = Modifier.size(28.dp)
@@ -555,7 +555,7 @@ fun PetalPasswordsScreen(
                                             item {
                                                 PetalSettingsSection(
                                                     title = "Ignored Websites (${neverSaveDomains.size})",
-                                                    icon = Icons.Filled.Block
+                                                    icon = Icons.Rounded.Block
                                                 ) {
                                                     if (neverSaveDomains.isEmpty()) {
                                                         PetalHeroCard(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
@@ -565,7 +565,7 @@ fun PetalPasswordsScreen(
                                                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                                                             ) {
                                                                 Icon(
-                                                                    Icons.Filled.CheckCircle,
+                                                                    Icons.Rounded.CheckCircle,
                                                                     contentDescription = null,
                                                                     tint = MaterialTheme.colorScheme.primary,
                                                                     modifier = Modifier.size(36.dp)
@@ -586,7 +586,7 @@ fun PetalPasswordsScreen(
                                                         PetalGroup(rowCount = sortedNeverSave.size) { index, position ->
                                                             val domainItem = sortedNeverSave[index]
                                                             PetalGroupRow(
-                                                                icon = Icons.Filled.Public,
+                                                                icon = Icons.Rounded.Public,
                                                                 title = domainItem,
                                                                 subtitle = "Auto-save disabled for this site",
                                                                 position = position,
@@ -608,7 +608,7 @@ fun PetalPasswordsScreen(
                                                                         }
                                                                     }) {
                                                                         Icon(
-                                                                            Icons.Filled.Delete,
+                                                                            Icons.Rounded.Delete,
                                                                             contentDescription = "Remove",
                                                                             tint = MaterialTheme.colorScheme.error
                                                                         )
@@ -671,7 +671,7 @@ fun PetalPasswordsScreen(
                                         ) {
                                             com.petal.browser.ui.components.ExpressiveSplitButton(
                                                 label = "Add Login",
-                                                icon = Icons.Filled.Add,
+                                                icon = Icons.Rounded.Add,
                                                 onPrimaryClick = {
                                                     addMenuExpanded = false
                                                     isAddingNew = true
@@ -688,7 +688,7 @@ fun PetalPasswordsScreen(
                                             ) {
                                                 com.petal.browser.ui.containment.PetalPopupMenuItem(
                                                     text = { Text("Import passwords") },
-                                                    leadingIcon = { Icon(Icons.Filled.FileDownload, contentDescription = null) },
+                                                    leadingIcon = { Icon(Icons.Rounded.FileDownload, contentDescription = null) },
                                                     onClick = {
                                                         addMenuExpanded = false
                                                         showImportSheet = true
@@ -696,7 +696,7 @@ fun PetalPasswordsScreen(
                                                 )
                                                 com.petal.browser.ui.containment.PetalPopupMenuItem(
                                                     text = { Text("Generator & audit") },
-                                                    leadingIcon = { Icon(Icons.Filled.Key, contentDescription = null) },
+                                                    leadingIcon = { Icon(Icons.Rounded.Key, contentDescription = null) },
                                                     onClick = {
                                                         addMenuExpanded = false
                                                         selectedMainTab = 2
@@ -747,7 +747,7 @@ private fun VaultSecurityAuditSection(
 
     PetalSettingsSection(
         title = "Vault Security Audit",
-        icon = Icons.Filled.Shield
+        icon = Icons.Rounded.Shield
     ) {
         Surface(
             shape = RoundedCornerShape(24.dp),
@@ -815,7 +815,7 @@ private fun VaultSecurityAuditSection(
                             Spacer(Modifier.width(8.dp))
                             Text("Auditing", maxLines = 1, softWrap = false)
                         } else {
-                            Icon(Icons.Filled.SecurityUpdateGood, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.SecurityUpdateGood, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
                             Text("Audit", maxLines = 1, softWrap = false)
                         }
@@ -910,7 +910,7 @@ private fun PasswordGeneratorSection(
 
     PetalSettingsSection(
         title = "Password Generator",
-        icon = Icons.Filled.Key
+        icon = Icons.Rounded.Key
     ) {
         Surface(
             shape = RoundedCornerShape(24.dp),
@@ -942,7 +942,7 @@ private fun PasswordGeneratorSection(
                         IconButton(onClick = {
                             onRegenerate()
                         }) {
-                            Icon(Icons.Filled.Refresh, contentDescription = "Regenerate")
+                            Icon(Icons.Rounded.Refresh, contentDescription = "Regenerate")
                         }
                         IconButton(onClick = {
                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
@@ -956,7 +956,7 @@ private fun PasswordGeneratorSection(
                             cm?.setPrimaryClip(clip)
                             PetalToast.show(context, "Copied to clipboard")
                         }) {
-                            Icon(Icons.Filled.ContentCopy, contentDescription = "Copy")
+                            Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy")
                         }
                     }
                 }
@@ -1040,7 +1040,7 @@ private fun DomainCredentialGroup(
                 ) {
                     if (isApp) {
                         Icon(
-                            imageVector = Icons.Filled.Android,
+                            imageVector = Icons.Rounded.Android,
                             contentDescription = null,
                             tint = badgeFg,
                             modifier = Modifier.size(22.dp)
@@ -1069,14 +1069,14 @@ private fun DomainCredentialGroup(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { onToggleFavorite(cred) }) {
                         Icon(
-                            imageVector = if (cred.isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
+                            imageVector = if (cred.isFavorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
                             contentDescription = "Favorite",
                             tint = if (cred.isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp)
                         )
                     }
                     Icon(
-                        Icons.Filled.ChevronRight,
+                        Icons.Rounded.ChevronRight,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp)
@@ -1236,7 +1236,7 @@ private fun PasswordDetailsSheet(
                             PetalToast.show(context, "Username copied")
                         }
                     ) {
-                        Icon(Icons.Filled.ContentCopy, contentDescription = "Copy", modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy", modifier = Modifier.size(18.dp))
                     }
                 }
             }
@@ -1272,7 +1272,7 @@ private fun PasswordDetailsSheet(
                             }
                         }) {
                             Icon(
-                                imageVector = if (isPasswordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                imageVector = if (isPasswordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
                                 contentDescription = "Toggle visibility",
                                 modifier = Modifier.size(18.dp)
                             )
@@ -1306,7 +1306,7 @@ private fun PasswordDetailsSheet(
                                 }
                             }
                         ) {
-                            Icon(Icons.Filled.ContentCopy, contentDescription = "Copy", modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy", modifier = Modifier.size(18.dp))
                         }
                     }
                 }
@@ -1353,7 +1353,7 @@ private fun PasswordDetailsSheet(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text("Checking HIBP...")
                 } else {
-                    Icon(Icons.Filled.Security, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Security, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text("Check for Breaches")
                 }
@@ -1370,7 +1370,7 @@ private fun PasswordDetailsSheet(
                             modifier = Modifier.padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Filled.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                            Icon(Icons.Rounded.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error)
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 text = "Found in ${state.count} public data breaches! Recommended to update.",
@@ -1391,7 +1391,7 @@ private fun PasswordDetailsSheet(
                             modifier = Modifier.padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 text = "Safe! Not found in known public breaches.",
@@ -1554,7 +1554,7 @@ private fun PasswordEditSheet(
                         contentColor = MaterialTheme.colorScheme.primary
                     )
                 ) {
-                    Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("Generate (${selectedPreset.displayName.split(" ")[0]})")
                 }
@@ -1608,7 +1608,7 @@ private fun PasswordEditSheet(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text("Include Special Symbols", style = PetalText.rowTitle)
-                                IconSwitch(checked = includeSymbols, icon = Icons.Filled.Check, onCheckedChange = { includeSymbols = it })
+                                IconSwitch(checked = includeSymbols, icon = Icons.Rounded.Check, onCheckedChange = { includeSymbols = it })
                             }
                         }
                     }

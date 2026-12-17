@@ -37,14 +37,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Cast
-import androidx.compose.material.icons.filled.FastForward
-import androidx.compose.material.icons.filled.FastRewind
-import androidx.compose.material.icons.filled.FitScreen
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.PictureInPictureAlt
-import androidx.compose.material.icons.filled.Subtitles
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Cast
+import androidx.compose.material.icons.rounded.FastForward
+import androidx.compose.material.icons.rounded.FastRewind
+import androidx.compose.material.icons.rounded.FitScreen
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.PictureInPictureAlt
+import androidx.compose.material.icons.rounded.Subtitles
 import com.petal.browser.media.subtitle.PetalSubtitleEngine
 import com.petal.browser.media.subtitle.SubtitleCue
 import com.petal.browser.media.subtitle.PetalSubtitleConfigSheet
@@ -308,7 +308,7 @@ fun PetalVideoPlayerOverlay(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.FastForward,
+                        imageVector = Icons.Rounded.FastForward,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp)
@@ -385,7 +385,7 @@ fun PetalVideoPlayerOverlay(
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.FitScreen,
+                        imageVector = Icons.Rounded.FitScreen,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp),
@@ -506,7 +506,7 @@ fun PetalVideoPlayerOverlay(
                                     contentDescription = stringResource(R.string.ui_close),
                                 ) {
                                     Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                                         contentDescription = null,
                                         tint = Color.White,
                                     )
@@ -539,7 +539,7 @@ fun PetalVideoPlayerOverlay(
                                     contentDescription = stringResource(R.string.ui_aspect_ratio),
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Filled.FitScreen,
+                                        imageVector = Icons.Rounded.FitScreen,
                                         contentDescription = null,
                                         tint = Color.White,
                                         modifier = Modifier.size(20.dp),
@@ -553,7 +553,7 @@ fun PetalVideoPlayerOverlay(
                                     contentDescription = stringResource(R.string.ui_subtitles),
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Filled.Subtitles,
+                                        imageVector = Icons.Rounded.Subtitles,
                                         contentDescription = null,
                                         tint = if (loadedSubtitles.isNotEmpty()) MaterialTheme.colorScheme.primary else Color.White,
                                         modifier = Modifier.size(20.dp),
@@ -569,7 +569,7 @@ fun PetalVideoPlayerOverlay(
                                     contentDescription = stringResource(R.string.ui_player_locked),
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Filled.Lock,
+                                        imageVector = Icons.Rounded.Lock,
                                         contentDescription = null,
                                         tint = Color.White,
                                         modifier = Modifier.size(20.dp),
@@ -584,7 +584,7 @@ fun PetalVideoPlayerOverlay(
                                         contentDescription = stringResource(R.string.ui_cast_to_device),
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Filled.Cast,
+                                            imageVector = Icons.Rounded.Cast,
                                             contentDescription = null,
                                             tint = Color.White,
                                             modifier = Modifier.size(20.dp),
@@ -599,7 +599,7 @@ fun PetalVideoPlayerOverlay(
                                     contentDescription = stringResource(R.string.ui_pip),
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Filled.PictureInPictureAlt,
+                                        imageVector = Icons.Rounded.PictureInPictureAlt,
                                         contentDescription = null,
                                         tint = Color.White,
                                         modifier = Modifier.size(20.dp),
@@ -676,8 +676,8 @@ fun PetalVideoPlayerOverlay(
                 onPrevious = onRewind,
                 onPlayPause = onPlayPauseToggle,
                 onNext = onFastForward,
-                previousIcon = Icons.Filled.FastRewind,
-                nextIcon = Icons.Filled.FastForward,
+                previousIcon = Icons.Rounded.FastRewind,
+                nextIcon = Icons.Rounded.FastForward,
                 previousContentDescription = stringResource(R.string.ui_rewind_10s),
                 nextContentDescription = stringResource(R.string.ui_forward_10s),
                 isLiquidGlass = isLiquidGlass,

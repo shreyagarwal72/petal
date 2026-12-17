@@ -68,9 +68,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Undo
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.Undo
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextField
 import com.petal.browser.ui.kit.FilterChip
@@ -773,7 +773,7 @@ private fun PetalPdfViewerScreenImpl(
                                     iconSize = 36.dp,
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Filled.ErrorOutline,
+                                        imageVector = Icons.Rounded.ErrorOutline,
                                         contentDescription = null,
                                     )
                                 }
@@ -1193,7 +1193,7 @@ private fun PetalPdfViewerScreenImpl(
             shape = RoundedCornerShape(24.dp),
             icon = {
                 Icon(
-                    imageVector = Icons.Filled.TextFields,
+                    imageVector = Icons.Rounded.TextFields,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(32.dp)
@@ -1290,7 +1290,7 @@ private fun PetalPdfViewerScreenImpl(
             shape = RoundedCornerShape(24.dp),
             icon = {
                 Icon(
-                    imageVector = Icons.Filled.TextFields,
+                    imageVector = Icons.Rounded.TextFields,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(32.dp)
@@ -1695,7 +1695,7 @@ private fun PdfTextEditTopBar(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     IconButton(onClick = onClose, modifier = Modifier.size(38.dp)) {
-                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ui_close_text_editing))
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_close_text_editing))
                     }
 
                     Text(
@@ -1722,7 +1722,7 @@ private fun PdfTextEditTopBar(
                             modifier = Modifier.size(38.dp)
                         ) {
                             Icon(
-                                Icons.AutoMirrored.Filled.Undo,
+                                Icons.AutoMirrored.Rounded.Undo,
                                 contentDescription = stringResource(R.string.ui_undo_last_text_edit),
                                 tint = if (canUndo) LocalContentColor.current else LocalContentColor.current.copy(alpha = 0.35f)
                             )
@@ -1783,7 +1783,7 @@ private fun PdfViewerTopBar(
                 contentDescription = stringResource(R.string.ui_back),
             ) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurface
                 )
@@ -1819,7 +1819,7 @@ private fun PdfViewerTopBar(
                 contentDescription = stringResource(R.string.ui_pdf_reading_settings),
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Tune,
+                    imageVector = Icons.Rounded.Tune,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurface
                 )
@@ -1831,7 +1831,7 @@ private fun PdfViewerTopBar(
                 contentDescription = stringResource(R.string.ui_find_text),
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Search,
+                    imageVector = Icons.Rounded.Search,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurface
                 )
@@ -1850,7 +1850,7 @@ private fun PdfViewerTopBar(
                     contentDescription = stringResource(R.string.ui_more),
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.MoreVert,
+                        imageVector = Icons.Rounded.MoreVert,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurface
                     )
@@ -1861,34 +1861,34 @@ private fun PdfViewerTopBar(
                 ) {
                     com.petal.browser.ui.containment.PetalPopupMenuItem(
                         text = stringResource(R.string.ui_pdf_reading_settings),
-                        leadingIcon = { Icon(Icons.Filled.Tune, null) },
+                        leadingIcon = { Icon(Icons.Rounded.Tune, null) },
                         onClick = { menuExpanded = false; onReadingSettings() }
                     )
                     com.petal.browser.ui.containment.PetalPopupMenuItem(
                         text = stringResource(R.string.ui_edit_annotate),
-                        leadingIcon = { Icon(Icons.Filled.Edit, null) },
+                        leadingIcon = { Icon(Icons.Rounded.Edit, null) },
                         onClick = { menuExpanded = false; onEditMode() }
                     )
                     com.petal.browser.ui.containment.PetalPopupMenuItem(
                         text = stringResource(R.string.ui_jump_to_page),
-                        leadingIcon = { Icon(Icons.Filled.FindInPage, null) },
+                        leadingIcon = { Icon(Icons.Rounded.FindInPage, null) },
                         onClick = { menuExpanded = false; onJumpPage() }
                     )
                     com.petal.browser.ui.containment.PetalMenuDivider()
                     com.petal.browser.ui.containment.PetalPopupMenuItem(
                         text = stringResource(R.string.ui_print),
-                        leadingIcon = { Icon(Icons.Filled.Print, null) },
+                        leadingIcon = { Icon(Icons.Rounded.Print, null) },
                         onClick = { menuExpanded = false; onPrint() }
                     )
                     com.petal.browser.ui.containment.PetalPopupMenuItem(
                         text = stringResource(R.string.ui_share),
-                        leadingIcon = { Icon(Icons.Filled.Share, null) },
+                        leadingIcon = { Icon(Icons.Rounded.Share, null) },
                         onClick = { menuExpanded = false; onShare() }
                     )
                     com.petal.browser.ui.containment.PetalMenuDivider()
                     com.petal.browser.ui.containment.PetalPopupMenuItem(
                         text = stringResource(R.string.ui_document_info),
-                        leadingIcon = { Icon(Icons.Filled.Info, null) },
+                        leadingIcon = { Icon(Icons.Rounded.Info, null) },
                         onClick = { menuExpanded = false; onInfo() }
                     )
                 }
@@ -1938,7 +1938,7 @@ private fun PdfFindBar(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Search,
+                    imageVector = Icons.Rounded.Search,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(start = 6.dp)
@@ -1973,7 +1973,7 @@ private fun PdfFindBar(
                         size = 36.dp,
                         contentDescription = stringResource(R.string.ui_previous),
                     ) {
-                        Icon(Icons.Filled.KeyboardArrowUp, contentDescription = null)
+                        Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = null)
                     }
 
                     PetalLiquidIconButton(
@@ -1981,7 +1981,7 @@ private fun PdfFindBar(
                         size = 36.dp,
                         contentDescription = stringResource(R.string.ui_next),
                     ) {
-                        Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null)
+                        Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = null)
                     }
                 }
 
@@ -1990,7 +1990,7 @@ private fun PdfFindBar(
                     size = 36.dp,
                     contentDescription = stringResource(R.string.ui_close_search),
                 ) {
-                    Icon(Icons.Filled.Close, contentDescription = null)
+                    Icon(Icons.Rounded.Close, contentDescription = null)
                 }
             }
         }
@@ -2053,14 +2053,14 @@ private fun PdfEditTopBar(
                         size = 38.dp,
                         contentDescription = stringResource(R.string.ui_cancel),
                     ) {
-                        Icon(Icons.Filled.Close, contentDescription = null)
+                        Icon(Icons.Rounded.Close, contentDescription = null)
                     }
 
                     com.petal.browser.ui.components.PetalChoiceButtonGroup(
                         options = listOf(
-                            com.petal.browser.ui.components.PetalButtonGroupItem(AnnotationTool.PEN, stringResource(R.string.ui_pen), icon = Icons.Filled.Draw),
-                            com.petal.browser.ui.components.PetalButtonGroupItem(AnnotationTool.HIGHLIGHTER, stringResource(R.string.ui_highlighter), icon = Icons.Filled.Highlight),
-                            com.petal.browser.ui.components.PetalButtonGroupItem(AnnotationTool.TEXT, stringResource(R.string.ui_text), icon = Icons.Filled.TextFields),
+                            com.petal.browser.ui.components.PetalButtonGroupItem(AnnotationTool.PEN, stringResource(R.string.ui_pen), icon = Icons.Rounded.Draw),
+                            com.petal.browser.ui.components.PetalButtonGroupItem(AnnotationTool.HIGHLIGHTER, stringResource(R.string.ui_highlighter), icon = Icons.Rounded.Highlight),
+                            com.petal.browser.ui.components.PetalButtonGroupItem(AnnotationTool.TEXT, stringResource(R.string.ui_text), icon = Icons.Rounded.TextFields),
                         ),
                         selected = selectedTool,
                         onSelect = onToolChange,
@@ -2121,7 +2121,7 @@ private fun PdfEditTopBar(
                             ) {
                                 if (selectedColor == color) {
                                     Icon(
-                                        imageVector = Icons.Filled.Check,
+                                        imageVector = Icons.Rounded.Check,
                                         contentDescription = null,
                                         tint = if (color == Color.White || color == Color(0xFFFDD835)) Color.Black else Color.White,
                                         modifier = Modifier.size(16.dp)
@@ -2138,14 +2138,14 @@ private fun PdfEditTopBar(
                             com.petal.browser.ui.components.PetalOverflowAction(
                                 id = "undo",
                                 label = stringResource(R.string.ui_undo),
-                                icon = Icons.AutoMirrored.Filled.Undo,
+                                icon = Icons.AutoMirrored.Rounded.Undo,
                                 enabled = canUndo,
                                 onClick = onUndo
                             ),
                             com.petal.browser.ui.components.PetalOverflowAction(
                                 id = "clear",
                                 label = stringResource(R.string.ui_clear),
-                                icon = Icons.Filled.DeleteSweep,
+                                icon = Icons.Rounded.DeleteSweep,
                                 onClick = onClearAnnotations
                             ),
                         ),
@@ -2219,7 +2219,7 @@ private fun PdfViewerBottomBar(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            imageVector = Icons.Filled.PictureAsPdf,
+                            imageVector = Icons.Rounded.PictureAsPdf,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(15.dp)
@@ -2240,7 +2240,7 @@ private fun PdfViewerBottomBar(
                     contentDescription = stringResource(R.string.ui_pdf_view_mode),
                 ) {
                     Icon(
-                        imageVector = if (viewMode == PdfViewMode.CONTINUOUS_VERTICAL) Icons.Filled.ViewDay else Icons.Filled.ViewCarousel,
+                        imageVector = if (viewMode == PdfViewMode.CONTINUOUS_VERTICAL) Icons.Rounded.ViewDay else Icons.Rounded.ViewCarousel,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(19.dp)
@@ -2255,7 +2255,7 @@ private fun PdfViewerBottomBar(
                         contentDescription = stringResource(R.string.ui_pdf_auto_scroll),
                     ) {
                         Icon(
-                            imageVector = if (isAutoScrolling) Icons.Filled.PauseCircle else Icons.Filled.PlayCircle,
+                            imageVector = if (isAutoScrolling) Icons.Rounded.PauseCircle else Icons.Rounded.PlayCircle,
                             contentDescription = null,
                             tint = if (isAutoScrolling) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(20.dp)
@@ -2270,7 +2270,7 @@ private fun PdfViewerBottomBar(
                     contentDescription = stringResource(R.string.ui_pdf_crop_margins),
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.CropFree,
+                        imageVector = Icons.Rounded.CropFree,
                         contentDescription = null,
                         tint = if (isCropMarginsEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(19.dp)
@@ -2284,7 +2284,7 @@ private fun PdfViewerBottomBar(
                     contentDescription = stringResource(R.string.ui_pdf_reading_tone),
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Palette,
+                        imageVector = Icons.Rounded.Palette,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(19.dp)
@@ -2298,7 +2298,7 @@ private fun PdfViewerBottomBar(
                     contentDescription = stringResource(R.string.ui_thumbnails),
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.GridView,
+                        imageVector = Icons.Rounded.GridView,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(19.dp)
@@ -2312,7 +2312,7 @@ private fun PdfViewerBottomBar(
                     contentDescription = stringResource(R.string.ui_edit_document_text),
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.TextFields,
+                        imageVector = Icons.Rounded.TextFields,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(19.dp)
@@ -2326,7 +2326,7 @@ private fun PdfViewerBottomBar(
                     contentDescription = stringResource(R.string.ui_zoom_out_2),
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Remove,
+                        imageVector = Icons.Rounded.Remove,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(18.dp)
@@ -2340,7 +2340,7 @@ private fun PdfViewerBottomBar(
                     contentDescription = stringResource(R.string.ui_zoom_in_2),
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Add,
+                        imageVector = Icons.Rounded.Add,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(18.dp)
@@ -2359,7 +2359,7 @@ private fun PdfViewerBottomBar(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
-                                imageVector = Icons.Filled.ZoomOutMap,
+                                imageVector = Icons.Rounded.ZoomOutMap,
                                 contentDescription = stringResource(R.string.ui_reset_zoom),
                                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.size(12.dp)
@@ -2396,7 +2396,7 @@ private fun PdfJumpToPageDialog(
         shape = RoundedCornerShape(24.dp),
         icon = {
             Icon(
-                imageVector = Icons.Filled.FindInPage,
+                imageVector = Icons.Rounded.FindInPage,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(32.dp)

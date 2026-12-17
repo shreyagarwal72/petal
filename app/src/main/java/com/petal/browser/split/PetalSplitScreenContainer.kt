@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.IconButton
 import androidx.compose.runtime.*
@@ -246,15 +246,15 @@ private fun SplitPaneHeader(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (onToggleOrientation != null) {
                     IconButton(onClick = onToggleOrientation, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Filled.ScreenRotation, contentDescription = "Toggle Orientation", modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.ScreenRotation, contentDescription = "Toggle Orientation", modifier = Modifier.size(16.dp))
                     }
                 }
                 IconButton(onClick = onSwap, modifier = Modifier.size(32.dp)) {
-                    Icon(Icons.Filled.SwapVert, contentDescription = "Swap Panes", modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.SwapVert, contentDescription = "Swap Panes", modifier = Modifier.size(16.dp))
                 }
                 if (isPrimary) {
                     IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Filled.Close, contentDescription = "Close Split", modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.Close, contentDescription = "Close Split", modifier = Modifier.size(16.dp))
                     }
                 }
             }

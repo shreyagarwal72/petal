@@ -22,7 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
@@ -365,7 +365,7 @@ fun PetalSheetCheckBadge(modifier: Modifier = Modifier, color: Color = MaterialT
             .background(color),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(Icons.Filled.Check, contentDescription = null, tint = checkColor, modifier = Modifier.size(16.dp))
+        Icon(Icons.Rounded.Check, contentDescription = null, tint = checkColor, modifier = Modifier.size(16.dp))
     }
 }
 

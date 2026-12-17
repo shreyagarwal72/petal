@@ -38,19 +38,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Accessibility
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Wallpaper
+import androidx.compose.material.icons.rounded.Accessibility
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.CameraAlt
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Wallpaper
 import com.petal.browser.ui.kit.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -266,7 +266,7 @@ private fun LiquidGlassSettingsScreen(
                 title = { Text("Liquid Glass widgets", fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
                     IconButton(onClick = onClose) {
-                        Icon(Icons.Filled.Close, contentDescription = "Close")
+                        Icon(Icons.Rounded.Close, contentDescription = "Close")
                     }
                 },
                 actions = {
@@ -279,7 +279,7 @@ private fun LiquidGlassSettingsScreen(
                         darkLightMode = defaults.darkLightMode
                         darkLightIntensity = defaults.darkLightIntensity
                     }) {
-                        Icon(Icons.Filled.Refresh, contentDescription = "Reset to defaults")
+                        Icon(Icons.Rounded.Refresh, contentDescription = "Reset to defaults")
                     }
                 }
             )
@@ -309,7 +309,7 @@ private fun LiquidGlassSettingsScreen(
                         }
                     }
                     Button(onClick = { onSave(draft) }, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text("Apply to widgets", maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
@@ -350,7 +350,7 @@ private fun LiquidGlassSettingsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     var rowIdx = 0
                     PetalGroupRow(
-                        icon = Icons.Filled.Accessibility,
+                        icon = Icons.Rounded.Accessibility,
                         title = "Position detection",
                         subtitle = if (a11yOn) "On. Petal photographs the real wallpaper behind each widget"
                         else "Off. Turn on Petal's accessibility service (then switch it off and on once after an update)",
@@ -358,7 +358,7 @@ private fun LiquidGlassSettingsScreen(
                         onClick = onOpenAccessibility
                     )
                     PetalGroupRow(
-                        icon = Icons.Filled.Refresh,
+                        icon = Icons.Rounded.Refresh,
                         title = "Refresh glass",
                         subtitle = "Retake the background of every widget, then open your home screen",
                         position = petalGroupPositionFor(rowIdx++, rows),
@@ -370,7 +370,7 @@ private fun LiquidGlassSettingsScreen(
                         trailing = {}
                     )
                     PetalGroupRow(
-                        icon = Icons.Filled.Image,
+                        icon = Icons.Rounded.Image,
                         title = "Pick wallpaper photo",
                         subtitle = if (hasCustomPhoto) "Custom photo active. Tap to choose another image"
                         else "Fallback if screenshots are unavailable on your device",
@@ -385,7 +385,7 @@ private fun LiquidGlassSettingsScreen(
                     )
                     if (hasCustomPhoto) {
                         PetalGroupRow(
-                            icon = Icons.Filled.DeleteOutline,
+                            icon = Icons.Rounded.DeleteOutline,
                             title = "Clear custom photo",
                             subtitle = "Revert back to system wallpaper and screenshot capture",
                             position = petalGroupPositionFor(rowIdx++, rows),
@@ -399,7 +399,7 @@ private fun LiquidGlassSettingsScreen(
                         )
                     }
                     PetalGroupRow(
-                        icon = Icons.Filled.Wallpaper,
+                        icon = Icons.Rounded.Wallpaper,
                         title = "Petal live wallpaper",
                         subtitle = if (liveWallpaperActive) "Active (60/120 Hz real-time glass)"
                         else "Real-time glass at 60/120 Hz",
@@ -445,9 +445,9 @@ private fun LiquidGlassSettingsScreen(
                             Text("Glass tint", style = PetalText.rowTitle)
                             ExpressiveButtonGroup(
                                 items = listOf(
-                                    ExpressiveSegmentItem("off", "Auto", Icons.Filled.AutoAwesome),
-                                    ExpressiveSegmentItem("dark", "Dark", Icons.Filled.DarkMode),
-                                    ExpressiveSegmentItem("light", "Light", Icons.Filled.LightMode)
+                                    ExpressiveSegmentItem("off", "Auto", Icons.Rounded.AutoAwesome),
+                                    ExpressiveSegmentItem("dark", "Dark", Icons.Rounded.DarkMode),
+                                    ExpressiveSegmentItem("light", "Light", Icons.Rounded.LightMode)
                                 ),
                                 selectedId = when (darkLightMode) {
                                     PetalBlurConfig.DARK_LIGHT_DARK -> "dark"
@@ -646,7 +646,7 @@ private fun GlassPreview(config: PetalBlurConfig, wallpaperRevision: Int, isPill
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(if (isPill) 10.dp else 12.dp)
                 ) {
-                    Icon(Icons.Filled.Search, contentDescription = null, tint = ink, modifier = Modifier.size(if (isPill) 20.dp else 22.dp))
+                    Icon(Icons.Rounded.Search, contentDescription = null, tint = ink, modifier = Modifier.size(if (isPill) 20.dp else 22.dp))
                     Text(
                         "Search or type URL",
                         style = PetalText.rowTitle,
@@ -656,8 +656,8 @@ private fun GlassPreview(config: PetalBlurConfig, wallpaperRevision: Int, isPill
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    Icon(Icons.Filled.Mic, contentDescription = null, tint = ink, modifier = Modifier.size(if (isPill) 20.dp else 22.dp))
-                    Icon(Icons.Filled.CameraAlt, contentDescription = null, tint = ink, modifier = Modifier.size(if (isPill) 20.dp else 22.dp))
+                    Icon(Icons.Rounded.Mic, contentDescription = null, tint = ink, modifier = Modifier.size(if (isPill) 20.dp else 22.dp))
+                    Icon(Icons.Rounded.CameraAlt, contentDescription = null, tint = ink, modifier = Modifier.size(if (isPill) 20.dp else 22.dp))
                 }
             }
         }

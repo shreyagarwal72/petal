@@ -6,7 +6,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -138,15 +138,15 @@ fun PetalPasswordImportSheet(
     val anyMimes = arrayOf("*/*", "application/octet-stream", "text/plain")
 
     val otherSources = listOf(
-        ImportSource(Icons.Filled.Key, "Google Chrome / Chromium", "CSV export (*.csv)", PetalBadgeVariant.PRIMARY, "CHROME", csvMimes),
-        ImportSource(Icons.Filled.Public, "Mozilla Firefox", "CSV export (*.csv)", PetalBadgeVariant.SECONDARY, "FIREFOX", csvMimes),
-        ImportSource(Icons.Filled.Shield, "Bitwarden", "JSON export (*.json)", PetalBadgeVariant.TERTIARY, "BITWARDEN", jsonMimes),
-        ImportSource(Icons.Filled.Lock, "1Password", "CSV export (*.csv)", PetalBadgeVariant.PRIMARY, "ONE_PASSWORD", csvMimes),
-        ImportSource(Icons.Filled.VpnKey, "Dashlane", "CSV export (*.csv)", PetalBadgeVariant.SECONDARY, "DASHLANE", csvMimes),
+        ImportSource(Icons.Rounded.Key, "Google Chrome / Chromium", "CSV export (*.csv)", PetalBadgeVariant.PRIMARY, "CHROME", csvMimes),
+        ImportSource(Icons.Rounded.Public, "Mozilla Firefox", "CSV export (*.csv)", PetalBadgeVariant.SECONDARY, "FIREFOX", csvMimes),
+        ImportSource(Icons.Rounded.Shield, "Bitwarden", "JSON export (*.json)", PetalBadgeVariant.TERTIARY, "BITWARDEN", jsonMimes),
+        ImportSource(Icons.Rounded.Lock, "1Password", "CSV export (*.csv)", PetalBadgeVariant.PRIMARY, "ONE_PASSWORD", csvMimes),
+        ImportSource(Icons.Rounded.VpnKey, "Dashlane", "CSV export (*.csv)", PetalBadgeVariant.SECONDARY, "DASHLANE", csvMimes),
     )
     val petalSources = listOf(
-        ImportSource(Icons.Filled.Backup, "Petal Vault Backup", "Petal backup JSON (*.json)", PetalBadgeVariant.PRIMARY, "PETAL_JSON", jsonMimes),
-        ImportSource(Icons.Filled.EnhancedEncryption, "Encrypted Petal Vault", "Petal backup (*.petal), password asked if needed", PetalBadgeVariant.TERTIARY, "PETAL_ENC", anyMimes),
+        ImportSource(Icons.Rounded.Backup, "Petal Vault Backup", "Petal backup JSON (*.json)", PetalBadgeVariant.PRIMARY, "PETAL_JSON", jsonMimes),
+        ImportSource(Icons.Rounded.EnhancedEncryption, "Encrypted Petal Vault", "Petal backup (*.petal), password asked if needed", PetalBadgeVariant.TERTIARY, "PETAL_ENC", anyMimes),
     )
 
     PetalSheet(onDismissRequest = onDismiss) {
@@ -166,7 +166,7 @@ fun PetalPasswordImportSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 PetalGroupIconBadge(
-                    icon = Icons.Filled.FileDownload,
+                    icon = Icons.Rounded.FileDownload,
                     variant = PetalBadgeVariant.PRIMARY,
                     size = 48.dp,
                     iconSize = 24.dp

@@ -26,7 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.Card
 import androidx.compose.runtime.*
@@ -145,17 +145,17 @@ interface PetalLinkContextMenuHandler {
 // ---------------------------------------------------------------------------------------------
 
 private enum class MenuKind(val label: String, val icon: ImageVector) {
-    LINK("Link", Icons.Filled.Language),
-    IMAGE("Image", Icons.Filled.Image),
-    IMAGE_LINK("Image & Link", Icons.Filled.Image),
-    VIDEO("Video", Icons.Filled.Videocam),
-    AUDIO("Audio", Icons.Filled.Audiotrack),
-    TEXT("Selected text", Icons.Filled.FormatQuote),
-    EMAIL("Email address", Icons.Filled.Email),
-    PHONE("Phone number", Icons.Filled.Phone),
-    SMS("Text message", Icons.Filled.Sms),
-    LOCATION("Location", Icons.Filled.Place),
-    PAGE("Page actions", Icons.Filled.Web),
+    LINK("Link", Icons.Rounded.Language),
+    IMAGE("Image", Icons.Rounded.Image),
+    IMAGE_LINK("Image & Link", Icons.Rounded.Image),
+    VIDEO("Video", Icons.Rounded.Videocam),
+    AUDIO("Audio", Icons.Rounded.Audiotrack),
+    TEXT("Selected text", Icons.Rounded.FormatQuote),
+    EMAIL("Email address", Icons.Rounded.Email),
+    PHONE("Phone number", Icons.Rounded.Phone),
+    SMS("Text message", Icons.Rounded.Sms),
+    LOCATION("Location", Icons.Rounded.Place),
+    PAGE("Page actions", Icons.Rounded.Web),
 }
 
 // Colour role of an action's icon badge. Groups related features visually.
@@ -204,30 +204,30 @@ private fun buildSections(
         MenuSection(
             "Link actions",
             listOf(
-                MenuAction("open_tab", "Open link in new tab", Icons.Filled.Tab, MenuTone.OPEN) { handler.onOpenInNewTab() },
-                MenuAction("open_background_tab", "Open in background tab", Icons.Filled.OpenInBrowser, MenuTone.OPEN) { handler.onOpenInBackgroundTab() },
-                MenuAction("open_group", "Open in new tab group", Icons.Filled.Layers, MenuTone.OPEN) { handler.onOpenInNewTabInGroup() },
-                MenuAction("open_incognito", "Open link in private tab", Icons.Filled.VisibilityOff, MenuTone.OPEN) { handler.onOpenInIncognitoTab() },
-                MenuAction("open_app", "Open in app", Icons.Filled.OpenInNew, MenuTone.OPEN) { handler.onOpenInExternalApp() },
-                MenuAction("preview", "Preview page", Icons.Filled.FindInPage, MenuTone.OPEN) { handler.onPreviewPage() },
-                MenuAction("copy_link", "Copy link address", Icons.Filled.Link, MenuTone.COPY) { handler.onCopyLinkAddress() },
-                MenuAction("bookmark_link", "Bookmark link", Icons.Filled.BookmarkAdd, MenuTone.SAVE) { handler.onBookmarkLink() },
-                MenuAction("download_link", "Download link target", Icons.Filled.FileDownload, MenuTone.SAVE) { handler.onDownloadLink() },
-                MenuAction("share_link", "Share link", Icons.Filled.Share, MenuTone.SAVE) { handler.onShareLink() },
+                MenuAction("open_tab", "Open link in new tab", Icons.Rounded.Tab, MenuTone.OPEN) { handler.onOpenInNewTab() },
+                MenuAction("open_background_tab", "Open in background tab", Icons.Rounded.OpenInBrowser, MenuTone.OPEN) { handler.onOpenInBackgroundTab() },
+                MenuAction("open_group", "Open in new tab group", Icons.Rounded.Layers, MenuTone.OPEN) { handler.onOpenInNewTabInGroup() },
+                MenuAction("open_incognito", "Open link in private tab", Icons.Rounded.VisibilityOff, MenuTone.OPEN) { handler.onOpenInIncognitoTab() },
+                MenuAction("open_app", "Open in app", Icons.Rounded.OpenInNew, MenuTone.OPEN) { handler.onOpenInExternalApp() },
+                MenuAction("preview", "Preview page", Icons.Rounded.FindInPage, MenuTone.OPEN) { handler.onPreviewPage() },
+                MenuAction("copy_link", "Copy link address", Icons.Rounded.Link, MenuTone.COPY) { handler.onCopyLinkAddress() },
+                MenuAction("bookmark_link", "Bookmark link", Icons.Rounded.BookmarkAdd, MenuTone.SAVE) { handler.onBookmarkLink() },
+                MenuAction("download_link", "Download link target", Icons.Rounded.FileDownload, MenuTone.SAVE) { handler.onDownloadLink() },
+                MenuAction("share_link", "Share link", Icons.Rounded.Share, MenuTone.SAVE) { handler.onShareLink() },
             ),
         ),
         MenuSection(
             "Image actions",
             listOf(
-                MenuAction("view_image", "View in Petal Viewer", Icons.Filled.PhotoLibrary, MenuTone.OPEN) { handler.onViewInPetalViewer() },
-                MenuAction("open_image_tab", "Open image in new tab", Icons.Filled.Tab, MenuTone.OPEN) { handler.onOpenImageInNewTab() },
-                MenuAction("open_image_background", "Open image in background tab", Icons.Filled.OpenInBrowser, MenuTone.OPEN) { handler.onOpenImageInBackgroundTab() },
-                MenuAction("copy_image", "Copy image", Icons.Filled.Image, MenuTone.COPY) { handler.onCopyImage() },
-                MenuAction("copy_image_address", "Copy image address", Icons.Filled.Link, MenuTone.COPY) { handler.onCopyImageAddress() },
-                MenuAction("save_image", "Save image", Icons.Filled.SaveAlt, MenuTone.SAVE) { handler.onDownloadImage() },
-                MenuAction("share_image", "Share image", Icons.Filled.Share, MenuTone.SAVE) { handler.onShareImage() },
-                MenuAction("ai_analyze", "Analyze with Petal AI", Icons.Filled.AutoAwesome, MenuTone.SEARCH) { handler.onAnalyzeWithPetalAi() },
-                MenuAction("scan_qr", "Scan QR / Barcode", Icons.Filled.QrCodeScanner, MenuTone.SEARCH) { handler.onScanImage() },
+                MenuAction("view_image", "View in Petal Viewer", Icons.Rounded.PhotoLibrary, MenuTone.OPEN) { handler.onViewInPetalViewer() },
+                MenuAction("open_image_tab", "Open image in new tab", Icons.Rounded.Tab, MenuTone.OPEN) { handler.onOpenImageInNewTab() },
+                MenuAction("open_image_background", "Open image in background tab", Icons.Rounded.OpenInBrowser, MenuTone.OPEN) { handler.onOpenImageInBackgroundTab() },
+                MenuAction("copy_image", "Copy image", Icons.Rounded.Image, MenuTone.COPY) { handler.onCopyImage() },
+                MenuAction("copy_image_address", "Copy image address", Icons.Rounded.Link, MenuTone.COPY) { handler.onCopyImageAddress() },
+                MenuAction("save_image", "Save image", Icons.Rounded.SaveAlt, MenuTone.SAVE) { handler.onDownloadImage() },
+                MenuAction("share_image", "Share image", Icons.Rounded.Share, MenuTone.SAVE) { handler.onShareImage() },
+                MenuAction("ai_analyze", "Analyze with Petal AI", Icons.Rounded.AutoAwesome, MenuTone.SEARCH) { handler.onAnalyzeWithPetalAi() },
+                MenuAction("scan_qr", "Scan QR / Barcode", Icons.Rounded.QrCodeScanner, MenuTone.SEARCH) { handler.onScanImage() },
             ),
         ),
     )
@@ -237,17 +237,17 @@ private fun buildSections(
             MenuSection(
                 "Search & AI",
                 listOf(
-                    MenuAction("research_ai", "Ask Petal AI", Icons.Filled.AutoAwesome, MenuTone.SEARCH) { handler.onResearchWithPetalAi(text) },
-                    MenuAction("search_text", "Search the web", Icons.Filled.Search, MenuTone.SEARCH) { handler.onSearchWebText(text) },
-                    MenuAction("search_background", "Search in background tab", Icons.Filled.OpenInBrowser, MenuTone.SEARCH) { handler.onSearchWebTextInBackground(text) },
-                    MenuAction("translate_text", "Translate text", Icons.Filled.Translate, MenuTone.SEARCH) { handler.onTranslateText(text) },
+                    MenuAction("research_ai", "Ask Petal AI", Icons.Rounded.AutoAwesome, MenuTone.SEARCH) { handler.onResearchWithPetalAi(text) },
+                    MenuAction("search_text", "Search the web", Icons.Rounded.Search, MenuTone.SEARCH) { handler.onSearchWebText(text) },
+                    MenuAction("search_background", "Search in background tab", Icons.Rounded.OpenInBrowser, MenuTone.SEARCH) { handler.onSearchWebTextInBackground(text) },
+                    MenuAction("translate_text", "Translate text", Icons.Rounded.Translate, MenuTone.SEARCH) { handler.onTranslateText(text) },
                 ),
             ),
             MenuSection(
                 "Copy & share",
                 listOf(
-                    MenuAction("copy_text", "Copy text", Icons.Filled.ContentCopy, MenuTone.COPY) { handler.onCopySelectedText(text) },
-                    MenuAction("share_text", "Share text", Icons.Filled.Share, MenuTone.SAVE) { handler.onShareSelectedText(text) },
+                    MenuAction("copy_text", "Copy text", Icons.Rounded.ContentCopy, MenuTone.COPY) { handler.onCopySelectedText(text) },
+                    MenuAction("share_text", "Share text", Icons.Rounded.Share, MenuTone.SAVE) { handler.onShareSelectedText(text) },
                 ),
             ),
         )
@@ -257,8 +257,8 @@ private fun buildSections(
         MenuSection(
             "Email",
             listOf(
-                MenuAction("send_email", "Send email", Icons.Filled.Email, MenuTone.OPEN) { handler.onSendEmail(linkUrl) },
-                MenuAction("copy_email", "Copy email address", Icons.Filled.ContentCopy, MenuTone.COPY) { handler.onCopyLinkAddress() },
+                MenuAction("send_email", "Send email", Icons.Rounded.Email, MenuTone.OPEN) { handler.onSendEmail(linkUrl) },
+                MenuAction("copy_email", "Copy email address", Icons.Rounded.ContentCopy, MenuTone.COPY) { handler.onCopyLinkAddress() },
             ),
         ),
     )
@@ -267,8 +267,8 @@ private fun buildSections(
         MenuSection(
             "Phone",
             listOf(
-                MenuAction("call", "Call number", Icons.Filled.Call, MenuTone.OPEN) { handler.onDialPhoneNumber(linkUrl) },
-                MenuAction("copy_phone", "Copy phone number", Icons.Filled.ContentCopy, MenuTone.COPY) { handler.onCopyLinkAddress() },
+                MenuAction("call", "Call number", Icons.Rounded.Call, MenuTone.OPEN) { handler.onDialPhoneNumber(linkUrl) },
+                MenuAction("copy_phone", "Copy phone number", Icons.Rounded.ContentCopy, MenuTone.COPY) { handler.onCopyLinkAddress() },
             ),
         ),
     )
@@ -277,8 +277,8 @@ private fun buildSections(
         MenuSection(
             "Text message",
             listOf(
-                MenuAction("send_sms", "Send message", Icons.Filled.Sms, MenuTone.OPEN) { handler.onSendSms(linkUrl) },
-                MenuAction("copy_sms_number", "Copy phone number", Icons.Filled.ContentCopy, MenuTone.COPY) { handler.onCopyLinkAddress() },
+                MenuAction("send_sms", "Send message", Icons.Rounded.Sms, MenuTone.OPEN) { handler.onSendSms(linkUrl) },
+                MenuAction("copy_sms_number", "Copy phone number", Icons.Rounded.ContentCopy, MenuTone.COPY) { handler.onCopyLinkAddress() },
             ),
         ),
     )
@@ -287,8 +287,8 @@ private fun buildSections(
         MenuSection(
             "Location",
             listOf(
-                MenuAction("open_map", "Open in Maps", Icons.Filled.Place, MenuTone.OPEN) { handler.onOpenMapLocation(linkUrl) },
-                MenuAction("copy_geo", "Copy coordinates", Icons.Filled.ContentCopy, MenuTone.COPY) { handler.onCopyLinkAddress() },
+                MenuAction("open_map", "Open in Maps", Icons.Rounded.Place, MenuTone.OPEN) { handler.onOpenMapLocation(linkUrl) },
+                MenuAction("copy_geo", "Copy coordinates", Icons.Rounded.ContentCopy, MenuTone.COPY) { handler.onCopyLinkAddress() },
             ),
         ),
     )
@@ -297,21 +297,21 @@ private fun buildSections(
         MenuSection(
             "Open & playback",
             listOf(
-                MenuAction("open_audio", "Open audio in new tab", Icons.Filled.Tab, MenuTone.OPEN) { handler.onOpenAudioInNewTab() },
-                MenuAction("open_audio_background", "Open in background tab", Icons.Filled.OpenInBrowser, MenuTone.OPEN) { handler.onOpenAudioInBackgroundTab() },
-                MenuAction("open_external_audio", "Open in external audio player", Icons.Filled.Headphones, MenuTone.OPEN) { handler.onOpenInExternalAudioPlayer() },
-                MenuAction("open_audio_incognito", "Open in private tab", Icons.Filled.VisibilityOff, MenuTone.OPEN) { handler.onOpenInIncognitoTab() },
+                MenuAction("open_audio", "Open audio in new tab", Icons.Rounded.Tab, MenuTone.OPEN) { handler.onOpenAudioInNewTab() },
+                MenuAction("open_audio_background", "Open in background tab", Icons.Rounded.OpenInBrowser, MenuTone.OPEN) { handler.onOpenAudioInBackgroundTab() },
+                MenuAction("open_external_audio", "Open in external audio player", Icons.Rounded.Headphones, MenuTone.OPEN) { handler.onOpenInExternalAudioPlayer() },
+                MenuAction("open_audio_incognito", "Open in private tab", Icons.Rounded.VisibilityOff, MenuTone.OPEN) { handler.onOpenInIncognitoTab() },
             ),
         ),
         MenuSection(
             "Copy",
-            listOf(MenuAction("copy_audio_link", "Copy audio link", Icons.Filled.Link, MenuTone.COPY) { handler.onCopyAudioLink() }),
+            listOf(MenuAction("copy_audio_link", "Copy audio link", Icons.Rounded.Link, MenuTone.COPY) { handler.onCopyAudioLink() }),
         ),
         MenuSection(
             "Save & share",
             listOf(
-                MenuAction("download_audio", "Download audio", Icons.Filled.MusicNote, MenuTone.SAVE) { handler.onDownloadAudio() },
-                MenuAction("share_audio", "Share audio", Icons.Filled.Share, MenuTone.SAVE) { handler.onShareAudio() },
+                MenuAction("download_audio", "Download audio", Icons.Rounded.MusicNote, MenuTone.SAVE) { handler.onDownloadAudio() },
+                MenuAction("share_audio", "Share audio", Icons.Rounded.Share, MenuTone.SAVE) { handler.onShareAudio() },
             ),
         ),
     )
@@ -320,22 +320,22 @@ private fun buildSections(
         MenuSection(
             "Open & playback",
             listOf(
-                MenuAction("open_video", "Open video in new tab", Icons.Filled.Tab, MenuTone.OPEN) { handler.onOpenVideoInNewTab() },
-                MenuAction("open_video_background", "Open in background tab", Icons.Filled.OpenInBrowser, MenuTone.OPEN) { handler.onOpenVideoInBackgroundTab() },
-                MenuAction("pip_video", "Picture-in-Picture", Icons.Filled.PictureInPictureAlt, MenuTone.OPEN) { handler.onTogglePictureInPicture() },
-                MenuAction("open_external_video", "Open in external video player", Icons.Filled.PlayCircle, MenuTone.OPEN) { handler.onOpenInExternalPlayer() },
-                MenuAction("open_video_incognito", "Open in private tab", Icons.Filled.VisibilityOff, MenuTone.OPEN) { handler.onOpenInIncognitoTab() },
+                MenuAction("open_video", "Open video in new tab", Icons.Rounded.Tab, MenuTone.OPEN) { handler.onOpenVideoInNewTab() },
+                MenuAction("open_video_background", "Open in background tab", Icons.Rounded.OpenInBrowser, MenuTone.OPEN) { handler.onOpenVideoInBackgroundTab() },
+                MenuAction("pip_video", "Picture-in-Picture", Icons.Rounded.PictureInPictureAlt, MenuTone.OPEN) { handler.onTogglePictureInPicture() },
+                MenuAction("open_external_video", "Open in external video player", Icons.Rounded.PlayCircle, MenuTone.OPEN) { handler.onOpenInExternalPlayer() },
+                MenuAction("open_video_incognito", "Open in private tab", Icons.Rounded.VisibilityOff, MenuTone.OPEN) { handler.onOpenInIncognitoTab() },
             ),
         ),
         MenuSection(
             "Copy",
-            listOf(MenuAction("copy_video_link", "Copy video link", Icons.Filled.Link, MenuTone.COPY) { handler.onCopyVideoLink() }),
+            listOf(MenuAction("copy_video_link", "Copy video link", Icons.Rounded.Link, MenuTone.COPY) { handler.onCopyVideoLink() }),
         ),
         MenuSection(
             "Save & share",
             listOf(
-                MenuAction("download_video", "Download video", Icons.Filled.Movie, MenuTone.SAVE) { handler.onDownloadVideo() },
-                MenuAction("share_video", "Share video", Icons.Filled.Share, MenuTone.SAVE) { handler.onShareVideo() },
+                MenuAction("download_video", "Download video", Icons.Rounded.Movie, MenuTone.SAVE) { handler.onDownloadVideo() },
+                MenuAction("share_video", "Share video", Icons.Rounded.Share, MenuTone.SAVE) { handler.onShareVideo() },
             ),
         ),
     )
@@ -344,32 +344,32 @@ private fun buildSections(
         MenuSection(
             "Open",
             listOf(
-                MenuAction("view_image", "View in Petal Viewer", Icons.Filled.PhotoLibrary, MenuTone.OPEN) { handler.onViewInPetalViewer() },
-                MenuAction("open_image_tab", "Open image in new tab", Icons.Filled.Tab, MenuTone.OPEN) { handler.onOpenImageInNewTab() },
-                MenuAction("open_image_background", "Open image in background tab", Icons.Filled.OpenInBrowser, MenuTone.OPEN) { handler.onOpenImageInBackgroundTab() },
-                MenuAction("open_image_incognito", "Open image in private tab", Icons.Filled.VisibilityOff, MenuTone.OPEN) { handler.onOpenInIncognitoTab() },
+                MenuAction("view_image", "View in Petal Viewer", Icons.Rounded.PhotoLibrary, MenuTone.OPEN) { handler.onViewInPetalViewer() },
+                MenuAction("open_image_tab", "Open image in new tab", Icons.Rounded.Tab, MenuTone.OPEN) { handler.onOpenImageInNewTab() },
+                MenuAction("open_image_background", "Open image in background tab", Icons.Rounded.OpenInBrowser, MenuTone.OPEN) { handler.onOpenImageInBackgroundTab() },
+                MenuAction("open_image_incognito", "Open image in private tab", Icons.Rounded.VisibilityOff, MenuTone.OPEN) { handler.onOpenInIncognitoTab() },
             ),
         ),
         MenuSection(
             "Copy",
             listOf(
-                MenuAction("copy_image", "Copy image", Icons.Filled.Image, MenuTone.COPY) { handler.onCopyImage() },
-                MenuAction("copy_image_address", "Copy image address", Icons.Filled.Link, MenuTone.COPY) { handler.onCopyImageAddress() },
+                MenuAction("copy_image", "Copy image", Icons.Rounded.Image, MenuTone.COPY) { handler.onCopyImage() },
+                MenuAction("copy_image_address", "Copy image address", Icons.Rounded.Link, MenuTone.COPY) { handler.onCopyImageAddress() },
             ),
         ),
         MenuSection(
             "Save & share",
             listOf(
-                MenuAction("save_image", "Save image", Icons.Filled.SaveAlt, MenuTone.SAVE) { handler.onDownloadImage() },
-                MenuAction("share_image", "Share image", Icons.Filled.Share, MenuTone.SAVE) { handler.onShareImage() },
-                MenuAction("share_image_link", "Share image link", Icons.Filled.Send, MenuTone.SAVE) { handler.onShareLink() },
+                MenuAction("save_image", "Save image", Icons.Rounded.SaveAlt, MenuTone.SAVE) { handler.onDownloadImage() },
+                MenuAction("share_image", "Share image", Icons.Rounded.Share, MenuTone.SAVE) { handler.onShareImage() },
+                MenuAction("share_image_link", "Share image link", Icons.Rounded.Send, MenuTone.SAVE) { handler.onShareLink() },
             ),
         ),
         MenuSection(
             "Search & AI",
             listOf(
-                MenuAction("ai_analyze", "Analyze with Petal AI", Icons.Filled.AutoAwesome, MenuTone.SEARCH) { handler.onAnalyzeWithPetalAi() },
-                MenuAction("scan_qr", "Scan QR / Barcode", Icons.Filled.QrCodeScanner, MenuTone.SEARCH) { handler.onScanImage() },
+                MenuAction("ai_analyze", "Analyze with Petal AI", Icons.Rounded.AutoAwesome, MenuTone.SEARCH) { handler.onAnalyzeWithPetalAi() },
+                MenuAction("scan_qr", "Scan QR / Barcode", Icons.Rounded.QrCodeScanner, MenuTone.SEARCH) { handler.onScanImage() },
             ),
         ),
     )
@@ -378,28 +378,28 @@ private fun buildSections(
         MenuSection(
             "Open",
             listOf(
-                MenuAction("open_tab", "Open in new tab", Icons.Filled.Tab, MenuTone.OPEN) { handler.onOpenInNewTab() },
-                MenuAction("open_background_tab", "Open in background tab", Icons.Filled.OpenInBrowser, MenuTone.OPEN) { handler.onOpenInBackgroundTab() },
-                MenuAction("open_group", "Open in new tab group", Icons.Filled.Layers, MenuTone.OPEN) { handler.onOpenInNewTabInGroup() },
-                MenuAction("open_incognito", "Open in private tab", Icons.Filled.VisibilityOff, MenuTone.OPEN) { handler.onOpenInIncognitoTab() },
-                MenuAction("open_app", "Open in app", Icons.Filled.OpenInNew, MenuTone.OPEN) { handler.onOpenInExternalApp() },
-                MenuAction("preview", "Preview page", Icons.Filled.FindInPage, MenuTone.OPEN) { handler.onPreviewPage() },
+                MenuAction("open_tab", "Open in new tab", Icons.Rounded.Tab, MenuTone.OPEN) { handler.onOpenInNewTab() },
+                MenuAction("open_background_tab", "Open in background tab", Icons.Rounded.OpenInBrowser, MenuTone.OPEN) { handler.onOpenInBackgroundTab() },
+                MenuAction("open_group", "Open in new tab group", Icons.Rounded.Layers, MenuTone.OPEN) { handler.onOpenInNewTabInGroup() },
+                MenuAction("open_incognito", "Open in private tab", Icons.Rounded.VisibilityOff, MenuTone.OPEN) { handler.onOpenInIncognitoTab() },
+                MenuAction("open_app", "Open in app", Icons.Rounded.OpenInNew, MenuTone.OPEN) { handler.onOpenInExternalApp() },
+                MenuAction("preview", "Preview page", Icons.Rounded.FindInPage, MenuTone.OPEN) { handler.onPreviewPage() },
             ),
         ),
         MenuSection(
             "Copy",
             listOf(
-                MenuAction("copy_link", "Copy link", Icons.Filled.Link, MenuTone.COPY) { handler.onCopyLinkAddress() },
-                MenuAction("copy_link_text", "Copy link text", Icons.Filled.TextFields, MenuTone.COPY) { handler.onCopyLinkText() },
+                MenuAction("copy_link", "Copy link", Icons.Rounded.Link, MenuTone.COPY) { handler.onCopyLinkAddress() },
+                MenuAction("copy_link_text", "Copy link text", Icons.Rounded.TextFields, MenuTone.COPY) { handler.onCopyLinkText() },
             ),
         ),
         MenuSection(
             "Save & share",
             listOf(
-                MenuAction("bookmark_link", "Bookmark link", Icons.Filled.BookmarkAdd, MenuTone.SAVE) { handler.onBookmarkLink() },
-                MenuAction("download_link", "Download link", Icons.Filled.FileDownload, MenuTone.SAVE) { handler.onDownloadLink() },
-                MenuAction("reading_list", "Add to reading list", Icons.Filled.MenuBook, MenuTone.SAVE) { handler.onAddToReadingList() },
-                MenuAction("share_link", "Share link", Icons.Filled.Share, MenuTone.SAVE) { handler.onShareLink() },
+                MenuAction("bookmark_link", "Bookmark link", Icons.Rounded.BookmarkAdd, MenuTone.SAVE) { handler.onBookmarkLink() },
+                MenuAction("download_link", "Download link", Icons.Rounded.FileDownload, MenuTone.SAVE) { handler.onDownloadLink() },
+                MenuAction("reading_list", "Add to reading list", Icons.Rounded.MenuBook, MenuTone.SAVE) { handler.onAddToReadingList() },
+                MenuAction("share_link", "Share link", Icons.Rounded.Share, MenuTone.SAVE) { handler.onShareLink() },
             ),
         ),
     )
@@ -408,17 +408,17 @@ private fun buildSections(
         MenuSection(
             "Page actions",
             listOf(
-                MenuAction("bookmark_page", "Bookmark this page", Icons.Filled.BookmarkAdd, MenuTone.SAVE) { handler.onBookmarkPage() },
-                MenuAction("share_page", "Share page", Icons.Filled.Share, MenuTone.SAVE) { handler.onSharePage() },
-                MenuAction("send_to_device", "Send to device", Icons.Filled.Devices, MenuTone.SAVE) { handler.onSendToDevice() },
-                MenuAction("save_page", "Save page offline", Icons.Filled.Download, MenuTone.SAVE) { handler.onSavePageAs() },
-                MenuAction("add_to_home", "Add to Home screen", Icons.Filled.Home, MenuTone.OPEN) { handler.onAddToHomeScreen() },
-                MenuAction("print_page", "Save as PDF / Print", Icons.Filled.Print, MenuTone.SAVE) { handler.onPrintPagePdf() },
-                MenuAction("reader_mode", "Toggle Reader Mode", Icons.Filled.MenuBook, MenuTone.OPEN) { handler.onToggleReaderMode() },
-                MenuAction("find_in_page", "Find in page", Icons.Filled.FindInPage, MenuTone.SEARCH) { handler.onFindInPage() },
-                MenuAction("ai_summary", "AI Page Summary", Icons.Filled.AutoAwesome, MenuTone.SEARCH) { handler.onAiSummarizePage() },
-                MenuAction("view_source", "View page source", Icons.Filled.Code, MenuTone.OPEN) { handler.onViewPageSource() },
-                MenuAction("inspect_page", "Inspect element / DevTools", Icons.Filled.Terminal, MenuTone.OPEN) { handler.onInspectPage() },
+                MenuAction("bookmark_page", "Bookmark this page", Icons.Rounded.BookmarkAdd, MenuTone.SAVE) { handler.onBookmarkPage() },
+                MenuAction("share_page", "Share page", Icons.Rounded.Share, MenuTone.SAVE) { handler.onSharePage() },
+                MenuAction("send_to_device", "Send to device", Icons.Rounded.Devices, MenuTone.SAVE) { handler.onSendToDevice() },
+                MenuAction("save_page", "Save page offline", Icons.Rounded.Download, MenuTone.SAVE) { handler.onSavePageAs() },
+                MenuAction("add_to_home", "Add to Home screen", Icons.Rounded.Home, MenuTone.OPEN) { handler.onAddToHomeScreen() },
+                MenuAction("print_page", "Save as PDF / Print", Icons.Rounded.Print, MenuTone.SAVE) { handler.onPrintPagePdf() },
+                MenuAction("reader_mode", "Toggle Reader Mode", Icons.Rounded.MenuBook, MenuTone.OPEN) { handler.onToggleReaderMode() },
+                MenuAction("find_in_page", "Find in page", Icons.Rounded.FindInPage, MenuTone.SEARCH) { handler.onFindInPage() },
+                MenuAction("ai_summary", "AI Page Summary", Icons.Rounded.AutoAwesome, MenuTone.SEARCH) { handler.onAiSummarizePage() },
+                MenuAction("view_source", "View page source", Icons.Rounded.Code, MenuTone.OPEN) { handler.onViewPageSource() },
+                MenuAction("inspect_page", "Inspect element / DevTools", Icons.Rounded.Terminal, MenuTone.OPEN) { handler.onInspectPage() },
             ),
         ),
     )
