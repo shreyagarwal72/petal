@@ -520,7 +520,7 @@ fun AppearanceGlassPage(
                                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Filled.AutoAwesome,
+                                            imageVector = Icons.Rounded.AutoAwesome,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(22.dp)

@@ -143,7 +143,7 @@ fun PetalControlStyleSection(
         modifier = modifier
     ) {
         PetalGroupRow(
-            icon = ImageToolboxIcons.Filled.ToggleOn,
+            icon = ImageToolboxIcons.Rounded.ToggleOn,
             title = "Switch Type",
             subtitle = if (isGlass) "Liquid Glass toggle (automatic while glass is on)" else settings.switchType.title,
             position = pos(0),
@@ -153,7 +153,7 @@ fun PetalControlStyleSection(
             onClick = { sheet = SHEET_SWITCH }
         )
         PetalGroupRow(
-            icon = ImageToolboxIcons.Filled.Slider,
+            icon = ImageToolboxIcons.Rounded.Slider,
             title = "Slider Type",
             subtitle = settings.sliderType.title,
             position = pos(1),
@@ -163,7 +163,7 @@ fun PetalControlStyleSection(
             onClick = { sheet = SHEET_SLIDER }
         )
         PetalGroupRow(
-            icon = ImageToolboxIcons.Filled.Animation,
+            icon = ImageToolboxIcons.Rounded.Animation,
             title = "Fling Type",
             subtitle = "${settings.flingType.title} · Applies to lists & app surfaces",
             position = pos(2),
@@ -188,7 +188,7 @@ fun PetalControlStyleSection(
     if (sheet == SHEET_SWITCH) {
         ChoiceSheet(
             title = "Switch Type",
-            headerIcon = ImageToolboxIcons.Filled.ToggleOff,
+            headerIcon = ImageToolboxIcons.Rounded.ToggleOff,
             items = PetalSwitchType.entries,
             selected = settings.switchType,
             banner = if (isGlass) "Liquid Glass is on, so every switch is the glass toggle automatically. " +
@@ -221,7 +221,7 @@ fun PetalControlStyleSection(
     if (sheet == SHEET_SLIDER) {
         ChoiceSheet(
             title = "Slider Type",
-            headerIcon = ImageToolboxIcons.Filled.Slider,
+            headerIcon = ImageToolboxIcons.Rounded.Slider,
             items = PetalSliderType.entries,
             selected = settings.sliderType,
             banner = null,
@@ -243,7 +243,7 @@ fun PetalControlStyleSection(
     if (sheet == SHEET_FLING) {
         ChoiceSheet(
             title = "Fling Type",
-            headerIcon = ImageToolboxIcons.Filled.Animation,
+            headerIcon = ImageToolboxIcons.Rounded.Animation,
             items = PetalFlingType.entries,
             selected = settings.flingType,
             banner = null,
@@ -310,7 +310,7 @@ fun PetalShapeStyleSection(
         modifier = modifier
     ) {
         PetalGroupRow(
-            icon = ImageToolboxIcons.Filled.RoundedCorner,
+            icon = ImageToolboxIcons.Rounded.RoundedCorner,
             title = "Shapes Type",
             subtitle = settings.shapeType.title,
             position = pos(0),
@@ -323,7 +323,7 @@ fun PetalShapeStyleSection(
         EnhancedSliderItem(
             value = settings.cornersSize,
             title = "Corners Size",
-            icon = ImageToolboxIcons.Filled.Percent,
+            icon = ImageToolboxIcons.Rounded.Percent,
             valueText = String.format(Locale.US, "%.2f", settings.cornersSize),
             defaultValue = 1f,
             valueRange = 0f..2f,
@@ -347,7 +347,7 @@ fun PetalShapeStyleSection(
         )
 
         PetalGroupRow(
-            icon = ImageToolboxIcons.Filled.RoundedCorner,
+            icon = ImageToolboxIcons.Rounded.RoundedCorner,
             title = "Containment Shape",
             subtitle = if (settings.containmentShape == PetalContainmentShapeChoice.FOLLOW_APP)
                 "Following Shapes Type · ${settings.shapeType.title}" else settings.containmentShape.title,
@@ -360,7 +360,7 @@ fun PetalShapeStyleSection(
         PetalSettingsToggleRow(
             title = "Own Corner Size",
             subtitle = if (settings.containmentOwnCorners) "Containment uses its own corner size" else "Containment follows Corners Size",
-            icon = ImageToolboxIcons.Filled.Percent,
+            icon = ImageToolboxIcons.Rounded.Percent,
             checked = settings.containmentOwnCorners,
             position = cpos(1),
             onCheckedChange = { v -> PetalLayoutState.update(context) { it.copy(containmentOwnCorners = v) } }
@@ -368,7 +368,7 @@ fun PetalShapeStyleSection(
         EnhancedSliderItem(
             value = settings.containmentCornersSize,
             title = "Containment Corners",
-            icon = ImageToolboxIcons.Filled.RoundedCorner,
+            icon = ImageToolboxIcons.Rounded.RoundedCorner,
             valueText = String.format(Locale.US, "%.2f", settings.containmentCornersSize),
             defaultValue = 1f,
             valueRange = 0f..2f,
@@ -391,7 +391,7 @@ fun PetalShapeStyleSection(
     if (sheet == SHEET_SHAPE) {
         ChoiceSheet(
             title = "Shapes Type",
-            headerIcon = ImageToolboxIcons.Filled.RoundedCorner,
+            headerIcon = ImageToolboxIcons.Rounded.RoundedCorner,
             items = PetalShapeType.entries,
             selected = settings.shapeType,
             banner = null,
@@ -402,7 +402,7 @@ fun PetalShapeStyleSection(
                 selected = selected,
                 title = item.title,
                 subtitle = item.subtitle,
-                icon = ImageToolboxIcons.Filled.RoundedCorner,
+                icon = ImageToolboxIcons.Rounded.RoundedCorner,
                 position = position,
                 onClick = onClick,
                 trailingPreview = {
@@ -423,7 +423,7 @@ fun PetalShapeStyleSection(
     if (sheet == SHEET_CONTAIN_SHAPE) {
         ChoiceSheet(
             title = "Containment Shape",
-            headerIcon = ImageToolboxIcons.Filled.RoundedCorner,
+            headerIcon = ImageToolboxIcons.Rounded.RoundedCorner,
             items = PetalContainmentShapeChoice.entries,
             selected = settings.containmentShape,
             banner = null,
@@ -435,7 +435,7 @@ fun PetalShapeStyleSection(
                 selected = selected,
                 title = item.title,
                 subtitle = item.subtitle,
-                icon = ImageToolboxIcons.Filled.RoundedCorner,
+                icon = ImageToolboxIcons.Rounded.RoundedCorner,
                 position = position,
                 onClick = onClick,
                 trailingPreview = {
@@ -505,20 +505,20 @@ private const val SHEET_BADGE_SHAPE = "badge_shape"
 // Icons (ImageToolbox)
 
 private fun PetalSwitchType.icon(): ImageVector = when (this) {
-    PetalSwitchType.MATERIAL_YOU -> ImageToolboxIcons.Filled.MaterialDesign
-    PetalSwitchType.COMPOSE -> ImageToolboxIcons.Filled.Cube
-    PetalSwitchType.PIXEL -> ImageToolboxIcons.Filled.Android
-    PetalSwitchType.FLUENT -> ImageToolboxIcons.Filled.Windows
-    PetalSwitchType.CUPERTINO -> ImageToolboxIcons.Filled.IOS
-    PetalSwitchType.HYPEROS -> ImageToolboxIcons.Filled.HyperOS
-    PetalSwitchType.ONE_UI -> ImageToolboxIcons.Filled.SamsungLetter
+    PetalSwitchType.MATERIAL_YOU -> ImageToolboxIcons.Rounded.MaterialDesign
+    PetalSwitchType.COMPOSE -> ImageToolboxIcons.Rounded.Cube
+    PetalSwitchType.PIXEL -> ImageToolboxIcons.Rounded.Android
+    PetalSwitchType.FLUENT -> ImageToolboxIcons.Rounded.Windows
+    PetalSwitchType.CUPERTINO -> ImageToolboxIcons.Rounded.IOS
+    PetalSwitchType.HYPEROS -> ImageToolboxIcons.Rounded.HyperOS
+    PetalSwitchType.ONE_UI -> ImageToolboxIcons.Rounded.SamsungLetter
 }
 
 private fun PetalSliderType.icon(): ImageVector = when (this) {
-    PetalSliderType.FANCY -> ImageToolboxIcons.Filled.AutoAwesome
-    PetalSliderType.MATERIAL_YOU -> ImageToolboxIcons.Filled.MaterialDesign
-    PetalSliderType.MATERIAL -> ImageToolboxIcons.Filled.Android
-    PetalSliderType.HYPEROS -> ImageToolboxIcons.Filled.HyperOS
+    PetalSliderType.FANCY -> ImageToolboxIcons.Rounded.AutoAwesome
+    PetalSliderType.MATERIAL_YOU -> ImageToolboxIcons.Rounded.MaterialDesign
+    PetalSliderType.MATERIAL -> ImageToolboxIcons.Rounded.Android
+    PetalSliderType.HYPEROS -> ImageToolboxIcons.Rounded.HyperOS
 }
 
 private fun PetalPullRefreshStyle.icon(): ImageVector = when (this) {
@@ -526,14 +526,14 @@ private fun PetalPullRefreshStyle.icon(): ImageVector = when (this) {
     PetalPullRefreshStyle.OVERCAST_MORPH -> Icons.Filled.Category
     PetalPullRefreshStyle.FIREFOX -> Icons.Filled.Language
     PetalPullRefreshStyle.WAVY_ARC -> Icons.Filled.Waves
-    PetalPullRefreshStyle.MORPH_LADDER -> ImageToolboxIcons.Filled.AutoAwesome
-    PetalPullRefreshStyle.LIQUID_BRIDGE -> Icons.Filled.WaterDrop
+    PetalPullRefreshStyle.MORPH_LADDER -> ImageToolboxIcons.Rounded.AutoAwesome
+    PetalPullRefreshStyle.LIQUID_BRIDGE -> Icons.Rounded.WaterDrop
 }
 
 private fun PetalFlingType.icon(): ImageVector = when (this) {
-    PetalFlingType.DEFAULT -> ImageToolboxIcons.Filled.Android
+    PetalFlingType.DEFAULT -> ImageToolboxIcons.Rounded.Android
     PetalFlingType.SMOOTH -> Icons.Filled.Waves
-    PetalFlingType.IOS_STYLE -> ImageToolboxIcons.Filled.IOS
+    PetalFlingType.IOS_STYLE -> ImageToolboxIcons.Rounded.IOS
     PetalFlingType.SNAPPY -> Icons.Filled.Bolt
     PetalFlingType.FLOATY -> Icons.Filled.Air
     PetalFlingType.REDUCED_MOTION -> Icons.Filled.Block
@@ -542,7 +542,7 @@ private fun PetalFlingType.icon(): ImageVector = when (this) {
 @Composable
 private fun EditGlyph() {
     Icon(
-        imageVector = ImageToolboxIcons.Filled.MiniEdit,
+        imageVector = ImageToolboxIcons.Rounded.MiniEdit,
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.size(20.dp)
@@ -699,8 +699,8 @@ private fun ChoiceCard(
                 Spacer(Modifier.width(8.dp))
                 Crossfade(targetState = selected, animationSpec = PetalSpring.quick(), label = "choiceRadio") { on ->
                     Icon(
-                        imageVector = if (on) ImageToolboxIcons.Filled.RadioButtonChecked
-                        else ImageToolboxIcons.Filled.RadioButtonUnchecked,
+                        imageVector = if (on) ImageToolboxIcons.Rounded.RadioButtonChecked
+                        else ImageToolboxIcons.Rounded.RadioButtonUnchecked,
                         contentDescription = if (on) "Selected" else "Not selected",
                         tint = if (on) scheme.primary else scheme.onSurfaceVariant,
                         modifier = Modifier.size(24.dp)
