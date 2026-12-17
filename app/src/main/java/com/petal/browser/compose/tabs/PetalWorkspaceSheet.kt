@@ -32,9 +32,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
 import com.petal.browser.ui.kit.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -201,7 +201,7 @@ fun PetalWorkspaceSheet(
                         ) {
                             if (isSelected) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Check,
+                                    imageVector = Icons.Filled.Check,
                                     contentDescription = "Selected",
                                     tint = Color.White,
                                     modifier = Modifier.size(20.dp)
@@ -287,7 +287,7 @@ fun PetalWorkspaceSheet(
                 Spacer(modifier = Modifier.height(4.dp))
                 PetalSheetPill(
                     text = "Delete Workspace",
-                    icon = Icons.Rounded.Delete,
+                    icon = Icons.Filled.Delete,
                     tone = PetalSheetTone.Danger,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = { showDeleteConfirmDialog = true }
@@ -298,14 +298,14 @@ fun PetalWorkspaceSheet(
             PetalSheetActionRow {
                 PetalSheetPill(
                     text = "Cancel",
-                    icon = Icons.Rounded.Close,
+                    icon = Icons.Filled.Close,
                     tone = PetalSheetTone.Secondary,
                     modifier = Modifier.weight(0.4f),
                     onClick = onDismiss
                 )
                 PetalSheetPill(
                     text = if (isEditMode) "Save" else "Create",
-                    icon = Icons.Rounded.Check,
+                    icon = Icons.Filled.Check,
                     tone = if (name.isNotBlank()) PetalSheetTone.Primary else PetalSheetTone.Neutral,
                     modifier = Modifier.weight(0.6f),
                     onClick = {

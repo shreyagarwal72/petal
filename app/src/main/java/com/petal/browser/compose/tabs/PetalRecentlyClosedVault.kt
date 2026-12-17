@@ -20,7 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextField
 import com.petal.browser.ui.kit.IconButton
@@ -174,12 +174,12 @@ fun PetalRecentlyClosedVault(
                     actions = {
                         if (isUnlocked) {
                             HeaderActionIcon(
-                                icon = Icons.Rounded.Settings,
+                                icon = Icons.Filled.Settings,
                                 contentDescription = stringResource(R.string.ui_vault_settings),
                                 onClick = { showSettingsPage = true }
                             )
                             HeaderActionIcon(
-                                icon = Icons.Rounded.Lock,
+                                icon = Icons.Filled.Lock,
                                 contentDescription = stringResource(R.string.ui_lock_vault),
                                 onClick = {
                                     if (lockType != "none") {
@@ -336,7 +336,7 @@ fun PetalRecentlyClosedVault(
             title = stringResource(R.string.ui_reset_vault_clear_data),
             // Never leak closed tab count before unlocking the vault.
             message = "For security and privacy, resetting the vault lock will permanently erase all saved closed tabs and remove protection. You will regain immediate access to the vault.\n\nThis cannot be undone.",
-            icon = Icons.Rounded.WarningAmber,
+            icon = Icons.Filled.WarningAmber,
             destructive = true,
             confirmText = stringResource(R.string.ui_clear_all_data_unlock),
             onConfirm = {
@@ -358,7 +358,7 @@ fun PetalRecentlyClosedVault(
             onDismissRequest = { showClearAllConfirm = false },
             title = stringResource(R.string.ui_clear_all),
             message = "Permanently erase all ${records.size} closed tabs from the vault?",
-            icon = Icons.Rounded.DeleteSweep,
+            icon = Icons.Filled.DeleteSweep,
             destructive = true,
             confirmText = stringResource(R.string.ui_clear_all),
             onConfirm = {
@@ -410,7 +410,7 @@ private fun LockScreenContent(
     ) {
         // Expressive Padlock Badge
             PetalGroupIconBadge(
-                icon = Icons.Rounded.Lock,
+                icon = Icons.Filled.Lock,
                 container = MaterialTheme.colorScheme.primaryContainer,
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.scale(pulseScale),
@@ -473,7 +473,7 @@ private fun LockScreenContent(
                     .fillMaxWidth(0.85f)
                     .height(50.dp)
             ) {
-                Icon(Icons.Rounded.LockOpen, null, modifier = Modifier.size(20.dp))
+                Icon(Icons.Filled.LockOpen, null, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.ui_unlock), fontWeight = FontWeight.Bold)
             }
@@ -490,7 +490,7 @@ private fun LockScreenContent(
                     .fillMaxWidth(0.85f)
                     .height(50.dp)
             ) {
-                Icon(Icons.Rounded.Fingerprint, null, modifier = Modifier.size(22.dp))
+                Icon(Icons.Filled.Fingerprint, null, modifier = Modifier.size(22.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.ui_scan_fingerprint), fontWeight = FontWeight.Bold)
             }
@@ -538,7 +538,7 @@ private fun UnlockedVaultContent(
             verticalArrangement = Arrangement.Center
         ) {
             PetalGroupIconBadge(
-                icon = Icons.Rounded.History,
+                icon = Icons.Filled.History,
                 container = MaterialTheme.colorScheme.primaryContainer,
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 size = 72.dp,
@@ -583,7 +583,7 @@ private fun UnlockedVaultContent(
         ) {
             VaultActionButton(
                 label = stringResource(R.string.ui_restore_all_2),
-                icon = Icons.Rounded.RestoreFromTrash,
+                icon = Icons.Filled.RestoreFromTrash,
                 container = MaterialTheme.colorScheme.primaryContainer,
                 content = MaterialTheme.colorScheme.onPrimaryContainer,
                 shape = RoundedCornerShape(topStart = 24.dp, bottomStart = 24.dp, topEnd = 6.dp, bottomEnd = 6.dp),
@@ -592,7 +592,7 @@ private fun UnlockedVaultContent(
             )
             VaultActionButton(
                 label = stringResource(R.string.ui_clear_all),
-                icon = Icons.Rounded.DeleteSweep,
+                icon = Icons.Filled.DeleteSweep,
                 container = MaterialTheme.colorScheme.errorContainer,
                 content = MaterialTheme.colorScheme.onErrorContainer,
                 shape = RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 24.dp, bottomEnd = 24.dp),
@@ -606,12 +606,12 @@ private fun UnlockedVaultContent(
             onValueChange = onSearchQueryChange,
             placeholder = { Text("Search closed tabs...", color = MaterialTheme.colorScheme.onSurfaceVariant) },
             leadingIcon = {
-                Icon(Icons.Rounded.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                Icon(Icons.Filled.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
             },
             trailingIcon = {
                 if (searchQuery.isNotEmpty()) {
                     IconButton(onClick = { onSearchQueryChange("") }) {
-                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_clear_search), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ui_clear_search), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                     }
                 }
             },
@@ -658,7 +658,7 @@ private fun UnlockedVaultContent(
                     onClick = { onRestore(rec) },
                     leading = {
                         PetalGroupIconBadge(
-                            icon = Icons.Rounded.History,
+                            icon = Icons.Filled.History,
                             container = MaterialTheme.colorScheme.secondaryContainer,
                             tint = MaterialTheme.colorScheme.onSecondaryContainer,
                             size = 44.dp,
@@ -702,7 +702,7 @@ private fun UnlockedVaultContent(
                     trailing = {
                         IconButton(onClick = { onRestore(rec) }, modifier = Modifier.size(40.dp)) {
                             Icon(
-                                Icons.Rounded.RestoreFromTrash,
+                                Icons.Filled.RestoreFromTrash,
                                 contentDescription = stringResource(R.string.ui_restore_tab),
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
@@ -710,7 +710,7 @@ private fun UnlockedVaultContent(
                         }
                         IconButton(onClick = { onDelete(rec) }, modifier = Modifier.size(40.dp)) {
                             Icon(
-                                Icons.Rounded.Close,
+                                Icons.Filled.Close,
                                 contentDescription = stringResource(R.string.ui_remove),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(18.dp)
@@ -779,17 +779,17 @@ private fun VaultSettingsPage(
     val canSave = !(needsNewPassword && newPasswordInput.isBlank())
 
     val retentionOptions = listOf(
-        Triple("1", "1 day", Icons.Rounded.Schedule),
-        Triple("7", "7 days", Icons.Rounded.Schedule),
-        Triple("14", "14 days", Icons.Rounded.Schedule),
-        Triple("30", "30 days", Icons.Rounded.Schedule),
-        Triple("never", "Never", Icons.Rounded.AllInclusive),
+        Triple("1", "1 day", Icons.Filled.Schedule),
+        Triple("7", "7 days", Icons.Filled.Schedule),
+        Triple("14", "14 days", Icons.Filled.Schedule),
+        Triple("30", "30 days", Icons.Filled.Schedule),
+        Triple("never", "Never", Icons.Filled.AllInclusive),
     )
     data class LockOption(val key: String, val title: String, val subtitle: String, val icon: ImageVector)
     val lockOptions = buildList {
-        add(LockOption("none", "None", "Open the vault directly", Icons.Rounded.LockOpen))
-        if (canBiometric) add(LockOption("biometric", "Biometric", "Fingerprint or face unlock", Icons.Rounded.Fingerprint))
-        add(LockOption("password", "Passcode / PIN", "Enter a passcode to open", Icons.Rounded.Password))
+        add(LockOption("none", "None", "Open the vault directly", Icons.Filled.LockOpen))
+        if (canBiometric) add(LockOption("biometric", "Biometric", "Fingerprint or face unlock", Icons.Filled.Fingerprint))
+        add(LockOption("password", "Passcode / PIN", "Enter a passcode to open", Icons.Filled.Password))
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -805,7 +805,7 @@ private fun VaultSettingsPage(
         ) {
             PetalSettingsSection(
                 title = stringResource(R.string.ui_tab_retention_duration),
-                icon = Icons.Rounded.Timer,
+                icon = Icons.Filled.Timer,
             ) {
                 Text(
                     text = "How long closed tabs stay in the vault before they are removed.",
@@ -826,7 +826,7 @@ private fun VaultSettingsPage(
 
             PetalSettingsSection(
                 title = stringResource(R.string.ui_protection_type),
-                icon = Icons.Rounded.Lock,
+                icon = Icons.Filled.Lock,
             ) {
                 Text(
                     text = "Choose how the vault is unlocked.",
@@ -962,7 +962,7 @@ private fun VaultChoiceRow(
             // Same selection mark as the Privacy page rows: a check only on the chosen row, no empty placeholder.
             if (selected) {
                 Icon(
-                    Icons.Rounded.CheckCircle,
+                    Icons.Filled.CheckCircle,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(22.dp)

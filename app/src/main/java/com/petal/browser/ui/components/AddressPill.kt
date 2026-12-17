@@ -31,7 +31,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.IconButton
 import androidx.compose.runtime.*
@@ -240,7 +240,7 @@ fun AddressPill(
                             PillChipEntry(
                                 id = "right_action",
                                 label = if (isAi) aiLabel else bookmarkLabel,
-                                icon = if (isAi) Icons.Rounded.AutoAwesome else if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                                icon = if (isAi) Icons.Filled.AutoAwesome else if (isBookmarked) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
                                 onClick = {
                                     if (isAi) {
                                         onAiResearchClick()
@@ -278,7 +278,7 @@ fun AddressPill(
                                         modifier = Modifier.width(slotW).heightIn(min = 48.dp)
                                     ) {
                                         Icon(
-                                            imageVector = if (isAi) Icons.Rounded.AutoAwesome else if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                                            imageVector = if (isAi) Icons.Filled.AutoAwesome else if (isBookmarked) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
                                             contentDescription = if (isAi) aiLabel else bookmarkLabel,
                                             tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(20.dp)
@@ -293,7 +293,7 @@ fun AddressPill(
                             PillChipEntry(
                                 id = "reader",
                                 label = readerLabel,
-                                icon = Icons.Rounded.MenuBook,
+                                icon = Icons.Filled.MenuBook,
                                 onClick = onReaderClick,
                                 renderVisual = { slotW ->
                                     IconButton(
@@ -301,7 +301,7 @@ fun AddressPill(
                                         modifier = Modifier.width(slotW).heightIn(min = 48.dp)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Rounded.MenuBook,
+                                            imageVector = Icons.Filled.MenuBook,
                                             contentDescription = readerLabel,
                                             tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(20.dp)
@@ -315,9 +315,9 @@ fun AddressPill(
                         val hasVideo = capturedMedia.any { it.kind == com.petal.browser.media.sniffer.capture.MediaKind.VIDEO } || hasPlayableMedia
                         val hasAudio = capturedMedia.any { it.kind == com.petal.browser.media.sniffer.capture.MediaKind.AUDIO }
                         val mediaIcon = when {
-                            hasVideo -> Icons.Rounded.VideoLibrary
-                            hasAudio -> Icons.Rounded.Audiotrack
-                            else -> Icons.Rounded.TravelExplore
+                            hasVideo -> Icons.Filled.VideoLibrary
+                            hasAudio -> Icons.Filled.Audiotrack
+                            else -> Icons.Filled.TravelExplore
                         }
                         add(
                             PillChipEntry(
@@ -363,7 +363,7 @@ fun AddressPill(
                             PillChipEntry(
                                 id = "translate",
                                 label = "Translate page",
-                                icon = Icons.Rounded.Translate,
+                                icon = Icons.Filled.Translate,
                                 onClick = translateController.openSheet,
                                 renderVisual = { slotW ->
                                     TranslateChipButton(
@@ -380,7 +380,7 @@ fun AddressPill(
                             PillChipEntry(
                                 id = "ext_${ext.id}",
                                 label = ext.label,
-                                icon = Icons.Rounded.Extension,
+                                icon = Icons.Filled.Extension,
                                 onClick = ext.onClick,
                                 renderVisual = { slotW ->
                                     ExtensionChipItem(action = ext, slotWidth = slotW)
@@ -467,7 +467,7 @@ fun AddressPill(
                                 )
                             } else {
                                 Icon(
-                                    imageVector = if (isIncognito) Icons.Rounded.VisibilityOff else Icons.Rounded.Language,
+                                    imageVector = if (isIncognito) Icons.Filled.VisibilityOff else Icons.Filled.Language,
                                     contentDescription = faviconDesc,
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(19.dp)
@@ -529,7 +529,7 @@ fun AddressPill(
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
-                                            imageVector = Icons.Rounded.MoreHoriz,
+                                            imageVector = Icons.Filled.MoreHoriz,
                                             contentDescription = "More page actions",
                                             tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                             modifier = Modifier.size(18.dp)
@@ -613,7 +613,7 @@ fun AddressPill(
                                     )
                                 } else {
                                     Icon(
-                                        imageVector = Icons.Rounded.Language,
+                                        imageVector = Icons.Filled.Language,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                         modifier = Modifier.size(24.dp)
@@ -658,7 +658,7 @@ fun AddressPill(
 
                 actions.add(
                     QuickActionItem(
-                        icon = Icons.Rounded.ContentCopy,
+                        icon = Icons.Filled.ContentCopy,
                         title = context.getString(R.string.ui_copy_clean_url),
                         subtitle = context.getString(R.string.ui_copy_clean_url_desc),
                         iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -675,7 +675,7 @@ fun AddressPill(
                 if (!clipText.isNullOrEmpty()) {
                     actions.add(
                         QuickActionItem(
-                            icon = Icons.Rounded.ContentPasteGo,
+                            icon = Icons.Filled.ContentPasteGo,
                             title = context.getString(R.string.ui_paste_and_go),
                             subtitle = clipText,
                             iconContainerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -690,7 +690,7 @@ fun AddressPill(
 
                 actions.add(
                     QuickActionItem(
-                        icon = if (isBookmarked) Icons.Rounded.BookmarkRemove else Icons.Rounded.BookmarkAdd,
+                        icon = if (isBookmarked) Icons.Filled.BookmarkRemove else Icons.Filled.BookmarkAdd,
                         title = if (isBookmarked) context.getString(R.string.ui_remove_from_bookmarks) else context.getString(R.string.ui_bookmark_this_page),
                         subtitle = if (isBookmarked) context.getString(R.string.ui_unbookmark_desc) else context.getString(R.string.ui_bookmark_desc),
                         iconContainerColor = if (isBookmarked) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.tertiaryContainer,
@@ -711,7 +711,7 @@ fun AddressPill(
 
                 actions.add(
                     QuickActionItem(
-                        icon = Icons.Rounded.Refresh,
+                        icon = Icons.Filled.Refresh,
                         title = context.getString(R.string.bar_hard_refresh),
                         subtitle = context.getString(R.string.bar_hard_refresh_desc),
                         iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -725,7 +725,7 @@ fun AddressPill(
 
                 actions.add(
                     QuickActionItem(
-                        icon = Icons.Rounded.Shield,
+                        icon = Icons.Filled.Shield,
                         title = context.getString(R.string.bar_shield_hud),
                         subtitle = context.getString(R.string.bar_shield_hud_desc),
                         iconContainerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -742,7 +742,7 @@ fun AddressPill(
 
                 actions.add(
                     QuickActionItem(
-                        icon = Icons.Rounded.AutoAwesome,
+                        icon = Icons.Filled.AutoAwesome,
                         title = context.getString(R.string.bar_ai_assist),
                         subtitle = context.getString(R.string.bar_ai_assist_desc),
                         iconContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
@@ -839,14 +839,14 @@ private fun SecurityIndicator(isHttps: Boolean, isPunycode: Boolean, compact: Bo
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (isHttps) {
             Icon(
-                imageVector = Icons.Rounded.Lock,
+                imageVector = Icons.Filled.Lock,
                 contentDescription = secureDesc,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(14.dp)
             )
         } else {
             Icon(
-                imageVector = Icons.Rounded.LockOpen,
+                imageVector = Icons.Filled.LockOpen,
                 contentDescription = if (compact) notSecure else null,
                 tint = MaterialTheme.colorScheme.error,
                 modifier = Modifier.size(14.dp)
@@ -864,7 +864,7 @@ private fun SecurityIndicator(isHttps: Boolean, isPunycode: Boolean, compact: Bo
         if (isPunycode) {
             Spacer(Modifier.width(3.dp))
             Icon(
-                imageVector = Icons.Rounded.Warning,
+                imageVector = Icons.Filled.Warning,
                 contentDescription = lookalike,
                 tint = MaterialTheme.colorScheme.error,
                 modifier = Modifier.size(14.dp)

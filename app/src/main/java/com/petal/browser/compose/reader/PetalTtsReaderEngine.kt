@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -216,7 +216,7 @@ fun PetalFloatingTtsPlayerBar(
                         com.petal.browser.ui.containment.PetalPopupMenuItem(
                             text = "${speed}x",
                             trailingIcon = if (isSelected) {
-                                { Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
+                                { Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
                             } else null,
                             onClick = {
                                 engine.setRate(speed)
@@ -239,7 +239,7 @@ fun PetalFloatingTtsPlayerBar(
                     size = 40.dp,
                     contentDescription = "Previous sentence"
                 ) {
-                    Icon(Icons.Rounded.Replay10, contentDescription = null)
+                    Icon(Icons.Filled.Replay10, contentDescription = null)
                 }
 
                 PetalLiquidIconButton(
@@ -251,7 +251,7 @@ fun PetalFloatingTtsPlayerBar(
                     contentDescription = if (engine.isSpeaking) "Pause" else "Play"
                 ) {
                     Icon(
-                        imageVector = if (engine.isSpeaking) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                        imageVector = if (engine.isSpeaking) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                         contentDescription = null,
                         modifier = Modifier.size(28.dp)
                     )
@@ -264,7 +264,7 @@ fun PetalFloatingTtsPlayerBar(
                     size = 40.dp,
                     contentDescription = "Next sentence"
                 ) {
-                    Icon(Icons.Rounded.Forward10, contentDescription = null)
+                    Icon(Icons.Filled.Forward10, contentDescription = null)
                 }
             }
 
@@ -277,7 +277,7 @@ fun PetalFloatingTtsPlayerBar(
                 size = 36.dp,
                 contentDescription = "Close player"
             ) {
-                Icon(Icons.Rounded.Close, contentDescription = null)
+                Icon(Icons.Filled.Close, contentDescription = null)
             }
         }
     }

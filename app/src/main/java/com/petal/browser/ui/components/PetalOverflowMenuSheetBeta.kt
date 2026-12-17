@@ -31,37 +31,37 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material.icons.rounded.Build
-import androidx.compose.material.icons.rounded.Code
-import androidx.compose.material.icons.rounded.DeleteSweep
-import androidx.compose.material.icons.rounded.DesktopWindows
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.Extension
-import androidx.compose.material.icons.rounded.FindInPage
-import androidx.compose.material.icons.rounded.GppMaybe
-import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.InstallMobile
-import androidx.compose.material.icons.rounded.LinkOff
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.MenuBook
-import androidx.compose.material.icons.rounded.PhoneAndroid
-import androidx.compose.material.icons.rounded.PictureInPicture
-import androidx.compose.material.icons.rounded.Print
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.SaveAlt
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarBorder
-import androidx.compose.material.icons.rounded.Terminal
-import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material.icons.rounded.Widgets
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.DesktopWindows
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.FindInPage
+import androidx.compose.material.icons.filled.GppMaybe
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.InstallMobile
+import androidx.compose.material.icons.filled.LinkOff
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.material.icons.filled.PictureInPicture
+import androidx.compose.material.icons.filled.Print
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.SaveAlt
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.Terminal
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.ButtonDefaults
 import com.petal.browser.ui.kit.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -260,7 +260,7 @@ fun PetalOverflowMenuSheetBeta(
             ) {
                 BetaNavButton(
                     modifier = Modifier.weight(1f),
-                    icon = Icons.Rounded.ArrowBack,
+                    icon = Icons.Filled.ArrowBack,
                     contentDescription = stringResource(R.string.ui_back),
                     enabled = canGoBack,
                     index = 0,
@@ -269,7 +269,7 @@ fun PetalOverflowMenuSheetBeta(
                 )
                 BetaNavButton(
                     modifier = Modifier.weight(1f),
-                    icon = Icons.Rounded.Refresh,
+                    icon = Icons.Filled.Refresh,
                     contentDescription = stringResource(R.string.ui_reload),
                     enabled = true,
                     index = 1,
@@ -278,7 +278,7 @@ fun PetalOverflowMenuSheetBeta(
                 )
                 BetaNavButton(
                     modifier = Modifier.weight(1f),
-                    icon = if (isBookmarked && !isHomePage) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                    icon = if (isBookmarked && !isHomePage) Icons.Filled.Star else Icons.Filled.StarBorder,
                     contentDescription = stringResource(R.string.ui_toggle_bookmark),
                     enabled = !isHomePage,
                     active = isBookmarked && !isHomePage,
@@ -288,7 +288,7 @@ fun PetalOverflowMenuSheetBeta(
                 )
                 BetaNavButton(
                     modifier = Modifier.weight(1f),
-                    icon = Icons.Rounded.Share,
+                    icon = Icons.Filled.Share,
                     contentDescription = stringResource(R.string.ui_share_link),
                     enabled = !isHomePage,
                     index = 3,
@@ -315,7 +315,7 @@ fun PetalOverflowMenuSheetBeta(
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         BetaTile(
                             modifier = Modifier.weight(1f),
-                            icon = Icons.Rounded.Add,
+                            icon = Icons.Filled.Add,
                             label = stringResource(R.string.ui_new_tab_2),
                             role = BetaRole.Primary,
                             shape = petalContainmentShape(20.dp),
@@ -323,7 +323,7 @@ fun PetalOverflowMenuSheetBeta(
                         )
                         BetaTile(
                             modifier = Modifier.weight(1f),
-                            icon = Icons.Rounded.VisibilityOff,
+                            icon = Icons.Filled.VisibilityOff,
                             label = stringResource(R.string.menu_tile_private),
                             role = BetaRole.Tertiary,
                             // Different corner shape: leaf-like alternating corners.
@@ -332,7 +332,7 @@ fun PetalOverflowMenuSheetBeta(
                         )
                         BetaTile(
                             modifier = Modifier.weight(1f),
-                            icon = Icons.Rounded.Download,
+                            icon = Icons.Filled.Download,
                             label = stringResource(R.string.ui_downloads),
                             role = BetaRole.Secondary,
                             shape = petalContainmentShape(20.dp),
@@ -342,7 +342,7 @@ fun PetalOverflowMenuSheetBeta(
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         BetaTile(
                             modifier = Modifier.weight(1f),
-                            icon = Icons.Rounded.History,
+                            icon = Icons.Filled.History,
                             label = stringResource(R.string.ui_history),
                             role = BetaRole.Neutral,
                             shape = petalContainmentShape(20.dp),
@@ -350,7 +350,7 @@ fun PetalOverflowMenuSheetBeta(
                         )
                         BetaTile(
                             modifier = Modifier.weight(1f),
-                            icon = Icons.Rounded.Bookmark,
+                            icon = Icons.Filled.Bookmark,
                             label = stringResource(R.string.ui_bookmarks),
                             role = BetaRole.Neutral,
                             shape = petalContainmentShape(20.dp),
@@ -358,7 +358,7 @@ fun PetalOverflowMenuSheetBeta(
                         )
                         BetaTile(
                             modifier = Modifier.weight(1f),
-                            icon = Icons.Rounded.Extension,
+                            icon = Icons.Filled.Extension,
                             label = stringResource(R.string.menu_tile_addons),
                             role = BetaRole.Neutral,
                             shape = petalContainmentShape(20.dp),
@@ -381,8 +381,8 @@ fun PetalOverflowMenuSheetBeta(
                 ) {
                     BetaToggleTile(
                         modifier = Modifier.weight(1f),
-                        icon = Icons.Rounded.Shield,
-                        iconOff = Icons.Rounded.GppMaybe,
+                        icon = Icons.Filled.Shield,
+                        iconOff = Icons.Filled.GppMaybe,
                         label = stringResource(R.string.menu_tile_shield),
                         checked = isAdBlockEnabled,
                         role = BetaRole.Primary,
@@ -394,8 +394,8 @@ fun PetalOverflowMenuSheetBeta(
                     if (!isHomePage) {
                         BetaToggleTile(
                             modifier = Modifier.weight(1f),
-                            icon = Icons.Rounded.DesktopWindows,
-                            iconOff = Icons.Rounded.PhoneAndroid,
+                            icon = Icons.Filled.DesktopWindows,
+                            iconOff = Icons.Filled.PhoneAndroid,
                             label = stringResource(R.string.ui_desktop_site),
                             checked = isDesktopSite,
                             role = BetaRole.Secondary,
@@ -780,14 +780,14 @@ private fun BetaActionsGroup(
 
     val mainRows = buildList {
         if (!isHomePage) {
-            add(BetaActionRow(Icons.Rounded.FindInPage, stringResource(R.string.ui_find_in_page), onClick = onSearchOnSite))
-            add(BetaActionRow(Icons.Rounded.MenuBook, stringResource(R.string.ui_reading_mode), onClick = onShowReadingMode))
-            add(BetaActionRow(Icons.Rounded.InstallMobile, stringResource(R.string.ui_install_as_app), onClick = onInstallPwa))
+            add(BetaActionRow(Icons.Filled.FindInPage, stringResource(R.string.ui_find_in_page), onClick = onSearchOnSite))
+            add(BetaActionRow(Icons.Filled.MenuBook, stringResource(R.string.ui_reading_mode), onClick = onShowReadingMode))
+            add(BetaActionRow(Icons.Filled.InstallMobile, stringResource(R.string.ui_install_as_app), onClick = onInstallPwa))
         }
         if (isMediaPlaying) {
             add(
                 BetaActionRow(
-                    Icons.Rounded.PictureInPicture,
+                    Icons.Filled.PictureInPicture,
                     stringResource(R.string.ui_play_in_picture_in_picture),
                     subtitle = stringResource(R.string.ui_floating_video_window),
                     onClick = onTriggerMediaMode
@@ -796,26 +796,26 @@ private fun BetaActionsGroup(
         }
     }
     val moreToolsRow = BetaActionRow(
-        icon = Icons.Rounded.Build,
+        icon = Icons.Filled.Build,
         title = stringResource(R.string.ui_more_tools),
         subtitle = stringResource(R.string.menu_more_tools_subtitle),
         onClick = onToggleMoreTools,
         trailing = {
             Icon(
-                imageVector = if (isMoreToolsExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                imageVector = if (isMoreToolsExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     )
     val subRows = listOf(
-        BetaActionRow(Icons.Rounded.Widgets, stringResource(R.string.ui_quick_tools), stringResource(R.string.ui_qr_translator_pdf_devtools_inspector), onOpenQuickTools, isSubItem = true),
-        BetaActionRow(Icons.Rounded.LinkOff, stringResource(R.string.ui_copy_clean_link), stringResource(R.string.ui_strip_tracking_referral_tags), onCopyCleanLink, isSubItem = true),
-        BetaActionRow(Icons.Rounded.Print, stringResource(R.string.ui_print_to_pdf), onClick = onPrintPdf, isSubItem = true),
-        BetaActionRow(Icons.Rounded.SaveAlt, stringResource(R.string.ui_save_page), onClick = onSavePage, isSubItem = true),
-        BetaActionRow(Icons.Rounded.Code, stringResource(R.string.menu_view_page_source), onClick = onViewSource, isSubItem = true),
-        BetaActionRow(Icons.Rounded.Terminal, stringResource(R.string.ui_developer_console), onClick = onOpenDevConsole, isSubItem = true),
-        BetaActionRow(Icons.Rounded.Lock, stringResource(R.string.ui_safe_locker), onClick = onOpenSafeLocker, isSubItem = true)
+        BetaActionRow(Icons.Filled.Widgets, stringResource(R.string.ui_quick_tools), stringResource(R.string.ui_qr_translator_pdf_devtools_inspector), onOpenQuickTools, isSubItem = true),
+        BetaActionRow(Icons.Filled.LinkOff, stringResource(R.string.ui_copy_clean_link), stringResource(R.string.ui_strip_tracking_referral_tags), onCopyCleanLink, isSubItem = true),
+        BetaActionRow(Icons.Filled.Print, stringResource(R.string.ui_print_to_pdf), onClick = onPrintPdf, isSubItem = true),
+        BetaActionRow(Icons.Filled.SaveAlt, stringResource(R.string.ui_save_page), onClick = onSavePage, isSubItem = true),
+        BetaActionRow(Icons.Filled.Code, stringResource(R.string.menu_view_page_source), onClick = onViewSource, isSubItem = true),
+        BetaActionRow(Icons.Filled.Terminal, stringResource(R.string.ui_developer_console), onClick = onOpenDevConsole, isSubItem = true),
+        BetaActionRow(Icons.Filled.Lock, stringResource(R.string.ui_safe_locker), onClick = onOpenSafeLocker, isSubItem = true)
     )
 
     // Positions follow the target state so the corners spring while the section expands/collapses.
@@ -879,7 +879,7 @@ private fun BetaFooter(
             ),
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
         ) {
-            Icon(Icons.Rounded.DeleteSweep, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(Icons.Filled.DeleteSweep, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
             Text(
                 text = stringResource(R.string.ui_delete_browsing_data),
@@ -902,7 +902,7 @@ private fun BetaFooter(
             ),
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
         ) {
-            Icon(Icons.Rounded.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(Icons.Filled.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
             Text(
                 text = stringResource(R.string.ui_settings),

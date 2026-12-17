@@ -24,10 +24,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import com.petal.browser.ui.kit.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -117,7 +117,7 @@ fun PetalSearchPill(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(Icons.Rounded.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(Icons.Filled.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             text = query.ifEmpty { placeholder },
             style = MaterialTheme.typography.bodyLarge,
@@ -128,7 +128,7 @@ fun PetalSearchPill(
         )
         if (query.isNotEmpty()) {
             IconButton(onClick = onClear) {
-                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_clear))
+                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ui_clear))
             }
         }
     }
@@ -171,7 +171,7 @@ fun PetalSearchOverlay(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     IconButton(onClick = { keyboard?.hide(); focusManager.clearFocus(); onCollapse() }) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.ui_search_back))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.ui_search_back))
                     }
                     TextField(
                         value = query,
@@ -181,7 +181,7 @@ fun PetalSearchOverlay(
                         trailingIcon = {
                             if (query.isNotEmpty()) {
                                 IconButton(onClick = { onQueryChange("") }) {
-                                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_clear))
+                                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ui_clear))
                                 }
                             }
                         },
@@ -211,7 +211,7 @@ fun PetalSearchOverlay(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        Icon(Icons.Rounded.Search, null, tint = MaterialTheme.colorScheme.primary)
+                        Icon(Icons.Filled.Search, null, tint = MaterialTheme.colorScheme.primary)
                         Text(
                             text = stringResource(R.string.ui_search_show_results, resultCount),
                             style = PetalText.rowTitle,
@@ -241,7 +241,7 @@ fun PetalSearchOverlay(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                             ) {
-                                Icon(Icons.Rounded.History, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
+                                Icon(Icons.Filled.History, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
                                 Text(
                                     text = recent,
                                     style = PetalText.listItemTitle,
@@ -249,7 +249,7 @@ fun PetalSearchOverlay(
                                 )
                                 IconButton(onClick = { onRemoveRecent(recent) }) {
                                     Icon(
-                                        Icons.Rounded.Close,
+                                        Icons.Filled.Close,
                                         contentDescription = stringResource(R.string.ui_search_remove_recent, recent),
                                         modifier = Modifier.size(18.dp),
                                     )

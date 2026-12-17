@@ -24,7 +24,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
-val ImageToolboxIcons.Rounded.RoundedCorner: ImageVector by lazy(LazyThreadSafetyMode.NONE) {
+val ImageToolboxIcons.Filled.RoundedCorner: ImageVector by lazy(LazyThreadSafetyMode.NONE) {
     ImageVector.Builder(
         name = "Rounded.RoundedCorner",
         defaultWidth = 24.dp,

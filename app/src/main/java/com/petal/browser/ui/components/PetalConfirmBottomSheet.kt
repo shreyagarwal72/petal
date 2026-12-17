@@ -6,7 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -40,7 +40,7 @@ fun PetalConfirmBottomSheet(
     onDismissRequest: () -> Unit,
     title: String,
     message: String,
-    icon: ImageVector = Icons.Rounded.Close,
+    icon: ImageVector = Icons.Filled.Close,
     confirmText: String = "Confirm",
     cancelText: String = "Cancel",
     isDestructive: Boolean = false,
@@ -73,7 +73,7 @@ fun PetalConfirmBottomSheet(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PetalConfirmSheetContent(
-    icon: ImageVector = Icons.Rounded.Close,
+    icon: ImageVector = Icons.Filled.Close,
     title: String,
     message: String,
     confirmText: String = "Confirm",
@@ -152,7 +152,7 @@ object PetalConfirmSheetBridge {
     @JvmOverloads
     fun showConfirmSheet(
         activity: ComponentActivity,
-        icon: ImageVector = Icons.Rounded.Close,
+        icon: ImageVector = Icons.Filled.Close,
         title: String,
         message: String,
         confirmText: String = "Confirm",
@@ -258,7 +258,7 @@ object PetalConfirmSheetBridge {
 
         showConfirmSheet(
             activity = activity,
-            icon = Icons.Rounded.Close,
+            icon = Icons.Filled.Close,
             title = title,
             message = message,
             confirmText = "Close Tab",
@@ -275,7 +275,7 @@ object PetalConfirmSheetBridge {
 
         showConfirmSheet(
             activity = activity,
-            icon = Icons.Rounded.LayersClear,
+            icon = Icons.Filled.LayersClear,
             title = title,
             message = message,
             confirmText = "Close All",
@@ -289,7 +289,7 @@ object PetalConfirmSheetBridge {
     fun showQuitBrowserConfirmation(activity: ComponentActivity, onConfirm: Runnable) {
         showConfirmSheet(
             activity = activity,
-            icon = Icons.Rounded.ExitToApp,
+            icon = Icons.Filled.ExitToApp,
             title = activity.getString(R.string.dialog_quit_title),
             message = activity.getString(R.string.dialog_quit_message),
             confirmText = activity.getString(R.string.dialog_quit_confirm),
@@ -312,7 +312,7 @@ object PetalConfirmSheetBridge {
     ) {
         showConfirmSheet(
             activity = activity,
-            icon = Icons.Rounded.RestartAlt,
+            icon = Icons.Filled.RestartAlt,
             title = activity.getString(R.string.dialog_restart_title),
             message = activity.getString(R.string.dialog_restart_message),
             confirmText = activity.getString(R.string.dialog_restart_now),
@@ -327,7 +327,7 @@ object PetalConfirmSheetBridge {
     fun showClearDatabaseConfirmation(activity: ComponentActivity, title: String, message: String, onConfirm: Runnable) {
         showConfirmSheet(
             activity = activity,
-            icon = Icons.Rounded.DeleteForever,
+            icon = Icons.Filled.DeleteForever,
             title = title,
             message = message,
             confirmText = "Clear All",
@@ -352,7 +352,7 @@ object PetalConfirmSheetBridge {
 
         showConfirmSheet(
             activity = activity,
-            icon = Icons.Rounded.Search,
+            icon = Icons.Filled.Search,
             title = title,
             message = message,
             confirmText = "Turn ON",

@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
-val ImageToolboxIcons.Rounded.HyperOS: ImageVector
+val ImageToolboxIcons.Filled.HyperOS: ImageVector
     get() = ImageToolboxIcons.Outlined.HyperOS
 
 val ImageToolboxIcons.Filled.HyperOS: ImageVector

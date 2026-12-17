@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.FilledTonalButton
 import com.petal.browser.ui.kit.Button
@@ -170,9 +170,9 @@ fun PetalDeveloperHeroSection(
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 val contacts = listOf(
-                    Triple(Icons.Rounded.Language, "Website", Pair(scheme.primaryContainer, scheme.onPrimaryContainer)),
-                    Triple(Icons.Rounded.Mail, "Email", Pair(scheme.secondaryContainer, scheme.onSecondaryContainer)),
-                    Triple(Icons.Rounded.Send, "Telegram", Pair(scheme.tertiaryContainer, scheme.onTertiaryContainer)),
+                    Triple(Icons.Filled.Language, "Website", Pair(scheme.primaryContainer, scheme.onPrimaryContainer)),
+                    Triple(Icons.Filled.Mail, "Email", Pair(scheme.secondaryContainer, scheme.onSecondaryContainer)),
+                    Triple(Icons.Filled.Send, "Telegram", Pair(scheme.tertiaryContainer, scheme.onTertiaryContainer)),
                 )
                 contacts.forEachIndexed { i, (icon, label, colors) ->
                     val shape = RoundedCornerShape(
@@ -242,7 +242,7 @@ fun PetalDeveloperHeroSection(
                     content = scheme.onTertiaryContainer,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Icon(Icons.Rounded.Favorite, null, Modifier.size(18.dp))
+                    Icon(Icons.Filled.Favorite, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("Support", style = PetalText.button, maxLines = 1)
                 }
@@ -256,12 +256,12 @@ fun PetalDeveloperHeroSection(
                     content = scheme.onSecondaryContainer,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Icon(Icons.Rounded.Apps, null, Modifier.size(18.dp))
+                    Icon(Icons.Filled.Apps, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("Projects", style = PetalText.button, maxLines = 1)
                     Spacer(Modifier.width(2.dp))
                     Icon(
-                        imageVector = if (isOtherAppsExpanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
+                        imageVector = if (isOtherAppsExpanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )
@@ -275,9 +275,9 @@ fun PetalDeveloperHeroSection(
                 exit = shrinkVertically(animationSpec = PetalSpring.calm()) + fadeOut(animationSpec = PetalSpring.calm())
             ) {
                 val projects = listOf(
-                    HeroLink(Icons.Rounded.Public, "Petal Browser", "Official website", PetalBadgeVariant.PRIMARY, com.petal.browser.util.PetalWebLinks.WEBSITE),
-                    HeroLink(Icons.Rounded.NetworkCheck, "Switcher5G", "Quick 5G / LTE switching", PetalBadgeVariant.SECONDARY, "https://github.com/shreyagarwal72/switcher5G"),
-                    HeroLink(Icons.Rounded.AutoStories, "Nextup Resources", "Study resources", PetalBadgeVariant.TERTIARY, "https://nextup-resource.vercel.app/"),
+                    HeroLink(Icons.Filled.Public, "Petal Browser", "Official website", PetalBadgeVariant.PRIMARY, com.petal.browser.util.PetalWebLinks.WEBSITE),
+                    HeroLink(Icons.Filled.NetworkCheck, "Switcher5G", "Quick 5G / LTE switching", PetalBadgeVariant.SECONDARY, "https://github.com/shreyagarwal72/switcher5G"),
+                    HeroLink(Icons.Filled.AutoStories, "Nextup Resources", "Study resources", PetalBadgeVariant.TERTIARY, "https://nextup-resource.vercel.app/"),
                 )
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     projects.forEachIndexed { i, link ->
@@ -293,8 +293,8 @@ fun PetalDeveloperHeroSection(
 
             // Links (website + GitHub) as a connected list group
             val links = listOf(
-                HeroLink(Icons.Rounded.Language, "my-petal-browser.vercel.app", "Website", PetalBadgeVariant.PRIMARY, com.petal.browser.util.PetalWebLinks.WEBSITE),
-                HeroLink(Icons.Rounded.Code, "shreyagarwal72/petal", "GitHub", PetalBadgeVariant.SECONDARY, "https://github.com/shreyagarwal72/petal"),
+                HeroLink(Icons.Filled.Language, "my-petal-browser.vercel.app", "Website", PetalBadgeVariant.PRIMARY, com.petal.browser.util.PetalWebLinks.WEBSITE),
+                HeroLink(Icons.Filled.Code, "shreyagarwal72/petal", "GitHub", PetalBadgeVariant.SECONDARY, "https://github.com/shreyagarwal72/petal"),
             )
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 links.forEachIndexed { i, link ->
@@ -395,7 +395,7 @@ private fun HeroListRow(
                 )
             }
             Icon(
-                imageVector = Icons.Rounded.OpenInNew,
+                imageVector = Icons.Filled.OpenInNew,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant

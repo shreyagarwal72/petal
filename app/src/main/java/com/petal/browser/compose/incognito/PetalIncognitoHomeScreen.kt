@@ -16,7 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -154,7 +154,7 @@ fun PetalIncognitoHomeScreen(
                                     modifier = Modifier.size(40.dp)
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.Close,
+                                        imageVector = Icons.Filled.Close,
                                         contentDescription = stringResource(R.string.private_browsing_close_all),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -266,7 +266,7 @@ fun PetalIncognitoHomeScreen(
                                 title = stringResource(R.string.private_browsing_tracking_protection),
                                 subtitle = stringResource(R.string.private_browsing_tracking_protection_desc),
                                 statusText = stringResource(R.string.private_browsing_protection_active),
-                                icon = Icons.Rounded.Shield,
+                                icon = Icons.Filled.Shield,
                                 statusActive = true,
                                 actionLabel = stringResource(R.string.ui_learn_more),
                                 onActionClick = {
@@ -280,7 +280,7 @@ fun PetalIncognitoHomeScreen(
                             // 5. Containment Settings Section: M3 Expressive Privacy Controls
                             PetalSettingsSection(
                                 title = stringResource(R.string.ui_security_privacy),
-                                icon = Icons.Rounded.Security,
+                                icon = Icons.Filled.Security,
                                 modifier = Modifier.entrance(index = 5)
                             ) {
                                 // Row 1 (TOP): 3rd-Party Cookie & Tracker Shield
@@ -298,7 +298,7 @@ fun PetalIncognitoHomeScreen(
                                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                         ) {
                                             Icon(
-                                                imageVector = Icons.Rounded.Cookie,
+                                                imageVector = Icons.Filled.Cookie,
                                                 contentDescription = null,
                                                 modifier = Modifier.size(20.dp)
                                             )
@@ -319,7 +319,7 @@ fun PetalIncognitoHomeScreen(
                                     trailing = {
                                         IconSwitch(
                                             checked = blockThirdPartyCookies,
-                                            icon = Icons.Rounded.Cookie,
+                                            icon = Icons.Filled.Cookie,
                                             onCheckedChange = { checked ->
                                                 blockThirdPartyCookies = checked
                                                 sp.edit().putBoolean("sp_incognito_block_3p_cookies", checked).apply()
@@ -344,7 +344,7 @@ fun PetalIncognitoHomeScreen(
                                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                                         ) {
                                             Icon(
-                                                imageVector = Icons.Rounded.Fingerprint,
+                                                imageVector = Icons.Filled.Fingerprint,
                                                 contentDescription = null,
                                                 modifier = Modifier.size(20.dp)
                                             )
@@ -365,7 +365,7 @@ fun PetalIncognitoHomeScreen(
                                     trailing = {
                                         IconSwitch(
                                             checked = biometricLockEnabled,
-                                            icon = Icons.Rounded.Fingerprint,
+                                            icon = Icons.Filled.Fingerprint,
                                             onCheckedChange = { checked ->
                                                 biometricLockEnabled = checked
                                                 sp.edit().putBoolean("sp_biometric_incognito_tab_lock", checked).apply()
@@ -390,7 +390,7 @@ fun PetalIncognitoHomeScreen(
                                             contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                                         ) {
                                             Icon(
-                                                imageVector = Icons.Rounded.Https,
+                                                imageVector = Icons.Filled.Https,
                                                 contentDescription = null,
                                                 modifier = Modifier.size(20.dp)
                                             )
@@ -411,7 +411,7 @@ fun PetalIncognitoHomeScreen(
                                     trailing = {
                                         IconSwitch(
                                             checked = httpsOnlyEnabled,
-                                            icon = Icons.Rounded.Https,
+                                            icon = Icons.Filled.Https,
                                             onCheckedChange = { checked ->
                                                 httpsOnlyEnabled = checked
                                                 sp.edit().putBoolean("sp_https_only", checked).apply()
@@ -427,7 +427,7 @@ fun PetalIncognitoHomeScreen(
                             // 6. Containment Section: Privacy Guarantees (Firefox Model)
                             PetalSettingsSection(
                                 title = stringResource(R.string.private_browsing_privacy_guarantees),
-                                icon = Icons.Rounded.Lock,
+                                icon = Icons.Filled.Lock,
                                 modifier = Modifier.entrance(index = 6)
                             ) {
                                 // Row 1 (Top): What is never saved
@@ -436,7 +436,7 @@ fun PetalIncognitoHomeScreen(
                                     onClick = {},
                                     leading = {
                                         PetalGroupIconBadge(
-                                            icon = Icons.Rounded.CheckCircle,
+                                            icon = Icons.Filled.CheckCircle,
                                             variant = PetalBadgeVariant.PRIMARY
                                         )
                                     },
@@ -465,7 +465,7 @@ fun PetalIncognitoHomeScreen(
                                     onClick = {},
                                     leading = {
                                         PetalGroupIconBadge(
-                                            icon = Icons.Rounded.Visibility,
+                                            icon = Icons.Filled.Visibility,
                                             variant = PetalBadgeVariant.SURFACE_TONAL
                                         )
                                     },
@@ -509,7 +509,7 @@ fun PetalIncognitoHomeScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     PetalGroupIconBadge(
-                                        icon = Icons.Rounded.DeleteSweep,
+                                        icon = Icons.Filled.DeleteSweep,
                                         variant = PetalBadgeVariant.ERROR
                                     )
                                     Spacer(Modifier.width(14.dp))
@@ -526,7 +526,7 @@ fun PetalIncognitoHomeScreen(
                                         )
                                     }
                                     Icon(
-                                        imageVector = Icons.Rounded.Close,
+                                        imageVector = Icons.Filled.Close,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.error,
                                         modifier = Modifier.size(20.dp)
@@ -545,7 +545,7 @@ fun PetalIncognitoHomeScreen(
                     PetalAlertDialog(
                         onDismissRequest = { showLearnMoreDialog = false },
                         title = stringResource(R.string.private_browsing_title),
-                        icon = Icons.Rounded.Security,
+                        icon = Icons.Filled.Security,
                         confirmText = stringResource(R.string.ui_got_it),
                         onConfirm = {
                             showLearnMoreDialog = false
@@ -614,7 +614,7 @@ private fun IncognitoDecoySearchBar(
             }
     ) {
         Icon(
-            imageVector = Icons.Rounded.Search,
+            imageVector = Icons.Filled.Search,
             contentDescription = stringResource(R.string.ui_search),
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(22.dp)
@@ -641,7 +641,7 @@ private fun IncognitoDecoySearchBar(
             modifier = Modifier.size(36.dp)
         ) {
             Icon(
-                imageVector = Icons.Rounded.CenterFocusWeak,
+                imageVector = Icons.Filled.CenterFocusWeak,
                 contentDescription = stringResource(R.string.ui_visual_search),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(19.dp)
@@ -664,7 +664,7 @@ private fun IncognitoDecoySearchBar(
             modifier = Modifier.size(36.dp)
         ) {
             Icon(
-                imageVector = Icons.Rounded.Mic,
+                imageVector = Icons.Filled.Mic,
                 contentDescription = stringResource(R.string.ui_voice_search_2),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(19.dp)

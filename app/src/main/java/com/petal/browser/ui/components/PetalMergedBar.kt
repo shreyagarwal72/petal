@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -580,7 +580,7 @@ private fun MergedOverflowButton(
     var expanded by remember { mutableStateOf(false) }
     Box {
         BarIconButton(
-            icon = Icons.Rounded.MoreHoriz,
+            icon = Icons.Filled.MoreHoriz,
             contentDescription = "More toolbar actions",
             visualWidth = visualWidth,
             onClick = { expanded = true }
@@ -595,7 +595,7 @@ private fun MergedOverflowButton(
                     BarAction.FORWARD -> canGoForward
                     else -> true
                 }
-                val icon = if (action == BarAction.RELOAD && isLoading) Icons.Rounded.Close else action.icon
+                val icon = if (action == BarAction.RELOAD && isLoading) Icons.Filled.Close else action.icon
                 val label = if (action == BarAction.RELOAD && isLoading) {
                     stringResource(R.string.bar_stop_loading)
                 } else {
@@ -659,7 +659,7 @@ private fun BarActionButton(
 
     val icon = when (action) {
         // Back is always Back; only Reload swaps to Stop while the page loads.
-        BarAction.RELOAD -> if (isLoading) Icons.Rounded.Close else action.icon
+        BarAction.RELOAD -> if (isLoading) Icons.Filled.Close else action.icon
         else -> action.icon
     }
 

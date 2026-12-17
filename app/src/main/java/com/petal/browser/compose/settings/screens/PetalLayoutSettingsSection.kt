@@ -34,20 +34,20 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Air
-import androidx.compose.material.icons.rounded.Block
-import androidx.compose.material.icons.rounded.Category
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.FastForward
-import androidx.compose.material.icons.rounded.Gesture
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.WaterDrop
-import androidx.compose.material.icons.rounded.LinearScale
-import androidx.compose.material.icons.rounded.Waves
+import androidx.compose.material.icons.filled.Air
+import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.FastForward
+import androidx.compose.material.icons.filled.Gesture
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.WaterDrop
+import androidx.compose.material.icons.filled.LinearScale
+import androidx.compose.material.icons.filled.Waves
 import com.petal.browser.ui.kit.Button
 import androidx.compose.material3.ButtonDefaults
 import com.petal.browser.ui.kit.Card
@@ -143,7 +143,7 @@ fun PetalControlStyleSection(
         modifier = modifier
     ) {
         PetalGroupRow(
-            icon = ImageToolboxIcons.Rounded.ToggleOn,
+            icon = ImageToolboxIcons.Filled.ToggleOn,
             title = "Switch Type",
             subtitle = if (isGlass) "Liquid Glass toggle (automatic while glass is on)" else settings.switchType.title,
             position = pos(0),
@@ -153,7 +153,7 @@ fun PetalControlStyleSection(
             onClick = { sheet = SHEET_SWITCH }
         )
         PetalGroupRow(
-            icon = ImageToolboxIcons.Rounded.Slider,
+            icon = ImageToolboxIcons.Filled.Slider,
             title = "Slider Type",
             subtitle = settings.sliderType.title,
             position = pos(1),
@@ -163,7 +163,7 @@ fun PetalControlStyleSection(
             onClick = { sheet = SHEET_SLIDER }
         )
         PetalGroupRow(
-            icon = ImageToolboxIcons.Rounded.Animation,
+            icon = ImageToolboxIcons.Filled.Animation,
             title = "Fling Type",
             subtitle = "${settings.flingType.title} · Applies to lists & app surfaces",
             position = pos(2),
@@ -174,7 +174,7 @@ fun PetalControlStyleSection(
         )
 
         PetalGroupRow(
-            icon = Icons.Rounded.Refresh,
+            icon = Icons.Filled.Refresh,
             title = "Pull to Refresh",
             subtitle = "${settings.pullRefreshStyle.title} · Pull-down indicator style",
             position = pos(3),
@@ -188,7 +188,7 @@ fun PetalControlStyleSection(
     if (sheet == SHEET_SWITCH) {
         ChoiceSheet(
             title = "Switch Type",
-            headerIcon = ImageToolboxIcons.Rounded.ToggleOff,
+            headerIcon = ImageToolboxIcons.Filled.ToggleOff,
             items = PetalSwitchType.entries,
             selected = settings.switchType,
             banner = if (isGlass) "Liquid Glass is on, so every switch is the glass toggle automatically. " +
@@ -209,7 +209,7 @@ fun PetalControlStyleSection(
                     PetalSwitch(
                         checked = demo.value,
                         onCheckedChange = { demo.value = it },
-                        thumbIcon = Icons.Rounded.Info,
+                        thumbIcon = Icons.Filled.Info,
                         typeOverride = item,
                         glassOverride = false
                     )
@@ -221,7 +221,7 @@ fun PetalControlStyleSection(
     if (sheet == SHEET_SLIDER) {
         ChoiceSheet(
             title = "Slider Type",
-            headerIcon = ImageToolboxIcons.Rounded.Slider,
+            headerIcon = ImageToolboxIcons.Filled.Slider,
             items = PetalSliderType.entries,
             selected = settings.sliderType,
             banner = null,
@@ -243,7 +243,7 @@ fun PetalControlStyleSection(
     if (sheet == SHEET_FLING) {
         ChoiceSheet(
             title = "Fling Type",
-            headerIcon = ImageToolboxIcons.Rounded.Animation,
+            headerIcon = ImageToolboxIcons.Filled.Animation,
             items = PetalFlingType.entries,
             selected = settings.flingType,
             banner = null,
@@ -265,7 +265,7 @@ fun PetalControlStyleSection(
     if (sheet == SHEET_PULL_REFRESH) {
         ChoiceSheet(
             title = "Pull to Refresh",
-            headerIcon = Icons.Rounded.Refresh,
+            headerIcon = Icons.Filled.Refresh,
             items = PetalPullRefreshStyle.entries,
             selected = settings.pullRefreshStyle,
             banner = "Each preview loops a simulated pull and is the same indicator the browser draws - " +
@@ -310,7 +310,7 @@ fun PetalShapeStyleSection(
         modifier = modifier
     ) {
         PetalGroupRow(
-            icon = ImageToolboxIcons.Rounded.RoundedCorner,
+            icon = ImageToolboxIcons.Filled.RoundedCorner,
             title = "Shapes Type",
             subtitle = settings.shapeType.title,
             position = pos(0),
@@ -323,7 +323,7 @@ fun PetalShapeStyleSection(
         EnhancedSliderItem(
             value = settings.cornersSize,
             title = "Corners Size",
-            icon = ImageToolboxIcons.Rounded.Percent,
+            icon = ImageToolboxIcons.Filled.Percent,
             valueText = String.format(Locale.US, "%.2f", settings.cornersSize),
             defaultValue = 1f,
             valueRange = 0f..2f,
@@ -334,7 +334,7 @@ fun PetalShapeStyleSection(
 
     PetalSettingsSection(
         title = "Containment Shapes",
-        icon = Icons.Rounded.Category,
+        icon = Icons.Filled.Category,
         cardId = "appearance_containment_shapes",
         targetHighlightId = targetHighlightItemId,
         modifier = modifier
@@ -347,7 +347,7 @@ fun PetalShapeStyleSection(
         )
 
         PetalGroupRow(
-            icon = ImageToolboxIcons.Rounded.RoundedCorner,
+            icon = ImageToolboxIcons.Filled.RoundedCorner,
             title = "Containment Shape",
             subtitle = if (settings.containmentShape == PetalContainmentShapeChoice.FOLLOW_APP)
                 "Following Shapes Type · ${settings.shapeType.title}" else settings.containmentShape.title,
@@ -360,7 +360,7 @@ fun PetalShapeStyleSection(
         PetalSettingsToggleRow(
             title = "Own Corner Size",
             subtitle = if (settings.containmentOwnCorners) "Containment uses its own corner size" else "Containment follows Corners Size",
-            icon = ImageToolboxIcons.Rounded.Percent,
+            icon = ImageToolboxIcons.Filled.Percent,
             checked = settings.containmentOwnCorners,
             position = cpos(1),
             onCheckedChange = { v -> PetalLayoutState.update(context) { it.copy(containmentOwnCorners = v) } }
@@ -368,7 +368,7 @@ fun PetalShapeStyleSection(
         EnhancedSliderItem(
             value = settings.containmentCornersSize,
             title = "Containment Corners",
-            icon = ImageToolboxIcons.Rounded.RoundedCorner,
+            icon = ImageToolboxIcons.Filled.RoundedCorner,
             valueText = String.format(Locale.US, "%.2f", settings.containmentCornersSize),
             defaultValue = 1f,
             valueRange = 0f..2f,
@@ -377,7 +377,7 @@ fun PetalShapeStyleSection(
             onValueChange = { v -> PetalLayoutState.update(context) { it.copy(containmentCornersSize = v) } }
         )
         PetalGroupRow(
-            icon = Icons.Rounded.Category,
+            icon = Icons.Filled.Category,
             title = "Icon Container Shape",
             subtitle = settings.badgeShape.title,
             position = cpos(3),
@@ -391,7 +391,7 @@ fun PetalShapeStyleSection(
     if (sheet == SHEET_SHAPE) {
         ChoiceSheet(
             title = "Shapes Type",
-            headerIcon = ImageToolboxIcons.Rounded.RoundedCorner,
+            headerIcon = ImageToolboxIcons.Filled.RoundedCorner,
             items = PetalShapeType.entries,
             selected = settings.shapeType,
             banner = null,
@@ -402,7 +402,7 @@ fun PetalShapeStyleSection(
                 selected = selected,
                 title = item.title,
                 subtitle = item.subtitle,
-                icon = ImageToolboxIcons.Rounded.RoundedCorner,
+                icon = ImageToolboxIcons.Filled.RoundedCorner,
                 position = position,
                 onClick = onClick,
                 trailingPreview = {
@@ -423,7 +423,7 @@ fun PetalShapeStyleSection(
     if (sheet == SHEET_CONTAIN_SHAPE) {
         ChoiceSheet(
             title = "Containment Shape",
-            headerIcon = ImageToolboxIcons.Rounded.RoundedCorner,
+            headerIcon = ImageToolboxIcons.Filled.RoundedCorner,
             items = PetalContainmentShapeChoice.entries,
             selected = settings.containmentShape,
             banner = null,
@@ -435,7 +435,7 @@ fun PetalShapeStyleSection(
                 selected = selected,
                 title = item.title,
                 subtitle = item.subtitle,
-                icon = ImageToolboxIcons.Rounded.RoundedCorner,
+                icon = ImageToolboxIcons.Filled.RoundedCorner,
                 position = position,
                 onClick = onClick,
                 trailingPreview = {
@@ -456,7 +456,7 @@ fun PetalShapeStyleSection(
     if (sheet == SHEET_BADGE_SHAPE) {
         ChoiceSheet(
             title = "Icon Container Shape",
-            headerIcon = Icons.Rounded.Category,
+            headerIcon = Icons.Filled.Category,
             items = PetalBadgeShape.entries,
             selected = settings.badgeShape,
             banner = "Mixed gives each icon its own Material 3 Expressive shape, like the Expressive Keyboard. Pick one shape to use it everywhere.",
@@ -467,7 +467,7 @@ fun PetalShapeStyleSection(
                 selected = selected,
                 title = item.title,
                 subtitle = item.subtitle,
-                icon = Icons.Rounded.Category,
+                icon = Icons.Filled.Category,
                 position = position,
                 onClick = onClick,
                 trailingPreview = {
@@ -482,7 +482,7 @@ fun PetalShapeStyleSection(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            Icons.Rounded.Star, null,
+                            Icons.Filled.Star, null,
                             tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(22.dp)
                         )
@@ -505,44 +505,44 @@ private const val SHEET_BADGE_SHAPE = "badge_shape"
 // Icons (ImageToolbox)
 
 private fun PetalSwitchType.icon(): ImageVector = when (this) {
-    PetalSwitchType.MATERIAL_YOU -> ImageToolboxIcons.Rounded.MaterialDesign
-    PetalSwitchType.COMPOSE -> ImageToolboxIcons.Rounded.Cube
-    PetalSwitchType.PIXEL -> ImageToolboxIcons.Rounded.Android
-    PetalSwitchType.FLUENT -> ImageToolboxIcons.Rounded.Windows
-    PetalSwitchType.CUPERTINO -> ImageToolboxIcons.Rounded.IOS
-    PetalSwitchType.HYPEROS -> ImageToolboxIcons.Rounded.HyperOS
-    PetalSwitchType.ONE_UI -> ImageToolboxIcons.Rounded.SamsungLetter
+    PetalSwitchType.MATERIAL_YOU -> ImageToolboxIcons.Filled.MaterialDesign
+    PetalSwitchType.COMPOSE -> ImageToolboxIcons.Filled.Cube
+    PetalSwitchType.PIXEL -> ImageToolboxIcons.Filled.Android
+    PetalSwitchType.FLUENT -> ImageToolboxIcons.Filled.Windows
+    PetalSwitchType.CUPERTINO -> ImageToolboxIcons.Filled.IOS
+    PetalSwitchType.HYPEROS -> ImageToolboxIcons.Filled.HyperOS
+    PetalSwitchType.ONE_UI -> ImageToolboxIcons.Filled.SamsungLetter
 }
 
 private fun PetalSliderType.icon(): ImageVector = when (this) {
-    PetalSliderType.FANCY -> ImageToolboxIcons.Rounded.AutoAwesome
-    PetalSliderType.MATERIAL_YOU -> ImageToolboxIcons.Rounded.MaterialDesign
-    PetalSliderType.MATERIAL -> ImageToolboxIcons.Rounded.Android
-    PetalSliderType.HYPEROS -> ImageToolboxIcons.Rounded.HyperOS
+    PetalSliderType.FANCY -> ImageToolboxIcons.Filled.AutoAwesome
+    PetalSliderType.MATERIAL_YOU -> ImageToolboxIcons.Filled.MaterialDesign
+    PetalSliderType.MATERIAL -> ImageToolboxIcons.Filled.Android
+    PetalSliderType.HYPEROS -> ImageToolboxIcons.Filled.HyperOS
 }
 
 private fun PetalPullRefreshStyle.icon(): ImageVector = when (this) {
-    PetalPullRefreshStyle.CURRENT -> Icons.Rounded.Refresh
-    PetalPullRefreshStyle.OVERCAST_MORPH -> Icons.Rounded.Category
-    PetalPullRefreshStyle.FIREFOX -> Icons.Rounded.Language
-    PetalPullRefreshStyle.WAVY_ARC -> Icons.Rounded.Waves
-    PetalPullRefreshStyle.MORPH_LADDER -> ImageToolboxIcons.Rounded.AutoAwesome
-    PetalPullRefreshStyle.LIQUID_BRIDGE -> Icons.Rounded.WaterDrop
+    PetalPullRefreshStyle.CURRENT -> Icons.Filled.Refresh
+    PetalPullRefreshStyle.OVERCAST_MORPH -> Icons.Filled.Category
+    PetalPullRefreshStyle.FIREFOX -> Icons.Filled.Language
+    PetalPullRefreshStyle.WAVY_ARC -> Icons.Filled.Waves
+    PetalPullRefreshStyle.MORPH_LADDER -> ImageToolboxIcons.Filled.AutoAwesome
+    PetalPullRefreshStyle.LIQUID_BRIDGE -> Icons.Filled.WaterDrop
 }
 
 private fun PetalFlingType.icon(): ImageVector = when (this) {
-    PetalFlingType.DEFAULT -> ImageToolboxIcons.Rounded.Android
-    PetalFlingType.SMOOTH -> Icons.Rounded.Waves
-    PetalFlingType.IOS_STYLE -> ImageToolboxIcons.Rounded.IOS
-    PetalFlingType.SNAPPY -> Icons.Rounded.Bolt
-    PetalFlingType.FLOATY -> Icons.Rounded.Air
-    PetalFlingType.REDUCED_MOTION -> Icons.Rounded.Block
+    PetalFlingType.DEFAULT -> ImageToolboxIcons.Filled.Android
+    PetalFlingType.SMOOTH -> Icons.Filled.Waves
+    PetalFlingType.IOS_STYLE -> ImageToolboxIcons.Filled.IOS
+    PetalFlingType.SNAPPY -> Icons.Filled.Bolt
+    PetalFlingType.FLOATY -> Icons.Filled.Air
+    PetalFlingType.REDUCED_MOTION -> Icons.Filled.Block
 }
 
 @Composable
 private fun EditGlyph() {
     Icon(
-        imageVector = ImageToolboxIcons.Rounded.MiniEdit,
+        imageVector = ImageToolboxIcons.Filled.MiniEdit,
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.size(20.dp)
@@ -699,8 +699,8 @@ private fun ChoiceCard(
                 Spacer(Modifier.width(8.dp))
                 Crossfade(targetState = selected, animationSpec = PetalSpring.quick(), label = "choiceRadio") { on ->
                     Icon(
-                        imageVector = if (on) ImageToolboxIcons.Rounded.RadioButtonChecked
-                        else ImageToolboxIcons.Rounded.RadioButtonUnchecked,
+                        imageVector = if (on) ImageToolboxIcons.Filled.RadioButtonChecked
+                        else ImageToolboxIcons.Filled.RadioButtonUnchecked,
                         contentDescription = if (on) "Selected" else "Not selected",
                         tint = if (on) scheme.primary else scheme.onSurfaceVariant,
                         modifier = Modifier.size(24.dp)

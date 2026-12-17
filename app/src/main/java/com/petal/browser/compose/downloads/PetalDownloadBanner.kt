@@ -20,9 +20,9 @@ import android.os.Environment
 import android.webkit.MimeTypeMap
 import androidx.activity.ComponentActivity
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Error
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Error
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -250,10 +250,10 @@ fun PetalDownloadBanner(
     }
 
     val iconVector = when (bannerData.state) {
-        BannerState.DOWNLOADING -> Icons.Rounded.Download
-        BannerState.COMPLETED -> Icons.Rounded.CheckCircle
-        BannerState.FAILED -> Icons.Rounded.Error
-        else -> Icons.Rounded.Download
+        BannerState.DOWNLOADING -> Icons.Filled.Download
+        BannerState.COMPLETED -> Icons.Filled.CheckCircle
+        BannerState.FAILED -> Icons.Filled.Error
+        else -> Icons.Filled.Download
     }
 
     val iconBg = when (bannerData.state) {
@@ -319,7 +319,7 @@ fun PetalDownloadBanner(
                         wavelength = 18.dp
                     )
                     Icon(
-                        imageVector = Icons.Rounded.Download,
+                        imageVector = Icons.Filled.Download,
                         contentDescription = stringResource(R.string.ui_downloading),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)

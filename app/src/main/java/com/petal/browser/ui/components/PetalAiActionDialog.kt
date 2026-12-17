@@ -7,12 +7,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Compress
-import androidx.compose.material.icons.rounded.HelpOutline
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Subject
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Compress
+import androidx.compose.material.icons.filled.HelpOutline
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Subject
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -59,7 +59,7 @@ fun PetalAiActionDialog(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                Icons.Rounded.AutoAwesome,
+                                Icons.Filled.AutoAwesome,
                                 contentDescription = null,
                                 tint = if (isGlassHeader) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(22.dp)
@@ -96,7 +96,7 @@ fun PetalAiActionDialog(
                     AiActionTile(
                         title = stringResource(R.string.ui_summarise_this_page),
                         subtitle = stringResource(R.string.ui_generate_a_concise_executive_summary),
-                        icon = Icons.Rounded.Subject,
+                        icon = Icons.Filled.Subject,
                         index = 0,
                         count = 3,
                         onClick = {
@@ -107,7 +107,7 @@ fun PetalAiActionDialog(
                     AiActionTile(
                         title = stringResource(R.string.ui_ask_a_question),
                         subtitle = stringResource(R.string.ui_ask_custom_questions_or_query),
-                        icon = Icons.Rounded.HelpOutline,
+                        icon = Icons.Filled.HelpOutline,
                         index = 1,
                         count = 3,
                         onClick = {
@@ -118,7 +118,7 @@ fun PetalAiActionDialog(
                     AiActionTile(
                         title = stringResource(R.string.ui_petal_ai_search),
                         subtitle = stringResource(R.string.ui_real_time_ai_web_search),
-                        icon = Icons.Rounded.Search,
+                        icon = Icons.Filled.Search,
                         index = 2,
                         count = 3,
                         onClick = {

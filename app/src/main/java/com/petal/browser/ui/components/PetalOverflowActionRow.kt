@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -90,7 +90,7 @@ fun PetalOverflowActionRow(
                         action = PetalOverflowAction(
                             id = "overflow",
                             label = stringResource(R.string.ui_overflow_more),
-                            icon = Icons.Rounded.MoreVert,
+                            icon = Icons.Filled.MoreVert,
                             onClick = { expanded = true },
                             role = PetalGroupRole.Tertiary,
                         ),

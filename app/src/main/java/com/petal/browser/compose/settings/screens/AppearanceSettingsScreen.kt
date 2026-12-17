@@ -45,7 +45,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.Card
 import com.petal.browser.ui.kit.TextField
@@ -85,15 +85,15 @@ import com.petal.browser.ui.glass.rememberPetalGlassWallpaper
  * ([com.petal.browser.predictive.PetalSubPageHost]) with its own predictive back gesture.
  */
 enum class AppearanceSubPage(val group: String, val title: String, val subtitle: String, val icon: ImageVector) {
-    THEME_COLORS("Look", "Color & theme", "Mode, palettes, Material You & AMOLED", Icons.Rounded.Palette),
-    TYPOGRAPHY("Look", "Typography", "Fonts, variable axes & accents", Icons.Rounded.FontDownload),
-    SHAPES("Look", "Shapes", "Corners, containment, buttons & icons", Icons.Rounded.Category),
-    GLASS_BLUR("Look", "Glass & blur", "Liquid Glass and background blur", Icons.Rounded.BlurOn),
-    TOOLBARS("Interface", "Toolbars & tabs", "Tab bar, header & selection toolbar", Icons.Rounded.SpaceBar),
-    CONTROLS("Interface", "Controls", "Switches, sliders, scrolling & refresh", Icons.Rounded.Tune),
-    MOTION_PERFORMANCE("Interface", "Motion & performance", "Refresh rate, motion blur & ambient shapes", Icons.Rounded.Speed),
-    WIDGETS("App", "Home screen widgets", "Customize each Petal widget", Icons.Rounded.Widgets),
-    LANGUAGE("App", "App language", "Display language and website language", Icons.Rounded.Translate);
+    THEME_COLORS("Look", "Color & theme", "Mode, palettes, Material You & AMOLED", Icons.Filled.Palette),
+    TYPOGRAPHY("Look", "Typography", "Fonts, variable axes & accents", Icons.Filled.FontDownload),
+    SHAPES("Look", "Shapes", "Corners, containment, buttons & icons", Icons.Filled.Category),
+    GLASS_BLUR("Look", "Glass & blur", "Liquid Glass and background blur", Icons.Filled.BlurOn),
+    TOOLBARS("Interface", "Toolbars & tabs", "Tab bar, header & selection toolbar", Icons.Filled.SpaceBar),
+    CONTROLS("Interface", "Controls", "Switches, sliders, scrolling & refresh", Icons.Filled.Tune),
+    MOTION_PERFORMANCE("Interface", "Motion & performance", "Refresh rate, motion blur & ambient shapes", Icons.Filled.Speed),
+    WIDGETS("App", "Home screen widgets", "Customize each Petal widget", Icons.Filled.Widgets),
+    LANGUAGE("App", "App language", "Display language and website language", Icons.Filled.Translate);
 
     companion object {
         // True for ids that live on the nested Custom colors page (reached through Color & theme).
@@ -218,7 +218,7 @@ fun AppearanceSettingsScreen(
                                         subtitle = "Launcher icon and launch animation",
                                         position = com.petal.browser.ui.containment.petalGroupPositionFor(0, pages.size + extra),
                                         onClick = onNavigateToAppIcon,
-                                        leadingIcon = { Icon(Icons.Rounded.Apps, contentDescription = null) }
+                                        leadingIcon = { Icon(Icons.Filled.Apps, contentDescription = null) }
                                     )
                                 }
                                 pages.forEachIndexed { index, page ->

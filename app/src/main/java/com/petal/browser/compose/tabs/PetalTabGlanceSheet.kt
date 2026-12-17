@@ -26,15 +26,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material.icons.rounded.OpenInNew
-import androidx.compose.material.icons.rounded.PushPin
-import androidx.compose.material.icons.rounded.VerticalSplit
-import androidx.compose.material.icons.rounded.VolumeMute
-import androidx.compose.material.icons.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Workspaces
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.VerticalSplit
+import androidx.compose.material.icons.filled.VolumeMute
+import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.filled.Workspaces
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -66,8 +66,8 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.platform.LocalConfiguration
 import com.petal.browser.ui.theme.SmoothRoundedShape
@@ -133,7 +133,7 @@ fun PetalTabGlanceSheet(
                 if (page == 0) {
                     PetalSheetPill(
                         text = "Open Tab",
-                        icon = Icons.Rounded.OpenInNew,
+                        icon = Icons.Filled.OpenInNew,
                         tone = PetalSheetTone.Primary,
                         modifier = Modifier.fillMaxWidth(),
                         onClick = { onDismiss(); onSelectTab(tab) }
@@ -142,20 +142,20 @@ fun PetalTabGlanceSheet(
                     PetalSheetActionRow {
                         PetalSheetPill(
                             text = "Split View",
-                            icon = Icons.Rounded.VerticalSplit,
+                            icon = Icons.Filled.VerticalSplit,
                             tone = PetalSheetTone.Primary,
                             modifier = Modifier.weight(0.5f).heightIn(min = 80.dp),
                             onClick = { onDismiss(); onSplitTab(tab) }
                         )
                         PetalSheetIconPill(
-                            icon = Icons.Rounded.PushPin,
+                            icon = Icons.Filled.PushPin,
                             contentDescription = if (tab.isPinned) "Unpin tab" else "Pin to Essentials",
                             selected = tab.isPinned,
                             modifier = Modifier.weight(0.25f).heightIn(min = 80.dp),
                             onClick = { onTogglePin(tab) }
                         )
                         PetalSheetIconPill(
-                            icon = if (tab.isMuted) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeMute,
+                            icon = if (tab.isMuted) Icons.Filled.VolumeUp else Icons.Filled.VolumeMute,
                             contentDescription = if (tab.isMuted) "Unmute audio" else "Mute audio",
                             tone = PetalSheetTone.Secondary,
                             modifier = Modifier.weight(0.25f).heightIn(min = 80.dp),
@@ -167,7 +167,7 @@ fun PetalTabGlanceSheet(
                         if (showWorkspaceChips) {
                             PetalSheetPill(
                                 text = "Workspace",
-                                icon = Icons.Rounded.Workspaces,
+                                icon = Icons.Filled.Workspaces,
                                 tone = PetalSheetTone.Tertiary,
                                 modifier = Modifier.weight(0.55f),
                                 onClick = {
@@ -178,7 +178,7 @@ fun PetalTabGlanceSheet(
                         }
                         PetalSheetPill(
                             text = if (tab.groupId != null) (tab.groupTitle ?: "Group") else "Group",
-                            icon = Icons.Rounded.Folder,
+                            icon = Icons.Filled.Folder,
                             tone = PetalSheetTone.TertiaryStrong,
                             modifier = Modifier.weight(if (showWorkspaceChips) 0.45f else 1f),
                             onClick = {
@@ -255,14 +255,14 @@ fun PetalTabGlanceSheet(
                     PetalSheetActionRow {
                         PetalSheetPill(
                             text = "Duplicate",
-                            icon = Icons.Rounded.ContentCopy,
+                            icon = Icons.Filled.ContentCopy,
                             tone = PetalSheetTone.Secondary,
                             modifier = Modifier.weight(0.5f),
                             onClick = { onDismiss(); onDuplicateTab(tab) }
                         )
                         PetalSheetPill(
                             text = "Close Tab",
-                            icon = Icons.Rounded.Close,
+                            icon = Icons.Filled.Close,
                             tone = PetalSheetTone.Danger,
                             modifier = Modifier.weight(0.5f),
                             onClick = { onDismiss(); onCloseTab(tab) }
@@ -289,8 +289,8 @@ fun PetalTabGlanceSheet(
 
             PetalSheetSegmentedBar(
                 segments = listOf(
-                    PetalSheetSegment("Options", Icons.Rounded.Menu),
-                    PetalSheetSegment("Info", Icons.Rounded.Info),
+                    PetalSheetSegment("Options", Icons.Filled.Menu),
+                    PetalSheetSegment("Info", Icons.Filled.Info),
                 ),
                 selectedIndex = page,
                 onSelect = { page = it },

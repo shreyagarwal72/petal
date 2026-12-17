@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
-val ImageToolboxIcons.Rounded.Animation: ImageVector by lazy(LazyThreadSafetyMode.NONE) {
+val ImageToolboxIcons.Filled.Animation: ImageVector by lazy(LazyThreadSafetyMode.NONE) {
     ImageVector.Builder(
         name = "Rounded.Animation",
         defaultWidth = 24.dp,

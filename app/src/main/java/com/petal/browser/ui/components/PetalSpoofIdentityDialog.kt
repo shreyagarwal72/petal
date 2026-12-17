@@ -10,7 +10,7 @@ package com.petal.browser.ui.components
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.IconButton
 import androidx.compose.runtime.*
@@ -34,31 +34,31 @@ enum class IdentityPreset(
     DEFAULT(
         "Default (Android Mobile)",
         "Official Petal / Firefox Mobile UA",
-        Icons.Rounded.PhoneAndroid,
+        Icons.Filled.PhoneAndroid,
         null
     ),
     DESKTOP_WINDOWS(
         "Desktop Chrome (Windows 11)",
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/133.0",
-        Icons.Rounded.DesktopWindows,
+        Icons.Filled.DesktopWindows,
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36"
     ),
     IPHONE(
         "Apple iPhone (iOS 18)",
         "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X)",
-        Icons.Rounded.PhoneIphone,
+        Icons.Filled.PhoneIphone,
         "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1"
     ),
     MAC_SAFARI(
         "Apple Mac (macOS Safari)",
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
-        Icons.Rounded.LaptopMac,
+        Icons.Filled.LaptopMac,
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Safari/605.1.15"
     ),
     IPAD(
         "Apple iPad (iPadOS 18)",
         "Mozilla/5.0 (iPad; CPU OS 18_2 like Mac OS X)",
-        Icons.Rounded.TabletMac,
+        Icons.Filled.TabletMac,
         "Mozilla/5.0 (iPad; CPU OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1"
     )
 }
@@ -86,7 +86,7 @@ fun PetalSpoofIdentityDialog(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     IconButton(onClick = onDismissRequest) {
-                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_close))
+                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ui_close))
                     }
                 }
 

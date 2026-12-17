@@ -18,8 +18,8 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.IconButton
 import com.petal.browser.ui.kit.Button
@@ -89,13 +89,13 @@ fun PetalImageGrabberSheet(
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                             shape = RoundedCornerShape(16.dp)
                         ) {
-                            Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
                             Text(stringResource(R.string.ui_download_all), style = PetalText.button)
                         }
                     }
                     IconButton(onClick = onDismissRequest) {
-                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_close))
+                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ui_close))
                     }
                 }
             }
@@ -146,7 +146,7 @@ fun PetalImageGrabberSheet(
                                 modifier = Modifier.padding(4.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Download,
+                                    imageVector = Icons.Filled.Download,
                                     contentDescription = stringResource(R.string.ui_download_image),
                                     tint = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier

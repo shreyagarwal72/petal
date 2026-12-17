@@ -46,35 +46,35 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeDown
-import androidx.compose.material.icons.automirrored.rounded.VolumeMute
-import androidx.compose.material.icons.automirrored.rounded.VolumeOff
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Bluetooth
-import androidx.compose.material.icons.rounded.BrightnessHigh
-import androidx.compose.material.icons.rounded.BrightnessLow
-import androidx.compose.material.icons.rounded.BrightnessMedium
-import androidx.compose.material.icons.rounded.Cast
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.PictureInPictureAlt
-import androidx.compose.material.icons.rounded.FastForward
-import androidx.compose.material.icons.rounded.FastRewind
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.QueueMusic
-import androidx.compose.material.icons.rounded.Repeat
-import androidx.compose.material.icons.rounded.RepeatOne
-import androidx.compose.material.icons.rounded.Shuffle
-import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material.icons.rounded.SkipPrevious
-import androidx.compose.material.icons.rounded.Speaker
+import androidx.compose.material.icons.automirrored.filled.VolumeDown
+import androidx.compose.material.icons.automirrored.filled.VolumeMute
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Bluetooth
+import androidx.compose.material.icons.filled.BrightnessHigh
+import androidx.compose.material.icons.filled.BrightnessLow
+import androidx.compose.material.icons.filled.BrightnessMedium
+import androidx.compose.material.icons.filled.Cast
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.PictureInPictureAlt
+import androidx.compose.material.icons.filled.FastForward
+import androidx.compose.material.icons.filled.FastRewind
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.QueueMusic
+import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material.icons.filled.RepeatOne
+import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material.icons.filled.Speaker
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import com.petal.browser.ui.kit.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -165,19 +165,19 @@ fun PetalDoubleTapSeekTriangles(
         modifier = modifier.rotate(rotation),
     ) {
         Icon(
-            imageVector = Icons.Rounded.PlayArrow,
+            imageVector = Icons.Filled.PlayArrow,
             contentDescription = null,
             tint = Color.White.copy(alpha = a1.value),
             modifier = Modifier.size(24.dp),
         )
         Icon(
-            imageVector = Icons.Rounded.PlayArrow,
+            imageVector = Icons.Filled.PlayArrow,
             contentDescription = null,
             tint = Color.White.copy(alpha = a2.value),
             modifier = Modifier.size(24.dp),
         )
         Icon(
-            imageVector = Icons.Rounded.PlayArrow,
+            imageVector = Icons.Filled.PlayArrow,
             contentDescription = null,
             tint = Color.White.copy(alpha = a3.value),
             modifier = Modifier.size(24.dp),
@@ -296,9 +296,9 @@ fun PetalBrightnessHud(
             )
             Icon(
                 imageVector = when {
-                    brightness < 0.35f -> Icons.Rounded.BrightnessLow
-                    brightness < 0.70f -> Icons.Rounded.BrightnessMedium
-                    else -> Icons.Rounded.BrightnessHigh
+                    brightness < 0.35f -> Icons.Filled.BrightnessLow
+                    brightness < 0.70f -> Icons.Filled.BrightnessMedium
+                    else -> Icons.Filled.BrightnessHigh
                 },
                 contentDescription = null,
                 tint = Color.White,
@@ -350,10 +350,10 @@ fun PetalVolumeHud(
             )
             Icon(
                 imageVector = when {
-                    volume == 0 -> Icons.AutoMirrored.Rounded.VolumeOff
-                    volume < (maxVolume / 3) -> Icons.AutoMirrored.Rounded.VolumeMute
-                    volume < (maxVolume * 2 / 3) -> Icons.AutoMirrored.Rounded.VolumeDown
-                    else -> Icons.AutoMirrored.Rounded.VolumeUp
+                    volume == 0 -> Icons.AutoMirrored.Filled.VolumeOff
+                    volume < (maxVolume / 3) -> Icons.AutoMirrored.Filled.VolumeMute
+                    volume < (maxVolume * 2 / 3) -> Icons.AutoMirrored.Filled.VolumeDown
+                    else -> Icons.AutoMirrored.Filled.VolumeUp
                 },
                 contentDescription = null,
                 tint = Color.White,
@@ -457,7 +457,7 @@ fun PetalSlideToUnlock(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = if (showUnlocked) Icons.Rounded.LockOpen else Icons.Rounded.Lock,
+                imageVector = if (showUnlocked) Icons.Filled.LockOpen else Icons.Filled.Lock,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.size(24.dp),
@@ -500,7 +500,7 @@ fun PetalSpeedCapsule(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
         ) {
             Icon(
-                imageVector = Icons.Rounded.FastForward,
+                imageVector = Icons.Filled.FastForward,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(15.dp),
@@ -568,8 +568,8 @@ fun PetalAnimatedPlaybackControls(
     releaseDelay: Long = 220L,
     playPauseCornerPlaying: Dp = 60.dp,
     playPauseCornerPaused: Dp = 26.dp,
-    previousIcon: ImageVector = Icons.Rounded.SkipPrevious,
-    nextIcon: ImageVector = Icons.Rounded.SkipNext,
+    previousIcon: ImageVector = Icons.Filled.SkipPrevious,
+    nextIcon: ImageVector = Icons.Filled.SkipNext,
     previousContentDescription: String = "Previous",
     nextContentDescription: String = "Next",
     isLiquidGlass: Boolean = false,
@@ -728,7 +728,7 @@ fun PetalAnimatedPlaybackControls(
                     label = "playPauseCrossfade",
                 ) { playing ->
                     Icon(
-                        imageVector = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                        imageVector = if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                         contentDescription = if (playing) "Pause" else "Play",
                         tint = tintPlayPauseIcon,
                         modifier = Modifier.size(playPauseIconSize),
@@ -831,7 +831,7 @@ fun PetalPixelPlayPauseButton(
             label = "pixelPlayPauseIconCrossfade",
         ) { playing ->
             Icon(
-                imageVector = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                imageVector = if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                 contentDescription = if (playing) "Pause" else "Play",
                 tint = contentColor,
                 modifier = Modifier.size(iconSize),
@@ -1047,7 +1047,7 @@ fun PetalBottomToggleRow(
                 }
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Shuffle,
+                    imageVector = Icons.Filled.Shuffle,
                     contentDescription = "Shuffle",
                     tint = if (isShuffleEnabled) onActiveColorShuffle else inactiveContentColor,
                     modifier = Modifier.size(22.dp)
@@ -1056,7 +1056,7 @@ fun PetalBottomToggleRow(
 
             // 2. Repeat
             val isRepeatActive = repeatMode != Player.REPEAT_MODE_OFF
-            val repeatIcon = if (repeatMode == Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat
+            val repeatIcon = if (repeatMode == Player.REPEAT_MODE_ONE) Icons.Filled.RepeatOne else Icons.Filled.Repeat
             PetalToggleSegmentButton(
                 modifier = commonModifier,
                 active = isRepeatActive,
@@ -1094,7 +1094,7 @@ fun PetalBottomToggleRow(
                 }
             ) {
                 Icon(
-                    imageVector = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                    imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                     contentDescription = "Favorite",
                     tint = if (isFavorite) onActiveColorFavorite else inactiveContentColor,
                     modifier = Modifier
@@ -1168,7 +1168,7 @@ fun PetalPlayerHeaderTopBar(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.KeyboardArrowDown,
+                    imageVector = Icons.Filled.KeyboardArrowDown,
                     contentDescription = "Collapse",
                     tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(26.dp)
@@ -1193,7 +1193,7 @@ fun PetalPlayerHeaderTopBar(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.PictureInPictureAlt,
+                        imageVector = Icons.Filled.PictureInPictureAlt,
                         contentDescription = "Picture in Picture",
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(20.dp)
@@ -1250,9 +1250,9 @@ fun PetalPlayerHeaderTopBar(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     val routeIcon = when {
-                        isCastActive -> Icons.Rounded.Cast
-                        isBluetoothActive -> Icons.Rounded.Bluetooth
-                        else -> Icons.Rounded.Speaker
+                        isCastActive -> Icons.Filled.Cast
+                        isBluetoothActive -> Icons.Filled.Bluetooth
+                        else -> Icons.Filled.Speaker
                     }
                     Icon(
                         imageVector = routeIcon,
@@ -1288,7 +1288,7 @@ fun PetalPlayerHeaderTopBar(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.QueueMusic,
+                    imageVector = Icons.Filled.QueueMusic,
                     contentDescription = "Queue",
                     tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(22.dp)

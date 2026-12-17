@@ -27,7 +27,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -256,7 +256,7 @@ fun PetalAccountScreen(
                                             modifier = Modifier.size(30.dp)
                                         ) {
                                             Box(contentAlignment = Alignment.Center) {
-                                                Icon(Icons.Rounded.CameraAlt, "Change profile picture", Modifier.size(16.dp))
+                                                Icon(Icons.Filled.CameraAlt, "Change profile picture", Modifier.size(16.dp))
                                             }
                                         }
                                     }
@@ -271,7 +271,7 @@ fun PetalAccountScreen(
                                             modifier = Modifier.weight(1f, fill = false)
                                         )
                                         Spacer(Modifier.width(8.dp))
-                                        Icon(Icons.Rounded.Edit, "Edit name", Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Icon(Icons.Filled.Edit, "Edit name", Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     Text(
                                         account.subtitle,
@@ -296,7 +296,7 @@ fun PetalAccountScreen(
                                             if (syncing) {
                                                 CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                                             } else {
-                                                Icon(Icons.Rounded.Sync, null, Modifier.size(18.dp))
+                                                Icon(Icons.Filled.Sync, null, Modifier.size(18.dp))
                                             }
                                             Spacer(Modifier.width(8.dp))
                                             Text(if (syncing) "Syncing…" else "Sync now")
@@ -309,7 +309,7 @@ fun PetalAccountScreen(
                                         )
                                     } else {
                                         Button(onClick = { pickedFolder = null; showSetup = true }, modifier = Modifier.fillMaxWidth()) {
-                                            Icon(Icons.Rounded.Sync, null, Modifier.size(18.dp))
+                                            Icon(Icons.Filled.Sync, null, Modifier.size(18.dp))
                                             Spacer(Modifier.width(8.dp))
                                             Text("Set up sync")
                                         }
@@ -330,10 +330,10 @@ fun PetalAccountScreen(
                                                 subtitle = "From ${t.from}",
                                                 position = petalGroupPositionFor(i, receivedTabs.size),
                                                 variant = PetalBadgeVariant.TERTIARY,
-                                                leadingIcon = { Icon(Icons.Rounded.Devices, null) },
+                                                leadingIcon = { Icon(Icons.Filled.Devices, null) },
                                                 trailingIcon = {
                                                     IconButton(onClick = { PetalFolderSync.dismissReceived(context, t.id) }) {
-                                                        Icon(Icons.Rounded.Close, "Dismiss")
+                                                        Icon(Icons.Filled.Close, "Dismiss")
                                                     }
                                                 },
                                                 onClick = { PetalFolderSync.dismissReceived(context, t.id); openUrl(t.url) }
@@ -353,7 +353,7 @@ fun PetalAccountScreen(
                                         title = "Display name",
                                         subtitle = profile.displayName,
                                         position = petalGroupPositionFor(0, 4),
-                                        leadingIcon = { Icon(Icons.Rounded.Person, null) },
+                                        leadingIcon = { Icon(Icons.Filled.Person, null) },
                                         onClick = { showNameDialog = true }
                                     )
                                     PetalGroupNavigationRow(
@@ -361,7 +361,7 @@ fun PetalAccountScreen(
                                         subtitle = profile.bio.ifBlank { "Add a short line about you" },
                                         position = petalGroupPositionFor(1, 4),
                                         variant = PetalBadgeVariant.SECONDARY,
-                                        leadingIcon = { Icon(Icons.Rounded.Description, null) },
+                                        leadingIcon = { Icon(Icons.Filled.Description, null) },
                                         onClick = { showBioDialog = true }
                                     )
                                     PetalGroupNavigationRow(
@@ -369,14 +369,14 @@ fun PetalAccountScreen(
                                         subtitle = if (profile.avatarType == AvatarType.GALLERY_URI) "Your photo" else "Built-in avatar",
                                         position = petalGroupPositionFor(2, 4),
                                         variant = PetalBadgeVariant.TERTIARY,
-                                        leadingIcon = { Icon(Icons.Rounded.AddPhotoAlternate, null) },
+                                        leadingIcon = { Icon(Icons.Filled.AddPhotoAlternate, null) },
                                         onClick = { showAvatarSheet = true }
                                     )
                                     PetalGroupNavigationRow(
                                         title = "Accent colour",
                                         subtitle = if (account.accent != null) "Custom" else "Follows app theme",
                                         position = petalGroupPositionFor(3, 4),
-                                        leadingIcon = { Icon(Icons.Rounded.Palette, null) },
+                                        leadingIcon = { Icon(Icons.Filled.Palette, null) },
                                         onClick = { showAccentDialog = true }
                                     )
                                 }
@@ -392,7 +392,7 @@ fun PetalAccountScreen(
                                         title = "Sync through your own storage",
                                         subtitle = "Pick a folder you own. Petal keeps one encrypted file in it.",
                                         position = petalGroupPositionFor(0, 1),
-                                        leadingIcon = { Icon(Icons.Rounded.Sync, null) },
+                                        leadingIcon = { Icon(Icons.Filled.Sync, null) },
                                         onClick = { pickedFolder = null; showSetup = true }
                                     )
                                 } else {
@@ -401,8 +401,8 @@ fun PetalAccountScreen(
                                         title = "Sync settings",
                                         subtitle = "${folderName ?: "Folder selected"} · $onCount of 6 on · ${otherDevices.size} other device${if (otherDevices.size == 1) "" else "s"}",
                                         position = petalGroupPositionFor(0, 1),
-                                        leadingIcon = { Icon(Icons.Rounded.Sync, null) },
-                                        trailingIcon = { Icon(if (syncExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null) },
+                                        leadingIcon = { Icon(Icons.Filled.Sync, null) },
+                                        trailingIcon = { Icon(if (syncExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null) },
                                         onClick = { syncExpanded = !syncExpanded }
                                     )
                                     AnimatedVisibility(
@@ -417,7 +417,7 @@ fun PetalAccountScreen(
                                                     checked = bookmarksOn,
                                                     onCheckedChange = { bookmarksOn = it; PetalFolderSync.setOn(context, PetalFolderSync.KEY_BOOKMARKS, it) },
                                                     position = petalGroupPositionFor(0, 7),
-                                                    leadingIcon = { Icon(Icons.Rounded.Bookmark, null) }
+                                                    leadingIcon = { Icon(Icons.Filled.Bookmark, null) }
                                                 )
                                                 PetalGroupControlRow(
                                                     title = "History", subtitle = "Pages you have visited",
@@ -425,7 +425,7 @@ fun PetalAccountScreen(
                                                     onCheckedChange = { historyOn = it; PetalFolderSync.setOn(context, PetalFolderSync.KEY_HISTORY, it) },
                                                     position = petalGroupPositionFor(1, 7),
                                                     variant = PetalBadgeVariant.SECONDARY,
-                                                    leadingIcon = { Icon(Icons.Rounded.History, null) }
+                                                    leadingIcon = { Icon(Icons.Filled.History, null) }
                                                 )
                                                 PetalGroupControlRow(
                                                     title = "Passwords", subtitle = "Saved logins, encrypted with your passphrase",
@@ -433,14 +433,14 @@ fun PetalAccountScreen(
                                                     onCheckedChange = { passwordsOn = it; PetalFolderSync.setOn(context, PetalFolderSync.KEY_PASSWORDS, it) },
                                                     position = petalGroupPositionFor(2, 7),
                                                     variant = PetalBadgeVariant.TERTIARY,
-                                                    leadingIcon = { Icon(Icons.Rounded.Key, null) }
+                                                    leadingIcon = { Icon(Icons.Filled.Key, null) }
                                                 )
                                                 PetalGroupControlRow(
                                                     title = "Open tabs", subtitle = "See and send tabs between your devices",
                                                     checked = tabsOn,
                                                     onCheckedChange = { tabsOn = it; PetalFolderSync.setOn(context, PetalFolderSync.KEY_TABS, it) },
                                                     position = petalGroupPositionFor(3, 7),
-                                                    leadingIcon = { Icon(Icons.Rounded.Devices, null) }
+                                                    leadingIcon = { Icon(Icons.Filled.Devices, null) }
                                                 )
                                                 PetalGroupControlRow(
                                                     title = "Home shortcuts", subtitle = "Your start page sites",
@@ -448,7 +448,7 @@ fun PetalAccountScreen(
                                                     onCheckedChange = { shortcutsOn = it; PetalFolderSync.setOn(context, PetalFolderSync.KEY_SHORTCUTS, it) },
                                                     position = petalGroupPositionFor(4, 7),
                                                     variant = PetalBadgeVariant.SECONDARY,
-                                                    leadingIcon = { Icon(Icons.Rounded.Description, null) }
+                                                    leadingIcon = { Icon(Icons.Filled.Description, null) }
                                                 )
                                                 PetalGroupControlRow(
                                                     title = "Site rules", subtitle = "Saved, trusted and protected sites",
@@ -456,7 +456,7 @@ fun PetalAccountScreen(
                                                     onCheckedChange = { rulesOn = it; PetalFolderSync.setOn(context, PetalFolderSync.KEY_RULES, it) },
                                                     position = petalGroupPositionFor(5, 7),
                                                     variant = PetalBadgeVariant.TERTIARY,
-                                                    leadingIcon = { Icon(Icons.Rounded.Https, null) }
+                                                    leadingIcon = { Icon(Icons.Filled.Https, null) }
                                                 )
                                                 PetalGroupControlRow(
                                                     title = "Sync automatically", subtitle = "In the background and when you leave Petal",
@@ -467,7 +467,7 @@ fun PetalAccountScreen(
                                                         PetalFolderSync.onAutoChanged(context)
                                                     },
                                                     position = petalGroupPositionFor(6, 7),
-                                                    leadingIcon = { Icon(Icons.Rounded.Refresh, null) }
+                                                    leadingIcon = { Icon(Icons.Filled.Refresh, null) }
                                                 )
                                             }
                                             com.petal.browser.ui.kit.TextField(
@@ -493,7 +493,7 @@ fun PetalAccountScreen(
                                                     }
                                                     otherDevices.forEach { d: SyncDevice ->
                                                         Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                                            Icon(Icons.Rounded.Devices, null, Modifier.size(20.dp))
+                                                            Icon(Icons.Filled.Devices, null, Modifier.size(20.dp))
                                                             Spacer(Modifier.width(10.dp))
                                                             Column(Modifier.weight(1f)) {
                                                                 Text(d.name, style = PetalText.listItemTitle, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
@@ -517,7 +517,7 @@ fun PetalAccountScreen(
                                                                 title = tab.title.ifBlank { tab.url },
                                                                 subtitle = device,
                                                                 position = petalGroupPositionFor(i, remoteTabs.size),
-                                                                leadingIcon = { Icon(Icons.Rounded.Devices, null) },
+                                                                leadingIcon = { Icon(Icons.Filled.Devices, null) },
                                                                 onClick = { openUrl(tab.url) }
                                                             )
                                                         }
@@ -528,21 +528,21 @@ fun PetalAccountScreen(
                                                 PetalGroupNavigationRow(
                                                     title = "Change folder", subtitle = folderName ?: "Pick a different folder",
                                                     position = petalGroupPositionFor(0, 3),
-                                                    leadingIcon = { Icon(Icons.Rounded.Storage, null) },
+                                                    leadingIcon = { Icon(Icons.Filled.Storage, null) },
                                                     onClick = { folderLauncher.launch(null) }
                                                 )
                                                 PetalGroupNavigationRow(
                                                     title = "Change passphrase", subtitle = "Every device must use the same one",
                                                     position = petalGroupPositionFor(1, 3),
                                                     variant = PetalBadgeVariant.SECONDARY,
-                                                    leadingIcon = { Icon(Icons.Rounded.Key, null) },
+                                                    leadingIcon = { Icon(Icons.Filled.Key, null) },
                                                     onClick = { showPassphrase = true }
                                                 )
                                                 PetalGroupNavigationRow(
                                                     title = "Turn off sync", subtitle = "Forget the folder and passphrase on this device",
                                                     position = petalGroupPositionFor(2, 3),
                                                     variant = PetalBadgeVariant.ERROR,
-                                                    leadingIcon = { Icon(Icons.Rounded.Delete, null) },
+                                                    leadingIcon = { Icon(Icons.Filled.Delete, null) },
                                                     onClick = { showDisconnect = true }
                                                 )
                                             }
@@ -575,7 +575,7 @@ fun PetalAccountScreen(
                                         title = "App lock",
                                         subtitle = if (appLockOn) "On · ${if (appLockType == "PASSWORD") "Passcode" else "Fingerprint"}" else "Off · protect Petal when it opens",
                                         position = petalGroupPositionFor(0, 3),
-                                        leadingIcon = { Icon(Icons.Rounded.Lock, null) },
+                                        leadingIcon = { Icon(Icons.Filled.Lock, null) },
                                         onClick = { if (!PetalAccountRepository.openAppLock(context)) say("Couldn't open App Lock") }
                                     )
                                     PetalGroupControlRow(
@@ -587,7 +587,7 @@ fun PetalAccountScreen(
                                         },
                                         position = petalGroupPositionFor(1, 3),
                                         variant = PetalBadgeVariant.SECONDARY,
-                                        leadingIcon = { Icon(Icons.Rounded.CleaningServices, null) }
+                                        leadingIcon = { Icon(Icons.Filled.CleaningServices, null) }
                                     )
                                     PetalGroupControlRow(
                                         title = "HTTPS-only mode", subtitle = "Upgrade insecure connections",
@@ -604,7 +604,7 @@ fun PetalAccountScreen(
                                         },
                                         position = petalGroupPositionFor(2, 3),
                                         variant = PetalBadgeVariant.TERTIARY,
-                                        leadingIcon = { Icon(Icons.Rounded.Https, null) }
+                                        leadingIcon = { Icon(Icons.Filled.Https, null) }
                                     )
                                 }
                             }
@@ -619,21 +619,21 @@ fun PetalAccountScreen(
                                         title = "Clear browsing data", subtitle = "Web cache · $cacheSize",
                                         position = petalGroupPositionFor(0, 3),
                                         variant = PetalBadgeVariant.ERROR,
-                                        leadingIcon = { Icon(Icons.Rounded.DeleteSweep, null) },
+                                        leadingIcon = { Icon(Icons.Filled.DeleteSweep, null) },
                                         onClick = { showClearData = true }
                                     )
                                     PetalGroupNavigationRow(
                                         title = "Restore from a sync file", subtitle = "Add or replace data from a .psync file",
                                         position = petalGroupPositionFor(1, 3),
                                         variant = PetalBadgeVariant.TERTIARY,
-                                        leadingIcon = { Icon(Icons.Rounded.Storage, null) },
+                                        leadingIcon = { Icon(Icons.Filled.Storage, null) },
                                         onClick = { syncFileLauncher.launch(arrayOf("*/*")) }
                                     )
                                     PetalGroupNavigationRow(
                                         title = "Reset local profile", subtitle = "Remove your name, bio, accent and photo from this device",
                                         position = petalGroupPositionFor(2, 3),
                                         variant = PetalBadgeVariant.ERROR,
-                                        leadingIcon = { Icon(Icons.Rounded.Delete, null) },
+                                        leadingIcon = { Icon(Icons.Filled.Delete, null) },
                                         onClick = { showReset = true }
                                     )
                                 }
@@ -707,7 +707,7 @@ fun PetalAccountScreen(
                                 .then(if (selected) Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier)
                                 .clickable { PetalUserProfileManager.updateAccent(context, hex); showAccentDialog = false },
                             contentAlignment = Alignment.Center
-                        ) { if (selected) Icon(Icons.Rounded.Check, null, tint = Color.White) }
+                        ) { if (selected) Icon(Icons.Filled.Check, null, tint = Color.White) }
                     }
                 }
             },
@@ -737,7 +737,7 @@ fun PetalAccountScreen(
                         style = PetalText.dialogBody
                     )
                     FilledTonalButton(onClick = { folderLauncher.launch(null) }, modifier = Modifier.fillMaxWidth()) {
-                        Icon(Icons.Rounded.Storage, null, Modifier.size(18.dp))
+                        Icon(Icons.Filled.Storage, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(
                             pickedFolder?.let { Uri.decode(it.lastPathSegment ?: "Folder selected") } ?: "Choose folder",
@@ -926,7 +926,7 @@ fun PetalAccountScreen(
                             }
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Icon(getPresetMaterialIcon(id) ?: Icons.Rounded.Person, null, Modifier.size(26.dp))
+                                Icon(getPresetMaterialIcon(id) ?: Icons.Filled.Person, null, Modifier.size(26.dp))
                             }
                         }
                     }
@@ -934,7 +934,7 @@ fun PetalAccountScreen(
                 PetalGroupNavigationRow(
                     title = "Choose a photo", subtitle = "Pick an image and crop it",
                     position = petalGroupPositionFor(0, 1),
-                    leadingIcon = { Icon(Icons.Rounded.AddPhotoAlternate, null) },
+                    leadingIcon = { Icon(Icons.Filled.AddPhotoAlternate, null) },
                     onClick = { showAvatarSheet = false; galleryLauncher.launch("image/*") }
                 )
                 Spacer(Modifier.height(8.dp))

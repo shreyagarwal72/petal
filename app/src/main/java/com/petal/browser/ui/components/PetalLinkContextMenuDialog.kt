@@ -18,7 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -159,16 +159,16 @@ fun PetalLinkContextMenuDialog(
 
                         // Menu Options
                         val actions = listOf(
-                            Triple(Icons.Rounded.Tab, "Open in new tab") { onOpenInNewTab(); onDismiss() },
-                            Triple(Icons.Rounded.TabUnselected, "Open in new tab in group") { onOpenInNewTabGroup(); onDismiss() },
-                            Triple(Icons.Rounded.VisibilityOff, "Open in Incognito tab") { onOpenInIncognito(); onDismiss() },
-                            Triple(Icons.Rounded.OpenInNew, "Open in new window") { onOpenInNewWindow(); onDismiss() },
-                            Triple(Icons.Rounded.FindInPage, "Preview page") { onPreviewPage(); onDismiss() },
-                            Triple(Icons.Rounded.ContentCopy, "Copy link address") { onCopyLinkAddress(); onDismiss() },
-                            Triple(Icons.Rounded.TextFields, "Copy link text") { onCopyLinkText(); onDismiss() },
-                            Triple(Icons.Rounded.Download, "Download link") { onDownloadLink(); onDismiss() },
-                            Triple(Icons.Rounded.BookmarkBorder, "Add to reading list") { onAddToReadingList(); onDismiss() },
-                            Triple(Icons.Rounded.Share, "Share link") { onShareLink(); onDismiss() }
+                            Triple(Icons.Filled.Tab, "Open in new tab") { onOpenInNewTab(); onDismiss() },
+                            Triple(Icons.Filled.TabUnselected, "Open in new tab in group") { onOpenInNewTabGroup(); onDismiss() },
+                            Triple(Icons.Filled.VisibilityOff, "Open in Incognito tab") { onOpenInIncognito(); onDismiss() },
+                            Triple(Icons.Filled.OpenInNew, "Open in new window") { onOpenInNewWindow(); onDismiss() },
+                            Triple(Icons.Filled.FindInPage, "Preview page") { onPreviewPage(); onDismiss() },
+                            Triple(Icons.Filled.ContentCopy, "Copy link address") { onCopyLinkAddress(); onDismiss() },
+                            Triple(Icons.Filled.TextFields, "Copy link text") { onCopyLinkText(); onDismiss() },
+                            Triple(Icons.Filled.Download, "Download link") { onDownloadLink(); onDismiss() },
+                            Triple(Icons.Filled.BookmarkBorder, "Add to reading list") { onAddToReadingList(); onDismiss() },
+                            Triple(Icons.Filled.Share, "Share link") { onShareLink(); onDismiss() }
                         )
 
                         actions.forEach { (icon, label, onClick) ->

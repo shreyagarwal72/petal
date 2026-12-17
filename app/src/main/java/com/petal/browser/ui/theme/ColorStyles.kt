@@ -16,6 +16,7 @@ enum class ColorStyle(
     TONAL_SPOT("tonal_spot", "Tonal Spot", "Default Material 3 palette with balanced saturation and contrast"),
     VIBRANT("vibrant", "Vibrant", "Punches up colors with enhanced chroma and vivid accents"),
     EXPRESSIVE("expressive", "Expressive", "Creative color shifts across secondary and tertiary tones"),
+    SPECTRA_M3E("spectra_m3e", "Spectra M3E", "High-contrast Material 3 Expressive palette with vivid spectral accents"),
     FRUIT_SALAD("fruit_salad", "Fruit Salad", "Playful, energetic complementary color variety"),
     NEUTRAL("neutral", "Neutral", "Subtle and relaxed tones with softened chroma"),
     MONOCHROME("monochrome", "Monochrome", "Clean grayscale palette for distraction-free browsing"),
@@ -106,6 +107,7 @@ fun ColorScheme.applyStyle(style: ColorStyle): ColorScheme = try {
                 tertiaryContainer = tertiaryContainer.saturate(1.3f)
             )
         ColorStyle.EXPRESSIVE -> mapAccents { it.saturate(1.25f) }
+        ColorStyle.SPECTRA_M3E -> mapAccents { it.saturate(1.38f).hueShift(10f) }
             .mapTertiary { it.hueShift(-45f) }
             .copy(
                 secondary = secondary.hueShift(35f).saturate(1.3f),

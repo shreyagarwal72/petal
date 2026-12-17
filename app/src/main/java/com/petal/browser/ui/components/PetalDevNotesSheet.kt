@@ -10,9 +10,9 @@ package com.petal.browser.ui.components
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextField
 import com.petal.browser.ui.kit.IconButton
@@ -67,7 +67,7 @@ fun PetalDevNotesSheet(
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 )
             ) {
-                Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(stringResource(R.string.ui_save_notes), style = PetalText.button)
             }
@@ -95,10 +95,10 @@ fun PetalDevNotesSheet(
                     IconButton(onClick = {
                         clipboardManager.setText(AnnotatedString(noteText))
                     }) {
-                        Icon(Icons.Rounded.ContentCopy, contentDescription = stringResource(R.string.ui_copy_notes))
+                        Icon(Icons.Filled.ContentCopy, contentDescription = stringResource(R.string.ui_copy_notes))
                     }
                     IconButton(onClick = onDismissRequest) {
-                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_close))
+                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ui_close))
                     }
                 }
             }

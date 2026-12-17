@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.Card
 import androidx.compose.runtime.*
@@ -73,7 +73,7 @@ fun PetalFeatureInfoButton(
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
-                imageVector = Icons.Rounded.Info,
+                imageVector = Icons.Filled.Info,
                 contentDescription = contentDescription,
                 modifier = Modifier.size(iconSize),
                 tint = contentColor
@@ -166,7 +166,7 @@ fun PetalFeatureExplainerDialog(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Check,
+                                    imageVector = Icons.Filled.Check,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(10.dp)
@@ -244,7 +244,7 @@ private fun AppleDuoLivePreview() {
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Icon(Icons.Rounded.Description, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(24.dp))
+                        Icon(Icons.Filled.Description, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(24.dp))
                         Text("Left Page", style = PetalText.badge)
                     }
                 }
@@ -280,7 +280,7 @@ private fun AppleDuoLivePreview() {
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Icon(Icons.Rounded.Layers, null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(24.dp))
+                        Icon(Icons.Filled.Layers, null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(24.dp))
                         Text("Right Page", style = PetalText.badge)
                     }
                 }
@@ -329,7 +329,7 @@ private fun MorphingShapesLivePreview() {
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = Icons.Rounded.BubbleChart,
+                imageVector = Icons.Filled.BubbleChart,
                 contentDescription = null,
                 tint = Color.White,
                 modifier = Modifier.size(36.dp)
@@ -378,7 +378,7 @@ private fun MotionBlurLivePreview() {
                     modifier = Modifier.size(28.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.Speed, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Filled.Speed, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(16.dp))
                     }
                 }
                 Column {
@@ -442,9 +442,9 @@ private fun AddressBarPositionLivePreview() {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Icon(Icons.Rounded.Lock, null, modifier = Modifier.size(10.dp))
+                        Icon(Icons.Filled.Lock, null, modifier = Modifier.size(10.dp))
                         Text("petal.browser", fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                        Icon(Icons.Rounded.MoreVert, null, modifier = Modifier.size(10.dp))
+                        Icon(Icons.Filled.MoreVert, null, modifier = Modifier.size(10.dp))
                     }
                 }
             }
@@ -477,7 +477,7 @@ private fun AdBlockTrieLivePreview() {
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
-                    imageVector = Icons.Rounded.Shield,
+                    imageVector = Icons.Filled.Shield,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(32.dp)

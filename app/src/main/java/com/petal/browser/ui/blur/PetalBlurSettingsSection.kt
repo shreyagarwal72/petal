@@ -27,15 +27,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.BlurCircular
-import androidx.compose.material.icons.rounded.BlurOn
-import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Tab
-import androidx.compose.material.icons.rounded.VerticalAlignBottom
-import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.BlurCircular
+import androidx.compose.material.icons.filled.BlurOn
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Tab
+import androidx.compose.material.icons.filled.VerticalAlignBottom
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -67,11 +67,11 @@ private class BlurSurfaceRow(
 )
 
 private val SURFACE_ROWS = listOf(
-    BlurSurfaceRow(PetalBlurSurface.OVERFLOW_MENU, "Overflow menu", "Blur the page behind the three-dot menu", Icons.Rounded.MoreVert),
-    BlurSurfaceRow(PetalBlurSurface.SHEETS, "Bottom sheets", "Blur behind every bottom sheet in the app", Icons.Rounded.VerticalAlignBottom),
-    BlurSurfaceRow(PetalBlurSurface.DIALOGS, "Dialogs", "Blur behind permission, confirmation and info dialogs", Icons.Rounded.Layers),
-    BlurSurfaceRow(PetalBlurSurface.TAB_MANAGER, "Tab manager sheets", "Blur behind the tab glance and workspace sheets", Icons.Rounded.Tab),
-    BlurSurfaceRow(PetalBlurSurface.MEDIA, "Media player", "Blur behind queue, lyrics and player sheets", Icons.Rounded.PlayArrow),
+    BlurSurfaceRow(PetalBlurSurface.OVERFLOW_MENU, "Overflow menu", "Blur the page behind the three-dot menu", Icons.Filled.MoreVert),
+    BlurSurfaceRow(PetalBlurSurface.SHEETS, "Bottom sheets", "Blur behind every bottom sheet in the app", Icons.Filled.VerticalAlignBottom),
+    BlurSurfaceRow(PetalBlurSurface.DIALOGS, "Dialogs", "Blur behind permission, confirmation and info dialogs", Icons.Filled.Layers),
+    BlurSurfaceRow(PetalBlurSurface.TAB_MANAGER, "Tab manager sheets", "Blur behind the tab glance and workspace sheets", Icons.Filled.Tab),
+    BlurSurfaceRow(PetalBlurSurface.MEDIA, "Media player", "Blur behind queue, lyrics and player sheets", Icons.Filled.PlayArrow),
 )
 
 /**
@@ -109,7 +109,7 @@ fun PetalBlurSettingsSection(targetHighlightId: String? = null) {
 
     PetalSettingsSection(
         title = "Background blur",
-        icon = Icons.Rounded.BlurOn,
+        icon = Icons.Filled.BlurOn,
         cardId = "appearance_background_blur",
         targetHighlightId = targetHighlightId
     ) {
@@ -121,7 +121,7 @@ fun PetalBlurSettingsSection(targetHighlightId: String? = null) {
         PetalSettingsToggleRow(
             title = "Background blur",
             subtitle = "Live blur behind menus, sheets and dialogs",
-            icon = Icons.Rounded.BlurCircular,
+            icon = Icons.Filled.BlurCircular,
             checked = masterOn,
             position = PetalGroupPosition.SINGLE,
             onCheckedChange = {
@@ -137,9 +137,9 @@ fun PetalBlurSettingsSection(targetHighlightId: String? = null) {
             )
             ExpressiveButtonGroup(
                 items = listOf(
-                    ExpressiveSegmentItem(id = PetalBlurMethod.AUTO.id, label = "Auto", icon = Icons.Rounded.AutoAwesome),
-                    ExpressiveSegmentItem(id = PetalBlurMethod.SYSTEM.id, label = "System", icon = Icons.Rounded.BlurOn),
-                    ExpressiveSegmentItem(id = PetalBlurMethod.IN_APP.id, label = "In-app", icon = Icons.Rounded.Layers)
+                    ExpressiveSegmentItem(id = PetalBlurMethod.AUTO.id, label = "Auto", icon = Icons.Filled.AutoAwesome),
+                    ExpressiveSegmentItem(id = PetalBlurMethod.SYSTEM.id, label = "System", icon = Icons.Filled.BlurOn),
+                    ExpressiveSegmentItem(id = PetalBlurMethod.IN_APP.id, label = "In-app", icon = Icons.Filled.Layers)
                 ),
                 selectedId = method.id,
                 onItemSelected = {
@@ -241,7 +241,7 @@ private fun PetalSettingsToggleRowNote(text: String) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         androidx.compose.material3.Icon(
-            imageVector = Icons.Rounded.Warning,
+            imageVector = Icons.Filled.Warning,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.tertiary
         )

@@ -17,11 +17,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Feed
-import androidx.compose.material.icons.rounded.Newspaper
-import androidx.compose.material.icons.rounded.RssFeed
-import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Feed
+import androidx.compose.material.icons.filled.Newspaper
+import androidx.compose.material.icons.filled.RssFeed
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.FilledTonalButton
 import androidx.compose.runtime.*
@@ -72,7 +72,7 @@ fun PetalNewsSourceSheet(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     PetalGroupIconBadge(
-                        icon = Icons.Rounded.Newspaper,
+                        icon = Icons.Filled.Newspaper,
                         container = MaterialTheme.colorScheme.primaryContainer,
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         size = 42.dp,
@@ -106,7 +106,7 @@ fun PetalNewsSourceSheet(
                 },
                 leading = {
                     PetalGroupIconBadge(
-                        icon = Icons.Rounded.Feed,
+                        icon = Icons.Filled.Feed,
                         container = if (isEnabled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
                         tint = if (isEnabled) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                         size = 38.dp,
@@ -127,7 +127,7 @@ fun PetalNewsSourceSheet(
                 trailing = {
                     com.petal.browser.ui.components.IconSwitch(
                         checked = isEnabled,
-                        icon = Icons.Rounded.Check,
+                        icon = Icons.Filled.Check,
                         onCheckedChange = { checked ->
                             com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
                             isEnabled = checked
@@ -176,7 +176,7 @@ fun PetalNewsSourceSheet(
                         },
                         leading = {
                             PetalGroupIconBadge(
-                                icon = Icons.Rounded.RssFeed,
+                                icon = Icons.Filled.RssFeed,
                                 container = if (isChecked) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
                                 tint = if (isChecked) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                                 size = 36.dp,
@@ -199,7 +199,7 @@ fun PetalNewsSourceSheet(
                         trailing = {
                             com.petal.browser.ui.components.IconSwitch(
                                 checked = isChecked,
-                                icon = Icons.Rounded.Check,
+                                icon = Icons.Filled.Check,
                                 onCheckedChange = { checked ->
                                     com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
                                     val nextSet = selectedIds.toMutableSet()
@@ -221,7 +221,7 @@ fun PetalNewsSourceSheet(
 
             PetalSheetPill(
                 text = "Done",
-                icon = Icons.Rounded.Check,
+                icon = Icons.Filled.Check,
                 tone = PetalSheetTone.Primary,
                 modifier = Modifier.fillMaxWidth(),
                 onClick = onDismissRequest

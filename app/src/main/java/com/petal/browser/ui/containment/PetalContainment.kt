@@ -48,10 +48,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import com.petal.browser.ui.theme.layout.cornerShape
 import com.petal.browser.ui.theme.layout.pillShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -599,7 +599,7 @@ fun PetalGroupRow(
                 )
                 subtitle?.let { Text(it, style = PetalText.rowSubtitle) }
             }
-            if (trailing != null) trailing() else Icon(Icons.Rounded.ChevronRight, null,
+            if (trailing != null) trailing() else Icon(Icons.Filled.ChevronRight, null,
                 tint = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -614,7 +614,7 @@ fun PetalGroupToggleRow(
     iconTint: Color = MaterialTheme.colorScheme.onPrimaryContainer,
 ) {
     PetalGroupRow(icon, title, position, { if (enabled) onCheckedChange(!checked) }, modifier.alpha(if (enabled) 1f else 0.38f), subtitle, iconContainer, iconTint, enabled = enabled,
-        trailing = { com.petal.browser.ui.components.IconSwitch(checked = checked, icon = Icons.Rounded.Check, onCheckedChange = if (enabled) onCheckedChange else null, enabled = enabled) })
+        trailing = { com.petal.browser.ui.components.IconSwitch(checked = checked, icon = Icons.Filled.Check, onCheckedChange = if (enabled) onCheckedChange else null, enabled = enabled) })
 }
 
 @Composable
@@ -683,7 +683,7 @@ fun PetalGroupControlRow(
             }
             com.petal.browser.ui.components.IconSwitch(
                 checked = checked,
-                icon = Icons.Rounded.Check,
+                icon = Icons.Filled.Check,
                 onCheckedChange = { if (enabled) onCheckedChange(it) },
                 enabled = enabled,
             )
@@ -714,13 +714,13 @@ fun PetalGroupNavigationRow(
                 containerColor = containerColor,
                 contentColor = contentColor,
             ) { leadingIcon() }
-            else PetalGroupIconBadge(Icons.Rounded.Settings, variant = variant)
+            else PetalGroupIconBadge(Icons.Filled.Settings, variant = variant)
         },
         content = {
             Text(title, style = PetalText.rowTitle)
             if (subtitle.isNotBlank()) Text(subtitle, style = PetalText.rowSubtitle)
         },
-        trailing = trailingIcon ?: { Icon(Icons.Rounded.ChevronRight, null, tint = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)) },
+        trailing = trailingIcon ?: { Icon(Icons.Filled.ChevronRight, null, tint = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)) },
     )
 }
 
@@ -772,7 +772,7 @@ fun PetalGroupToggleRow(
             }
             com.petal.browser.ui.components.IconSwitch(
                 checked = checked,
-                icon = Icons.Rounded.Check,
+                icon = Icons.Filled.Check,
                 onCheckedChange = onCheckedChange,
                 enabled = enabled,
             )
@@ -1428,7 +1428,7 @@ fun PetalSelectableOptionCard(title: String, selected: Boolean, onClick: () -> U
                 subtitle?.let { Text(it, style = PetalText.rowSubtitle) }
             }
             if (selected) Box(Modifier.size(28.dp).clip(ExpressiveButtonShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(16.dp))
+                Icon(Icons.Filled.Check, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(16.dp))
             }
         }
     }

@@ -2,14 +2,14 @@ package com.petal.browser.ui.components
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Bookmarks
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.FindInPage
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Bookmarks
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.FindInPage
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.petal.browser.R
 
@@ -33,18 +33,18 @@ data class ClassicBarButton(
 object ClassicBarLayout {
 
     fun leading(): List<ClassicBarButton> =
-        listOf(ClassicBarButton(BarAction.BACK, Icons.Rounded.ArrowBack, R.string.bar_back))
+        listOf(ClassicBarButton(BarAction.BACK, Icons.Filled.ArrowBack, R.string.bar_back))
 
     fun reload(isLoading: Boolean): ClassicBarButton =
-        if (isLoading) ClassicBarButton(BarAction.RELOAD, Icons.Rounded.Close, R.string.bar_stop_loading)
-        else ClassicBarButton(BarAction.RELOAD, Icons.Rounded.Refresh, R.string.bar_reload)
+        if (isLoading) ClassicBarButton(BarAction.RELOAD, Icons.Filled.Close, R.string.bar_stop_loading)
+        else ClassicBarButton(BarAction.RELOAD, Icons.Filled.Refresh, R.string.bar_reload)
 
     fun outer(action: ClassicOuterAction): ClassicBarButton = when (action) {
-        ClassicOuterAction.SHARE -> ClassicBarButton(BarAction.SHARE, Icons.Rounded.Share, R.string.bar_share)
-        ClassicOuterAction.NEW_TAB -> ClassicBarButton(BarAction.NEW_TAB, Icons.Rounded.Add, R.string.bar_new_tab)
-        ClassicOuterAction.BOOKMARKS -> ClassicBarButton(BarAction.BOOKMARK, Icons.Rounded.Bookmarks, R.string.bar_bookmark)
-        ClassicOuterAction.FIND_IN_PAGE -> ClassicBarButton(BarAction.FIND_IN_PAGE, Icons.Rounded.FindInPage, R.string.bar_find_in_page)
-        ClassicOuterAction.DOWNLOADS -> ClassicBarButton(BarAction.DOWNLOADS, Icons.Rounded.Download, R.string.bar_downloads)
+        ClassicOuterAction.SHARE -> ClassicBarButton(BarAction.SHARE, Icons.Filled.Share, R.string.bar_share)
+        ClassicOuterAction.NEW_TAB -> ClassicBarButton(BarAction.NEW_TAB, Icons.Filled.Add, R.string.bar_new_tab)
+        ClassicOuterAction.BOOKMARKS -> ClassicBarButton(BarAction.BOOKMARK, Icons.Filled.Bookmarks, R.string.bar_bookmark)
+        ClassicOuterAction.FIND_IN_PAGE -> ClassicBarButton(BarAction.FIND_IN_PAGE, Icons.Filled.FindInPage, R.string.bar_find_in_page)
+        ClassicOuterAction.DOWNLOADS -> ClassicBarButton(BarAction.DOWNLOADS, Icons.Filled.Download, R.string.bar_downloads)
     }
 
     fun trailing(showReload: Boolean, outer: ClassicOuterAction, isLoading: Boolean): List<ClassicBarButton> =

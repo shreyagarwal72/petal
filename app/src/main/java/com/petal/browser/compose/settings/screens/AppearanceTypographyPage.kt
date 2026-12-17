@@ -25,16 +25,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.ChromeReaderMode
-import androidx.compose.material.icons.rounded.ColorLens
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.ContentPaste
-import androidx.compose.material.icons.rounded.FolderOpen
-import androidx.compose.material.icons.rounded.FontDownload
-import androidx.compose.material.icons.rounded.RestartAlt
-import androidx.compose.material.icons.rounded.Science
-import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.ChromeReaderMode
+import androidx.compose.material.icons.filled.ColorLens
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.ContentPaste
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.FontDownload
+import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.Science
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -238,7 +238,7 @@ fun AppearanceTypographyPage(
                     // Font Family Selector
                     PetalSettingsSection(
                         title = stringResource(R.string.ui_typography_fonts),
-                        icon = Icons.Rounded.FontDownload,
+                        icon = Icons.Filled.FontDownload,
                         cardId = "appearance_font",
                         targetHighlightId = targetHighlightItemId
                     ) {
@@ -352,7 +352,7 @@ fun AppearanceTypographyPage(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         PetalGroupIconBadge(
-                                            icon = Icons.Rounded.AutoAwesome,
+                                            icon = Icons.Filled.AutoAwesome,
                                             container = MaterialTheme.colorScheme.secondaryContainer,
                                             tint = MaterialTheme.colorScheme.onSecondaryContainer
                                         )
@@ -404,7 +404,7 @@ fun AppearanceTypographyPage(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     PetalGroupIconBadge(
-                                        icon = Icons.Rounded.FontDownload,
+                                        icon = Icons.Filled.FontDownload,
                                         container = MaterialTheme.colorScheme.surfaceContainerHighest,
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -462,7 +462,7 @@ fun AppearanceTypographyPage(
                     // Font Accent Section (Phase 4)
                     PetalSettingsSection(
                         title = "Font Accent",
-                        icon = Icons.Rounded.ColorLens,
+                        icon = Icons.Filled.ColorLens,
                         cardId = "appearance_font_accent",
                         targetHighlightId = targetHighlightItemId
                     ) {
@@ -488,14 +488,14 @@ fun AppearanceTypographyPage(
                     // Reader & Tools Section (Phase 5 & 6)
                     PetalSettingsSection(
                         title = "Tools & Compatibility",
-                        icon = Icons.Rounded.Science,
+                        icon = Icons.Filled.Science,
                         cardId = "appearance_font_test",
                         targetHighlightId = targetHighlightItemId
                     ) {
                         PetalSettingsToggleRow(
                             title = "Use app font in Reader Mode",
                             subtitle = "Reader's System font option follows your selected Petal font",
-                            icon = Icons.Rounded.ChromeReaderMode,
+                            icon = Icons.Filled.ChromeReaderMode,
                             checked = fontState.readerFollowsAppFont,
                             position = PetalGroupPosition.TOP,
                             onCheckedChange = viewModel::setReaderFollowsAppFont
@@ -506,7 +506,7 @@ fun AppearanceTypographyPage(
                             subtitle = "Edit custom sample text, inspect typescale & test presets",
                             position = PetalGroupPosition.MIDDLE,
                             onClick = { showFontTest = true },
-                            leadingIcon = { Icon(Icons.Rounded.Science, contentDescription = null) }
+                            leadingIcon = { Icon(Icons.Filled.Science, contentDescription = null) }
                         )
 
                         Surface(
@@ -531,7 +531,7 @@ fun AppearanceTypographyPage(
                                         },
                                         modifier = Modifier.weight(1f)
                                     ) {
-                                        Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(6.dp))
                                         Text("Export JSON")
                                     }
@@ -545,7 +545,7 @@ fun AppearanceTypographyPage(
                                         },
                                         modifier = Modifier.weight(1f)
                                     ) {
-                                        Icon(Icons.Rounded.ContentPaste, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Filled.ContentPaste, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(6.dp))
                                         Text("Import JSON")
                                     }
@@ -559,7 +559,7 @@ fun AppearanceTypographyPage(
                                     },
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Icon(Icons.Rounded.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Filled.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(8.dp))
                                     Text("Reset All Font Settings")
                                 }
@@ -662,7 +662,7 @@ private fun PetalSignatureCustomizer(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 TextButton(onClick = { onResetToPreset(lastNonCustomPreset) }) {
-                    Icon(Icons.Rounded.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Filled.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("Reset to preset", style = PetalText.button)
                 }
@@ -683,7 +683,7 @@ private fun PetalSignatureCustomizer(
         PetalSettingsToggleRow(
             title = "Use Custom Variable",
             subtitle = "Customize variable axes for Display, Headline & Body",
-            icon = Icons.Rounded.Tune,
+            icon = Icons.Filled.Tune,
             checked = gs.preset == GSFlexPreset.CUSTOM,
             position = PetalGroupPosition.SINGLE,
             onCheckedChange = { checked -> onToggleCustomMode(checked, lastNonCustomPreset) }
@@ -701,7 +701,7 @@ private fun PetalSignatureCustomizer(
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                     shape = RoundedCornerShape(16.dp)
                 ) {
-                    Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(
                         "Copy from ${lastNonCustomPreset.label}",
@@ -712,7 +712,7 @@ private fun PetalSignatureCustomizer(
                 PetalSettingsToggleRow(
                     title = "Global Axis Override",
                     subtitle = "Apply each slider change to Display, Headline & Body together",
-                    icon = Icons.Rounded.Tune,
+                    icon = Icons.Filled.Tune,
                     checked = globalOverride,
                     position = PetalGroupPosition.SINGLE,
                     onCheckedChange = { globalOverride = it }
@@ -791,7 +791,7 @@ private fun CustomFontCustomizer(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 PetalGroupIconBadge(
-                    icon = Icons.Rounded.FontDownload,
+                    icon = Icons.Filled.FontDownload,
                     container = MaterialTheme.colorScheme.primaryContainer,
                     tint = MaterialTheme.colorScheme.onPrimaryContainer
                 )
@@ -823,7 +823,7 @@ private fun CustomFontCustomizer(
                     onClick = onBrowseClick,
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Icon(Icons.Rounded.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Filled.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.ui_browse), style = PetalText.button)
                 }
@@ -842,7 +842,7 @@ private fun CustomFontCustomizer(
                     style = PetalText.sectionHeader
                 )
                 TextButton(onClick = onResetCustomAxes) {
-                    Icon(Icons.Rounded.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Filled.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("Reset axes", style = PetalText.button)
                 }
@@ -851,7 +851,7 @@ private fun CustomFontCustomizer(
             PetalSettingsToggleRow(
                 title = "Global Axis Override",
                 subtitle = "Edit Display, Headline & Body simultaneously",
-                icon = Icons.Rounded.Tune,
+                icon = Icons.Filled.Tune,
                 checked = globalOverride,
                 position = PetalGroupPosition.SINGLE,
                 onCheckedChange = { globalOverride = it }

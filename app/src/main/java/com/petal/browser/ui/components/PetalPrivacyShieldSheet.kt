@@ -50,28 +50,28 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Block
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Cookie
-import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.Extension
-import androidx.compose.material.icons.rounded.Fingerprint
-import androidx.compose.material.icons.rounded.GppMaybe
-import androidx.compose.material.icons.rounded.HelpOutline
-import androidx.compose.material.icons.rounded.Https
-import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.NoEncryption
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.Verified
-import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material.icons.rounded.WifiProtectedSetup
+import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Cookie
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.GppMaybe
+import androidx.compose.material.icons.filled.HelpOutline
+import androidx.compose.material.icons.filled.Https
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.filled.NoEncryption
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Verified
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.filled.WifiProtectedSetup
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -542,9 +542,9 @@ private fun PrivacyShieldContent(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     val statusIcon = when (connectionStatus) {
-                        ConnectionStatus.SECURE -> Icons.Rounded.Lock
-                        ConnectionStatus.NOT_SECURE -> Icons.Rounded.LockOpen
-                        ConnectionStatus.UNKNOWN -> Icons.Rounded.HelpOutline
+                        ConnectionStatus.SECURE -> Icons.Filled.Lock
+                        ConnectionStatus.NOT_SECURE -> Icons.Filled.LockOpen
+                        ConnectionStatus.UNKNOWN -> Icons.Filled.HelpOutline
                     }
                     val statusTint = when (connectionStatus) {
                         ConnectionStatus.SECURE -> MaterialTheme.colorScheme.primary
@@ -581,7 +581,7 @@ private fun PrivacyShieldContent(
                     modifier = Modifier.size(40.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Refresh,
+                        imageVector = Icons.Filled.Refresh,
                         contentDescription = stringResource(R.string.ui_reload),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp)
@@ -592,7 +592,7 @@ private fun PrivacyShieldContent(
                     modifier = Modifier.size(40.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Close,
+                        imageVector = Icons.Filled.Close,
                         contentDescription = stringResource(R.string.ui_close),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp)
@@ -679,8 +679,8 @@ private fun PrivacyShieldContent(
                 )
                 ShieldToggleTile(
                     modifier = Modifier.weight(1f),
-                    icon = Icons.Rounded.Verified,
-                    iconOff = Icons.Rounded.Shield,
+                    icon = Icons.Filled.Verified,
+                    iconOff = Icons.Filled.Shield,
                     label = stringResource(R.string.shield_tile_this_site),
                     stateText = trustStateLabel,
                     checked = isSiteTrusted,
@@ -708,8 +708,8 @@ private fun PrivacyShieldContent(
 
                 ShieldToggleTile(
                     modifier = Modifier.weight(1f),
-                    icon = Icons.Rounded.Shield,
-                    iconOff = Icons.Rounded.GppMaybe,
+                    icon = Icons.Filled.Shield,
+                    iconOff = Icons.Filled.GppMaybe,
                     label = stringResource(R.string.shield_tile_shield),
                     stateText = stringResource(if (globalAdBlock) R.string.menu_state_on else R.string.menu_state_off),
                     checked = globalAdBlock,
@@ -735,8 +735,8 @@ private fun PrivacyShieldContent(
             ) {
                 ShieldToggleTile(
                     modifier = Modifier.weight(1f),
-                    icon = Icons.Rounded.Cookie,
-                    iconOff = Icons.Rounded.Cookie,
+                    icon = Icons.Filled.Cookie,
+                    iconOff = Icons.Filled.Cookie,
                     label = stringResource(R.string.shield_tile_third_party_cookies),
                     stateText = stringResource(if (blockThirdPartyCookies) R.string.menu_state_on else R.string.menu_state_off),
                     checked = blockThirdPartyCookies,
@@ -755,8 +755,8 @@ private fun PrivacyShieldContent(
 
                 ShieldToggleTile(
                     modifier = Modifier.weight(1f),
-                    icon = Icons.Rounded.Https,
-                    iconOff = Icons.Rounded.LockOpen,
+                    icon = Icons.Filled.Https,
+                    iconOff = Icons.Filled.LockOpen,
                     label = stringResource(R.string.shield_tile_https_only),
                     stateText = stringResource(if (httpsOnly) R.string.menu_state_on else R.string.menu_state_off),
                     checked = httpsOnly,
@@ -784,7 +784,7 @@ private fun PrivacyShieldContent(
                 } else {
                     stringResource(R.string.shield_allow_http_blocked)
                 },
-                icon = Icons.Rounded.NoEncryption,
+                icon = Icons.Filled.NoEncryption,
                 checked = isHttpsBypassed,
                 onCheckedChange = { checked ->
                     isHttpsBypassed = checked
@@ -804,14 +804,14 @@ private fun PrivacyShieldContent(
         val moreTotal = 1 + if (isMoreProtectionsExpanded) (if (isWebPage) 7 else 6) else 0
         Column(modifier = Modifier.fillMaxWidth()) {
             PetalGroupRow(
-                icon = Icons.Rounded.Security,
+                icon = Icons.Filled.Security,
                 title = stringResource(R.string.shield_more_protections),
                 subtitle = stringResource(R.string.shield_more_protections_subtitle),
                 position = petalGroupPositionFor(0, moreTotal),
                 onClick = { isMoreProtectionsExpanded = !isMoreProtectionsExpanded },
                 trailing = {
                     Icon(
-                        imageVector = if (isMoreProtectionsExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                        imageVector = if (isMoreProtectionsExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -828,7 +828,7 @@ private fun PrivacyShieldContent(
                     PetalSettingsToggleRow(
                         title = stringResource(R.string.shield_fingerprint_short),
                         subtitle = stringResource(R.string.shield_fingerprint_desc),
-                        icon = Icons.Rounded.Fingerprint,
+                        icon = Icons.Filled.Fingerprint,
                         checked = fingerprintProtection,
                         onCheckedChange = { checked ->
                             fingerprintProtection = checked
@@ -846,7 +846,7 @@ private fun PrivacyShieldContent(
                     PetalSettingsToggleRow(
                         title = stringResource(R.string.shield_webrtc_short),
                         subtitle = stringResource(R.string.shield_webrtc_desc),
-                        icon = Icons.Rounded.WifiProtectedSetup,
+                        icon = Icons.Filled.WifiProtectedSetup,
                         checked = webrtcProtection,
                         onCheckedChange = { checked ->
                             webrtcProtection = checked
@@ -864,7 +864,7 @@ private fun PrivacyShieldContent(
                     PetalSettingsToggleRow(
                         title = stringResource(R.string.shield_dnt_gpc_short),
                         subtitle = stringResource(R.string.shield_dnt_gpc_desc),
-                        icon = Icons.Rounded.Security,
+                        icon = Icons.Filled.Security,
                         checked = dntGpc,
                         onCheckedChange = { checked ->
                             dntGpc = checked
@@ -880,7 +880,7 @@ private fun PrivacyShieldContent(
                         modifier = Modifier.padding(top = 2.dp)
                     )
                     PetalGroupRow(
-                        icon = Icons.Rounded.Bolt,
+                        icon = Icons.Filled.Bolt,
                         title = stringResource(R.string.shield_zap_element),
                         subtitle = stringResource(R.string.shield_zap_element_desc),
                         enabled = isWebPage,
@@ -896,7 +896,7 @@ private fun PrivacyShieldContent(
                         modifier = Modifier.padding(top = 2.dp)
                     )
                     PetalGroupRow(
-                        icon = Icons.Rounded.Block,
+                        icon = Icons.Filled.Block,
                         title = stringResource(R.string.shield_block_element),
                         subtitle = stringResource(R.string.shield_block_element_desc),
                         enabled = isWebPage && cleanHost.isNotEmpty(),
@@ -908,7 +908,7 @@ private fun PrivacyShieldContent(
                     // AdGuard add-on card: collapses to one line when installed.
                     if (adguardExt != null) {
                         PetalGroupRow(
-                            icon = Icons.Rounded.Verified,
+                            icon = Icons.Filled.Verified,
                             title = stringResource(R.string.shield_adguard_active),
                             subtitle = null,
                             position = petalGroupPositionFor(idx++, moreTotal),
@@ -922,7 +922,7 @@ private fun PrivacyShieldContent(
                         )
                     } else {
                         PetalGroupRow(
-                            icon = Icons.Rounded.Extension,
+                            icon = Icons.Filled.Extension,
                             title = if (isInstallingAdGuard) {
                                 stringResource(R.string.shield_adguard_installing)
                             } else {
@@ -961,7 +961,7 @@ private fun PrivacyShieldContent(
                             stringResource(R.string.shield_site_permissions_summary_format, allowedCount, blockedCount)
                         }
                         PetalGroupRow(
-                            icon = Icons.Rounded.Tune,
+                            icon = Icons.Filled.Tune,
                             title = stringResource(R.string.shield_site_permissions_title),
                             subtitle = permSubtitle,
                             position = petalGroupPositionFor(idx, moreTotal),
@@ -1000,7 +1000,7 @@ private fun PrivacyShieldContent(
                 ),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
             ) {
-                Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = stringResource(R.string.shield_reload_to_apply),
@@ -1080,7 +1080,7 @@ private fun ShieldHeaderSiteIcon(
                 )
             } else {
                 Icon(
-                    imageVector = if (isPrivate) Icons.Rounded.VisibilityOff else Icons.Rounded.Language,
+                    imageVector = if (isPrivate) Icons.Filled.VisibilityOff else Icons.Filled.Language,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp)

@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.IconButton
 import com.petal.browser.ui.kit.Button
@@ -248,7 +248,7 @@ private fun UpdatePasswordSheetContent(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Lock,
+                                    imageVector = Icons.Filled.Lock,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onTertiaryContainer,
                                     modifier = Modifier.size(26.dp)
@@ -282,7 +282,7 @@ private fun UpdatePasswordSheetContent(
                             }
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Close,
+                                imageVector = Icons.Filled.Close,
                                 contentDescription = "Close",
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -305,7 +305,7 @@ private fun UpdatePasswordSheetContent(
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
-                                    imageVector = Icons.Rounded.AccountCircle,
+                                    imageVector = Icons.Filled.AccountCircle,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(22.dp)
@@ -377,7 +377,7 @@ private fun UpdatePasswordSheetContent(
                                 .height(50.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Check,
+                                imageVector = Icons.Filled.Check,
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp)
                             )

@@ -67,17 +67,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Album
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material.icons.rounded.SkipPrevious
-import androidx.compose.material.icons.rounded.Speed
-import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material.icons.rounded.Equalizer
+import androidx.compose.material.icons.filled.Album
+import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.Equalizer
 import com.petal.browser.media.lyrics.PetalLyrics
 import com.petal.browser.media.lyrics.PetalLyricsEngine
 import com.petal.browser.media.lyrics.PetalLyricsSheet
@@ -529,7 +529,7 @@ fun PetalAudioPlayerScreen(
                     } else {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Icon(
-                                Icons.Rounded.MusicNote,
+                                Icons.Filled.MusicNote,
                                 contentDescription = null,
                                 tint = audioPalette.seed,
                                 modifier = Modifier.size(36.dp)
@@ -662,7 +662,7 @@ fun PetalAudioPlayerScreen(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.MusicNote,
+                                        imageVector = Icons.Filled.MusicNote,
                                         contentDescription = null,
                                         tint = audioPalette.primary,
                                         modifier = Modifier.size(76.dp),
@@ -720,7 +720,7 @@ fun PetalAudioPlayerScreen(
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         Icon(
-                                            imageVector = if (isPlaying) Icons.Rounded.GraphicEq else Icons.Rounded.MusicNote,
+                                            imageVector = if (isPlaying) Icons.Filled.GraphicEq else Icons.Filled.MusicNote,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.onPrimary,
                                             modifier = Modifier.size(36.dp),
@@ -812,7 +812,7 @@ fun PetalAudioPlayerScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.MoreVert,
+                                    imageVector = Icons.Filled.MoreVert,
                                     contentDescription = "More Options",
                                     tint = audioPalette.onSurface,
                                     modifier = Modifier.size(22.dp)
@@ -930,8 +930,8 @@ fun PetalAudioPlayerScreen(
                                 exoPlayer.seekTo(next)
                             }
                         },
-                        previousIcon = Icons.Rounded.SkipPrevious,
-                        nextIcon = Icons.Rounded.SkipNext,
+                        previousIcon = Icons.Filled.SkipPrevious,
+                        nextIcon = Icons.Filled.SkipNext,
                         previousContentDescription = stringResource(R.string.ui_rewind_10s),
                         nextContentDescription = stringResource(R.string.ui_forward_10s),
                         isLiquidGlass = isGlass,
@@ -1034,7 +1034,7 @@ fun PetalAudioPlayerScreen(
                             PetalSheetActionRow {
                                 PetalSheetPill(
                                     text = "Details",
-                                    icon = Icons.Rounded.Info,
+                                    icon = Icons.Filled.Info,
                                     tone = PetalSheetTone.Primary,
                                     modifier = Modifier.weight(0.5f),
                                     onClick = {
@@ -1044,7 +1044,7 @@ fun PetalAudioPlayerScreen(
                                 )
                                 PetalSheetPill(
                                     text = if (sleepTimerSeconds != null) "${sleepTimerSeconds!! / 60}m left" else "Sleep timer",
-                                    icon = Icons.Rounded.Timer,
+                                    icon = Icons.Filled.Timer,
                                     tone = PetalSheetTone.Tertiary,
                                     modifier = Modifier.weight(0.5f),
                                     onClick = {
@@ -1058,7 +1058,7 @@ fun PetalAudioPlayerScreen(
                             PetalSheetActionRow {
                                 PetalSheetPill(
                                     text = "Equalizer",
-                                    icon = Icons.Rounded.Equalizer,
+                                    icon = Icons.Filled.Equalizer,
                                     tone = PetalSheetTone.Secondary,
                                     modifier = Modifier.weight(0.5f),
                                     onClick = {
@@ -1077,7 +1077,7 @@ fun PetalAudioPlayerScreen(
                                 )
                                 PetalSheetPill(
                                     text = if (isVinylMode) "Squircle" else "Vinyl",
-                                    icon = if (isVinylMode) Icons.Rounded.GraphicEq else Icons.Rounded.Album,
+                                    icon = if (isVinylMode) Icons.Filled.GraphicEq else Icons.Filled.Album,
                                     tone = PetalSheetTone.TertiaryStrong,
                                     modifier = Modifier.weight(0.5f),
                                     onClick = {
@@ -1090,7 +1090,7 @@ fun PetalAudioPlayerScreen(
                             // Share
                             PetalSheetPill(
                                 text = "Share Track",
-                                icon = Icons.Rounded.Share,
+                                icon = Icons.Filled.Share,
                                 tone = PetalSheetTone.Primary,
                                 modifier = Modifier.fillMaxWidth(),
                                 onClick = {

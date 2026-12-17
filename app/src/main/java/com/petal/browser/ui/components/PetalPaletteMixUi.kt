@@ -21,9 +21,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.ColorLens
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ColorLens
 import com.petal.browser.ui.kit.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
@@ -108,12 +108,12 @@ fun PetalMixSourceDialog(
                     Text(title, style = PetalText.dialogTitle, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
                     Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
                         SourceRow("Auto", "Derived from your primary colour", current == Source.Auto,
-                            swatch = { Icon(Icons.Rounded.AutoAwesome, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }) {
+                            swatch = { Icon(Icons.Filled.AutoAwesome, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }) {
                             onSelect(Source.Auto)
                         }
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                             SourceRow("Material You", "Colours from your wallpaper", current == Source.Dynamic,
-                                swatch = { Icon(Icons.Rounded.ColorLens, null, tint = MaterialTheme.colorScheme.primary) }) {
+                                swatch = { Icon(Icons.Filled.ColorLens, null, tint = MaterialTheme.colorScheme.primary) }) {
                                 onSelect(Source.Dynamic)
                             }
                         }
@@ -158,7 +158,7 @@ private fun SourceRow(label: String, sub: String, selected: Boolean, swatch: @Co
             Text(label, style = PetalText.rowTitle, color = MaterialTheme.colorScheme.onSurface)
             Text(sub, style = PetalText.rowSubtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (selected) Icon(Icons.Rounded.Check, contentDescription = "Selected", tint = MaterialTheme.colorScheme.primary)
+        if (selected) Icon(Icons.Filled.Check, contentDescription = "Selected", tint = MaterialTheme.colorScheme.primary)
     }
 }
 
@@ -242,7 +242,7 @@ fun PetalMixRecipesStrip(
                     onClick = { onSelectRecipe(recipe) },
                     label = { Text(recipe.name) },
                     leadingIcon = if (isSelected) {
-                        { Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                        { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
                     } else null,
                     shape = RoundedCornerShape(12.dp),
                     colors = FilterChipDefaults.filterChipColors(

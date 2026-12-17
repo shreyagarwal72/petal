@@ -28,7 +28,7 @@ import androidx.compose.ui.graphics.vector.ImageVector.Builder
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
-val ImageToolboxIcons.Rounded.Windows: ImageVector by lazy {
+val ImageToolboxIcons.Filled.Windows: ImageVector by lazy {
     Builder(
         name = "Windows", defaultWidth = 24.0.dp, defaultHeight = 24.0.dp,
         viewportWidth = 24.0f, viewportHeight = 24.0f

@@ -46,10 +46,10 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.AltRoute
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AltRoute
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.SwapHoriz
 import com.petal.browser.ui.kit.Button
 import androidx.compose.material3.ButtonDefaults
 import com.petal.browser.ui.kit.Card
@@ -176,7 +176,7 @@ private fun CustomRedirectsDialogContent(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.AltRoute,
+                        imageVector = Icons.Filled.AltRoute,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(24.dp)
@@ -242,7 +242,7 @@ private fun CustomRedirectsDialogContent(
                                     )
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Icon(
-                                            imageVector = Icons.Rounded.SwapHoriz,
+                                            imageVector = Icons.Filled.SwapHoriz,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.size(14.dp)
@@ -265,7 +265,7 @@ private fun CustomRedirectsDialogContent(
                                     }
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.Delete,
+                                        imageVector = Icons.Filled.Delete,
                                         contentDescription = stringResource(R.string.ui_delete_redirect),
                                         tint = MaterialTheme.colorScheme.error
                                     )
@@ -289,7 +289,7 @@ private fun CustomRedirectsDialogContent(
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                     modifier = Modifier.bouncyClickable(onClick = { showCreateDialog = true })
                 ) {
-                    Icon(imageVector = Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(imageVector = Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(text = stringResource(R.string.ui_add_redirect))
                 }

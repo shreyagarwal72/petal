@@ -47,7 +47,7 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.IconButton
 import com.petal.browser.ui.kit.Button
@@ -79,23 +79,23 @@ enum class QuickToolId(
     val subtitle: String,
     val shapeIndex: Int
 ) {
-    QR_SCANNER("qr_scanner", "QR Scanner", Icons.Rounded.QrCodeScanner, "Scan QR with camera", 0),
-    TRANSLATOR("translator", "Translator", Icons.Rounded.Translate, "Translate page", 1),
-    EDIT_PAGE("edit_page", "Edit Page", Icons.Rounded.Edit, "Modify text on page", 2),
-    NETWORK("network", "Network", Icons.Rounded.Language, "Connection & DNS inspector", 3),
-    AUTO_SCROLL("auto_scroll", "Auto-Scroll", Icons.Rounded.ArrowDownward, "Hands-free reader", 4),
-    QR_SCAN_PAGE("qr_scan_page", "QR Scan Page", Icons.Rounded.CropFree, "Find QR codes on page", 5),
-    QR_GENERATOR("qr_generator", "QR Generator", Icons.Rounded.QrCode, "Share link as QR", 6),
-    DEV_NOTES("dev_notes", "Dev Notes", Icons.Rounded.Description, "Notes for this site", 7),
-    SITE_STYLE("site_style", "Site Style", Icons.Rounded.Palette, "Custom color & font themes", 8),
-    IMAGE_GRABBER("image_grabber", "Image Grabber", Icons.Rounded.PhotoLibrary, "Extract all images", 9),
-    INSPECTOR("inspector", "Inspector", Icons.Rounded.Code, "DOM element inspector", 10),
-    BLOCK_AREA("block_area", "Block Area", Icons.Rounded.VisibilityOff, "Element zapper", 11),
-    SPOOF_IDENTITY("spoof_identity", "Spoof Identity", Icons.Rounded.Devices, "Change User-Agent", 12),
-    FORCE_ZOOM("force_zoom", "Force Zoom", Icons.Rounded.ZoomIn, "Bypass zoom locks", 13),
-    SCREENSHOT("screenshot", "Screenshot", Icons.Rounded.Screenshot, "Capture page screenshot", 14),
-    TORRENT_MAGNET("torrent_magnet", "Torrents", Icons.Rounded.Download, "Magnet & torrent links", 15),
-    APP_LOCK("app_lock", "App Lock", Icons.Rounded.Lock, "Fingerprint or passcode", 16);
+    QR_SCANNER("qr_scanner", "QR Scanner", Icons.Filled.QrCodeScanner, "Scan QR with camera", 0),
+    TRANSLATOR("translator", "Translator", Icons.Filled.Translate, "Translate page", 1),
+    EDIT_PAGE("edit_page", "Edit Page", Icons.Filled.Edit, "Modify text on page", 2),
+    NETWORK("network", "Network", Icons.Filled.Language, "Connection & DNS inspector", 3),
+    AUTO_SCROLL("auto_scroll", "Auto-Scroll", Icons.Filled.ArrowDownward, "Hands-free reader", 4),
+    QR_SCAN_PAGE("qr_scan_page", "QR Scan Page", Icons.Filled.CropFree, "Find QR codes on page", 5),
+    QR_GENERATOR("qr_generator", "QR Generator", Icons.Filled.QrCode, "Share link as QR", 6),
+    DEV_NOTES("dev_notes", "Dev Notes", Icons.Filled.Description, "Notes for this site", 7),
+    SITE_STYLE("site_style", "Site Style", Icons.Filled.Palette, "Custom color & font themes", 8),
+    IMAGE_GRABBER("image_grabber", "Image Grabber", Icons.Filled.PhotoLibrary, "Extract all images", 9),
+    INSPECTOR("inspector", "Inspector", Icons.Filled.Code, "DOM element inspector", 10),
+    BLOCK_AREA("block_area", "Block Area", Icons.Filled.VisibilityOff, "Element zapper", 11),
+    SPOOF_IDENTITY("spoof_identity", "Spoof Identity", Icons.Filled.Devices, "Change User-Agent", 12),
+    FORCE_ZOOM("force_zoom", "Force Zoom", Icons.Filled.ZoomIn, "Bypass zoom locks", 13),
+    SCREENSHOT("screenshot", "Screenshot", Icons.Filled.Screenshot, "Capture page screenshot", 14),
+    TORRENT_MAGNET("torrent_magnet", "Torrents", Icons.Filled.Download, "Magnet & torrent links", 15),
+    APP_LOCK("app_lock", "App Lock", Icons.Filled.Lock, "Fingerprint or passcode", 16);
 
     val shape: androidx.compose.ui.graphics.Shape
         get() = RoundedCornerShape(12.dp)
@@ -365,7 +365,7 @@ private fun ExpressiveQuickToolItem(
                     modifier = Modifier.size(22.dp)
                 ) {
                     Icon(
-                        Icons.Rounded.ChevronLeft,
+                        Icons.Filled.ChevronLeft,
                         contentDescription = stringResource(R.string.ui_move_left),
                         tint = if (canMoveLeft) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f),
                         modifier = Modifier.size(16.dp)
@@ -377,7 +377,7 @@ private fun ExpressiveQuickToolItem(
                     modifier = Modifier.size(22.dp)
                 ) {
                     Icon(
-                        Icons.Rounded.ChevronRight,
+                        Icons.Filled.ChevronRight,
                         contentDescription = stringResource(R.string.ui_move_right),
                         tint = if (canMoveRight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f),
                         modifier = Modifier.size(16.dp)

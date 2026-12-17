@@ -10,9 +10,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Code
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.Send
+import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -77,7 +77,7 @@ fun PetalFuelTheCodeSheet(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Favorite,
+                    imageVector = Icons.Filled.Favorite,
                     contentDescription = null,
                     modifier = Modifier.size(40.dp),
                     tint = cs.onPrimaryContainer
@@ -132,7 +132,7 @@ fun PetalFuelTheCodeSheet(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    Icons.Rounded.Send,
+                                    Icons.Filled.Send,
                                     contentDescription = null,
                                     tint = cs.onSecondaryContainer,
                                     modifier = Modifier.size(16.dp)
@@ -180,7 +180,7 @@ fun PetalFuelTheCodeSheet(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(Icons.Rounded.Send, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Filled.Send, contentDescription = null, modifier = Modifier.size(18.dp))
                     Text(
                         text = "Support on Telegram",
                         style = PetalText.button
@@ -205,7 +205,7 @@ fun PetalFuelTheCodeSheet(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Icon(Icons.Rounded.Favorite, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Filled.Favorite, contentDescription = null, modifier = Modifier.size(16.dp))
                     Text("Rate on Play Store & Star on GitHub")
                 }
             }
@@ -229,7 +229,7 @@ fun PetalFuelTheCodeSheet(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Icon(Icons.Rounded.Code, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Filled.Code, contentDescription = null, modifier = Modifier.size(16.dp))
                     Text("View Source on GitHub")
                 }
             }

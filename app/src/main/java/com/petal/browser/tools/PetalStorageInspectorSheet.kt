@@ -10,7 +10,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextField
 import com.petal.browser.ui.kit.IconButton
@@ -184,7 +184,7 @@ fun PetalStorageInspectorSheet(
                     },
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Icon(Icons.Rounded.Refresh, contentDescription = "Refresh", modifier = Modifier.size(16.dp))
+                    Icon(Icons.Filled.Refresh, contentDescription = "Refresh", modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("Refresh")
                 }
@@ -220,10 +220,10 @@ fun PetalStorageInspectorSheet(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
                 placeholder = { Text("Filter ${selectedType.label}…") },
-                leadingIcon = { Icon(Icons.Rounded.FilterList, null, modifier = Modifier.size(18.dp)) },
+                leadingIcon = { Icon(Icons.Filled.FilterList, null, modifier = Modifier.size(18.dp)) },
                 trailingIcon = {
                     if (searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { searchQuery = "" }) { Icon(Icons.Rounded.Clear, stringResource(R.string.ui_clear)) }
+                        IconButton(onClick = { searchQuery = "" }) { Icon(Icons.Filled.Clear, stringResource(R.string.ui_clear)) }
                     }
                 },
                 singleLine = true,
@@ -268,7 +268,7 @@ fun PetalStorageInspectorSheet(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
-                                        imageVector = if (selectedType == StorageType.COOKIES) Icons.Rounded.Cookie else Icons.Rounded.Storage,
+                                        imageVector = if (selectedType == StorageType.COOKIES) Icons.Filled.Cookie else Icons.Filled.Storage,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(20.dp)
@@ -303,7 +303,7 @@ fun PetalStorageInspectorSheet(
                                         }
                                     }
                                 ) {
-                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete entry", tint = MaterialTheme.colorScheme.error)
+                                    Icon(Icons.Filled.DeleteOutline, contentDescription = "Delete entry", tint = MaterialTheme.colorScheme.error)
                                 }
                             }
                         )
@@ -347,7 +347,7 @@ fun PetalStorageInspectorSheet(
                     contentColor = MaterialTheme.colorScheme.onErrorContainer
                 )
             ) {
-                Icon(Icons.Rounded.DeleteForever, null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Filled.DeleteForever, null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text("Clear All Site Data (${domain})", maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }

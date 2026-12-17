@@ -29,7 +29,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextField
 import com.petal.browser.ui.kit.FilterChip
@@ -363,7 +363,7 @@ fun PetalHistoryScreen(
     if (showClearConfirm) {
         PetalExpressiveAlertDialog(
             onDismissRequest = { showClearConfirm = false },
-            icon = Icons.Rounded.DeleteSweep,
+            icon = Icons.Filled.DeleteSweep,
             title = stringResource(R.string.ui_clear_all_history),
             message = stringResource(R.string.ui_this_will_permanently_remove_all),
             confirmText = stringResource(R.string.ui_clear_all),
@@ -436,11 +436,11 @@ fun PetalHistoryScreen(
                             value = option,
                             label = option.label,
                             icon = when (option) {
-                                HistorySortOption.TIME_DESC -> Icons.Rounded.Schedule
-                                HistorySortOption.NAME_ASC -> Icons.Rounded.SortByAlpha
-                                HistorySortOption.NAME_DESC -> Icons.Rounded.Sort
-                                HistorySortOption.SITE_ASC -> Icons.Rounded.Public
-                                HistorySortOption.TIME_ASC -> Icons.Rounded.History
+                                HistorySortOption.TIME_DESC -> Icons.Filled.Schedule
+                                HistorySortOption.NAME_ASC -> Icons.Filled.SortByAlpha
+                                HistorySortOption.NAME_DESC -> Icons.Filled.Sort
+                                HistorySortOption.SITE_ASC -> Icons.Filled.Public
+                                HistorySortOption.TIME_ASC -> Icons.Filled.History
                             }
                         )
                     },
@@ -468,7 +468,7 @@ fun PetalHistoryScreen(
                     actions = {
                         if (rawHistory?.isNotEmpty() == true) {
                             HeaderActionIcon(
-                                icon = Icons.Rounded.DeleteSweep,
+                                icon = Icons.Filled.DeleteSweep,
                                 contentDescription = "Clear History",
                                 onClick = { showClearConfirm = true }
                             )
@@ -515,7 +515,7 @@ fun PetalHistoryScreen(
                         ) {
                             item(key = "clear_banner") {
                                 PetalGroupRow(
-                                    icon = Icons.Rounded.CleaningServices,
+                                    icon = Icons.Filled.CleaningServices,
                                     title = stringResource(R.string.ui_clear_browsing_data_2),
                                     position = PetalGroupPosition.SINGLE,
                                     onClick = onClearBrowsingData,
@@ -614,13 +614,13 @@ fun PetalHistoryScreen(
                                                 startActions = listOf(
                                                     PetalRowSwipeAction(
                                                         label = swipeOpenLabel,
-                                                        icon = Icons.Rounded.Public,
+                                                        icon = Icons.Filled.Public,
                                                         role = PetalGroupRole.Secondary,
                                                         onTrigger = { record.url?.let { u -> (onOpenUrlInNewTab ?: onOpenUrl)(u) } }
                                                     ),
                                                     PetalRowSwipeAction(
                                                         label = swipeDeleteLabel,
-                                                        icon = Icons.Rounded.Close,
+                                                        icon = Icons.Filled.Close,
                                                         destructive = true,
                                                         onTrigger = deleteEntry
                                                     )
@@ -641,10 +641,10 @@ fun PetalHistoryScreen(
                                                                 contentDescription = "Website Icon",
                                                                 modifier = Modifier.size(24.dp).clip(ExpressiveButtonShape),
                                                                 contentScale = androidx.compose.ui.layout.ContentScale.Fit,
-                                                                loading = { Icon(Icons.Rounded.Public, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp)) },
-                                                                error = { Icon(Icons.Rounded.Public, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp)) }
+                                                                loading = { Icon(Icons.Filled.Public, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp)) },
+                                                                error = { Icon(Icons.Filled.Public, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp)) }
                                                             )
-                                                        } else Icon(Icons.Rounded.Public, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp))
+                                                        } else Icon(Icons.Filled.Public, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp))
                                                     }
                                                 },
                                                 content = {
@@ -660,9 +660,9 @@ fun PetalHistoryScreen(
                                                 trailing = {
                                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                                         IconButton(onClick = deleteEntry) {
-                                                            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_remove_entry), tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
+                                                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ui_remove_entry), tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
                                                         }
-                                                        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                        Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                                     }
                                                 }
                                             )
@@ -752,7 +752,7 @@ fun PetalHistoryScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                Icons.Rounded.History,
+                                Icons.Filled.History,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(32.dp)
@@ -764,7 +764,7 @@ fun PetalHistoryScreen(
 
                 PetalSheetPill(
                     text = "Open in New Tab",
-                    icon = Icons.Rounded.OpenInNew,
+                    icon = Icons.Filled.OpenInNew,
                     tone = PetalSheetTone.Primary,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
@@ -783,7 +783,7 @@ fun PetalHistoryScreen(
                 PetalSheetActionRow {
                     PetalSheetPill(
                         text = "Copy Link",
-                        icon = Icons.Rounded.ContentCopy,
+                        icon = Icons.Filled.ContentCopy,
                         tone = PetalSheetTone.Secondary,
                         modifier = Modifier.weight(0.5f),
                         onClick = {
@@ -795,7 +795,7 @@ fun PetalHistoryScreen(
                     )
                     PetalSheetPill(
                         text = "Share",
-                        icon = Icons.Rounded.Share,
+                        icon = Icons.Filled.Share,
                         tone = PetalSheetTone.Secondary,
                         modifier = Modifier.weight(0.5f),
                         onClick = {
@@ -812,7 +812,7 @@ fun PetalHistoryScreen(
                 PetalSheetActionRow {
                     PetalSheetPill(
                         text = "Bookmark",
-                        icon = Icons.Rounded.BookmarkAdd,
+                        icon = Icons.Filled.BookmarkAdd,
                         tone = PetalSheetTone.Secondary,
                         modifier = Modifier.weight(0.5f),
                         onClick = {
@@ -830,7 +830,7 @@ fun PetalHistoryScreen(
                     )
                     PetalSheetPill(
                         text = "Delete",
-                        icon = Icons.Rounded.DeleteOutline,
+                        icon = Icons.Filled.DeleteOutline,
                         tone = PetalSheetTone.Danger,
                         modifier = Modifier.weight(0.5f),
                         onClick = {

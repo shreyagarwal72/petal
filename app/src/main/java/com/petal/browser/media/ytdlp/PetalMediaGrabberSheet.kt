@@ -19,15 +19,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Audiotrack
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.RadioButtonUnchecked
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.TravelExplore
-import androidx.compose.material.icons.rounded.SystemUpdateAlt
-import androidx.compose.material.icons.rounded.VideoLibrary
+import androidx.compose.material.icons.filled.Audiotrack
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.TravelExplore
+import androidx.compose.material.icons.filled.SystemUpdateAlt
+import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -158,7 +158,7 @@ fun PetalMediaGrabberSheet(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PetalSheetPill(
                             text = "Retry",
-                            icon = Icons.Rounded.Refresh,
+                            icon = Icons.Filled.Refresh,
                             tone = PetalSheetTone.Primary,
                             minHeight = 56.dp,
                             modifier = Modifier.weight(1f),
@@ -166,7 +166,7 @@ fun PetalMediaGrabberSheet(
                         )
                         PetalSheetPill(
                             text = "Update yt-dlp",
-                            icon = Icons.Rounded.SystemUpdateAlt,
+                            icon = Icons.Filled.SystemUpdateAlt,
                             tone = PetalSheetTone.Tertiary,
                             minHeight = 56.dp,
                             modifier = Modifier.weight(1f),
@@ -189,7 +189,7 @@ fun PetalMediaGrabberSheet(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PetalSheetPill(
                             text = "Video",
-                            icon = Icons.Rounded.VideoLibrary,
+                            icon = Icons.Filled.VideoLibrary,
                             tone = if (!audioMode) PetalSheetTone.Primary else PetalSheetTone.Neutral,
                             minHeight = 52.dp,
                             modifier = Modifier.weight(1f),
@@ -197,7 +197,7 @@ fun PetalMediaGrabberSheet(
                         )
                         PetalSheetPill(
                             text = "Audio",
-                            icon = Icons.Rounded.Audiotrack,
+                            icon = Icons.Filled.Audiotrack,
                             tone = if (audioMode) PetalSheetTone.Primary else PetalSheetTone.Neutral,
                             minHeight = 52.dp,
                             modifier = Modifier.weight(1f),
@@ -211,7 +211,7 @@ fun PetalMediaGrabberSheet(
                                 val isSel = opt.id == selected?.id
                                 PetalSheetPill(
                                     text = opt.label,
-                                    icon = if (isSel) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+                                    icon = if (isSel) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
                                     tone = if (isSel) PetalSheetTone.Tertiary else PetalSheetTone.Neutral,
                                     minHeight = 52.dp,
                                     modifier = Modifier.weight(1f),
@@ -235,7 +235,7 @@ fun PetalMediaGrabberSheet(
 
                     PetalSheetPill(
                         text = if (selected != null) "Download ${selected.label}" else "Download",
-                        icon = Icons.Rounded.Download,
+                        icon = Icons.Filled.Download,
                         tone = PetalSheetTone.Primary,
                         minHeight = 64.dp,
                         modifier = Modifier.fillMaxWidth(),
@@ -270,7 +270,7 @@ fun PetalMediaGrabberSheet(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 PetalSheetPill(
                     text = if (detectedCount > 0) "Page resources ($detectedCount)" else "Page resources",
-                    icon = Icons.Rounded.TravelExplore,
+                    icon = Icons.Filled.TravelExplore,
                     tone = PetalSheetTone.Secondary,
                     minHeight = 56.dp,
                     modifier = Modifier.weight(1f),
@@ -278,7 +278,7 @@ fun PetalMediaGrabberSheet(
                 )
                 if (isWebPage) {
                     PetalSheetIconPill(
-                        icon = Icons.Rounded.ContentCopy,
+                        icon = Icons.Filled.ContentCopy,
                         contentDescription = "Copy page link",
                         minHeight = 56.dp,
                         modifier = Modifier.size(56.dp),
@@ -318,7 +318,7 @@ private fun GrabberHeader(load: GrabberLoad, pageUrl: String) {
                 )
             } else {
                 Icon(
-                    Icons.Rounded.VideoLibrary, null,
+                    Icons.Filled.VideoLibrary, null,
                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(32.dp)
                 )

@@ -14,7 +14,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.IconButton
 import com.petal.browser.ui.kit.FilledTonalButton
@@ -125,7 +125,7 @@ fun PetalSummaryBoxDialog(
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
-                                        Icons.Rounded.AutoAwesome,
+                                        Icons.Filled.AutoAwesome,
                                         contentDescription = null,
                                         tint = if (isGlass) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimaryContainer,
                                         modifier = Modifier.size(20.dp)
@@ -148,10 +148,10 @@ fun PetalSummaryBoxDialog(
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = onOpenSettings) {
-                            Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.ui_ai_settings), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.ui_ai_settings), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         IconButton(onClick = onDismiss) {
-                            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_close))
+                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ui_close))
                         }
                     }
                 }
@@ -201,7 +201,7 @@ fun PetalSummaryBoxDialog(
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Icon(Icons.Rounded.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                                    Icon(Icons.Filled.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error)
                                     Text(stringResource(R.string.ui_summary_failed), style = PetalText.cardTitle, color = MaterialTheme.colorScheme.onErrorContainer)
                                 }
                                 Text(errorMessage!!, style = PetalText.cardBody, color = MaterialTheme.colorScheme.onErrorContainer)
@@ -216,7 +216,7 @@ fun PetalSummaryBoxDialog(
                                         shape = RoundedCornerShape(12.dp),
                                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
                                     ) {
-                                        Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(6.dp))
                                         Text(stringResource(R.string.ui_retry), style = PetalText.button, maxLines = 1)
                                     }
@@ -225,7 +225,7 @@ fun PetalSummaryBoxDialog(
                                         shape = RoundedCornerShape(12.dp),
                                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                                     ) {
-                                        Icon(Icons.Rounded.Key, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Filled.Key, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(4.dp))
                                         Text(
                                             stringResource(R.string.ui_configure_key),
@@ -266,7 +266,7 @@ fun PetalSummaryBoxDialog(
                                 }
                             }
                         ) {
-                            Icon(Icons.Rounded.ContentCopy, contentDescription = stringResource(R.string.ui_copy_summary), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Icon(Icons.Filled.ContentCopy, contentDescription = stringResource(R.string.ui_copy_summary), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
 
                         IconButton(
@@ -282,7 +282,7 @@ fun PetalSummaryBoxDialog(
                                 }
                             }
                         ) {
-                            Icon(Icons.Rounded.Share, contentDescription = stringResource(R.string.ui_share_summary), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.ui_share_summary), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
 
@@ -293,7 +293,7 @@ fun PetalSummaryBoxDialog(
                         modifier = if (isGlass) Modifier.liquidGlassChrome(RoundedCornerShape(50.dp), enabled = true, sheenIntensity = 0.65f, pressFx = true) else Modifier,
                         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp), glass = false
                     ) {
-                        Icon(Icons.Rounded.HelpOutline, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Filled.HelpOutline, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.ui_ask_question), style = PetalText.button)
                     }

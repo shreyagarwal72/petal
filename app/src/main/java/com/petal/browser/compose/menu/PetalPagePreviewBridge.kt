@@ -16,9 +16,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.rounded.OpenInNew
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.petal.browser.ui.kit.IconButton
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -187,7 +187,7 @@ private fun PetalPagePreviewSheet(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                 Icon(
-                    Icons.Rounded.Language,
+                    Icons.Filled.Language,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(18.dp)
@@ -203,7 +203,7 @@ private fun PetalPagePreviewSheet(
                 )
                 IconButton(onClick = onOpenFullTab) {
                     Icon(
-                        Icons.Rounded.OpenInNew,
+                        Icons.Filled.OpenInNew,
                         contentDescription = stringResource(R.string.ui_open_in_new_tab),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp)
@@ -211,7 +211,7 @@ private fun PetalPagePreviewSheet(
                 }
                 IconButton(onClick = onDismiss) {
                     Icon(
-                        Icons.Rounded.Close,
+                        Icons.Filled.Close,
                         contentDescription = stringResource(R.string.ui_close_preview),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp)

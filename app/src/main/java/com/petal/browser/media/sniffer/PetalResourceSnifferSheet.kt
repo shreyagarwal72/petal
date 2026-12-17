@@ -23,7 +23,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextButton
 import com.petal.browser.ui.kit.FilledTonalButton
@@ -108,7 +108,7 @@ fun PetalResourceSnifferSheet(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.TravelExplore,
+                            imageVector = Icons.Filled.TravelExplore,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(30.dp)
@@ -169,12 +169,12 @@ fun PetalResourceSnifferSheet(
                     val shape = ExpressiveButtonShape
 
                     val icon = when (category) {
-                        PetalResourceCategory.ALL -> Icons.Rounded.Category
-                        PetalResourceCategory.VIDEO -> Icons.Rounded.PlayCircle
-                        PetalResourceCategory.AUDIO -> Icons.Rounded.Audiotrack
-                        PetalResourceCategory.SUBTITLE -> Icons.Rounded.Subtitles
-                        PetalResourceCategory.IMAGE -> Icons.Rounded.Image
-                        PetalResourceCategory.DOCUMENT -> Icons.Rounded.Description
+                        PetalResourceCategory.ALL -> Icons.Filled.Category
+                        PetalResourceCategory.VIDEO -> Icons.Filled.PlayCircle
+                        PetalResourceCategory.AUDIO -> Icons.Filled.Audiotrack
+                        PetalResourceCategory.SUBTITLE -> Icons.Filled.Subtitles
+                        PetalResourceCategory.IMAGE -> Icons.Filled.Image
+                        PetalResourceCategory.DOCUMENT -> Icons.Filled.Description
                     }
 
                     val isSelected = selectedCategory == category
@@ -229,7 +229,7 @@ fun PetalResourceSnifferSheet(
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(
-                            imageVector = Icons.Rounded.SearchOff,
+                            imageVector = Icons.Filled.SearchOff,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                             modifier = Modifier.size(44.dp)
@@ -357,7 +357,7 @@ fun PetalResourceSnifferSheet(
                         ) {
                             PetalSheetPill(
                                 text = "Copy URLs",
-                                icon = Icons.Rounded.ContentCopy,
+                                icon = Icons.Filled.ContentCopy,
                                 tone = PetalSheetTone.Secondary,
                                 modifier = Modifier.weight(0.42f),
                                 onClick = {
@@ -369,7 +369,7 @@ fun PetalResourceSnifferSheet(
                             )
                             PetalSheetPill(
                                 text = "Download",
-                                icon = Icons.Rounded.Download,
+                                icon = Icons.Filled.Download,
                                 tone = PetalSheetTone.Primary,
                                 modifier = Modifier.weight(0.58f),
                                 onClick = {
@@ -399,12 +399,12 @@ private fun SniffedResourceRow(
     onCopyUrl: () -> Unit
 ) {
     val categoryIcon: ImageVector = when (resource.category) {
-        PetalResourceCategory.VIDEO -> Icons.Rounded.PlayCircle
-        PetalResourceCategory.AUDIO -> Icons.Rounded.Audiotrack
-        PetalResourceCategory.SUBTITLE -> Icons.Rounded.Subtitles
-        PetalResourceCategory.IMAGE -> Icons.Rounded.Image
-        PetalResourceCategory.DOCUMENT -> Icons.Rounded.Description
-        PetalResourceCategory.ALL -> Icons.Rounded.Attachment
+        PetalResourceCategory.VIDEO -> Icons.Filled.PlayCircle
+        PetalResourceCategory.AUDIO -> Icons.Filled.Audiotrack
+        PetalResourceCategory.SUBTITLE -> Icons.Filled.Subtitles
+        PetalResourceCategory.IMAGE -> Icons.Filled.Image
+        PetalResourceCategory.DOCUMENT -> Icons.Filled.Description
+        PetalResourceCategory.ALL -> Icons.Filled.Attachment
     }
 
     val categoryShape = ExpressiveButtonShape
@@ -521,7 +521,7 @@ private fun SniffedResourceRow(
                     modifier = Modifier.size(38.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.PlayArrow,
+                        imageVector = Icons.Filled.PlayArrow,
                         contentDescription = "Play",
                         modifier = Modifier.size(20.dp)
                     )
@@ -537,7 +537,7 @@ private fun SniffedResourceRow(
                     modifier = Modifier.size(38.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.PictureInPictureAlt,
+                        imageVector = Icons.Filled.PictureInPictureAlt,
                         contentDescription = "Picture in Picture",
                         modifier = Modifier.size(19.dp)
                     )
@@ -554,7 +554,7 @@ private fun SniffedResourceRow(
                 modifier = Modifier.size(38.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Download,
+                    imageVector = Icons.Filled.Download,
                     contentDescription = "Download",
                     modifier = Modifier.size(19.dp)
                 )
@@ -570,7 +570,7 @@ private fun SniffedResourceRow(
                 modifier = Modifier.size(38.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.ContentCopy,
+                    imageVector = Icons.Filled.ContentCopy,
                     contentDescription = "Copy URL",
                     modifier = Modifier.size(18.dp)
                 )

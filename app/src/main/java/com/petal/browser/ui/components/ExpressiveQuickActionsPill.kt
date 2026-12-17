@@ -10,7 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -62,21 +62,21 @@ fun ExpressiveQuickActionsPill(
                 selected = isDesktopMode,
                 onClick = onToggleDesktopMode,
                 label = { Text(stringResource(R.string.ui_desktop)) },
-                leadingIcon = { Icon(Icons.Rounded.Computer, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                leadingIcon = { Icon(Icons.Filled.Computer, contentDescription = null, modifier = Modifier.size(16.dp)) }
             )
 
             PetalFilterChip(
                 selected = isAdBlock,
                 onClick = onToggleAdBlock,
                 label = { Text(stringResource(R.string.ui_adblock)) },
-                leadingIcon = { Icon(Icons.Rounded.Shield, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                leadingIcon = { Icon(Icons.Filled.Shield, contentDescription = null, modifier = Modifier.size(16.dp)) }
             )
 
             PetalFilterChip(
                 selected = isDarkMode,
                 onClick = onToggleDarkMode,
                 label = { Text(stringResource(R.string.ui_dark)) },
-                leadingIcon = { Icon(Icons.Rounded.DarkMode, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                leadingIcon = { Icon(Icons.Filled.DarkMode, contentDescription = null, modifier = Modifier.size(16.dp)) }
             )
 
             PetalLiquidIconButton(
@@ -84,7 +84,7 @@ fun ExpressiveQuickActionsPill(
                 size = 36.dp,
                 contentDescription = stringResource(R.string.ui_translate)
             ) {
-                Icon(Icons.Rounded.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Filled.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
             }
         }
     }

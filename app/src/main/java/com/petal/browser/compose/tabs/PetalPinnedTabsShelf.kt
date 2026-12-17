@@ -25,8 +25,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.PushPin
-import androidx.compose.material.icons.rounded.VolumeOff
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.VolumeOff
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -85,7 +85,7 @@ fun PetalPinnedTabsShelf(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        imageVector = Icons.Rounded.PushPin,
+                        imageVector = Icons.Filled.PushPin,
                         contentDescription = "Pinned Tabs",
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(14.dp)
@@ -191,7 +191,7 @@ fun PetalPinnedTabsShelf(
                                             .align(Alignment.BottomEnd)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Rounded.VolumeOff,
+                                            imageVector = Icons.Filled.VolumeOff,
                                             contentDescription = "Muted",
                                             tint = MaterialTheme.colorScheme.error,
                                             modifier = Modifier.size(8.dp)

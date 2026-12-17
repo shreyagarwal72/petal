@@ -18,10 +18,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.OpenInNew
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Tv
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.IconButton
 import com.petal.browser.ui.kit.FilledTonalButton
@@ -479,7 +479,7 @@ fun PetalCastDeviceSheet(
                     enabled = !isScanning,
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Refresh,
+                        imageVector = Icons.Filled.Refresh,
                         contentDescription = "Refresh",
                         tint = if (isScanning) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary,
                     )
@@ -490,7 +490,7 @@ fun PetalCastDeviceSheet(
                     },
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Close,
+                        imageVector = Icons.Filled.Close,
                         contentDescription = "Close",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -525,7 +525,7 @@ fun PetalCastDeviceSheet(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Tv,
+                        imageVector = Icons.Filled.Tv,
                         contentDescription = null,
                         modifier = Modifier.size(48.dp),
                         tint = MaterialTheme.colorScheme.outline,
@@ -581,7 +581,7 @@ fun PetalCastDeviceSheet(
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
-                                            imageVector = Icons.Rounded.Tv,
+                                            imageVector = Icons.Filled.Tv,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(22.dp),
@@ -625,7 +625,7 @@ fun PetalCastDeviceSheet(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.OpenInNew,
+                    imageVector = Icons.Filled.OpenInNew,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
                 )

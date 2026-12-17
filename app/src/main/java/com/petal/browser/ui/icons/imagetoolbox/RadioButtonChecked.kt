@@ -24,7 +24,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
-val ImageToolboxIcons.Rounded.RadioButtonChecked: ImageVector by lazy(LazyThreadSafetyMode.NONE) {
+val ImageToolboxIcons.Filled.RadioButtonChecked: ImageVector by lazy(LazyThreadSafetyMode.NONE) {
     ImageVector.Builder(
         name = "Rounded.RadioButtonChecked",
         defaultWidth = 24.dp,

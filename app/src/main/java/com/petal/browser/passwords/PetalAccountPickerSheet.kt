@@ -12,7 +12,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.IconButton
 import com.petal.browser.ui.kit.FilledTonalButton
@@ -174,7 +174,7 @@ private fun AccountPickerSheetContent(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                imageVector = Icons.Rounded.AccountCircle,
+                                imageVector = Icons.Filled.AccountCircle,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.size(26.dp)
@@ -201,7 +201,7 @@ private fun AccountPickerSheetContent(
 
                     IconButton(onClick = onDismiss) {
                         Icon(
-                            imageVector = Icons.Rounded.Close,
+                            imageVector = Icons.Filled.Close,
                             contentDescription = "Close",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -272,7 +272,7 @@ private fun AccountPickerSheetContent(
                                     }
 
                                     Icon(
-                                        imageVector = Icons.Rounded.ChevronRight,
+                                        imageVector = Icons.Filled.ChevronRight,
                                         contentDescription = "Fill",
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(20.dp)
@@ -300,7 +300,7 @@ private fun AccountPickerSheetContent(
                             .height(46.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Password,
+                            imageVector = Icons.Filled.Password,
                             contentDescription = null,
                             modifier = Modifier.size(16.dp)
                         )
@@ -322,7 +322,7 @@ private fun AccountPickerSheetContent(
                             .height(46.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Settings,
+                            imageVector = Icons.Filled.Settings,
                             contentDescription = null,
                             modifier = Modifier.size(16.dp)
                         )

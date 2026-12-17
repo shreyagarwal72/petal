@@ -47,7 +47,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.Card
 import com.petal.browser.ui.kit.TextField
@@ -181,7 +181,7 @@ fun AppearanceGlassPage(
                             },
                             leading = {
                                 com.petal.browser.ui.containment.PetalGroupIconBadge(
-                                    icon = Icons.Rounded.FolderOpen,
+                                    icon = Icons.Filled.FolderOpen,
                                     container = MaterialTheme.colorScheme.primaryContainer,
                                     tint = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
@@ -202,7 +202,7 @@ fun AppearanceGlassPage(
                             },
                             leading = {
                                 com.petal.browser.ui.containment.PetalGroupIconBadge(
-                                    icon = Icons.Rounded.PhotoLibrary,
+                                    icon = Icons.Filled.PhotoLibrary,
                                     container = MaterialTheme.colorScheme.secondaryContainer,
                                     tint = MaterialTheme.colorScheme.onSecondaryContainer
                                 )
@@ -272,7 +272,7 @@ fun AppearanceGlassPage(
                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                     title = "Liquid Glass UI",
                     subtitle = if (liquidGlassEnabled) "Active system-wide across containments, bottom bar & address bar" else "Enable liquid glass materials & specular effects",
-                    icon = Icons.Rounded.BlurOn,
+                    icon = Icons.Filled.BlurOn,
                     checked = liquidGlassEnabled,
                     position = if (liquidGlassEnabled) com.petal.browser.ui.containment.PetalGroupPosition.TOP else com.petal.browser.ui.containment.PetalGroupPosition.SINGLE,
                     onCheckedChange = { checked ->
@@ -424,7 +424,7 @@ fun AppearanceGlassPage(
                                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                     title = "Cards & Containments",
                                     subtitle = "Apply liquid glass material to cards, list groups & dialogs",
-                                    icon = Icons.Rounded.Layers,
+                                    icon = Icons.Filled.Layers,
                                     checked = liquidGlassContainments,
                                     position = com.petal.browser.ui.containment.PetalGroupPosition.TOP,
                                     onCheckedChange = onLiquidGlassContainmentsChange
@@ -432,7 +432,7 @@ fun AppearanceGlassPage(
                                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                     title = "Bottom Navigation Bar",
                                     subtitle = "Translucent floating or persistent bottom navigation bar",
-                                    icon = Icons.Rounded.SpaceBar,
+                                    icon = Icons.Filled.SpaceBar,
                                     checked = liquidGlassBottomNav,
                                     position = com.petal.browser.ui.containment.PetalGroupPosition.MIDDLE,
                                     onCheckedChange = onLiquidGlassBottomNavChange
@@ -440,7 +440,7 @@ fun AppearanceGlassPage(
                                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                     title = "Address & Search Bar",
                                     subtitle = "Translucent address bar pill with specular edge glow",
-                                    icon = Icons.Rounded.Search,
+                                    icon = Icons.Filled.Search,
                                     checked = liquidGlassAddressBar,
                                     position = com.petal.browser.ui.containment.PetalGroupPosition.MIDDLE,
                                     onCheckedChange = onLiquidGlassAddressBarChange
@@ -452,7 +452,7 @@ fun AppearanceGlassPage(
                                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                     title = "Top Bars & Toolbars",
                                     subtitle = "Glass on collapsing top bars and custom tab toolbars",
-                                    icon = Icons.Rounded.Layers,
+                                    icon = Icons.Filled.Layers,
                                     checked = toolbarGlass,
                                     position = com.petal.browser.ui.containment.PetalGroupPosition.MIDDLE,
                                     onCheckedChange = {
@@ -466,7 +466,7 @@ fun AppearanceGlassPage(
                                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                     title = "Progressive Blur",
                                     subtitle = "Docked edge bars feather smoothly from sharp page to frosted glass (Android 13+)",
-                                    icon = Icons.Rounded.BlurOn,
+                                    icon = Icons.Filled.BlurOn,
                                     checked = progressiveBlur,
                                     position = com.petal.browser.ui.containment.PetalGroupPosition.BOTTOM,
                                     onCheckedChange = {
@@ -481,8 +481,8 @@ fun AppearanceGlassPage(
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         ExpressiveButtonGroup(
                             items = listOf(
-                                ExpressiveSegmentItem(id = "BLOOM_GLASS", label = "Bloom + glass", icon = Icons.Rounded.BubbleChart),
-                                ExpressiveSegmentItem(id = "IMAGE", label = "Wallpaper", icon = Icons.Rounded.Wallpaper)
+                                ExpressiveSegmentItem(id = "BLOOM_GLASS", label = "Bloom + glass", icon = Icons.Filled.BubbleChart),
+                                ExpressiveSegmentItem(id = "IMAGE", label = "Wallpaper", icon = Icons.Filled.Wallpaper)
                             ),
                             selectedId = if (liquidGlassBgMode == "STRIDE" || liquidGlassBgMode == "MORPHING") "BLOOM_GLASS" else liquidGlassBgMode,
                             onItemSelected = onLiquidGlassBgModeChange,
@@ -520,7 +520,7 @@ fun AppearanceGlassPage(
                                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Rounded.AutoAwesome,
+                                            imageVector = Icons.Filled.AutoAwesome,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(22.dp)
@@ -563,7 +563,7 @@ fun AppearanceGlassPage(
                                             RoundedCornerShape(50.dp)
                                         }, glass = false
                                     ) {
-                                        Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        Icon(Icons.Filled.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(18.dp))
                                         Spacer(Modifier.width(6.dp))
                                         Text(if (liquidGlassBgImageUri.isNotEmpty()) "Replace Image" else "Choose Image")
                                     }
@@ -580,7 +580,7 @@ fun AppearanceGlassPage(
                                                 contentColor = MaterialTheme.colorScheme.onSurface
                                             ), glass = false
                                         ) {
-                                            Icon(Icons.Rounded.DeleteOutline, contentDescription = null, modifier = Modifier.size(18.dp))
+                                            Icon(Icons.Filled.DeleteOutline, contentDescription = null, modifier = Modifier.size(18.dp))
                                             Spacer(Modifier.width(4.dp))
                                             Text("Clear")
                                         }

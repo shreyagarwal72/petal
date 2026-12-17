@@ -20,13 +20,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Clear
-import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.DeleteSweep
-import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.PushPin
-import androidx.compose.material.icons.rounded.QrCode2
-import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.QrCode2
+import androidx.compose.material.icons.filled.Search
 import com.petal.browser.ui.kit.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -127,7 +127,7 @@ fun PetalScannerHistoryScreen(
                 actions = {
                     if (historyItems.isNotEmpty()) {
                         ExpressiveIconButton(
-                            icon = Icons.Rounded.DeleteSweep,
+                            icon = Icons.Filled.DeleteSweep,
                             contentDescription = stringResource(R.string.scanner_history_clear_all),
                             onClick = {
                                 PetalScanHistoryStore.clearAll(context)
@@ -167,12 +167,12 @@ fun PetalScannerHistoryScreen(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
                 placeholder = { Text(stringResource(R.string.scanner_history_search_hint)) },
-                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 trailingIcon = {
                     if (searchQuery.isNotEmpty()) {
                         IconButton(onClick = { searchQuery = "" }) {
                             Icon(
-                                Icons.Rounded.Clear,
+                                Icons.Filled.Clear,
                                 contentDescription = stringResource(R.string.scanner_history_clear_search),
                             )
                         }
@@ -204,7 +204,7 @@ fun PetalScannerHistoryScreen(
                             color = MaterialTheme.colorScheme.secondaryContainer,
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.History,
+                                imageVector = Icons.Filled.History,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.size(36.dp),
@@ -306,7 +306,7 @@ private fun HistoryItemRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             PetalGroupIconBadge(
-                icon = Icons.Rounded.QrCode2,
+                icon = Icons.Filled.QrCode2,
                 container = badgeContainer,
                 tint = badgeTint,
             )
@@ -315,7 +315,7 @@ private fun HistoryItemRow(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (item.isPinned) {
                         Icon(
-                            Icons.Rounded.PushPin,
+                            Icons.Filled.PushPin,
                             contentDescription = pinnedLabel,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(16.dp).padding(end = 4.dp),
@@ -345,7 +345,7 @@ private fun HistoryItemRow(
 
             IconButton(onClick = onTogglePin) {
                 Icon(
-                    imageVector = Icons.Rounded.PushPin,
+                    imageVector = Icons.Filled.PushPin,
                     contentDescription = if (item.isPinned) unpinLabel else pinLabel,
                     tint = if (item.isPinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                 )
@@ -353,7 +353,7 @@ private fun HistoryItemRow(
 
             IconButton(onClick = onDelete) {
                 Icon(
-                    imageVector = Icons.Rounded.DeleteOutline,
+                    imageVector = Icons.Filled.DeleteOutline,
                     contentDescription = deleteLabel,
                     tint = MaterialTheme.colorScheme.outline,
                 )

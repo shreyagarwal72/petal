@@ -10,7 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -84,7 +84,7 @@ fun TabsSettingsScreen(
             ) {
                 PetalSettingsSection(
                     title = stringResource(R.string.ui_tab_management),
-                    icon = Icons.Rounded.Tab,
+                    icon = Icons.Filled.Tab,
                     cardId = "tabs_management",
                     targetHighlightId = targetHighlightItemId
                 ) {
@@ -94,7 +94,7 @@ fun TabsSettingsScreen(
                                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                     title = stringResource(R.string.ui_restore_tabs_on_startup),
                                     subtitle = stringResource(R.string.ui_reopen_your_open_tabs_when),
-                                    icon = Icons.Rounded.Restore,
+                                    icon = Icons.Filled.Restore,
                                     checked = restoreTabsOnStart,
                                     position = position,
                                     onCheckedChange = {
@@ -107,7 +107,7 @@ fun TabsSettingsScreen(
                                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                     title = "Reload restored tabs on switch",
                                     subtitle = "Refresh stale sleeping tabs automatically when first opened after restart",
-                                    icon = Icons.Rounded.Refresh,
+                                    icon = Icons.Filled.Refresh,
                                     checked = reloadRestoredTabs,
                                     position = position,
                                     onCheckedChange = {
@@ -120,7 +120,7 @@ fun TabsSettingsScreen(
                                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                     title = stringResource(R.string.ui_confirm_before_closing_tab),
                                     subtitle = stringResource(R.string.ui_prompt_for_confirmation_before_closing),
-                                    icon = Icons.Rounded.Close,
+                                    icon = Icons.Filled.Close,
                                     checked = confirmTabClose,
                                     position = position,
                                     onCheckedChange = {
@@ -133,7 +133,7 @@ fun TabsSettingsScreen(
                                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                     title = stringResource(R.string.ui_show_workspace_chips),
                                     subtitle = stringResource(R.string.ui_show_workspace_chips_desc),
-                                    icon = Icons.Rounded.Workspaces,
+                                    icon = Icons.Filled.Workspaces,
                                     checked = showWorkspaceChips,
                                     position = position,
                                     onCheckedChange = {
@@ -148,7 +148,7 @@ fun TabsSettingsScreen(
 
                 PetalSettingsSection(
                     title = "Performance & Memory",
-                    icon = Icons.Rounded.Speed,
+                    icon = Icons.Filled.Speed,
                     cardId = "performance_memory",
                     targetHighlightId = targetHighlightItemId
                 ) {
@@ -173,7 +173,7 @@ fun TabsSettingsScreen(
                         when (index) {
                             0 -> {
                                 com.petal.browser.ui.containment.PetalGroupRow(
-                                    icon = Icons.Rounded.Memory,
+                                    icon = Icons.Filled.Memory,
                                     title = "Memory Saver Mode",
                                     subtitle = when (memorySaverMode) {
                                         "aggressive" -> "Aggressive · Keep at most 1 background tab awake"
@@ -194,7 +194,7 @@ fun TabsSettingsScreen(
                             }
                             1 -> {
                                 com.petal.browser.ui.containment.PetalGroupRow(
-                                    icon = Icons.Rounded.HourglassTop,
+                                    icon = Icons.Filled.HourglassTop,
                                     title = "Tab Hibernation Interval",
                                     subtitle = if (memorySaverMode == "off") "Disabled" else if (suspendTimeout == "never") "Never (only under memory pressure)" else "After $suspendTimeout minutes of inactivity",
                                     position = position,
@@ -217,7 +217,7 @@ fun TabsSettingsScreen(
                                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                     title = stringResource(R.string.ui_never_suspend_pinned_media),
                                     subtitle = stringResource(R.string.ui_never_suspend_pinned_media_desc),
-                                    icon = Icons.Rounded.PushPin,
+                                    icon = Icons.Filled.PushPin,
                                     checked = neverSuspendPinnedMedia,
                                     position = position,
                                     onCheckedChange = {
@@ -228,7 +228,7 @@ fun TabsSettingsScreen(
                             }
                             3 -> {
                                 com.petal.browser.ui.containment.PetalGroupRow(
-                                    icon = Icons.Rounded.Archive,
+                                    icon = Icons.Filled.Archive,
                                     title = stringResource(R.string.ui_auto_archive_tabs),
                                     subtitle = if (autoArchiveDays == "0") stringResource(R.string.ui_auto_archive_off)
                                         else stringResource(R.string.ui_auto_archive_after_days, autoArchiveDays.toIntOrNull() ?: 0),

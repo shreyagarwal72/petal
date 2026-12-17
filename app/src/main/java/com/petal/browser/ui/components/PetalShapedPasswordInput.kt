@@ -25,10 +25,10 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.IconButton
 import com.petal.browser.ui.kit.Button
@@ -133,7 +133,7 @@ fun PetalShapedPasswordInput(
         ) {
             // Leading lock icon
             Icon(
-                imageVector = if (value.isNotEmpty()) Icons.Rounded.Lock else Icons.Rounded.LockOpen,
+                imageVector = if (value.isNotEmpty()) Icons.Filled.Lock else Icons.Filled.LockOpen,
                 contentDescription = null,
                 tint = if (value.isNotEmpty()) accentColor else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(22.dp)
@@ -246,7 +246,7 @@ fun PetalShapedPasswordInput(
                 modifier = Modifier.size(36.dp)
             ) {
                 Icon(
-                    imageVector = if (isPasswordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                    imageVector = if (isPasswordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
                     contentDescription = if (isPasswordVisible) "Hide password" else "Show password",
                     tint = if (isPasswordVisible) accentColor else MaterialTheme.colorScheme.onSurfaceVariant
                 )

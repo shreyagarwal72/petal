@@ -10,10 +10,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.FilledTonalButton
 import com.petal.browser.ui.kit.Button
@@ -70,7 +70,7 @@ fun PetalPasswordTermsDialog(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    Icons.Rounded.Lock,
+                    Icons.Filled.Lock,
                     contentDescription = null,
                     modifier = Modifier.size(32.dp),
                     tint = MaterialTheme.colorScheme.onPrimaryContainer
@@ -106,17 +106,17 @@ fun PetalPasswordTermsDialog(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             TermsBulletPoint(
-                icon = Icons.Rounded.Shield,
+                icon = Icons.Filled.Shield,
                 title = stringResource(R.string.ui_100_local_encrypted),
                 description = stringResource(R.string.ui_all_usernames_and_passwords_are)
             )
             TermsBulletPoint(
-                icon = Icons.Rounded.Security,
+                icon = Icons.Filled.Security,
                 title = stringResource(R.string.ui_zero_telemetry_or_tracking),
                 description = stringResource(R.string.ui_petal_browser_respects_absolute_privac)
             )
             TermsBulletPoint(
-                icon = Icons.Rounded.CheckCircle,
+                icon = Icons.Filled.CheckCircle,
                 title = stringResource(R.string.ui_user_responsibility_for_backups),
                 description = stringResource(R.string.ui_because_petal_never_stores_your)
             )

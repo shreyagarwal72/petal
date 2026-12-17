@@ -24,10 +24,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Flag
-import androidx.compose.material.icons.rounded.Reviews
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarOutline
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.Reviews
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -141,7 +141,7 @@ fun PetalReviewsSheet(
                             .background(cs.primaryContainer),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(Icons.Rounded.Reviews, contentDescription = null, tint = cs.onPrimaryContainer, modifier = Modifier.size(28.dp))
+                        Icon(Icons.Filled.Reviews, contentDescription = null, tint = cs.onPrimaryContainer, modifier = Modifier.size(28.dp))
                     }
                 },
             )
@@ -223,7 +223,7 @@ fun PetalReviewsSheet(
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
-                                if (active) Icons.Rounded.Star else Icons.Rounded.StarOutline,
+                                if (active) Icons.Filled.Star else Icons.Filled.StarOutline,
                                 contentDescription = "$star stars",
                                 tint = if (active) cs.primary else cs.onSurfaceVariant,
                                 modifier = Modifier.size(26.dp),
@@ -403,7 +403,7 @@ private fun ReviewCard(review: PetalReview, isMine: Boolean, onReport: () -> Uni
                         .padding(horizontal = 10.dp, vertical = 6.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Icon(Icons.Rounded.Flag, contentDescription = null, tint = cs.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Filled.Flag, contentDescription = null, tint = cs.onSurfaceVariant, modifier = Modifier.size(16.dp))
                         Text("Report", style = PetalText.caption, color = cs.onSurfaceVariant)
                     }
                 }

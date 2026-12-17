@@ -46,7 +46,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.Card
 import com.petal.browser.ui.kit.TextField
@@ -95,7 +95,7 @@ fun AppearanceWidgetsPage(
     ) {
         PetalSettingsSection(
             title = "Home Screen Widgets",
-            icon = Icons.Rounded.Widgets,
+            icon = Icons.Filled.Widgets,
             cardId = "appearance_search_widget",
             targetHighlightId = targetHighlightItemId
         ) {
@@ -118,7 +118,7 @@ fun AppearanceWidgetsPage(
                         widgetRows.lastIndex -> com.petal.browser.ui.containment.PetalGroupPosition.BOTTOM
                         else -> com.petal.browser.ui.containment.PetalGroupPosition.MIDDLE
                     },
-                    leadingIcon = { Icon(Icons.Rounded.Widgets, contentDescription = null) },
+                    leadingIcon = { Icon(Icons.Filled.Widgets, contentDescription = null) },
                     onClick = {
                         context.startActivity(
                             com.petal.browser.widget.glance.PetalWidgetSettingsActivity.intent(context, kind)
@@ -130,7 +130,7 @@ fun AppearanceWidgetsPage(
 
         PetalSettingsSection(
             title = "Liquid Glass Widgets",
-            icon = Icons.Rounded.AutoAwesome,
+            icon = Icons.Filled.AutoAwesome,
             cardId = "appearance_glass_widgets",
             targetHighlightId = targetHighlightItemId
         ) {
@@ -143,7 +143,7 @@ fun AppearanceWidgetsPage(
                 title = "Customize Liquid Glass Widgets",
                 subtitle = "Configure optics, wallpaper source, live wallpaper, and pin Search Bar or Pill",
                 position = com.petal.browser.ui.containment.PetalGroupPosition.SINGLE,
-                leadingIcon = { Icon(Icons.Rounded.AutoAwesome, contentDescription = null) },
+                leadingIcon = { Icon(Icons.Filled.AutoAwesome, contentDescription = null) },
                 onClick = {
                     context.startActivity(
                         Intent(

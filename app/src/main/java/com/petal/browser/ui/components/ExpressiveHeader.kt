@@ -34,7 +34,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -314,7 +314,7 @@ fun ExpressiveHeader(
                             if (useLastWaveGlass) {
                                 GlassBackButton(onClick = { onBack?.invoke() }, isDark = isDarkSurface, contentDescription = backContentDescription)
                             } else com.petal.browser.ui.theme.ExpressiveIconButton(
-                                icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                                icon = Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = backContentDescription,
                                 onClick = { onBack?.invoke() },
                                 size = 44.dp,
@@ -488,7 +488,7 @@ private fun GlassBackButton(onClick: () -> Unit, isDark: Boolean, contentDescrip
         modifier = Modifier.size(40.dp)
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = contentDescription, modifier = Modifier.size(22.dp))
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = contentDescription, modifier = Modifier.size(22.dp))
         }
     }
 }

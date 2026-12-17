@@ -56,9 +56,9 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.*
 import com.petal.browser.ui.kit.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -125,67 +125,67 @@ fun PetalFeaturedCarousel(
             PetalFeaturedItem(
                 title = "Ad & Tracker Shield",
                 description = "AdGuard-grade content filter engine",
-                icon = Icons.Rounded.Shield,
+                icon = Icons.Filled.Shield,
                 onClick = { onCategoryClick(SettingsCategory.PRIVACY, "privacy_adblock") }
             ),
             PetalFeaturedItem(
                 title = "Pure Black AMOLED",
                 description = "True pitch-black mode for OLED displays",
-                icon = Icons.Rounded.DarkMode,
+                icon = Icons.Filled.DarkMode,
                 onClick = { onCategoryClick(SettingsCategory.APPEARANCE, "appearance_theme") }
             ),
             PetalFeaturedItem(
                 title = "Custom Fonts & Typography",
                 description = "Google Sans Flex presets, Nunito, or custom TTF/OTF",
-                icon = Icons.Rounded.FontDownload,
+                icon = Icons.Filled.FontDownload,
                 onClick = { onCategoryClick(SettingsCategory.APPEARANCE, "appearance_font") }
             ),
             PetalFeaturedItem(
                 title = "High Refresh Rate",
                 description = "Lock 120Hz/144Hz peak display smoothness",
-                icon = Icons.Rounded.Speed,
+                icon = Icons.Filled.Speed,
                 onClick = { onCategoryClick(SettingsCategory.APPEARANCE, "appearance_refresh") }
             ),
             PetalFeaturedItem(
                 title = "Deep Research AI",
                 description = "Connect Gemini, GPT-4o, Claude or Ollama",
-                icon = Icons.Rounded.AutoAwesome,
+                icon = Icons.Filled.AutoAwesome,
                 onClick = { onCategoryClick(SettingsCategory.API_INTEGRATIONS, "ai") }
             ),
             PetalFeaturedItem(
                 title = "Private DNS Protection",
                 description = "Encrypt queries with Cloudflare & Google DoH",
-                icon = Icons.Rounded.VpnLock,
+                icon = Icons.Filled.VpnLock,
                 onClick = { onCategoryClick(SettingsCategory.PRIVACY, "privacy_private_dns") }
             ),
             PetalFeaturedItem(
                 title = "Bottom Address Bar",
                 description = "Ergonomic one-handed URL search navigation",
-                icon = Icons.Rounded.ViewDay,
+                icon = Icons.Filled.ViewDay,
                 onClick = { onCategoryClick(SettingsCategory.ADDRESS_BAR, "address_bar") }
             ),
             PetalFeaturedItem(
                 title = "M3 Expressive Shapes",
                 description = "Fluid morphing ambient background shapes",
-                icon = Icons.Rounded.Layers,
+                icon = Icons.Filled.Layers,
                 onClick = { onCategoryClick(SettingsCategory.APPEARANCE, "appearance_layout") }
             ),
             PetalFeaturedItem(
                 title = "Predictive Back Gestures",
                 description = "Fluid Android 14+ predictive back transitions",
-                icon = Icons.Rounded.Animation,
+                icon = Icons.Filled.Animation,
                 onClick = { onCategoryClick(SettingsCategory.DISPLAY_ZOOM, "display") }
             ),
             PetalFeaturedItem(
                 title = "Backup & Restore",
                 description = "Export all bookmarks, history & settings to JSON",
-                icon = Icons.Rounded.CloudUpload,
+                icon = Icons.Filled.CloudUpload,
                 onClick = { onCategoryClick(SettingsCategory.DATA_STORAGE, "data_backup") }
             ),
             PetalFeaturedItem(
                 title = "Material You Dynamic Color",
                 description = "Harmonize browser palette with system wallpaper",
-                icon = Icons.Rounded.Palette,
+                icon = Icons.Filled.Palette,
                 onClick = { onCategoryClick(SettingsCategory.APPEARANCE, "appearance_theme") }
             )
         ).shuffled().take(3)
@@ -199,7 +199,7 @@ fun PetalFeaturedCarousel(
             PetalFeaturedItem(
                 title = "Support Development",
                 description = "Direct payment support via Telegram to @hereyourchampion",
-                icon = Icons.Rounded.Favorite,
+                icon = Icons.Filled.Favorite,
                 isTertiary = true,
                 onClick = {
                     try {
@@ -217,7 +217,7 @@ fun PetalFeaturedCarousel(
             PetalFeaturedItem(
                 title = "Star on GitHub",
                 description = "Love Petal? Give us a star on GitHub!",
-                icon = Icons.Rounded.Star,
+                icon = Icons.Filled.Star,
                 isTertiary = true,
                 onClick = {
                     try {
@@ -540,9 +540,9 @@ private fun RowScope.FeaturedStepCard(
                 ) {
                     Icon(
                         imageVector = if (isToTheLeft) {
-                            Icons.AutoMirrored.Rounded.KeyboardArrowLeft
+                            Icons.AutoMirrored.Filled.KeyboardArrowLeft
                         } else {
-                            Icons.AutoMirrored.Rounded.KeyboardArrowRight
+                            Icons.AutoMirrored.Filled.KeyboardArrowRight
                         },
                         contentDescription = null,
                         modifier = Modifier.size(20.dp),

@@ -18,8 +18,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextButton
 import com.petal.browser.ui.kit.Button
@@ -64,13 +64,13 @@ private fun Context.findActivity(): Activity? {
 }
 
 private fun badgeIcon(id: String): ImageVector = when (id) {
-    "first_steps", "tab_juggler", "tab_titan" -> Icons.Rounded.Tab
-    "collector", "librarian" -> Icons.Rounded.Bookmark
-    "downloader", "hoarder" -> Icons.Rounded.Download
-    "shield_up", "fortress" -> Icons.Rounded.Shield
-    "regular", "loyal" -> Icons.Rounded.CalendarMonth
-    "supporter", "patron" -> Icons.Rounded.Favorite
-    else -> Icons.Rounded.EmojiEvents
+    "first_steps", "tab_juggler", "tab_titan" -> Icons.Filled.Tab
+    "collector", "librarian" -> Icons.Filled.Bookmark
+    "downloader", "hoarder" -> Icons.Filled.Download
+    "shield_up", "fortress" -> Icons.Filled.Shield
+    "regular", "loyal" -> Icons.Filled.CalendarMonth
+    "supporter", "patron" -> Icons.Filled.Favorite
+    else -> Icons.Filled.EmojiEvents
 }
 
 private fun fmt(n: Long): String = NumberFormat.getIntegerInstance().format(n)
@@ -145,7 +145,7 @@ fun PetalProfileCard(
                         modifier = Modifier.size(cameraBadgeSizeDp.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.PhotoCamera, null, Modifier.size(cameraIconSizeDp.dp))
+                            Icon(Icons.Filled.PhotoCamera, null, Modifier.size(cameraIconSizeDp.dp))
                         }
                     }
                 }
@@ -179,7 +179,7 @@ fun PetalProfileCard(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                Icons.Rounded.Edit,
+                                Icons.Filled.Edit,
                                 contentDescription = stringResource(R.string.progress_edit_name),
                                 tint = cs.onPrimaryContainer,
                                 modifier = Modifier.size(18.dp)
@@ -330,10 +330,10 @@ fun PetalStatTiles(modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
     data class Tile(val icon: ImageVector, val value: Long, val label: String, val bg: androidx.compose.ui.graphics.Color, val fg: androidx.compose.ui.graphics.Color)
     val tiles = listOf(
-        Tile(Icons.Rounded.Tab, PetalProgressStore.counter(PetalCounter.TABS_OPENED), "Tabs opened", cs.secondaryContainer, cs.onSecondaryContainer),
-        Tile(Icons.Rounded.Download, PetalProgressStore.counter(PetalCounter.DOWNLOADS), "Downloads", cs.tertiaryContainer, cs.onTertiaryContainer),
-        Tile(Icons.Rounded.Shield, PetalProgressStore.counter(PetalCounter.SITES_BLOCKED), "Blocked", cs.primaryContainer, cs.onPrimaryContainer),
-        Tile(Icons.Rounded.Bolt, PetalProgressStore.xp, "XP earned", cs.errorContainer, cs.onErrorContainer),
+        Tile(Icons.Filled.Tab, PetalProgressStore.counter(PetalCounter.TABS_OPENED), "Tabs opened", cs.secondaryContainer, cs.onSecondaryContainer),
+        Tile(Icons.Filled.Download, PetalProgressStore.counter(PetalCounter.DOWNLOADS), "Downloads", cs.tertiaryContainer, cs.onTertiaryContainer),
+        Tile(Icons.Filled.Shield, PetalProgressStore.counter(PetalCounter.SITES_BLOCKED), "Blocked", cs.primaryContainer, cs.onPrimaryContainer),
+        Tile(Icons.Filled.Bolt, PetalProgressStore.xp, "XP earned", cs.errorContainer, cs.onErrorContainer),
     )
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         tiles.chunked(2).forEach { row ->
@@ -382,7 +382,7 @@ fun PetalRewardsCatalogCard(onOpen: () -> Unit, modifier: Modifier = Modifier) {
                     modifier = Modifier.size(48.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.LockOpen, "View Unlocks")
+                        Icon(Icons.Filled.LockOpen, "View Unlocks")
                     }
                 }
             }
@@ -405,7 +405,7 @@ fun PetalRewardsCatalogCard(onOpen: () -> Unit, modifier: Modifier = Modifier) {
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                if (unlocked) unlockableIcon(u.iconName) else Icons.Rounded.Lock,
+                                if (unlocked) unlockableIcon(u.iconName) else Icons.Filled.Lock,
                                 contentDescription = u.title,
                                 modifier = Modifier.size(24.dp)
                             )
@@ -428,21 +428,21 @@ private fun BadgeChip(b: PetalBadge, size: Dp) {
         modifier = Modifier.size(size)
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(if (unlocked) badgeIcon(b.id) else Icons.Rounded.Lock, b.title, Modifier.size(size * 0.5f))
+            Icon(if (unlocked) badgeIcon(b.id) else Icons.Filled.Lock, b.title, Modifier.size(size * 0.5f))
         }
     }
 }
 
 private fun unlockableIcon(name: String): ImageVector = when (name) {
-    "BlurOn" -> Icons.Rounded.BlurOn
-    "FontDownload" -> Icons.Rounded.FontDownload
-    "Tune" -> Icons.Rounded.Tune
-    "Movie" -> Icons.Rounded.Movie
-    "ScreenRotation" -> Icons.Rounded.ScreenRotation
-    "AutoAwesome" -> Icons.Rounded.AutoAwesome
-    "Vibration" -> Icons.Rounded.Vibration
-    "AppShortcut" -> Icons.Rounded.AppShortcut
-    else -> Icons.Rounded.Stars
+    "BlurOn" -> Icons.Filled.BlurOn
+    "FontDownload" -> Icons.Filled.FontDownload
+    "Tune" -> Icons.Filled.Tune
+    "Movie" -> Icons.Filled.Movie
+    "ScreenRotation" -> Icons.Filled.ScreenRotation
+    "AutoAwesome" -> Icons.Filled.AutoAwesome
+    "Vibration" -> Icons.Filled.Vibration
+    "AppShortcut" -> Icons.Filled.AppShortcut
+    else -> Icons.Filled.Stars
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -482,7 +482,7 @@ fun PetalRewardsSheet(onDismiss: () -> Unit) {
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    if (isUnlocked) unlockableIcon(focus.iconName) else Icons.Rounded.Lock,
+                                    if (isUnlocked) unlockableIcon(focus.iconName) else Icons.Filled.Lock,
                                     null,
                                     modifier = Modifier.size(22.dp)
                                 )
@@ -541,7 +541,7 @@ fun PetalRewardsSheet(onDismiss: () -> Unit) {
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    if (unlocked) unlockableIcon(u.iconName) else Icons.Rounded.Lock,
+                                    if (unlocked) unlockableIcon(u.iconName) else Icons.Filled.Lock,
                                     u.title,
                                     Modifier.size(28.dp)
                                 )
@@ -579,7 +579,7 @@ fun PetalBadgeCollectionCard(onOpen: () -> Unit, modifier: Modifier = Modifier) 
                     Text("$got of $total unlocked", style = PetalText.cardBody, color = cs.onSurfaceVariant)
                 }
                 Surface(shape = ExpressiveButtonShape, color = cs.primaryContainer, contentColor = cs.onPrimaryContainer, modifier = Modifier.size(48.dp)) {
-                    Box(contentAlignment = Alignment.Center) { Icon(Icons.AutoMirrored.Rounded.ArrowForward, "Open badges") }
+                    Box(contentAlignment = Alignment.Center) { Icon(Icons.AutoMirrored.Filled.ArrowForward, "Open badges") }
                 }
             }
             Spacer(Modifier.height(14.dp))
@@ -715,7 +715,7 @@ fun PetalSupportCard(onMessage: (String) -> Unit, modifier: Modifier = Modifier)
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = if (adsWatched > 0L) Icons.Rounded.LocalFlorist else Icons.Rounded.VolunteerActivism,
+                        imageVector = if (adsWatched > 0L) Icons.Filled.LocalFlorist else Icons.Filled.VolunteerActivism,
                         contentDescription = null,
                         tint = cs.primary,
                         modifier = Modifier.size(26.dp)
@@ -765,7 +765,7 @@ fun PetalSupportCard(onMessage: (String) -> Unit, modifier: Modifier = Modifier)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                Icons.AutoMirrored.Rounded.ArrowForward,
+                                Icons.AutoMirrored.Filled.ArrowForward,
                                 contentDescription = "Enter Quest",
                                 tint = cs.onSurface,
                                 modifier = Modifier.size(18.dp)
@@ -789,7 +789,7 @@ fun PetalSupportCard(onMessage: (String) -> Unit, modifier: Modifier = Modifier)
                     shape = RoundedCornerShape(18.dp),
                     modifier = Modifier.fillMaxWidth().height(48.dp)
                 ) {
-                    Icon(Icons.Rounded.Favorite, null)
+                    Icon(Icons.Filled.Favorite, null)
                     Spacer(Modifier.width(8.dp))
                     Text("Developer Support Info", fontWeight = FontWeight.Bold)
                 }
@@ -810,7 +810,7 @@ fun PetalSupportCard(onMessage: (String) -> Unit, modifier: Modifier = Modifier)
                     shape = RoundedCornerShape(18.dp),
                     modifier = Modifier.fillMaxWidth().height(48.dp)
                 ) {
-                    Icon(Icons.Rounded.Favorite, null)
+                    Icon(Icons.Filled.Favorite, null)
                     Spacer(Modifier.width(8.dp))
                     Text("Join the Developer Quest", fontWeight = FontWeight.Bold)
                 }
@@ -909,7 +909,7 @@ fun PetalXpBackupRestoreDialog(
 
     PetalMaterialAlertDialog(
         onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Rounded.EnhancedEncryption, null, tint = MaterialTheme.colorScheme.primary) },
+        icon = { Icon(Icons.Filled.EnhancedEncryption, null, tint = MaterialTheme.colorScheme.primary) },
         title = {
             Text(
                 when (mode) {
@@ -932,7 +932,7 @@ fun PetalXpBackupRestoreDialog(
                         modifier = Modifier.fillMaxWidth(),
                         variant = PetalButtonVariant.Filled
                     ) {
-                        Icon(Icons.Rounded.CloudUpload, null)
+                        Icon(Icons.Filled.CloudUpload, null)
                         Spacer(Modifier.width(8.dp))
                         Text("Create Encrypted Backup (.pt)")
                     }
@@ -941,7 +941,7 @@ fun PetalXpBackupRestoreDialog(
                         modifier = Modifier.fillMaxWidth(),
                         variant = PetalButtonVariant.Tonal
                     ) {
-                        Icon(Icons.Rounded.CloudDownload, null)
+                        Icon(Icons.Filled.CloudDownload, null)
                         Spacer(Modifier.width(8.dp))
                         Text("Restore from .pt Backup")
                     }

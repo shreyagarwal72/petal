@@ -30,7 +30,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -240,7 +240,7 @@ fun PetalNetworkStatusBanner(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = if (isOffline) Icons.Rounded.WifiOff else Icons.Rounded.Wifi,
+                            imageVector = if (isOffline) Icons.Filled.WifiOff else Icons.Filled.Wifi,
                             contentDescription = null,
                             tint = contentColor,
                             modifier = Modifier.size(16.dp)
@@ -256,7 +256,7 @@ fun PetalNetworkStatusBanner(
                     Spacer(Modifier.width(2.dp))
 
                     Icon(
-                        imageVector = Icons.Rounded.Close,
+                        imageVector = Icons.Filled.Close,
                         contentDescription = stringResource(R.string.ui_dismiss),
                         tint = contentColor.copy(alpha = 0.7f),
                         modifier = Modifier

@@ -36,10 +36,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Refresh
 import com.petal.browser.ui.kit.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -173,12 +173,12 @@ private fun PetalWidgetSettingsScreen(
                 title = { Text(stringResource(kind.nameRes), fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
                     IconButton(onClick = onClose) {
-                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.pw_cancel))
+                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.pw_cancel))
                     }
                 },
                 actions = {
                     IconButton(onClick = { draft = PetalWidgetConfig.defaults(kind) }) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.pw_reset))
+                        Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.pw_reset))
                     }
                 }
             )
@@ -196,7 +196,7 @@ private fun PetalWidgetSettingsScreen(
                         }
                     }
                     Button(onClick = { onSaved(draft) }, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.pw_save))
                     }
@@ -786,12 +786,12 @@ private fun Swatch(color: Int?, selected: Boolean, label: String?, plus: Boolean
     ) {
         when {
             selected && color != null -> Icon(
-                Icons.Rounded.Check, null,
+                Icons.Filled.Check, null,
                 tint = if (androidx.core.graphics.ColorUtils.calculateLuminance(color) > 0.5) Color.Black else Color.White,
                 modifier = Modifier.size(20.dp)
             )
             label != null -> Text(label.take(1), style = PetalText.badge, color = MaterialTheme.colorScheme.onSurface)
-            plus -> Icon(Icons.Rounded.Add, null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
+            plus -> Icon(Icons.Filled.Add, null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
         }
     }
 }

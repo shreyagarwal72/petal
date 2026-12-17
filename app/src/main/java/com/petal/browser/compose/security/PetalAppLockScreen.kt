@@ -19,11 +19,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Fingerprint
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.IconButton
 import com.petal.browser.ui.kit.TextButton
@@ -31,7 +31,7 @@ import com.petal.browser.ui.kit.FilledTonalButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.filled.Key
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -40,7 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Shape
 import com.petal.browser.haptics.PetalHapticEngine
@@ -139,7 +139,7 @@ fun PetalAppLockScreen(
             onDismissRequest = { showChoiceDialog = false },
             title = stringResource(R.string.ui_choose_unlock_method),
             message = stringResource(R.string.ui_select_how_you_would_like),
-            icon = Icons.Rounded.Security,
+            icon = Icons.Filled.Security,
             confirmText = stringResource(R.string.ui_use_fingerprint),
             dismissText = if (hasConfiguredPasscode) stringResource(R.string.ui_use_password) else stringResource(R.string.ui_cancel),
             onConfirm = {
@@ -210,7 +210,7 @@ fun PetalAppLockScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             val activeLockIcon = when {
-                                isUnlockedSuccess -> Icons.Rounded.CheckCircle
+                                isUnlockedSuccess -> Icons.Filled.CheckCircle
                                 lockType == "FINGERPRINT" -> fingerprintFilledIcon
                                 else -> keyFilledIcon
                             }
@@ -319,7 +319,7 @@ fun PetalAppLockScreen(
                                 ),
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Icon(Icons.Rounded.Fingerprint, contentDescription = null, modifier = Modifier.size(20.dp))
+                                Icon(Icons.Filled.Fingerprint, contentDescription = null, modifier = Modifier.size(20.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text(stringResource(R.string.ui_fingerprint), fontWeight = FontWeight.Bold)
                             }
@@ -329,7 +329,7 @@ fun PetalAppLockScreen(
                                 colors = IconButtonDefaults.filledTonalIconButtonColors(),
                                 modifier = Modifier.size(48.dp)
                             ) {
-                                Icon(Icons.Rounded.Security, contentDescription = stringResource(R.string.ui_choose_lock_option))
+                                Icon(Icons.Filled.Security, contentDescription = stringResource(R.string.ui_choose_lock_option))
                             }
                         }
                         Spacer(modifier = Modifier.height(12.dp))
@@ -371,7 +371,7 @@ fun PetalAppLockScreen(
             onDismissRequest = { showForgotPasswordDialog = false },
             title = stringResource(R.string.ui_forgot_password),
             message = stringResource(R.string.ui_petal_uses_on_device_hardware),
-            icon = Icons.Rounded.WarningAmber,
+            icon = Icons.Filled.WarningAmber,
             destructive = true,
             confirmText = stringResource(R.string.ui_erase_all_data_unlock),
             onConfirm = {

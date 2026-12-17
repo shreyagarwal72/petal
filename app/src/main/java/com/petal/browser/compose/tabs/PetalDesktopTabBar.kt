@@ -30,9 +30,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -271,7 +271,7 @@ fun PetalDesktopTabBar(handler: PetalDesktopTabBarHandler, modifier: Modifier = 
                 .semantics { contentDescription = "New tab" },
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Rounded.Add, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+            Icon(Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
         }
     }
 }
@@ -316,7 +316,7 @@ private fun PetalDesktopTabChip(
                 modifier = Modifier.size(16.dp).clip(RoundedCornerShape(4.dp))
             )
         } else {
-            Icon(Icons.Rounded.Public, contentDescription = null, tint = content, modifier = Modifier.size(16.dp))
+            Icon(Icons.Filled.Public, contentDescription = null, tint = content, modifier = Modifier.size(16.dp))
         }
         Text(
             text = entry.title,
@@ -334,7 +334,7 @@ private fun PetalDesktopTabChip(
                 .semantics { contentDescription = "Close tab" },
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Rounded.Close, contentDescription = null, tint = content, modifier = Modifier.size(15.dp))
+            Icon(Icons.Filled.Close, contentDescription = null, tint = content, modifier = Modifier.size(15.dp))
         }
     }
 }

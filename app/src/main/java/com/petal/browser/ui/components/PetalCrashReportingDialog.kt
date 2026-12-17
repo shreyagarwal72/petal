@@ -35,7 +35,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.IconButton
 import com.petal.browser.ui.kit.Button
@@ -170,7 +170,7 @@ fun PetalCrashRecoveryHost(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = Icons.Rounded.BugReport,
+                            imageVector = Icons.Filled.BugReport,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.size(28.dp)
@@ -247,7 +247,7 @@ fun PetalCrashRecoveryHost(
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     ), glass = false
                 ) {
-                    Icon(Icons.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = stringResource(R.string.ui_report_on_github),
@@ -274,7 +274,7 @@ fun PetalCrashRecoveryHost(
                             contentColor = MaterialTheme.colorScheme.onSurface
                         )
                     ) {
-                        Icon(Icons.Rounded.Terminal, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Filled.Terminal, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(
                             text = stringResource(R.string.ui_view_log),
@@ -337,7 +337,7 @@ fun PetalCrashRecoveryHost(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Terminal,
+                                    imageVector = Icons.Filled.Terminal,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onErrorContainer,
                                     modifier = Modifier.size(20.dp)
@@ -349,7 +349,7 @@ fun PetalCrashRecoveryHost(
                             )
                         }
                         IconButton(onClick = { showFullTraceDialog = false }) {
-                            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_close))
+                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ui_close))
                         }
                     }
 
@@ -410,7 +410,7 @@ fun PetalCrashRecoveryHost(
                                 contentColor = MaterialTheme.colorScheme.onSurface
                             )
                         ) {
-                            Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(stringResource(R.string.ui_copy), style = PetalText.button)
                         }
@@ -428,7 +428,7 @@ fun PetalCrashRecoveryHost(
                                 contentColor = MaterialTheme.colorScheme.onPrimary
                             )
                         ) {
-                            Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(stringResource(R.string.ui_share_zip), style = PetalText.button)
                         }
@@ -481,7 +481,7 @@ fun PetalCrashReportingPicker(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = Icons.Rounded.BugReport,
+                            imageVector = Icons.Filled.BugReport,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(20.dp)

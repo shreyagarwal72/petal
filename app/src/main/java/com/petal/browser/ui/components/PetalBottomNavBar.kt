@@ -65,13 +65,13 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Bookmarks
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Bookmarks
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
@@ -161,10 +161,10 @@ internal fun resolveNavMidSlot(
     onHistoryClick: () -> Unit,
     onDownloadsClick: () -> Unit
 ): NavMidSlotSpec = when (slot) {
-    NavMidSlot.NEW_TAB -> NavMidSlotSpec(Icons.Rounded.Add, R.string.bar_new, true, onNewTabClick, onNewTabClick)
-    NavMidSlot.BOOKMARKS -> NavMidSlotSpec(Icons.Rounded.Bookmarks, R.string.bar_bookmark, false, onBookmarksClick, onNewTabClick)
-    NavMidSlot.HISTORY -> NavMidSlotSpec(Icons.Rounded.History, R.string.bar_history, false, onHistoryClick, onNewTabClick)
-    NavMidSlot.DOWNLOADS -> NavMidSlotSpec(Icons.Rounded.Download, R.string.bar_downloads, false, onDownloadsClick, onNewTabClick)
+    NavMidSlot.NEW_TAB -> NavMidSlotSpec(Icons.Filled.Add, R.string.bar_new, true, onNewTabClick, onNewTabClick)
+    NavMidSlot.BOOKMARKS -> NavMidSlotSpec(Icons.Filled.Bookmarks, R.string.bar_bookmark, false, onBookmarksClick, onNewTabClick)
+    NavMidSlot.HISTORY -> NavMidSlotSpec(Icons.Filled.History, R.string.bar_history, false, onHistoryClick, onNewTabClick)
+    NavMidSlot.DOWNLOADS -> NavMidSlotSpec(Icons.Filled.Download, R.string.bar_downloads, false, onDownloadsClick, onNewTabClick)
 }
 
 // -------------------------------------------------------------------------------------------------

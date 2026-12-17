@@ -23,7 +23,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.Card
 import com.petal.browser.ui.kit.TextField
@@ -151,10 +151,10 @@ fun PetalAiResearchSheet(
     }
 
     val modeOptions = listOf(
-        AiModeOption(ResearchMode.SUMMARY, Icons.Rounded.Summarize, stringResource(R.string.ui_summary), "Key points and conclusions at a glance"),
-        AiModeOption(ResearchMode.DEEP_RESEARCH, Icons.Rounded.Analytics, stringResource(R.string.ui_deep_research), "Arguments, data points and core insights"),
-        AiModeOption(ResearchMode.KEY_QA, Icons.Rounded.QuestionAnswer, stringResource(R.string.ui_key_q_a), "The questions this page actually answers"),
-        AiModeOption(ResearchMode.CRITIQUE, Icons.Rounded.FactCheck, stringResource(R.string.ui_critique_fact_check), "Check claims, sources and bias"),
+        AiModeOption(ResearchMode.SUMMARY, Icons.Filled.Summarize, stringResource(R.string.ui_summary), "Key points and conclusions at a glance"),
+        AiModeOption(ResearchMode.DEEP_RESEARCH, Icons.Filled.Analytics, stringResource(R.string.ui_deep_research), "Arguments, data points and core insights"),
+        AiModeOption(ResearchMode.KEY_QA, Icons.Filled.QuestionAnswer, stringResource(R.string.ui_key_q_a), "The questions this page actually answers"),
+        AiModeOption(ResearchMode.CRITIQUE, Icons.Filled.FactCheck, stringResource(R.string.ui_critique_fact_check), "Check claims, sources and bias"),
     )
 
     com.petal.browser.ui.containment.PetalSheet(
@@ -187,7 +187,7 @@ fun PetalAiResearchSheet(
                         size = 48.dp,
                         iconSize = 24.dp
                     ) {
-                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(24.dp))
+                        Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(24.dp))
                     }
                     Column {
                         Text(
@@ -213,7 +213,7 @@ fun PetalAiResearchSheet(
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 ) {
-                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_close), modifier = Modifier.size(20.dp))
+                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ui_close), modifier = Modifier.size(20.dp))
                 }
             }
 
@@ -222,7 +222,7 @@ fun PetalAiResearchSheet(
                 title = pageTitle.ifBlank { domainName }.take(90),
                 subtitle = domainName,
                 statusText = "${selectedProvider.displayName} • ${selectedModel.substringAfterLast("/")}",
-                icon = Icons.Rounded.Language,
+                icon = Icons.Filled.Language,
                 statusActive = !isKeyMissing,
                 actionLabel = when {
                     showApiKeyConfig -> "Hide key"
@@ -233,13 +233,13 @@ fun PetalAiResearchSheet(
             )
 
             // Model selection
-            PetalSettingsSection(title = "Model", icon = Icons.Rounded.Psychology) {
+            PetalSettingsSection(title = "Model", icon = Icons.Filled.Psychology) {
                 PetalGroup(rowCount = 2) { index, position ->
                     when {
                         index == 0 -> PetalGroupListRow(
                             position = position,
                             onClick = { providerMenuExpanded = true },
-                            leading = { PetalGroupIconBadge(Icons.Rounded.Psychology) },
+                            leading = { PetalGroupIconBadge(Icons.Filled.Psychology) },
                             content = {
                                 Text("Provider", style = PetalText.rowTitle)
                                 Text(
@@ -249,7 +249,7 @@ fun PetalAiResearchSheet(
                             },
                             trailing = {
                                 Box {
-                                    Icon(Icons.Rounded.ArrowDropDown, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                     com.petal.browser.ui.containment.PetalPopupMenu(
                                         expanded = providerMenuExpanded,
                                         onDismissRequest = { providerMenuExpanded = false }
@@ -297,7 +297,7 @@ fun PetalAiResearchSheet(
                                 label = { Text(stringResource(R.string.ui_model_id)) },
                                 placeholder = { Text(stringResource(R.string.ui_llama3_mistral)) },
                                 singleLine = true,
-                                leadingIcon = { Icon(Icons.Rounded.Memory, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                                leadingIcon = { Icon(Icons.Filled.Memory, contentDescription = null, modifier = Modifier.size(18.dp)) },
                                 shape = RoundedCornerShape(16.dp),
                                 colors = aiFieldColors(),
                                 modifier = Modifier.fillMaxWidth()
@@ -309,7 +309,7 @@ fun PetalAiResearchSheet(
                             onClick = { modelMenuExpanded = true },
                             leading = {
                                 PetalGroupIconBadge(
-                                    Icons.Rounded.Memory,
+                                    Icons.Filled.Memory,
                                     container = MaterialTheme.colorScheme.secondaryContainer,
                                     tint = MaterialTheme.colorScheme.onSecondaryContainer
                                 )
@@ -323,7 +323,7 @@ fun PetalAiResearchSheet(
                             },
                             trailing = {
                                 Box {
-                                    Icon(Icons.Rounded.ArrowDropDown, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                     com.petal.browser.ui.containment.PetalPopupMenu(
                                         expanded = modelMenuExpanded,
                                         onDismissRequest = { modelMenuExpanded = false }
@@ -361,7 +361,7 @@ fun PetalAiResearchSheet(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     PetalSettingsSection(
                         title = if (isCustomProvider) "Custom AI endpoint" else "${selectedProvider.displayName} API key",
-                        icon = Icons.Rounded.VpnKey
+                        icon = Icons.Filled.VpnKey
                     ) {
                         PetalGroup(rowCount = keyRows.size) { index, position ->
                             when (keyRows[index]) {
@@ -399,7 +399,7 @@ fun PetalAiResearchSheet(
                                                     apiKey = ""
                                                     PetalAiResearchEngine.setApiKey(context, selectedProvider, "")
                                                 }) {
-                                                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_clear), modifier = Modifier.size(18.dp))
+                                                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ui_clear), modifier = Modifier.size(18.dp))
                                                 }
                                             }
                                         },
@@ -418,7 +418,7 @@ fun PetalAiResearchSheet(
                                             PetalBrowserUtils.intentURL(context, Uri.parse(selectedProvider.keyUrl))
                                         } catch (e: Exception) { e.printStackTrace() }
                                     },
-                                    leadingIcon = { Icon(Icons.Rounded.OpenInNew, contentDescription = null) }
+                                    leadingIcon = { Icon(Icons.Filled.OpenInNew, contentDescription = null) }
                                 )
 
                                 AiKeyRow.MANAGE -> com.petal.browser.ui.containment.PetalGroupNavigationRow(
@@ -426,7 +426,7 @@ fun PetalAiResearchSheet(
                                     subtitle = "Providers, models and grounding in Settings",
                                     position = position,
                                     onClick = { openAiHub() },
-                                    leadingIcon = { Icon(Icons.Rounded.Settings, contentDescription = null) }
+                                    leadingIcon = { Icon(Icons.Filled.Settings, contentDescription = null) }
                                 )
                             }
                         }
@@ -443,7 +443,7 @@ fun PetalAiResearchSheet(
             }
 
             // Research mode
-            PetalSettingsSection(title = stringResource(R.string.ui_research_mode), icon = Icons.Rounded.Tune) {
+            PetalSettingsSection(title = stringResource(R.string.ui_research_mode), icon = Icons.Filled.Tune) {
                 PetalGroup(rowCount = modeOptions.size) { index, position ->
                     val option = modeOptions[index]
                     val selected = selectedMode == option.mode
@@ -490,7 +490,7 @@ fun PetalAiResearchSheet(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            Icons.Rounded.ChatBubbleOutline,
+                            Icons.Filled.ChatBubbleOutline,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(22.dp)
@@ -528,7 +528,7 @@ fun PetalAiResearchSheet(
                         ) {
                             IconButton(onClick = { customPromptText = "" }) {
                                 Icon(
-                                    Icons.Rounded.Clear,
+                                    Icons.Filled.Clear,
                                     contentDescription = stringResource(R.string.ui_clear),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(18.dp)
@@ -555,7 +555,7 @@ fun PetalAiResearchSheet(
                             modeSplitMenuExpanded = !modeSplitMenuExpanded
                         }
                     },
-                    icon = Icons.Rounded.AutoAwesome,
+                    icon = Icons.Filled.AutoAwesome,
                     isMenuExpanded = modeSplitMenuExpanded,
                     variant = SplitButtonVariant.FILLED,
                     height = 54.dp,
@@ -577,11 +577,11 @@ fun PetalAiResearchSheet(
                             leadingIcon = {
                                 Icon(
                                     when (mode) {
-                                        ResearchMode.SUMMARY -> Icons.Rounded.Summarize
-                                        ResearchMode.DEEP_RESEARCH -> Icons.Rounded.Psychology
-                                        ResearchMode.KEY_QA -> Icons.Rounded.FormatListBulleted
-                                        ResearchMode.CRITIQUE -> Icons.Rounded.Verified
-                                        ResearchMode.CUSTOM -> Icons.Rounded.Edit
+                                        ResearchMode.SUMMARY -> Icons.Filled.Summarize
+                                        ResearchMode.DEEP_RESEARCH -> Icons.Filled.Psychology
+                                        ResearchMode.KEY_QA -> Icons.Filled.FormatListBulleted
+                                        ResearchMode.CRITIQUE -> Icons.Filled.Verified
+                                        ResearchMode.CUSTOM -> Icons.Filled.Edit
                                     },
                                     contentDescription = null
                                 )
@@ -644,7 +644,7 @@ fun PetalAiResearchSheet(
                                 size = 40.dp,
                                 iconSize = 20.dp
                             ) {
-                                Icon(Icons.Rounded.WarningAmber, contentDescription = null)
+                                Icon(Icons.Filled.WarningAmber, contentDescription = null)
                             }
                             Text(
                                 err,
@@ -654,7 +654,7 @@ fun PetalAiResearchSheet(
                             )
                             IconButton(onClick = { errorMessage = null }) {
                                 Icon(
-                                    Icons.Rounded.Close,
+                                    Icons.Filled.Close,
                                     contentDescription = stringResource(R.string.ui_dismiss),
                                     tint = MaterialTheme.colorScheme.onErrorContainer,
                                     modifier = Modifier.size(18.dp)
@@ -696,7 +696,7 @@ fun PetalAiResearchSheet(
                                         size = 36.dp,
                                         iconSize = 18.dp
                                     ) {
-                                        Icon(Icons.Rounded.SmartToy, contentDescription = null)
+                                        Icon(Icons.Filled.SmartToy, contentDescription = null)
                                     }
                                     Text(
                                         stringResource(R.string.ui_ai_insights),
@@ -717,7 +717,7 @@ fun PetalAiResearchSheet(
                                             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
                                         )
                                     ) {
-                                        Icon(Icons.Rounded.ContentCopy, contentDescription = stringResource(R.string.ui_copy), modifier = Modifier.size(18.dp))
+                                        Icon(Icons.Filled.ContentCopy, contentDescription = stringResource(R.string.ui_copy), modifier = Modifier.size(18.dp))
                                     }
 
                                     FilledTonalIconButton(
@@ -735,7 +735,7 @@ fun PetalAiResearchSheet(
                                             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
                                         )
                                     ) {
-                                        Icon(Icons.Rounded.Share, contentDescription = stringResource(R.string.ui_share), modifier = Modifier.size(18.dp))
+                                        Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.ui_share), modifier = Modifier.size(18.dp))
                                     }
                                 }
                             }

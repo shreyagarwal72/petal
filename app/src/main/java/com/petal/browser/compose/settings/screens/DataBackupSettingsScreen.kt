@@ -15,7 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextButton
 import com.petal.browser.ui.kit.FilledTonalButton
@@ -156,7 +156,7 @@ fun DataBackupSettingsScreen(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = Icons.Rounded.Backup,
+                            imageVector = Icons.Filled.Backup,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(28.dp)
@@ -217,7 +217,7 @@ fun DataBackupSettingsScreen(
                                 .padding(vertical = 4.dp)
                         ) {
                             BackupOptionRow(
-                                icon = Icons.Rounded.Bookmarks,
+                                icon = Icons.Filled.Bookmarks,
                                 label = stringResource(R.string.ui_bookmarks),
                                 checked = backupBookmarks,
                                 onCheckedChange = { backupBookmarks = it }
@@ -227,7 +227,7 @@ fun DataBackupSettingsScreen(
                                 modifier = Modifier.padding(horizontal = 16.dp)
                             )
                             BackupOptionRow(
-                                icon = Icons.Rounded.History,
+                                icon = Icons.Filled.History,
                                 label = stringResource(R.string.ui_browsing_history),
                                 checked = backupHistory,
                                 onCheckedChange = { backupHistory = it }
@@ -237,7 +237,7 @@ fun DataBackupSettingsScreen(
                                 modifier = Modifier.padding(horizontal = 16.dp)
                             )
                             BackupOptionRow(
-                                icon = Icons.Rounded.Home,
+                                icon = Icons.Filled.Home,
                                 label = stringResource(R.string.ui_home_screen_top_sites_shortcuts),
                                 checked = backupStartSites,
                                 onCheckedChange = { backupStartSites = it }
@@ -247,7 +247,7 @@ fun DataBackupSettingsScreen(
                                 modifier = Modifier.padding(horizontal = 16.dp)
                             )
                             BackupOptionRow(
-                                icon = Icons.Rounded.Tab,
+                                icon = Icons.Filled.Tab,
                                 label = stringResource(R.string.ui_open_tabs_tab_groups),
                                 checked = backupTabSessions,
                                 onCheckedChange = { backupTabSessions = it }
@@ -257,7 +257,7 @@ fun DataBackupSettingsScreen(
                                 modifier = Modifier.padding(horizontal = 16.dp)
                             )
                             BackupOptionRow(
-                                icon = Icons.Rounded.VpnLock,
+                                icon = Icons.Filled.VpnLock,
                                 label = stringResource(R.string.ui_site_whitelists_profiles),
                                 checked = backupSavedSites,
                                 onCheckedChange = { backupSavedSites = it }
@@ -267,7 +267,7 @@ fun DataBackupSettingsScreen(
                                 modifier = Modifier.padding(horizontal = 16.dp)
                             )
                             BackupOptionRow(
-                                icon = Icons.Rounded.Tune,
+                                icon = Icons.Filled.Tune,
                                 label = stringResource(R.string.ui_browser_themes_accessibility_settings),
                                 checked = backupSettings,
                                 onCheckedChange = { backupSettings = it }
@@ -294,7 +294,7 @@ fun DataBackupSettingsScreen(
                             ),
                             modifier = Modifier.weight(1f).height(44.dp)
                         ) {
-                            Icon(Icons.Rounded.Key, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Filled.Key, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(
                                 stringResource(R.string.ui_export_passwords),
@@ -313,7 +313,7 @@ fun DataBackupSettingsScreen(
                             ),
                             modifier = Modifier.weight(1f).height(44.dp)
                         ) {
-                            Icon(Icons.Rounded.FolderOpen, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Filled.FolderOpen, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(
                                 stringResource(R.string.ui_custom_folder),
@@ -340,7 +340,7 @@ fun DataBackupSettingsScreen(
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.height(44.dp)
                 ) {
-                    Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
                         stringResource(R.string.ui_download),
@@ -378,7 +378,7 @@ fun DataBackupSettingsScreen(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = Icons.Rounded.Restore,
+                            imageVector = Icons.Filled.Restore,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.size(28.dp)
@@ -439,7 +439,7 @@ fun DataBackupSettingsScreen(
                                 .padding(vertical = 4.dp)
                         ) {
                             BackupOptionRow(
-                                icon = Icons.Rounded.Bookmarks,
+                                icon = Icons.Filled.Bookmarks,
                                 label = stringResource(R.string.ui_bookmarks),
                                 checked = restoreBookmarks,
                                 onCheckedChange = { restoreBookmarks = it }
@@ -449,7 +449,7 @@ fun DataBackupSettingsScreen(
                                 modifier = Modifier.padding(horizontal = 16.dp)
                             )
                             BackupOptionRow(
-                                icon = Icons.Rounded.History,
+                                icon = Icons.Filled.History,
                                 label = stringResource(R.string.ui_browsing_history),
                                 checked = restoreHistory,
                                 onCheckedChange = { restoreHistory = it }
@@ -459,7 +459,7 @@ fun DataBackupSettingsScreen(
                                 modifier = Modifier.padding(horizontal = 16.dp)
                             )
                             BackupOptionRow(
-                                icon = Icons.Rounded.Home,
+                                icon = Icons.Filled.Home,
                                 label = stringResource(R.string.ui_home_screen_top_sites_shortcuts),
                                 checked = restoreStartSites,
                                 onCheckedChange = { restoreStartSites = it }
@@ -469,7 +469,7 @@ fun DataBackupSettingsScreen(
                                 modifier = Modifier.padding(horizontal = 16.dp)
                             )
                             BackupOptionRow(
-                                icon = Icons.Rounded.Tab,
+                                icon = Icons.Filled.Tab,
                                 label = stringResource(R.string.ui_open_tabs_tab_groups),
                                 checked = restoreTabSessions,
                                 onCheckedChange = { restoreTabSessions = it }
@@ -479,7 +479,7 @@ fun DataBackupSettingsScreen(
                                 modifier = Modifier.padding(horizontal = 16.dp)
                             )
                             BackupOptionRow(
-                                icon = Icons.Rounded.VpnLock,
+                                icon = Icons.Filled.VpnLock,
                                 label = stringResource(R.string.ui_site_whitelists_profiles),
                                 checked = restoreSavedSites,
                                 onCheckedChange = { restoreSavedSites = it }
@@ -489,7 +489,7 @@ fun DataBackupSettingsScreen(
                                 modifier = Modifier.padding(horizontal = 16.dp)
                             )
                             BackupOptionRow(
-                                icon = Icons.Rounded.Tune,
+                                icon = Icons.Filled.Tune,
                                 label = stringResource(R.string.ui_browser_themes_accessibility_settings),
                                 checked = restoreSettings,
                                 onCheckedChange = { restoreSettings = it }
@@ -507,7 +507,7 @@ fun DataBackupSettingsScreen(
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.heightIn(min = 44.dp)
                 ) {
-                    Icon(Icons.Rounded.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Filled.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
                         stringResource(R.string.ui_choose_backup_file),
@@ -640,7 +640,7 @@ fun DataBackupSettingsScreen(
                         when (index) {
                             0 -> {
                                 com.petal.browser.ui.containment.PetalGroupRow(
-                                    icon = Icons.Rounded.CloudUpload,
+                                    icon = Icons.Filled.CloudUpload,
                                     title = stringResource(R.string.ui_backup_json),
                                     subtitle = "Bookmarks, reading list, history, shortcuts, tabs, site rules, settings, wallpapers & fonts",
                                     position = position,
@@ -658,7 +658,7 @@ fun DataBackupSettingsScreen(
                             }
                             1 -> {
                                 com.petal.browser.ui.containment.PetalGroupRow(
-                                    icon = Icons.Rounded.Restore,
+                                    icon = Icons.Filled.Restore,
                                     title = stringResource(R.string.ui_restore_json),
                                     subtitle = "Restore browser profile from local JSON file",
                                     position = position,
@@ -680,7 +680,7 @@ fun DataBackupSettingsScreen(
                             }
                             2 -> {
                                 com.petal.browser.ui.containment.PetalGroupRow(
-                                    icon = Icons.Rounded.Key,
+                                    icon = Icons.Filled.Key,
                                     title = "Passwords (encrypted)",
                                     subtitle = "Export or import saved passwords, protected by a password you choose",
                                     position = position,

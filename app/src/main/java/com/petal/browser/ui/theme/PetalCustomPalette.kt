@@ -109,6 +109,7 @@ object PetalCustomPalette {
             ColorStyle.TONAL_SPOT -> SchemeTonalSpot(hct, dark, contrast)
             ColorStyle.VIBRANT -> SchemeVibrant(hct, dark, contrast)
             ColorStyle.EXPRESSIVE -> SchemeExpressive(hct, dark, contrast)
+            ColorStyle.SPECTRA_M3E -> SchemeExpressive(hct, dark, (contrast + 0.15).coerceIn(-1.0, 1.0))
             ColorStyle.FRUIT_SALAD -> SchemeFruitSalad(hct, dark, contrast)
             ColorStyle.NEUTRAL -> SchemeNeutral(hct, dark, contrast)
             ColorStyle.MONOCHROME -> SchemeMonochrome(hct, dark, contrast)

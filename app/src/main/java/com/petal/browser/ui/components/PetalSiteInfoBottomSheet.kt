@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextField
 import com.petal.browser.ui.kit.FilledTonalButton
@@ -159,7 +159,7 @@ fun PetalSiteInfoBottomSheet(
                             )
                         } else {
                             Icon(
-                                imageVector = Icons.Rounded.Public,
+                                imageVector = Icons.Filled.Public,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(36.dp)
@@ -188,9 +188,9 @@ fun PetalSiteInfoBottomSheet(
                 },
                 subtitle = certDetails,
                 icon = when {
-                    isHttps || isInternalPage -> Icons.Rounded.Lock
-                    isHttp -> Icons.Rounded.LockOpen
-                    else -> Icons.Rounded.HelpOutline
+                    isHttps || isInternalPage -> Icons.Filled.Lock
+                    isHttp -> Icons.Filled.LockOpen
+                    else -> Icons.Filled.HelpOutline
                 },
                 tone = when {
                     isHttps || isInternalPage -> com.petal.browser.ui.containment.PetalSheetTone.Primary
@@ -232,7 +232,7 @@ fun PetalSiteInfoBottomSheet(
                             iconSize = 24.dp
                         ) {
                             Icon(
-                                imageVector = if (trackingProtectionEnabled) Icons.Rounded.Shield else Icons.Rounded.ShieldMoon,
+                                imageVector = if (trackingProtectionEnabled) Icons.Filled.Shield else Icons.Filled.ShieldMoon,
                                 contentDescription = null,
                                 modifier = Modifier.size(24.dp)
                             )
@@ -258,7 +258,7 @@ fun PetalSiteInfoBottomSheet(
 
                         IconSwitch(
                             checked = trackingProtectionEnabled,
-                            icon = Icons.Rounded.Check,
+                            icon = Icons.Filled.Check,
                             onCheckedChange = { enabled ->
                                 trackingProtectionEnabled = enabled
                                 if (enabled) {
@@ -316,7 +316,7 @@ fun PetalSiteInfoBottomSheet(
                             position = com.petal.browser.ui.containment.PetalGroupPosition.TOP,
                             title = "Forgetful Browsing",
                             subtitle = "Clear cookies, storage and cache when tab is closed",
-                            icon = Icons.Rounded.DeleteSweep,
+                            icon = Icons.Filled.DeleteSweep,
                             checked = isForgetful,
                             onCheckedChange = { checked ->
                                 isForgetful = checked
@@ -335,7 +335,7 @@ fun PetalSiteInfoBottomSheet(
                             position = com.petal.browser.ui.containment.PetalGroupPosition.BOTTOM,
                             title = "Smart Dark Mode for Site",
                             subtitle = if (!isDarkWhitelisted) "Active (bright canvas inverted if not dark)" else "Excluded from Smart Dark Mode",
-                            icon = Icons.Rounded.Nightlight,
+                            icon = Icons.Filled.Nightlight,
                             checked = !isDarkWhitelisted,
                             onCheckedChange = { checked ->
                                 if (checked) {
@@ -368,9 +368,9 @@ fun PetalSiteInfoBottomSheet(
                             )
                             com.petal.browser.ui.containment.PetalSheetSegmentedBar(
                                 segments = listOf(
-                                    com.petal.browser.ui.containment.PetalSheetSegment("Follow", Icons.Rounded.BrightnessAuto),
-                                    com.petal.browser.ui.containment.PetalSheetSegment("Dark", Icons.Rounded.DarkMode),
-                                    com.petal.browser.ui.containment.PetalSheetSegment("Light", Icons.Rounded.LightMode)
+                                    com.petal.browser.ui.containment.PetalSheetSegment("Follow", Icons.Filled.BrightnessAuto),
+                                    com.petal.browser.ui.containment.PetalSheetSegment("Dark", Icons.Filled.DarkMode),
+                                    com.petal.browser.ui.containment.PetalSheetSegment("Light", Icons.Filled.LightMode)
                                 ),
                                 selectedIndex = schemeValues.indexOf(siteScheme).coerceAtLeast(0),
                                 onSelect = { index ->
@@ -399,7 +399,7 @@ fun PetalSiteInfoBottomSheet(
                         Spacer(Modifier.height(8.dp))
                         com.petal.browser.ui.containment.PetalSheetPill(
                             text = "Zap Element",
-                            icon = Icons.Rounded.Bolt,
+                            icon = Icons.Filled.Bolt,
                             tone = com.petal.browser.ui.containment.PetalSheetTone.Tertiary,
                             modifier = Modifier.fillMaxWidth(),
                             onClick = {
@@ -413,7 +413,7 @@ fun PetalSiteInfoBottomSheet(
                         var customCssSelector by remember { mutableStateOf("") }
                         com.petal.browser.ui.containment.PetalSheetPill(
                             text = "Block Page Element",
-                            icon = Icons.Rounded.Block,
+                            icon = Icons.Filled.Block,
                             tone = com.petal.browser.ui.containment.PetalSheetTone.Secondary,
                             modifier = Modifier.fillMaxWidth(),
                             onClick = { showBlockElementDialog = true }
@@ -488,7 +488,7 @@ fun PetalSiteInfoBottomSheet(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Cookie,
+                            imageVector = Icons.Filled.Cookie,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(24.dp)
@@ -521,7 +521,7 @@ fun PetalSiteInfoBottomSheet(
                                 }
                             },
                             onMenuClick = { siteResetExpanded = !siteResetExpanded },
-                            icon = Icons.Rounded.DeleteSweep,
+                            icon = Icons.Filled.DeleteSweep,
                             isMenuExpanded = siteResetExpanded,
                             variant = SplitButtonVariant.TONAL,
                             height = 38.dp
@@ -536,7 +536,7 @@ fun PetalSiteInfoBottomSheet(
                             com.petal.browser.ui.containment.PetalPopupMenuItem(
                                 text = { Text(stringResource(R.string.ui_clear_cookies_only)) },
                                 leadingIcon = {
-                                    Icon(Icons.Rounded.Cookie, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                    Icon(Icons.Filled.Cookie, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 },
                                 onClick = {
                                     siteResetExpanded = false
@@ -549,7 +549,7 @@ fun PetalSiteInfoBottomSheet(
                             com.petal.browser.ui.containment.PetalPopupMenuItem(
                                 text = { Text(stringResource(R.string.ui_reset_site_permissions)) },
                                 leadingIcon = {
-                                    Icon(Icons.Rounded.Security, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                    Icon(Icons.Filled.Security, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 },
                                 onClick = {
                                     siteResetExpanded = false
@@ -572,7 +572,7 @@ fun PetalSiteInfoBottomSheet(
                             com.petal.browser.ui.containment.PetalPopupMenuItem(
                                 text = { Text(stringResource(R.string.ui_clear_storage_cache)) },
                                 leadingIcon = {
-                                    Icon(Icons.Rounded.Storage, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                    Icon(Icons.Filled.Storage, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 },
                                 onClick = {
                                     siteResetExpanded = false
@@ -626,7 +626,7 @@ fun PetalSiteInfoBottomSheet(
                             size = 38.dp,
                             iconSize = 18.dp
                         ) {
-                            Icon(imageVector = Icons.Rounded.Videocam, contentDescription = null)
+                            Icon(imageVector = Icons.Filled.Videocam, contentDescription = null)
                         }
                     }
                 )
@@ -660,7 +660,7 @@ fun PetalSiteInfoBottomSheet(
                             size = 38.dp,
                             iconSize = 18.dp
                         ) {
-                            Icon(imageVector = Icons.Rounded.Mic, contentDescription = null)
+                            Icon(imageVector = Icons.Filled.Mic, contentDescription = null)
                         }
                     }
                 )
@@ -698,7 +698,7 @@ fun PetalSiteInfoBottomSheet(
                             size = 38.dp,
                             iconSize = 18.dp
                         ) {
-                            Icon(imageVector = Icons.Rounded.MyLocation, contentDescription = null)
+                            Icon(imageVector = Icons.Filled.MyLocation, contentDescription = null)
                         }
                     }
                 )
@@ -734,7 +734,7 @@ fun PetalSiteInfoBottomSheet(
                             size = 38.dp,
                             iconSize = 18.dp
                         ) {
-                            Icon(imageVector = Icons.Rounded.Notifications, contentDescription = null)
+                            Icon(imageVector = Icons.Filled.Notifications, contentDescription = null)
                         }
                     }
                 )
@@ -760,7 +760,7 @@ fun PetalSiteInfoBottomSheet(
                             size = 38.dp,
                             iconSize = 18.dp
                         ) {
-                            Icon(imageVector = Icons.Rounded.DesktopWindows, contentDescription = null)
+                            Icon(imageVector = Icons.Filled.DesktopWindows, contentDescription = null)
                         }
                     }
                 )

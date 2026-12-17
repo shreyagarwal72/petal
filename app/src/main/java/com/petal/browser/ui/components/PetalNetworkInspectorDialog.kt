@@ -13,10 +13,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Public
-import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.IconButton
 import com.petal.browser.ui.kit.Button
@@ -84,7 +84,7 @@ fun PetalNetworkInspectorDialog(
             ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                imageVector = if (isSecure) Icons.Rounded.Lock else Icons.Rounded.Public,
+                                imageVector = if (isSecure) Icons.Filled.Lock else Icons.Filled.Public,
                                 contentDescription = null,
                                 tint = if (isSecure) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                                 modifier = Modifier.size(24.dp)
@@ -97,7 +97,7 @@ fun PetalNetworkInspectorDialog(
                             )
                         }
                         IconButton(onClick = onDismissRequest) {
-                            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_close))
+                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ui_close))
                         }
                     }
 

@@ -46,7 +46,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.Card
 import com.petal.browser.ui.kit.TextField
@@ -138,9 +138,9 @@ fun AppearanceThemePage(
                 ) {
                     com.petal.browser.ui.components.PetalChoiceButtonGroup(
                         options = listOf(
-                            com.petal.browser.ui.components.PetalButtonGroupItem(ThemeConfig.FOLLOW_SYSTEM, "System", icon = Icons.Rounded.BrightnessAuto),
-                            com.petal.browser.ui.components.PetalButtonGroupItem(ThemeConfig.LIGHT, "Light", icon = Icons.Rounded.LightMode),
-                            com.petal.browser.ui.components.PetalButtonGroupItem(ThemeConfig.DARK, "Dark", icon = Icons.Rounded.DarkMode),
+                            com.petal.browser.ui.components.PetalButtonGroupItem(ThemeConfig.FOLLOW_SYSTEM, "System", icon = Icons.Filled.BrightnessAuto),
+                            com.petal.browser.ui.components.PetalButtonGroupItem(ThemeConfig.LIGHT, "Light", icon = Icons.Filled.LightMode),
+                            com.petal.browser.ui.components.PetalButtonGroupItem(ThemeConfig.DARK, "Dark", icon = Icons.Filled.DarkMode),
                         ),
                         selected = themeConfig,
                         minHeight = 44.dp,
@@ -159,7 +159,7 @@ fun AppearanceThemePage(
                     com.petal.browser.ui.containment.PetalSettingsToggleRow(
                         title = stringResource(R.string.ui_amoled_black_dark_mode),
                         subtitle = if (isDarkTheme) "Pure black background ladder for OLED displays" else "Disabled in Light Mode (Requires Dark theme)",
-                        icon = Icons.Rounded.DarkMode,
+                        icon = Icons.Filled.DarkMode,
                         checked = amoledMode && isDarkTheme,
                         enabled = isDarkTheme,
                         position = com.petal.browser.ui.containment.PetalGroupPosition.SINGLE,
@@ -180,7 +180,7 @@ fun AppearanceThemePage(
                     com.petal.browser.ui.containment.PetalSettingsToggleRow(
                         title = stringResource(R.string.ui_material_you_dynamic_color),
                         subtitle = stringResource(R.string.ui_adapt_accent_colors_from_your),
-                        icon = Icons.Rounded.ColorLens,
+                        icon = Icons.Filled.ColorLens,
                         checked = dynamicColor,
                         position = com.petal.browser.ui.containment.PetalGroupPosition.SINGLE,
                         onCheckedChange = { newValue ->
@@ -223,7 +223,7 @@ fun AppearanceThemePage(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     if (isSelected) {
-                                        Icon(Icons.Rounded.Check, contentDescription = pal.label, tint = Color.White, modifier = Modifier.size(20.dp))
+                                        Icon(Icons.Filled.Check, contentDescription = pal.label, tint = Color.White, modifier = Modifier.size(20.dp))
                                     }
                                 }
                             }
@@ -255,7 +255,7 @@ fun AppearanceThemePage(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    if (customSelected) Icons.Rounded.Edit else Icons.Rounded.Add,
+                                    if (customSelected) Icons.Filled.Edit else Icons.Filled.Add,
                                     contentDescription = "Custom palette",
                                     tint = Color.White,
                                     modifier = Modifier.size(20.dp)
@@ -271,7 +271,7 @@ fun AppearanceThemePage(
                         subtitle = "Primary seed and accent colors",
                         position = com.petal.browser.ui.containment.PetalGroupPosition.SINGLE,
                         onClick = { showAdvanced = true },
-                        leadingIcon = { Icon(Icons.Rounded.Tune, contentDescription = null) }
+                        leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) }
                     )
                 }
 

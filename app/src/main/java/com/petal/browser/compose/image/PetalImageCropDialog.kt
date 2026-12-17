@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.FilterChip
 import com.petal.browser.ui.kit.IconButton
@@ -119,7 +119,7 @@ fun PetalImageCropDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(onClick = onDismissRequest) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Cancel", tint = Color.White)
+                        Icon(Icons.Filled.Close, contentDescription = "Cancel", tint = Color.White)
                     }
                     Text(
                         text = "Crop & Rotate",
@@ -174,7 +174,7 @@ fun PetalImageCropDialog(
                             }
                         }
                     ) {
-                        Icon(Icons.Rounded.Check, contentDescription = "Save", tint = MaterialTheme.colorScheme.primary)
+                        Icon(Icons.Filled.Check, contentDescription = "Save", tint = MaterialTheme.colorScheme.primary)
                     }
                 }
             },
@@ -215,7 +215,7 @@ fun PetalImageCropDialog(
                             contentColor = MaterialTheme.colorScheme.onSurface
                         )
                     ) {
-                        Icon(Icons.Rounded.RotateRight, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Filled.RotateRight, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
                         Text("Rotate 90° (${rotationAngle.toInt()}°)")
                     }

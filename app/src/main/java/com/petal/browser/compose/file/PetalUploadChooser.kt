@@ -36,8 +36,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.FolderOpen
-import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -320,13 +320,13 @@ private fun ChoiceContent(onPickFiles: () -> Unit, onPickMedia: () -> Unit) {
             Spacer(Modifier.height(4.dp))
 
             ChoiceRow(
-                icon = Icons.Rounded.FolderOpen,
+                icon = Icons.Filled.FolderOpen,
                 title = stringResource(R.string.upload_chooser_files_title),
                 subtitle = stringResource(R.string.upload_chooser_files_desc),
                 onClick = onPickFiles
             )
             ChoiceRow(
-                icon = Icons.Rounded.PhotoLibrary,
+                icon = Icons.Filled.PhotoLibrary,
                 title = stringResource(R.string.upload_chooser_media_title),
                 subtitle = stringResource(R.string.upload_chooser_media_desc),
                 onClick = onPickMedia

@@ -15,8 +15,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.petal.browser.ui.theme.layout.cornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -85,7 +85,7 @@ fun PetalSnackbarHost(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    PetalGroupIconBadge(Icons.Rounded.Info, container = badgeContainer, tint = accent, size = 36.dp, iconSize = 18.dp)
+                    PetalGroupIconBadge(Icons.Filled.Info, container = badgeContainer, tint = accent, size = 36.dp, iconSize = 18.dp)
                     Text(message, Modifier.weight(1f), style = PetalText.cardBody, color = MaterialTheme.colorScheme.onSurface, maxLines = 2)
                     data.visuals.actionLabel?.let { label ->
                         TextButton(onClick = data::performAction, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp), colors = ButtonDefaults.textButtonColors(contentColor = actionColor)) {
@@ -94,7 +94,7 @@ fun PetalSnackbarHost(
                     }
                     if (data.visuals.withDismissAction) {
                         IconButton(onClick = data::dismiss, modifier = Modifier.size(36.dp)) {
-                            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_dismiss), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ui_dismiss), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -271,7 +271,7 @@ fun PetalAlertDialog(
     dismissText: String? = "Cancel",
     onDismiss: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
-    icon: ImageVector? = Icons.Rounded.Info,
+    icon: ImageVector? = Icons.Filled.Info,
     destructive: Boolean = false,
     confirmEnabled: Boolean = true,
     content: (@Composable ColumnScope.() -> Unit)? = null,

@@ -18,9 +18,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.MicOff
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.IconButton
 import androidx.compose.runtime.*
@@ -281,7 +281,7 @@ fun PetalVoiceSearchSheet(
                             onClick = onDismiss,
                             modifier = if (isLiquidGlass) Modifier.liquidGlassChrome(closeShape, enabled = true, sheenIntensity = 0.5f) else Modifier, glass = false
                         ) {
-                            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_close))
+                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ui_close))
                         }
                     }
 
@@ -316,7 +316,7 @@ fun PetalVoiceSearchSheet(
                             }
                     ) {
                         Icon(
-                            imageVector = if (isListening) Icons.Rounded.Mic else Icons.Rounded.MicOff,
+                            imageVector = if (isListening) Icons.Filled.Mic else Icons.Filled.MicOff,
                             contentDescription = stringResource(R.string.ui_voice_search_mic),
                             tint = if (isListening) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(44.dp)

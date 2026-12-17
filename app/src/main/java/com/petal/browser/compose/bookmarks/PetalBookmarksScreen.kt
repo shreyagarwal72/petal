@@ -39,7 +39,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextField
 import com.petal.browser.ui.kit.FilterChip
@@ -285,11 +285,11 @@ fun PetalBookmarksScreen(
                 }
                 com.petal.browser.ui.components.PetalChoiceButtonGroup(
                     options = listOf(
-                        com.petal.browser.ui.components.PetalButtonGroupItem(false, "All", icon = Icons.Rounded.Bookmarks),
+                        com.petal.browser.ui.components.PetalButtonGroupItem(false, "All", icon = Icons.Filled.Bookmarks),
                         com.petal.browser.ui.components.PetalButtonGroupItem(
                             true,
                             if (readingListCount > 0) "Reading List ($readingListCount)" else "Reading List",
-                            icon = Icons.Rounded.AutoStories
+                            icon = Icons.Filled.AutoStories
                         ),
                     ),
                     selected = showReadingListOnly,
@@ -311,7 +311,7 @@ fun PetalBookmarksScreen(
                     onBack = { if (hasSubOverlay) handleDismiss() else onDismiss() },
                     actions = {
                         HeaderActionIcon(
-                            icon = Icons.Rounded.Add,
+                            icon = Icons.Filled.Add,
                             contentDescription = "Add Bookmark",
                             onClick = { showAddDialog = true }
                         )
@@ -327,7 +327,7 @@ fun PetalBookmarksScreen(
                                     modifier = Modifier.graphicsLayer { rotationZ = menuRotation }
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.MoreVert,
+                                        imageVector = Icons.Filled.MoreVert,
                                         contentDescription = "More Options",
                                         tint = MaterialTheme.colorScheme.onSurface
                                     )
@@ -340,7 +340,7 @@ fun PetalBookmarksScreen(
                                         text = "Import Bookmarks (HTML / JSON)",
                                         leadingIcon = {
                                             Icon(
-                                                Icons.Rounded.CloudDownload,
+                                                Icons.Filled.CloudDownload,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.primary
                                             )
@@ -354,7 +354,7 @@ fun PetalBookmarksScreen(
                                         text = "Export Bookmarks (HTML)",
                                         leadingIcon = {
                                             Icon(
-                                                Icons.Rounded.CloudUpload,
+                                                Icons.Filled.CloudUpload,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.secondary
                                             )
@@ -379,7 +379,7 @@ fun PetalBookmarksScreen(
                                         text = stringResource(R.string.ui_clear_all_bookmarks),
                                         leadingIcon = {
                                             Icon(
-                                                Icons.Rounded.DeleteSweep,
+                                                Icons.Filled.DeleteSweep,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.error
                                             )
@@ -475,7 +475,7 @@ fun PetalBookmarksScreen(
                                 startActions = listOf(
                                     PetalRowSwipeAction(
                                         label = swipeEditLabel,
-                                        icon = Icons.Rounded.Edit,
+                                        icon = Icons.Filled.Edit,
                                         role = PetalGroupRole.Tertiary,
                                         onTrigger = { optionsRecord = record }
                                     )
@@ -483,7 +483,7 @@ fun PetalBookmarksScreen(
                                 endActions = listOf(
                                     PetalRowSwipeAction(
                                         label = swipeDeleteLabel,
-                                        icon = Icons.Rounded.Close,
+                                        icon = Icons.Filled.Close,
                                         destructive = true,
                                         onTrigger = deleteEntry
                                     )
@@ -505,7 +505,7 @@ fun PetalBookmarksScreen(
                                                 modifier = Modifier.size(24.dp).clip(RoundedCornerShape(6.dp))
                                             )
                                         } else {
-                                            Icon(if (record.isReadingList) Icons.Rounded.AutoStories else Icons.Rounded.Bookmark,
+                                            Icon(if (record.isReadingList) Icons.Filled.AutoStories else Icons.Filled.Bookmark,
                                                 contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp))
                                         }
                                     }
@@ -534,7 +534,7 @@ fun PetalBookmarksScreen(
                                             modifier = Modifier.size(36.dp)
                                         ) {
                                             Icon(
-                                                Icons.Rounded.MoreVert,
+                                                Icons.Filled.MoreVert,
                                                 contentDescription = "Bookmark Options",
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.size(18.dp)
@@ -542,7 +542,7 @@ fun PetalBookmarksScreen(
                                         }
                                         IconButton(onClick = deleteEntry, modifier = Modifier.size(36.dp)) {
                                             Icon(
-                                                Icons.Rounded.Close,
+                                                Icons.Filled.Close,
                                                 contentDescription = "Delete Bookmark",
                                                 tint = MaterialTheme.colorScheme.error,
                                                 modifier = Modifier.size(18.dp)
@@ -615,7 +615,7 @@ fun PetalBookmarksScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    if (rec.isReadingList) Icons.Rounded.AutoStories else Icons.Rounded.Bookmark,
+                                    if (rec.isReadingList) Icons.Filled.AutoStories else Icons.Filled.Bookmark,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                     modifier = Modifier.size(36.dp)
@@ -627,7 +627,7 @@ fun PetalBookmarksScreen(
 
                     PetalSheetPill(
                         text = "Open in New Tab",
-                        icon = Icons.Rounded.OpenInNew,
+                        icon = Icons.Filled.OpenInNew,
                         tone = PetalSheetTone.Primary,
                         modifier = Modifier.fillMaxWidth(),
                         onClick = {
@@ -643,7 +643,7 @@ fun PetalBookmarksScreen(
                     PetalSheetActionRow {
                         PetalSheetPill(
                             text = "Edit",
-                            icon = Icons.Rounded.Edit,
+                            icon = Icons.Filled.Edit,
                             tone = PetalSheetTone.Secondary,
                             modifier = Modifier.weight(0.5f),
                             onClick = {
@@ -653,7 +653,7 @@ fun PetalBookmarksScreen(
                         )
                         PetalSheetPill(
                             text = if (rec.isReadingList) "Unread" else "Read later",
-                            icon = if (rec.isReadingList) Icons.Rounded.BookmarkRemove else Icons.Rounded.AutoStories,
+                            icon = if (rec.isReadingList) Icons.Filled.BookmarkRemove else Icons.Filled.AutoStories,
                             tone = PetalSheetTone.Tertiary,
                             modifier = Modifier.weight(0.5f),
                             onClick = {
@@ -674,7 +674,7 @@ fun PetalBookmarksScreen(
                     PetalSheetActionRow {
                         PetalSheetPill(
                             text = "Copy link",
-                            icon = Icons.Rounded.ContentCopy,
+                            icon = Icons.Filled.ContentCopy,
                             tone = PetalSheetTone.Secondary,
                             modifier = Modifier.weight(0.55f),
                             onClick = {
@@ -688,7 +688,7 @@ fun PetalBookmarksScreen(
                         )
                         PetalSheetPill(
                             text = "Share",
-                            icon = Icons.Rounded.Share,
+                            icon = Icons.Filled.Share,
                             tone = PetalSheetTone.TertiaryStrong,
                             modifier = Modifier.weight(0.45f),
                             onClick = {
@@ -723,7 +723,7 @@ fun PetalBookmarksScreen(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                Icons.Rounded.Edit,
+                                Icons.Filled.Edit,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.size(28.dp)
@@ -815,7 +815,7 @@ fun PetalBookmarksScreen(
         if (showClearConfirm) {
             PetalExpressiveAlertDialog(
                 onDismissRequest = { showClearConfirm = false },
-                icon = Icons.Rounded.DeleteSweep,
+                icon = Icons.Filled.DeleteSweep,
                 title = stringResource(R.string.ui_clear_all_bookmarks_2),
                 message = stringResource(R.string.ui_this_will_permanently_remove_all_2),
                 confirmText = stringResource(R.string.ui_clear_all),
@@ -849,7 +849,7 @@ fun PetalBookmarksScreen(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                Icons.Rounded.BookmarkAdd,
+                                Icons.Filled.BookmarkAdd,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(28.dp)

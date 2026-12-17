@@ -17,7 +17,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -208,7 +208,7 @@ fun PetalLensBottomSheet(
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
-                                        imageVector = Icons.Rounded.CenterFocusWeak,
+                                        imageVector = Icons.Filled.CenterFocusWeak,
                                         contentDescription = stringResource(R.string.ui_petal_qr_scanner),
                                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                         modifier = Modifier.size(24.dp)
@@ -234,7 +234,7 @@ fun PetalLensBottomSheet(
                             modifier = Modifier.size(36.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Close,
+                                imageVector = Icons.Filled.Close,
                                 contentDescription = stringResource(R.string.ui_close),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -266,7 +266,7 @@ fun PetalLensBottomSheet(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.PhotoCamera,
+                                        imageVector = Icons.Filled.PhotoCamera,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onPrimary,
                                         modifier = Modifier.size(20.dp)
@@ -307,7 +307,7 @@ fun PetalLensBottomSheet(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.FolderOpen,
+                                        imageVector = Icons.Filled.FolderOpen,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onSecondary,
                                         modifier = Modifier.size(20.dp)
@@ -346,7 +346,7 @@ fun PetalLensBottomSheet(
                         ),
                         shape = RoundedCornerShape(16.dp)
                     ) {
-                        Icon(Icons.Rounded.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Filled.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.ui_gallery_chooser))
                     }
@@ -369,7 +369,7 @@ fun PetalLensBottomSheet(
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.PhotoLibrary,
+                                    imageVector = Icons.Filled.PhotoLibrary,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(32.dp)
@@ -421,7 +421,7 @@ fun PetalLensBottomSheet(
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.PhotoLibrary,
+                                    imageVector = Icons.Filled.PhotoLibrary,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(28.dp)
@@ -442,7 +442,7 @@ fun PetalLensBottomSheet(
                                     shape = RoundedCornerShape(12.dp),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Icon(Icons.Rounded.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Filled.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(8.dp))
                                     Text(stringResource(R.string.ui_browse_photos_files), fontWeight = FontWeight.Bold)
                                 }

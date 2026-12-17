@@ -11,10 +11,10 @@ import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.RotateRight
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.RotateRight
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.IconButton
 import com.petal.browser.ui.kit.Button
@@ -107,7 +107,7 @@ fun PetalAvatarCropSheet(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 IconButton(onClick = onDismiss) {
-                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_close))
+                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ui_close))
                 }
             }
 
@@ -189,7 +189,7 @@ fun PetalAvatarCropSheet(
                     IconButton(onClick = {
                         rotationAngle = (rotationAngle + 90f) % 360f
                     }) {
-                        Icon(Icons.Rounded.RotateRight, contentDescription = stringResource(R.string.ui_rotate))
+                        Icon(Icons.Filled.RotateRight, contentDescription = stringResource(R.string.ui_rotate))
                     }
 
                     IconButton(onClick = {
@@ -197,7 +197,7 @@ fun PetalAvatarCropSheet(
                         offset = Offset.Zero
                         rotationAngle = 0f
                     }) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.ui_reset))
+                        Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.ui_reset))
                     }
 
                     PetalSlider(
@@ -231,7 +231,7 @@ fun PetalAvatarCropSheet(
                         .height(52.dp),
                     shape = RoundedCornerShape(16.dp)
                 ) {
-                    Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = stringResource(R.string.ui_save_profile_picture),

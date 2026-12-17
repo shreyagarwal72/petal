@@ -22,7 +22,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -107,20 +107,20 @@ private data class PetalWebGlyph(
 
 // Curated web, browsing & privacy icon set for Petal
 private val webGlyphIcons = listOf(
-    Icons.Rounded.Language,
-    Icons.Rounded.Shield,
-    Icons.Rounded.Lock,
-    Icons.Rounded.AutoAwesome,
-    Icons.Rounded.Bolt,
-    Icons.Rounded.Tab,
-    Icons.Rounded.Spa,
-    Icons.Rounded.Public,
-    Icons.Rounded.TravelExplore,
-    Icons.Rounded.VpnLock,
-    Icons.Rounded.Security,
-    Icons.Rounded.Cookie,
-    Icons.Rounded.Terminal,
-    Icons.Rounded.Bookmarks
+    Icons.Filled.Language,
+    Icons.Filled.Shield,
+    Icons.Filled.Lock,
+    Icons.Filled.AutoAwesome,
+    Icons.Filled.Bolt,
+    Icons.Filled.Tab,
+    Icons.Filled.Spa,
+    Icons.Filled.Public,
+    Icons.Filled.TravelExplore,
+    Icons.Filled.VpnLock,
+    Icons.Filled.Security,
+    Icons.Filled.Cookie,
+    Icons.Filled.Terminal,
+    Icons.Filled.Bookmarks
 )
 
 @Composable

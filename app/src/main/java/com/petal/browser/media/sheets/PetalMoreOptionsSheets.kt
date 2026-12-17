@@ -45,19 +45,19 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Bluetooth
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.Equalizer
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Headphones
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.OpenInNew
-import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.Speaker
-import androidx.compose.material.icons.rounded.Speed
-import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.filled.Bluetooth
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Equalizer
+import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Speaker
+import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.petal.browser.ui.glass.PetalGlassContainer
@@ -152,7 +152,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Icon(
-                        Icons.Rounded.Timer,
+                        Icons.Filled.Timer,
                         contentDescription = null,
                         tint = audioPalette.seed,
                         modifier = Modifier.size(24.dp)
@@ -173,7 +173,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                     ),
                     modifier = Modifier.size(36.dp)
                 ) {
-                    Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Dismiss")
+                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Dismiss")
                 }
             }
 
@@ -370,7 +370,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Icon(
-                        Icons.Rounded.Info,
+                        Icons.Filled.Info,
                         contentDescription = null,
                         tint = audioPalette.seed,
                         modifier = Modifier.size(24.dp)
@@ -391,7 +391,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                     ),
                     modifier = Modifier.size(36.dp)
                 ) {
-                    Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Dismiss")
+                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Dismiss")
                 }
             }
 
@@ -439,7 +439,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("Copy Media Path")
                 }
@@ -497,7 +497,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Icon(
-                        Icons.Rounded.Speed,
+                        Icons.Filled.Speed,
                         contentDescription = null,
                         tint = audioPalette.seed,
                         modifier = Modifier.size(24.dp)
@@ -518,7 +518,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                     ),
                     modifier = Modifier.size(36.dp)
                 ) {
-                    Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Dismiss")
+                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Dismiss")
                 }
             }
 
@@ -600,7 +600,7 @@ fun PetalAudioRouteSheet(
     val audioManager = remember { context.getSystemService(Context.AUDIO_SERVICE) as AudioManager }
 
     var currentRoute by remember { mutableStateOf("Speaker (Phone)") }
-    var routeIcon by remember { mutableStateOf(Icons.Rounded.Speaker) }
+    var routeIcon by remember { mutableStateOf(Icons.Filled.Speaker) }
 
     LaunchedEffect(Unit) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -609,17 +609,17 @@ fun PetalAudioRouteSheet(
                 when (d.type) {
                     AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> {
                         currentRoute = d.productName.toString().ifEmpty { "Bluetooth Audio" }
-                        routeIcon = Icons.Rounded.Bluetooth
+                        routeIcon = Icons.Filled.Bluetooth
                         break
                     }
                     AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_USB_HEADSET -> {
                         currentRoute = "Wired Headphones"
-                        routeIcon = Icons.Rounded.Headphones
+                        routeIcon = Icons.Filled.Headphones
                         break
                     }
                     AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> {
                         currentRoute = "Speaker (Phone)"
-                        routeIcon = Icons.Rounded.Speaker
+                        routeIcon = Icons.Filled.Speaker
                     }
                 }
             }
@@ -670,7 +670,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                     ),
                     modifier = Modifier.size(36.dp)
                 ) {
-                    Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Dismiss")
+                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Dismiss")
                 }
             }
 
@@ -706,7 +706,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                             color = audioPalette.onSurface
                         )
                     }
-                    Icon(Icons.Rounded.Check, contentDescription = null, tint = audioPalette.seed)
+                    Icon(Icons.Filled.Check, contentDescription = null, tint = audioPalette.seed)
                 }
             }
 
@@ -724,7 +724,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Icon(Icons.Rounded.Bluetooth, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Filled.Bluetooth, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text("Open Bluetooth Devices")
             }

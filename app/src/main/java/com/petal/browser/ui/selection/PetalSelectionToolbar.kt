@@ -15,7 +15,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.filled.MoreVert
 import com.petal.browser.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,14 +30,14 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.BlurOn
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.ContentCut
-import androidx.compose.material.icons.rounded.ContentPaste
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.SelectAll
-import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.BlurOn
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.ContentCut
+import androidx.compose.material.icons.filled.ContentPaste
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.SelectAll
+import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -233,10 +233,10 @@ private fun PetalTextToolbarHost(toolbar: PetalTextToolbar) {
 
     val actions = remember(req, cut, copy, paste, selectAll) {
         buildList {
-            req.onCut?.let { add(PetalSelectionAction("cut", cut, Icons.Rounded.ContentCut, it)) }
-            req.onCopy?.let { add(PetalSelectionAction("copy", copy, Icons.Rounded.ContentCopy, it)) }
-            req.onPaste?.let { add(PetalSelectionAction("paste", paste, Icons.Rounded.ContentPaste, it)) }
-            req.onSelectAll?.let { add(PetalSelectionAction("select_all", selectAll, Icons.Rounded.SelectAll, it)) }
+            req.onCut?.let { add(PetalSelectionAction("cut", cut, Icons.Filled.ContentCut, it)) }
+            req.onCopy?.let { add(PetalSelectionAction("copy", copy, Icons.Filled.ContentCopy, it)) }
+            req.onPaste?.let { add(PetalSelectionAction("paste", paste, Icons.Filled.ContentPaste, it)) }
+            req.onSelectAll?.let { add(PetalSelectionAction("select_all", selectAll, Icons.Filled.SelectAll, it)) }
         }
     }
 
@@ -423,7 +423,7 @@ private fun ActionsRow(
                         PetalSelectionAction(
                             id = "overflow",
                             label = stringResource(R.string.ui_overflow_more_short),
-                            icon = Icons.Rounded.MoreVert,
+                            icon = Icons.Filled.MoreVert,
                             onClick = { menuOpen = true }
                         ),
                         contentColor, pressedContainer, pressedContent
@@ -513,7 +513,7 @@ fun PetalSelectionToolbarSettingsSection(targetHighlightId: String? = null) {
     }
     PetalSettingsSection(
         title = "Text selection toolbar",
-        icon = Icons.Rounded.TextFields,
+        icon = Icons.Filled.TextFields,
         cardId = "appearance_selection_toolbar",
         targetHighlightId = targetHighlightId
     ) {
@@ -525,7 +525,7 @@ fun PetalSelectionToolbarSettingsSection(targetHighlightId: String? = null) {
         PetalSettingsToggleRow(
             title = "Custom selection toolbar",
             subtitle = "Replace the system toolbar with Petal's own",
-            icon = Icons.Rounded.AutoAwesome,
+            icon = Icons.Filled.AutoAwesome,
             checked = enabled,
             position = PetalGroupPosition.SINGLE,
             onCheckedChange = {
@@ -541,9 +541,9 @@ fun PetalSelectionToolbarSettingsSection(targetHighlightId: String? = null) {
             )
             ExpressiveButtonGroup(
                 items = listOf(
-                    ExpressiveSegmentItem(id = PetalSelectionToolbarPrefs.STYLE_AUTO, label = "Auto", icon = Icons.Rounded.AutoAwesome),
-                    ExpressiveSegmentItem(id = PetalSelectionToolbarPrefs.STYLE_EXPRESSIVE, label = "Material 3", icon = Icons.Rounded.Palette),
-                    ExpressiveSegmentItem(id = PetalSelectionToolbarPrefs.STYLE_GLASS, label = "Liquid glass", icon = Icons.Rounded.BlurOn)
+                    ExpressiveSegmentItem(id = PetalSelectionToolbarPrefs.STYLE_AUTO, label = "Auto", icon = Icons.Filled.AutoAwesome),
+                    ExpressiveSegmentItem(id = PetalSelectionToolbarPrefs.STYLE_EXPRESSIVE, label = "Material 3", icon = Icons.Filled.Palette),
+                    ExpressiveSegmentItem(id = PetalSelectionToolbarPrefs.STYLE_GLASS, label = "Liquid glass", icon = Icons.Filled.BlurOn)
                 ),
                 selectedId = style,
                 onItemSelected = {

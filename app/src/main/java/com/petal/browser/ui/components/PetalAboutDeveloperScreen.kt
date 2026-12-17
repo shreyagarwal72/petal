@@ -22,7 +22,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -331,12 +331,12 @@ fun PetalAboutDeveloperScreen(
                             onBack = onBack,
                             actions = {
                                 HeaderActionIcon(
-                                    icon = Icons.Rounded.Share,
+                                    icon = Icons.Filled.Share,
                                     contentDescription = stringResource(R.string.about_share_app),
                                     onClick = { shareApp() }
                                 )
                                 HeaderActionIcon(
-                                    icon = Icons.Rounded.BugReport,
+                                    icon = Icons.Filled.BugReport,
                                     contentDescription = stringResource(R.string.about_feedback_bug_report),
                                     onClick = { sendFeedback() }
                                 )
@@ -372,7 +372,7 @@ fun PetalAboutDeveloperScreen(
                         item {
                             PetalSettingsSection(
                                 title = "Developer & Architect",
-                                icon = Icons.Rounded.Person,
+                                icon = Icons.Filled.Person,
                                 cardId = "about_developer_profile",
                                 highlightIds = listOf("about_developer", "about_developer_github"),
                                 targetHighlightId = targetHighlightItemId
@@ -396,7 +396,7 @@ fun PetalAboutDeveloperScreen(
                         item {
                             PetalSettingsSection(
                                 title = "Application & Engine",
-                                icon = Icons.Rounded.Info,
+                                icon = Icons.Filled.Info,
                                 cardId = "about_app_info",
                                 highlightIds = listOf("about_petal_version"),
                                 targetHighlightId = targetHighlightItemId
@@ -445,7 +445,7 @@ fun PetalAboutDeveloperScreen(
                         item {
                             PetalSettingsSection(
                                 title = "Petal Website",
-                                icon = Icons.Rounded.Language,
+                                icon = Icons.Filled.Language,
                                 cardId = "about_website"
                             ) {
                                 PetalWebsiteGroup(onOpenUrl = { openUrl(it) })
@@ -456,7 +456,7 @@ fun PetalAboutDeveloperScreen(
                         item {
                             PetalSettingsSection(
                                 title = "Project & Source",
-                                icon = Icons.Rounded.Code,
+                                icon = Icons.Filled.Code,
                                 cardId = "about_repo",
                                 highlightIds = listOf("about_star_github", "about_send_feedback"),
                                 targetHighlightId = targetHighlightItemId
@@ -473,7 +473,7 @@ fun PetalAboutDeveloperScreen(
                         item {
                             PetalSettingsSection(
                                 title = "Legal & Attributions",
-                                icon = Icons.Rounded.Gavel,
+                                icon = Icons.Filled.Gavel,
                                 cardId = "about_legal"
                             ) {
                                 HelpLegalGroup(
@@ -487,7 +487,7 @@ fun PetalAboutDeveloperScreen(
                         item {
                             PetalSettingsSection(
                                 title = "Ecosystem & Community",
-                                icon = Icons.Rounded.Favorite,
+                                icon = Icons.Filled.Favorite,
                                 cardId = "about_community",
                                 highlightIds = listOf("about_rate_play_store"),
                                 targetHighlightId = targetHighlightItemId
@@ -505,7 +505,7 @@ fun PetalAboutDeveloperScreen(
                         item {
                             PetalSettingsSection(
                                 title = "Technologies & Frameworks",
-                                icon = Icons.Rounded.Layers,
+                                icon = Icons.Filled.Layers,
                                 cardId = "about_tech"
                             ) {
                                 CoreTechStackGroup()
@@ -516,7 +516,7 @@ fun PetalAboutDeveloperScreen(
                         item {
                             PetalSettingsSection(
                                 title = "Mission & Philosophy",
-                                icon = Icons.Rounded.RocketLaunch,
+                                icon = Icons.Filled.RocketLaunch,
                                 cardId = "about_mission"
                             ) {
                                 MissionMetricsGroup(
@@ -606,7 +606,7 @@ fun PetalAboutDeveloperScreen(
             onDismissRequest = { showBuildInfoDialog = false },
             icon = {
                 Icon(
-                    imageVector = Icons.Rounded.PermDeviceInformation,
+                    imageVector = Icons.Filled.PermDeviceInformation,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary
                 )
@@ -648,7 +648,7 @@ fun PetalAboutDeveloperScreen(
             onDismissRequest = { showNoticesDialog = false },
             icon = {
                 Icon(
-                    imageVector = Icons.Rounded.Article,
+                    imageVector = Icons.Filled.Article,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary
                 )
@@ -729,7 +729,7 @@ fun DeveloperProfileGroup(
                     },
                     trailing = {
                         Icon(
-                            Icons.Rounded.ContentCopy,
+                            Icons.Filled.ContentCopy,
                             contentDescription = stringResource(R.string.about_share_profile),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
@@ -743,7 +743,7 @@ fun DeveloperProfileGroup(
                     onClick = { onOpenUrl("https://github.com/shreyagarwal72") },
                     leading = {
                         PetalGroupIconBadge(
-                            icon = Icons.Rounded.Code,
+                            icon = Icons.Filled.Code,
                             variant = PetalBadgeVariant.PRIMARY
                         )
                     },
@@ -761,7 +761,7 @@ fun DeveloperProfileGroup(
                     },
                     trailing = {
                         Icon(
-                            Icons.Rounded.OpenInNew,
+                            Icons.Filled.OpenInNew,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
@@ -775,7 +775,7 @@ fun DeveloperProfileGroup(
                     onClick = onCopyFocus,
                     leading = {
                         PetalGroupIconBadge(
-                            icon = Icons.Rounded.AutoAwesome,
+                            icon = Icons.Filled.AutoAwesome,
                             variant = PetalBadgeVariant.SECONDARY
                         )
                     },
@@ -793,7 +793,7 @@ fun DeveloperProfileGroup(
                     },
                     trailing = {
                         Icon(
-                            Icons.Rounded.ContentCopy,
+                            Icons.Filled.ContentCopy,
                             contentDescription = "Copy Specialization",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
@@ -825,7 +825,7 @@ fun AppInfoGroup(
                     onClick = onCopyVersion,
                     leading = {
                         PetalGroupIconBadge(
-                            icon = Icons.Rounded.Explore,
+                            icon = Icons.Filled.Explore,
                             variant = PetalBadgeVariant.PRIMARY
                         )
                     },
@@ -862,7 +862,7 @@ fun AppInfoGroup(
                     onClick = onCheckUpdates,
                     leading = {
                         PetalGroupIconBadge(
-                            icon = Icons.Rounded.Update,
+                            icon = Icons.Filled.Update,
                             variant = PetalBadgeVariant.TERTIARY
                         )
                     },
@@ -880,7 +880,7 @@ fun AppInfoGroup(
                     },
                     trailing = {
                         Icon(
-                            Icons.Rounded.ChevronRight,
+                            Icons.Filled.ChevronRight,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
@@ -894,7 +894,7 @@ fun AppInfoGroup(
                     onClick = onBuildInfoClick,
                     leading = {
                         PetalGroupIconBadge(
-                            icon = Icons.Rounded.PermDeviceInformation,
+                            icon = Icons.Filled.PermDeviceInformation,
                             variant = PetalBadgeVariant.SECONDARY
                         )
                     },
@@ -912,7 +912,7 @@ fun AppInfoGroup(
                     },
                     trailing = {
                         Icon(
-                            Icons.Rounded.ChevronRight,
+                            Icons.Filled.ChevronRight,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
@@ -926,7 +926,7 @@ fun AppInfoGroup(
                     onClick = onEngineClick,
                     leading = {
                         PetalGroupIconBadge(
-                            icon = Icons.Rounded.Speed,
+                            icon = Icons.Filled.Speed,
                             variant = PetalBadgeVariant.TERTIARY
                         )
                     },
@@ -944,7 +944,7 @@ fun AppInfoGroup(
                     },
                     trailing = {
                         Icon(
-                            Icons.Rounded.ContentCopy,
+                            Icons.Filled.ContentCopy,
                             contentDescription = "Copy engine info",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
@@ -958,7 +958,7 @@ fun AppInfoGroup(
                     onClick = onUiStackClick,
                     leading = {
                         PetalGroupIconBadge(
-                            icon = Icons.Rounded.Palette,
+                            icon = Icons.Filled.Palette,
                             variant = PetalBadgeVariant.SURFACE_TONAL
                         )
                     },
@@ -976,7 +976,7 @@ fun AppInfoGroup(
                     },
                     trailing = {
                         Icon(
-                            Icons.Rounded.ContentCopy,
+                            Icons.Filled.ContentCopy,
                             contentDescription = "Copy UI stack info",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
@@ -990,7 +990,7 @@ fun AppInfoGroup(
                     onClick = onPrivacyClick,
                     leading = {
                         PetalGroupIconBadge(
-                            icon = Icons.Rounded.Security,
+                            icon = Icons.Filled.Security,
                             variant = PetalBadgeVariant.SURFACE_TONAL
                         )
                     },
@@ -1008,7 +1008,7 @@ fun AppInfoGroup(
                     },
                     trailing = {
                         Icon(
-                            Icons.Rounded.OpenInNew,
+                            Icons.Filled.OpenInNew,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
@@ -1035,7 +1035,7 @@ fun ProjectSourceGroup(
                     onClick = { onOpenUrl("https://github.com/shreyagarwal72/petal") },
                     leading = {
                         PetalGroupIconBadge(
-                            icon = Icons.Rounded.Source,
+                            icon = Icons.Filled.Source,
                             variant = PetalBadgeVariant.PRIMARY
                         )
                     },
@@ -1057,7 +1057,7 @@ fun ProjectSourceGroup(
                     },
                     trailing = {
                         Icon(
-                            Icons.Rounded.OpenInNew,
+                            Icons.Filled.OpenInNew,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
@@ -1071,7 +1071,7 @@ fun ProjectSourceGroup(
                     onClick = { onOpenUrl("https://github.com/shreyagarwal72/petal/issues") },
                     leading = {
                         PetalGroupIconBadge(
-                            icon = Icons.Rounded.BugReport,
+                            icon = Icons.Filled.BugReport,
                             variant = PetalBadgeVariant.SECONDARY
                         )
                     },
@@ -1089,7 +1089,7 @@ fun ProjectSourceGroup(
                     },
                     trailing = {
                         Icon(
-                            Icons.Rounded.OpenInNew,
+                            Icons.Filled.OpenInNew,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
@@ -1103,7 +1103,7 @@ fun ProjectSourceGroup(
                     onClick = onFeedbackClick,
                     leading = {
                         PetalGroupIconBadge(
-                            icon = Icons.Rounded.Mail,
+                            icon = Icons.Filled.Mail,
                             variant = PetalBadgeVariant.TERTIARY
                         )
                     },
@@ -1121,7 +1121,7 @@ fun ProjectSourceGroup(
                     },
                     trailing = {
                         Icon(
-                            Icons.Rounded.ChevronRight,
+                            Icons.Filled.ChevronRight,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
@@ -1135,7 +1135,7 @@ fun ProjectSourceGroup(
                     onClick = { onOpenUrl("https://github.com/shreyagarwal72/petal/releases") },
                     leading = {
                         PetalGroupIconBadge(
-                            icon = Icons.Rounded.Download,
+                            icon = Icons.Filled.Download,
                             variant = PetalBadgeVariant.PRIMARY
                         )
                     },
@@ -1153,7 +1153,7 @@ fun ProjectSourceGroup(
                     },
                     trailing = {
                         Icon(
-                            Icons.Rounded.OpenInNew,
+                            Icons.Filled.OpenInNew,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
@@ -1167,7 +1167,7 @@ fun ProjectSourceGroup(
                     onClick = { onOpenUrl("https://github.com/shreyagarwal72/petal/blob/main/LICENSE") },
                     leading = {
                         PetalGroupIconBadge(
-                            icon = Icons.Rounded.Gavel,
+                            icon = Icons.Filled.Gavel,
                             variant = PetalBadgeVariant.SURFACE_TONAL
                         )
                     },
@@ -1185,7 +1185,7 @@ fun ProjectSourceGroup(
                     },
                     trailing = {
                         Icon(
-                            Icons.Rounded.ChevronRight,
+                            Icons.Filled.ChevronRight,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
@@ -1217,27 +1217,27 @@ fun PetalWebsiteGroup(
             HelpLegalItem(
                 "Petal Website", "Features, screenshots and release news",
                 PetalWebLinks.WEBSITE,
-                Icons.Rounded.Language, PetalBadgeVariant.PRIMARY
+                Icons.Filled.Language, PetalBadgeVariant.PRIMARY
             ),
             HelpLegalItem(
                 "Download", "Latest APK and all release channels",
                 PetalWebLinks.DOWNLOAD,
-                Icons.Rounded.Download, PetalBadgeVariant.PRIMARY
+                Icons.Filled.Download, PetalBadgeVariant.PRIMARY
             ),
             HelpLegalItem(
                 "Changelog", "Every release, searchable, straight from the site",
                 PetalWebLinks.CHANGELOG,
-                Icons.Rounded.History, PetalBadgeVariant.SECONDARY
+                Icons.Filled.History, PetalBadgeVariant.SECONDARY
             ),
             HelpLegalItem(
                 "FAQ", "Answers to common questions",
                 PetalWebLinks.FAQ,
-                Icons.Rounded.Help, PetalBadgeVariant.SECONDARY
+                Icons.Filled.Help, PetalBadgeVariant.SECONDARY
             ),
             HelpLegalItem(
                 "Support & Contact", "Report a bug, request a feature, get help",
                 PetalWebLinks.SUPPORT,
-                Icons.Rounded.SupportAgent, PetalBadgeVariant.SECONDARY
+                Icons.Filled.SupportAgent, PetalBadgeVariant.SECONDARY
             )
         )
     }
@@ -1268,7 +1268,7 @@ fun PetalWebsiteGroup(
             },
             trailing = {
                 Icon(
-                    Icons.Rounded.OpenInNew,
+                    Icons.Filled.OpenInNew,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp)
@@ -1289,48 +1289,48 @@ fun HelpLegalGroup(
             HelpLegalItem(
                 "Third-Party Notices", "Read open-source licenses and attribution from asset",
                 null,
-                Icons.Rounded.Article, PetalBadgeVariant.PRIMARY,
+                Icons.Filled.Article, PetalBadgeVariant.PRIMARY,
                 isCustomAction = true
             ),
             HelpLegalItem(
                 "Privacy Policy", "How Petal handles and protects your data",
                 PetalWebLinks.PRIVACY_POLICY,
-                Icons.Rounded.PrivacyTip, PetalBadgeVariant.SURFACE_TONAL
+                Icons.Filled.PrivacyTip, PetalBadgeVariant.SURFACE_TONAL
             ),
             HelpLegalItem(
                 "Terms of Use", "The rules for using Petal",
                 PetalWebLinks.TERMS,
-                Icons.Rounded.Description, PetalBadgeVariant.SURFACE_TONAL
+                Icons.Filled.Description, PetalBadgeVariant.SURFACE_TONAL
             ),
             HelpLegalItem(
                 "Open-Source Licenses", "GPL-3.0, GeckoView and third-party credits",
                 PetalWebLinks.LICENSES,
-                Icons.Rounded.Gavel, PetalBadgeVariant.SURFACE_TONAL
+                Icons.Filled.Gavel, PetalBadgeVariant.SURFACE_TONAL
             ),
             HelpLegalItem(
                 "GNU GPL v3.0", "Full license text",
                 PetalWebLinks.GPL,
-                Icons.Rounded.Balance, PetalBadgeVariant.SURFACE_TONAL
+                Icons.Filled.Balance, PetalBadgeVariant.SURFACE_TONAL
             ),
             HelpLegalItem(
                 "Code of Conduct", "How the Petal community works together",
                 PetalWebLinks.CODE_OF_CONDUCT,
-                Icons.Rounded.Handshake, PetalBadgeVariant.SURFACE_TONAL
+                Icons.Filled.Handshake, PetalBadgeVariant.SURFACE_TONAL
             ),
             HelpLegalItem(
                 "Design System", "Material 3 Expressive and Liquid Glass spec",
                 PetalWebLinks.DESIGN,
-                Icons.Rounded.Palette, PetalBadgeVariant.SECONDARY
+                Icons.Filled.Palette, PetalBadgeVariant.SECONDARY
             ),
             HelpLegalItem(
                 "Architecture", "How Petal is built on GeckoView",
                 PetalWebLinks.ARCHITECTURE,
-                Icons.Rounded.Layers, PetalBadgeVariant.SECONDARY
+                Icons.Filled.Layers, PetalBadgeVariant.SECONDARY
             ),
             HelpLegalItem(
                 "Product Requirements", "Roadmap and product goals",
                 PetalWebLinks.PRD,
-                Icons.Rounded.Article, PetalBadgeVariant.SECONDARY
+                Icons.Filled.Article, PetalBadgeVariant.SECONDARY
             )
         )
     }
@@ -1367,7 +1367,7 @@ fun HelpLegalGroup(
             },
             trailing = {
                 Icon(
-                    if (item.isCustomAction) Icons.Rounded.ChevronRight else Icons.Rounded.OpenInNew,
+                    if (item.isCustomAction) Icons.Filled.ChevronRight else Icons.Filled.OpenInNew,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp)
@@ -1393,7 +1393,7 @@ fun CommunityEcosystemGroup(
                     onClick = onFuelTheCode,
                     leading = {
                         PetalGroupIconBadge(
-                            icon = Icons.Rounded.VolunteerActivism,
+                            icon = Icons.Filled.VolunteerActivism,
                             variant = PetalBadgeVariant.TERTIARY
                         )
                     },
@@ -1411,7 +1411,7 @@ fun CommunityEcosystemGroup(
                     },
                     trailing = {
                         Icon(
-                            Icons.Rounded.ChevronRight,
+                            Icons.Filled.ChevronRight,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
@@ -1425,7 +1425,7 @@ fun CommunityEcosystemGroup(
                     onClick = { onOpenUrl("https://t.me/championworkspace") },
                     leading = {
                         PetalGroupIconBadge(
-                            icon = Icons.Rounded.Send,
+                            icon = Icons.Filled.Send,
                             variant = PetalBadgeVariant.PRIMARY
                         )
                     },
@@ -1443,7 +1443,7 @@ fun CommunityEcosystemGroup(
                     },
                     trailing = {
                         Icon(
-                            Icons.Rounded.OpenInNew,
+                            Icons.Filled.OpenInNew,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
@@ -1457,7 +1457,7 @@ fun CommunityEcosystemGroup(
                     onClick = { onOpenUrl("https://github.com/shreyagarwal72?tab=repositories") },
                     leading = {
                         PetalGroupIconBadge(
-                            icon = Icons.Rounded.Apps,
+                            icon = Icons.Filled.Apps,
                             variant = PetalBadgeVariant.TERTIARY
                         )
                     },
@@ -1475,7 +1475,7 @@ fun CommunityEcosystemGroup(
                     },
                     trailing = {
                         Icon(
-                            Icons.Rounded.OpenInNew,
+                            Icons.Filled.OpenInNew,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
@@ -1489,7 +1489,7 @@ fun CommunityEcosystemGroup(
                     onClick = onShareApp,
                     leading = {
                         PetalGroupIconBadge(
-                            icon = Icons.Rounded.Share,
+                            icon = Icons.Filled.Share,
                             variant = PetalBadgeVariant.SECONDARY
                         )
                     },
@@ -1507,7 +1507,7 @@ fun CommunityEcosystemGroup(
                     },
                     trailing = {
                         Icon(
-                            Icons.Rounded.ChevronRight,
+                            Icons.Filled.ChevronRight,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
@@ -1521,7 +1521,7 @@ fun CommunityEcosystemGroup(
                     onClick = onRateApp,
                     leading = {
                         PetalGroupIconBadge(
-                            icon = Icons.Rounded.Star,
+                            icon = Icons.Filled.Star,
                             variant = PetalBadgeVariant.PRIMARY
                         )
                     },
@@ -1539,7 +1539,7 @@ fun CommunityEcosystemGroup(
                     },
                     trailing = {
                         Icon(
-                            Icons.Rounded.ChevronRight,
+                            Icons.Filled.ChevronRight,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
@@ -1639,7 +1639,7 @@ fun MissionMetricsGroup(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Icon(
-                        Icons.Rounded.ContentCopy,
+                        Icons.Filled.ContentCopy,
                         contentDescription = "Copy mission statement",
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(14.dp)
@@ -1655,10 +1655,10 @@ fun MissionMetricsGroup(
 
         val metrics = remember {
             listOf(
-                Triple(Icons.Rounded.FolderCopy, "15+ Repositories", R.string.ui_active_open_source_repositories_librar),
-                Triple(Icons.Rounded.Gavel, "GPL-3.0 License", R.string.ui_free_open_source_redistribute_and),
-                Triple(Icons.Rounded.Security, "Zero Telemetry", R.string.ui_100_private_no_trackers_telemetry),
-                Triple(Icons.Rounded.DesignServices, "Material 3 + Liquid Glass", R.string.ui_material_3_expressive_design_system)
+                Triple(Icons.Filled.FolderCopy, "15+ Repositories", R.string.ui_active_open_source_repositories_librar),
+                Triple(Icons.Filled.Gavel, "GPL-3.0 License", R.string.ui_free_open_source_redistribute_and),
+                Triple(Icons.Filled.Security, "Zero Telemetry", R.string.ui_100_private_no_trackers_telemetry),
+                Triple(Icons.Filled.DesignServices, "Material 3 + Liquid Glass", R.string.ui_material_3_expressive_design_system)
             )
         }
         val variants = listOf(
@@ -1700,7 +1700,7 @@ fun MissionMetricsGroup(
                 },
                 trailing = {
                     Icon(
-                        Icons.Rounded.OpenInNew,
+                        Icons.Filled.OpenInNew,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp)

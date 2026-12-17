@@ -22,7 +22,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.FilterChip
 import com.petal.browser.ui.kit.IconButton
@@ -102,7 +102,7 @@ fun PetalMediaGrabberPopupDialog(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.VideoLibrary,
+                            imageVector = Icons.Filled.VideoLibrary,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(24.dp)
@@ -145,7 +145,7 @@ fun PetalMediaGrabberPopupDialog(
                         modifier = Modifier.size(36.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Close,
+                            imageVector = Icons.Filled.Close,
                             contentDescription = "Close",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -183,7 +183,7 @@ fun PetalMediaGrabberPopupDialog(
                                     horizontalArrangement = Arrangement.spacedBy(14.dp)
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.Info,
+                                        imageVector = Icons.Filled.Info,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(24.dp)
@@ -228,7 +228,7 @@ fun PetalMediaGrabberPopupDialog(
                                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                                             ) {
                                                 PetalGroupIconBadge(
-                                                    icon = if (isAudio) Icons.Rounded.Audiotrack else Icons.Rounded.VideoLibrary,
+                                                    icon = if (isAudio) Icons.Filled.Audiotrack else Icons.Filled.VideoLibrary,
                                                     container = if (isAudio) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer,
                                                     tint = if (isAudio) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onPrimaryContainer,
                                                     size = 38.dp,
@@ -285,7 +285,7 @@ fun PetalMediaGrabberPopupDialog(
                                                     shape = RoundedCornerShape(12.dp),
                                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                                                 ) {
-                                                    Icon(Icons.Rounded.PlayArrow, null, modifier = Modifier.size(16.dp))
+                                                    Icon(Icons.Filled.PlayArrow, null, modifier = Modifier.size(16.dp))
                                                     Spacer(Modifier.width(4.dp))
                                                     Text("Play", maxLines = 1)
                                                 }
@@ -302,7 +302,7 @@ fun PetalMediaGrabberPopupDialog(
                                                     shape = RoundedCornerShape(12.dp),
                                                     modifier = Modifier.size(36.dp)
                                                 ) {
-                                                    Icon(Icons.Rounded.PictureInPictureAlt, contentDescription = "PiP", modifier = Modifier.size(18.dp))
+                                                    Icon(Icons.Filled.PictureInPictureAlt, contentDescription = "PiP", modifier = Modifier.size(18.dp))
                                                 }
 
                                                 FilledTonalButton(
@@ -313,7 +313,7 @@ fun PetalMediaGrabberPopupDialog(
                                                     shape = RoundedCornerShape(12.dp),
                                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                                                 ) {
-                                                    Icon(Icons.Rounded.Download, null, modifier = Modifier.size(16.dp))
+                                                    Icon(Icons.Filled.Download, null, modifier = Modifier.size(16.dp))
                                                     Spacer(Modifier.width(4.dp))
                                                     Text("Download", maxLines = 1)
                                                 }
@@ -327,7 +327,7 @@ fun PetalMediaGrabberPopupDialog(
                                                     shape = RoundedCornerShape(12.dp),
                                                     modifier = Modifier.size(36.dp)
                                                 ) {
-                                                    Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy", modifier = Modifier.size(16.dp))
+                                                    Icon(Icons.Filled.ContentCopy, contentDescription = "Copy", modifier = Modifier.size(16.dp))
                                                 }
                                             }
                                         }

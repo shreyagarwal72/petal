@@ -1,7 +1,7 @@
 package com.petal.browser.ui.components
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -24,7 +24,7 @@ enum class BarAction(
     TABS(
         id = "TABS",
         label = "Tabs",
-        icon = Icons.Rounded.FilterNone,
+        icon = Icons.Filled.FilterNone,
         isAvailable = true,
         supportsBadge = true,
         supportsLongPress = true
@@ -32,7 +32,7 @@ enum class BarAction(
     NEW_TAB(
         id = "NEW_TAB",
         label = "New tab",
-        icon = Icons.Rounded.Add,
+        icon = Icons.Filled.Add,
         isAvailable = true,
         supportsBadge = false,
         supportsLongPress = false
@@ -40,7 +40,7 @@ enum class BarAction(
     HOME(
         id = "HOME",
         label = "Home",
-        icon = Icons.Rounded.Home,
+        icon = Icons.Filled.Home,
         isAvailable = true,
         supportsBadge = false,
         supportsLongPress = false
@@ -48,7 +48,7 @@ enum class BarAction(
     SEARCH(
         id = "SEARCH",
         label = "Search",
-        icon = Icons.Rounded.Search,
+        icon = Icons.Filled.Search,
         isAvailable = true,
         supportsBadge = false,
         supportsLongPress = false
@@ -56,7 +56,7 @@ enum class BarAction(
     BACK(
         id = "BACK",
         label = "Back",
-        icon = Icons.Rounded.ArrowBack,
+        icon = Icons.Filled.ArrowBack,
         isAvailable = true,
         supportsBadge = false,
         supportsLongPress = true
@@ -64,7 +64,7 @@ enum class BarAction(
     FORWARD(
         id = "FORWARD",
         label = "Forward",
-        icon = Icons.Rounded.ArrowForward,
+        icon = Icons.Filled.ArrowForward,
         isAvailable = true,
         supportsBadge = false,
         supportsLongPress = false
@@ -72,7 +72,7 @@ enum class BarAction(
     RELOAD(
         id = "RELOAD",
         label = "Reload",
-        icon = Icons.Rounded.Refresh,
+        icon = Icons.Filled.Refresh,
         isAvailable = true,
         supportsBadge = false,
         supportsLongPress = true
@@ -80,7 +80,7 @@ enum class BarAction(
     SHARE(
         id = "SHARE",
         label = "Share",
-        icon = Icons.Rounded.Share,
+        icon = Icons.Filled.Share,
         isAvailable = true,
         supportsBadge = false,
         supportsLongPress = false
@@ -88,7 +88,7 @@ enum class BarAction(
     BOOKMARK(
         id = "BOOKMARK",
         label = "Bookmark",
-        icon = Icons.Rounded.BookmarkBorder,
+        icon = Icons.Filled.BookmarkBorder,
         isAvailable = true,
         supportsBadge = false,
         supportsLongPress = true
@@ -96,7 +96,7 @@ enum class BarAction(
     AI(
         id = "AI",
         label = "Petal AI",
-        icon = Icons.Rounded.AutoAwesome,
+        icon = Icons.Filled.AutoAwesome,
         isAvailable = true,
         supportsBadge = false,
         supportsLongPress = false
@@ -104,7 +104,7 @@ enum class BarAction(
     AI_RESEARCH(
         id = "AI_RESEARCH",
         label = "AI Research",
-        icon = Icons.Rounded.AutoAwesome,
+        icon = Icons.Filled.AutoAwesome,
         isAvailable = false, // Legacy alias migrated to AI in fromId(); hidden from picker to prevent duplicate selection.
         supportsBadge = false,
         supportsLongPress = false
@@ -112,7 +112,7 @@ enum class BarAction(
     READER(
         id = "READER",
         label = "Reader View",
-        icon = Icons.Rounded.MenuBook,
+        icon = Icons.Filled.MenuBook,
         isAvailable = true,
         supportsBadge = false,
         supportsLongPress = false
@@ -120,7 +120,7 @@ enum class BarAction(
     DOWNLOADS(
         id = "DOWNLOADS",
         label = "Downloads",
-        icon = Icons.Rounded.Download,
+        icon = Icons.Filled.Download,
         isAvailable = true,
         supportsBadge = false,
         supportsLongPress = false
@@ -128,7 +128,7 @@ enum class BarAction(
     FIND_IN_PAGE(
         id = "FIND_IN_PAGE",
         label = "Find in page",
-        icon = Icons.Rounded.FindInPage,
+        icon = Icons.Filled.FindInPage,
         isAvailable = true,
         supportsBadge = false,
         supportsLongPress = false
@@ -136,7 +136,7 @@ enum class BarAction(
     HISTORY(
         id = "HISTORY",
         label = "History",
-        icon = Icons.Rounded.History,
+        icon = Icons.Filled.History,
         isAvailable = true,
         supportsBadge = false,
         supportsLongPress = false
@@ -144,7 +144,7 @@ enum class BarAction(
     MENU(
         id = "MENU",
         label = "Menu",
-        icon = Icons.Rounded.MoreVert,
+        icon = Icons.Filled.MoreVert,
         isAvailable = true,
         supportsBadge = false,
         supportsLongPress = true

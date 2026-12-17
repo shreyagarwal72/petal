@@ -13,8 +13,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.ClickableText
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Code
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextButton
 import androidx.compose.runtime.Composable
@@ -221,7 +221,7 @@ fun PetalMarkdownText(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Icon(
-                                        Icons.Rounded.Code,
+                                        Icons.Filled.Code,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(16.dp)
@@ -241,7 +241,7 @@ fun PetalMarkdownText(
                                     },
                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                                 ) {
-                                    Icon(Icons.Rounded.ContentCopy, contentDescription = stringResource(R.string.ui_copy_code), modifier = Modifier.size(14.dp))
+                                    Icon(Icons.Filled.ContentCopy, contentDescription = stringResource(R.string.ui_copy_code), modifier = Modifier.size(14.dp))
                                     Spacer(Modifier.width(4.dp))
                                     Text(stringResource(R.string.ui_copy), style = PetalText.button)
                                 }

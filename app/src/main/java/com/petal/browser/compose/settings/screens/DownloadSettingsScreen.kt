@@ -17,7 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -134,7 +134,7 @@ fun DownloadSettingsScreenContent(
                 // Download Deletion Card
                 PetalSettingsSection(
                     title = stringResource(R.string.ui_download_deletion),
-                    icon = Icons.Rounded.Delete,
+                    icon = Icons.Filled.Delete,
                     cardId = "misc_download_delete",
                     targetHighlightId = targetHighlightItemId
                 ) {
@@ -144,7 +144,7 @@ fun DownloadSettingsScreenContent(
                                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                     title = stringResource(R.string.ui_confirm_file_deletion),
                                     subtitle = stringResource(R.string.ui_ask_before_removing_a_download),
-                                    icon = Icons.Rounded.HelpOutline,
+                                    icon = Icons.Filled.HelpOutline,
                                     checked = confirmFileDelete,
                                     position = position,
                                     onCheckedChange = onConfirmFileDeleteChange
@@ -154,7 +154,7 @@ fun DownloadSettingsScreenContent(
                                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                     title = stringResource(R.string.ui_delete_file_from_storage),
                                     subtitle = stringResource(R.string.ui_use_this_as_the_default),
-                                    icon = Icons.Rounded.DeleteForever,
+                                    icon = Icons.Filled.DeleteForever,
                                     checked = deleteFromStorage,
                                     position = position,
                                     onCheckedChange = onDeleteFromStorageChange
@@ -167,7 +167,7 @@ fun DownloadSettingsScreenContent(
                 // Download behavior (preview + live updates)
                 PetalSettingsSection(
                     title = stringResource(R.string.ui_download_behavior),
-                    icon = Icons.Rounded.Tune,
+                    icon = Icons.Filled.Tune,
                     cardId = "misc_download_behavior",
                     targetHighlightId = targetHighlightItemId
                 ) {
@@ -177,7 +177,7 @@ fun DownloadSettingsScreenContent(
                     if (showPromotedSettingsDialog) {
                         com.petal.browser.ui.containment.PetalMaterialAlertDialog(
                             onDismissRequest = { showPromotedSettingsDialog = false },
-                            icon = { Icon(Icons.Rounded.NotificationsActive, contentDescription = null) },
+                            icon = { Icon(Icons.Filled.NotificationsActive, contentDescription = null) },
                             title = { Text(text = stringResource(R.string.ui_promoted_live_updates)) },
                             text = { Text(text = stringResource(R.string.ui_your_device_supports_promoted_status)) },
                             confirmButton = {
@@ -226,7 +226,7 @@ fun DownloadSettingsScreenContent(
                             0 -> com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                 title = stringResource(R.string.ui_auto_preview_downloaded_images),
                                 subtitle = stringResource(R.string.ui_show_downloaded_photos_in_the),
-                                icon = Icons.Rounded.Image,
+                                icon = Icons.Filled.Image,
                                 checked = autoPreviewDownloadedImages,
                                 position = rowPosition,
                                 onCheckedChange = onAutoPreviewDownloadedImagesChange
@@ -238,7 +238,7 @@ fun DownloadSettingsScreenContent(
                                         "Sort finished downloads into Petal subfolders by type (Images, Video, Audio, Documents, Apps). Files are moved right after they complete."
                                     else
                                         "Automatically sort downloaded files into subfolders by type (Images, Video, Audio, Documents, Apps)",
-                                    icon = Icons.Rounded.FolderSpecial,
+                                    icon = Icons.Filled.FolderSpecial,
                                     checked = smartRouting,
                                     position = rowPosition,
                                     onCheckedChange = { viewModel.setSmartDownloadRouting(it) }
@@ -247,7 +247,7 @@ fun DownloadSettingsScreenContent(
                             else -> com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                 title = stringResource(R.string.ui_live_updates_alerts),
                                 subtitle = stringResource(R.string.live_updates_sub),
-                                icon = Icons.Rounded.NotificationsActive,
+                                icon = Icons.Filled.NotificationsActive,
                                 checked = liveUpdates && notificationsAllowed,
                                 position = rowPosition,
                                 onCheckedChange = { enabled ->
@@ -268,7 +268,7 @@ fun DownloadSettingsScreenContent(
                 // Speed & background reliability (parallel connections, battery exemption)
                 PetalSettingsSection(
                     title = "Speed & reliability",
-                    icon = Icons.Rounded.Speed,
+                    icon = Icons.Filled.Speed,
                     cardId = "misc_download_speed",
                     targetHighlightId = targetHighlightItemId
                 ) {
@@ -289,7 +289,7 @@ fun DownloadSettingsScreenContent(
                             0 -> com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                 title = "Parallel downloads",
                                 subtitle = "Fetch big files over several connections at once. Falls back to a single stream on servers that don't support it.",
-                                icon = Icons.Rounded.Speed,
+                                icon = Icons.Filled.Speed,
                                 checked = parallelEnabled,
                                 position = rowPosition,
                                 onCheckedChange = { viewModel.setParallelDownloads(it) }
@@ -305,7 +305,7 @@ fun DownloadSettingsScreenContent(
                                 },
                                 leading = {
                                     com.petal.browser.ui.containment.PetalGroupIconBadge(
-                                        icon = Icons.Rounded.Tune,
+                                        icon = Icons.Filled.Tune,
                                         variant = com.petal.browser.ui.containment.PetalBadgeVariant.SURFACE_TONAL
                                     )
                                 },
@@ -338,7 +338,7 @@ fun DownloadSettingsScreenContent(
                                 onClick = { if (!batteryExempt) PetalBatteryOptimization.requestExemption(context) },
                                 leading = {
                                     com.petal.browser.ui.containment.PetalGroupIconBadge(
-                                        icon = Icons.Rounded.BatteryAlert,
+                                        icon = Icons.Filled.BatteryAlert,
                                         variant = if (batteryExempt) com.petal.browser.ui.containment.PetalBadgeVariant.PRIMARY
                                         else com.petal.browser.ui.containment.PetalBadgeVariant.SURFACE_TONAL
                                     )
@@ -364,7 +364,7 @@ fun DownloadSettingsScreenContent(
                 // Queue, limits & post-download actions
                 PetalSettingsSection(
                     title = "Queue & limits",
-                    icon = Icons.Rounded.Tune,
+                    icon = Icons.Filled.Tune,
                     cardId = "misc_download_queue",
                     targetHighlightId = targetHighlightItemId
                 ) {
@@ -385,7 +385,7 @@ fun DownloadSettingsScreenContent(
                         )
                         com.petal.browser.ui.containment.PetalMaterialAlertDialog(
                             onDismissRequest = { showPostActionsDialog = false },
-                            icon = { Icon(Icons.Rounded.AutoFixHigh, contentDescription = null) },
+                            icon = { Icon(Icons.Filled.AutoFixHigh, contentDescription = null) },
                             title = { Text("Post-download actions") },
                             text = {
                                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -444,7 +444,7 @@ fun DownloadSettingsScreenContent(
                                 },
                                 leading = {
                                     com.petal.browser.ui.containment.PetalGroupIconBadge(
-                                        icon = Icons.Rounded.Tune,
+                                        icon = Icons.Filled.Tune,
                                         variant = com.petal.browser.ui.containment.PetalBadgeVariant.SURFACE_TONAL
                                     )
                                 },
@@ -459,7 +459,7 @@ fun DownloadSettingsScreenContent(
                             1 -> com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                 title = "Wi-Fi only",
                                 subtitle = "Pause downloads on mobile data and resume on Wi-Fi.",
-                                icon = Icons.Rounded.Speed,
+                                icon = Icons.Filled.Speed,
                                 checked = wifiOnly,
                                 position = rowPosition,
                                 onCheckedChange = { viewModel.setWifiOnlyDownloads(it) }
@@ -472,7 +472,7 @@ fun DownloadSettingsScreenContent(
                                 },
                                 leading = {
                                     com.petal.browser.ui.containment.PetalGroupIconBadge(
-                                        icon = Icons.Rounded.Speed,
+                                        icon = Icons.Filled.Speed,
                                         variant = com.petal.browser.ui.containment.PetalBadgeVariant.SURFACE_TONAL
                                     )
                                 },
@@ -487,7 +487,7 @@ fun DownloadSettingsScreenContent(
                             3 -> com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                 title = "Verify checksums",
                                 subtitle = "Check the file against the hash the server provides (Digest / Content-MD5) and show the result.",
-                                icon = Icons.Rounded.FolderSpecial,
+                                icon = Icons.Filled.FolderSpecial,
                                 checked = verify,
                                 position = rowPosition,
                                 onCheckedChange = { viewModel.setVerifyDownloadChecksums(it) }
@@ -497,7 +497,7 @@ fun DownloadSettingsScreenContent(
                                 onClick = { showPostActionsDialog = true },
                                 leading = {
                                     com.petal.browser.ui.containment.PetalGroupIconBadge(
-                                        icon = Icons.Rounded.AutoFixHigh,
+                                        icon = Icons.Filled.AutoFixHigh,
                                         variant = com.petal.browser.ui.containment.PetalBadgeVariant.SURFACE_TONAL
                                     )
                                 },
@@ -518,13 +518,13 @@ fun DownloadSettingsScreenContent(
                                     Text("Actions run automatically when a download finishes ($summary).", style = PetalText.rowSubtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 },
                                 trailing = {
-                                    Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             )
                             else -> com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                 title = "Offer to import copied links",
                                 subtitle = "When Petal opens with links on the clipboard, offer to add them. Off by default; the clipboard is only read when Petal opens.",
-                                icon = Icons.Rounded.FolderSpecial,
+                                icon = Icons.Filled.FolderSpecial,
                                 checked = offerClipboard,
                                 position = rowPosition,
                                 onCheckedChange = { viewModel.setOfferClipboardImport(it) }
@@ -536,7 +536,7 @@ fun DownloadSettingsScreenContent(
                 // Default Download Manager Card
                 PetalSettingsSection(
                     title = stringResource(R.string.ui_default_download_manager),
-                    icon = Icons.Rounded.Download,
+                    icon = Icons.Filled.Download,
                     cardId = "misc_download",
                     targetHighlightId = targetHighlightItemId
                 ) {
@@ -559,7 +559,7 @@ fun DownloadSettingsScreenContent(
                                     onClick = { onDownloadManagerModeChange(ExternalDownloadManagerHelper.MODE_IN_APP) },
                                     leading = {
                                         com.petal.browser.ui.containment.PetalGroupIconBadge(
-                                            icon = Icons.Rounded.Speed,
+                                            icon = Icons.Filled.Speed,
                                             variant = if (isInApp) com.petal.browser.ui.containment.PetalBadgeVariant.PRIMARY else com.petal.browser.ui.containment.PetalBadgeVariant.SURFACE_TONAL
                                         )
                                     },
@@ -592,7 +592,7 @@ fun DownloadSettingsScreenContent(
                                     onClick = { onDownloadManagerModeChange(downloader.key) },
                                     leading = {
                                         com.petal.browser.ui.containment.PetalGroupIconBadge(
-                                            icon = Icons.Rounded.OpenInNew,
+                                            icon = Icons.Filled.OpenInNew,
                                             variant = if (isSelected) com.petal.browser.ui.containment.PetalBadgeVariant.PRIMARY else com.petal.browser.ui.containment.PetalBadgeVariant.SURFACE_TONAL
                                         )
                                     },
@@ -625,7 +625,7 @@ fun DownloadSettingsScreenContent(
                                     onClick = { onDownloadManagerModeChange(ExternalDownloadManagerHelper.MODE_EXTERNAL_AUTO) },
                                     leading = {
                                         com.petal.browser.ui.containment.PetalGroupIconBadge(
-                                            icon = Icons.Rounded.OpenInNew,
+                                            icon = Icons.Filled.OpenInNew,
                                             variant = if (isExternalAuto) com.petal.browser.ui.containment.PetalBadgeVariant.PRIMARY else com.petal.browser.ui.containment.PetalBadgeVariant.SURFACE_TONAL
                                         )
                                     },

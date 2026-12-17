@@ -25,7 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -175,7 +175,7 @@ fun PetalAdBlockSettingsScreen(
                                         }
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Rounded.DeleteOutline,
+                                            imageVector = Icons.Filled.DeleteOutline,
                                             contentDescription = "Remove website",
                                             tint = MaterialTheme.colorScheme.error
                                         )
@@ -361,7 +361,7 @@ fun PetalAdBlockSettingsScreen(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = if (isShieldEnabled) Icons.Rounded.Shield else Icons.Rounded.ShieldMoon,
+                                    imageVector = if (isShieldEnabled) Icons.Filled.Shield else Icons.Filled.ShieldMoon,
                                     contentDescription = null,
                                     tint = if (isShieldEnabled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(28.dp)
@@ -389,7 +389,7 @@ fun PetalAdBlockSettingsScreen(
                     position = PetalGroupPosition.SINGLE,
                     title = "Shield Protection",
                     subtitle = "Blocks ads, trackers, banners, and intrusive network requests",
-                    icon = Icons.Rounded.Security,
+                    icon = Icons.Filled.Security,
                     checked = isShieldEnabled,
                     onCheckedChange = { on ->
                         activeMode = if (on) PetalAdBlockMode.STANDARD else PetalAdBlockMode.DISABLED
@@ -405,7 +405,7 @@ fun PetalAdBlockSettingsScreen(
                 ) {
                     PetalSettingsSection(
                         title = "Protection Level",
-                        icon = Icons.Rounded.Tune
+                        icon = Icons.Filled.Tune
                     ) {
                         PetalGroupListRow(
                             position = PetalGroupPosition.TOP,
@@ -468,14 +468,14 @@ fun PetalAdBlockSettingsScreen(
                 // 4. Key Protection Toggles (Simple & Transparent)
                 PetalSettingsSection(
                     title = "Protection Features",
-                    icon = Icons.Rounded.CheckCircleOutline
+                    icon = Icons.Filled.CheckCircleOutline
                 ) {
                     // Cookie & GDPR Popups
                     PetalSettingsToggleRow(
                         position = PetalGroupPosition.TOP,
                         title = "Auto-Dismiss Cookie Popups",
                         subtitle = "Automatically rejects non-essential tracking and closes GDPR consent modals",
-                        icon = Icons.Rounded.Cookie,
+                        icon = Icons.Filled.Cookie,
                         checked = cookieDismissEnabled,
                         onCheckedChange = { on ->
                             cookieDismissEnabled = on
@@ -494,7 +494,7 @@ fun PetalAdBlockSettingsScreen(
                         position = PetalGroupPosition.MIDDLE,
                         title = "Block Clutter & Annoyances",
                         subtitle = "Hides newsletter popups, floating chat widgets, and social media prompts",
-                        icon = Icons.Rounded.NotificationsOff,
+                        icon = Icons.Filled.NotificationsOff,
                         checked = blockAnnoyances,
                         onCheckedChange = { on ->
                             PetalFilterSubscriptionManager.toggleSubscription(context, "brave_social", on)
@@ -508,7 +508,7 @@ fun PetalAdBlockSettingsScreen(
                         position = PetalGroupPosition.BOTTOM,
                         title = "Strip Tracking Parameters",
                         subtitle = "Removes tracking query tokens (utm_*, fbclid, gclid) from opened URLs",
-                        icon = Icons.Rounded.LinkOff,
+                        icon = Icons.Filled.LinkOff,
                         checked = stripTrackingParams,
                         onCheckedChange = { on ->
                             stripTrackingParams = on
@@ -520,21 +520,21 @@ fun PetalAdBlockSettingsScreen(
                 // 5. Site Exceptions (Whitelist)
                 PetalSettingsSection(
                     title = "Exceptions",
-                    icon = Icons.Rounded.Rule
+                    icon = Icons.Filled.Rule
                 ) {
                     PetalGroupNavigationRow(
                         title = "Allowed Websites (${whitelistedDomains.size})",
                         subtitle = if (whitelistedDomains.isEmpty()) "No websites currently bypass shields" else "Websites permitted to run ads and trackers",
                         position = PetalGroupPosition.SINGLE,
                         onClick = { showWhitelistDialog = true },
-                        leadingIcon = { Icon(Icons.Rounded.Language, contentDescription = null) }
+                        leadingIcon = { Icon(Icons.Filled.Language, contentDescription = null) }
                     )
                 }
 
                 // 6. Advanced Tools & Filter Lists (Cleanly Collapsed)
                 PetalSettingsSection(
                     title = "Filter Management",
-                    icon = Icons.Rounded.Layers
+                    icon = Icons.Filled.Layers
                 ) {
                     val runUpdate: () -> Unit = {
                         if (!isUpdatingLists) {
@@ -559,7 +559,7 @@ fun PetalAdBlockSettingsScreen(
                     PetalGroupListRow(
                         position = PetalGroupPosition.TOP,
                         onClick = runUpdate,
-                        leading = { PetalGroupIconBadge(Icons.Rounded.Sync) },
+                        leading = { PetalGroupIconBadge(Icons.Filled.Sync) },
                         content = {
                             Text(
                                 text = "Update Built-in Rules",
@@ -597,7 +597,7 @@ fun PetalAdBlockSettingsScreen(
                         subtitle = "Add custom URL blocking or exception rules",
                         position = PetalGroupPosition.MIDDLE,
                         onClick = { showCustomRulesDialog = true },
-                        leadingIcon = { Icon(Icons.Rounded.EditNote, contentDescription = null) }
+                        leadingIcon = { Icon(Icons.Filled.EditNote, contentDescription = null) }
                     )
 
                     // Expand / Collapse Full Filter Subscriptions
@@ -605,7 +605,7 @@ fun PetalAdBlockSettingsScreen(
                         position = PetalGroupPosition.BOTTOM,
                         onClick = { showAdvancedLists = !showAdvancedLists },
                         leading = {
-                            PetalGroupIconBadge(if (showAdvancedLists) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore)
+                            PetalGroupIconBadge(if (showAdvancedLists) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore)
                         },
                         content = {
                             Text(
@@ -637,7 +637,7 @@ fun PetalAdBlockSettingsScreen(
                                 onClick = { toggle(!sub.isEnabled) },
                                 leading = {
                                     PetalGroupIconBadge(
-                                        icon = Icons.Rounded.FilterList,
+                                        icon = Icons.Filled.FilterList,
                                         variant = if (sub.isCustom) PetalBadgeVariant.TERTIARY else PetalBadgeVariant.PRIMARY
                                     )
                                 },
@@ -657,7 +657,7 @@ fun PetalAdBlockSettingsScreen(
                                 trailing = {
                                     IconSwitch(
                                         checked = sub.isEnabled,
-                                        icon = Icons.Rounded.Check,
+                                        icon = Icons.Filled.Check,
                                         onCheckedChange = toggle
                                     )
                                 }
@@ -668,7 +668,7 @@ fun PetalAdBlockSettingsScreen(
                         PetalGroupListRow(
                             position = PetalGroupPosition.SINGLE,
                             onClick = { showAddCustomListDialog = true },
-                            leading = { PetalGroupIconBadge(Icons.Rounded.AddCircleOutline) },
+                            leading = { PetalGroupIconBadge(Icons.Filled.AddCircleOutline) },
                             content = {
                                 Text(
                                     text = "Add Custom Filter Subscription URL",
