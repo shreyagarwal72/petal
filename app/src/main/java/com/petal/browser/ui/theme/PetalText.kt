@@ -71,8 +71,8 @@ object PetalText {
     val pageSubtitle: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = MaterialTheme.typography.bodyMedium
-            .withTallerLineHeight(2f)
+        get() = MaterialTheme.typography.bodySmall
+            .withTallerLineHeight(1f)
             .copy(color = accent.bodyOr(MaterialTheme.colorScheme.onSurfaceVariant))
 
     // Card / feature tile heading.
