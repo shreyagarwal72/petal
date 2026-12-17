@@ -74,7 +74,7 @@ val ImageToolboxIcons.Outlined.Cube: ImageVector by lazy {
         .build()
 }
 
-val ImageToolboxIcons.Filled.Cube: ImageVector by lazy(LazyThreadSafetyMode.NONE) {
+val ImageToolboxIcons.Rounded.Cube: ImageVector by lazy(LazyThreadSafetyMode.NONE) {
     Builder(
         name = "Rounded.DeployedCode",
         defaultWidth = 24.dp,

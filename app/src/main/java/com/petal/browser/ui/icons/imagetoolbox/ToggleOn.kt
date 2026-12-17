@@ -24,7 +24,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
-val ImageToolboxIcons.Filled.ToggleOn: ImageVector
+val ImageToolboxIcons.Rounded.ToggleOn: ImageVector
     get() = ImageToolboxIcons.Outlined.ToggleOn
 
 val ImageToolboxIcons.Filled.ToggleOn: ImageVector

@@ -28,7 +28,7 @@ import androidx.compose.ui.graphics.vector.ImageVector.Builder
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
-val ImageToolboxIcons.Filled.Slider: ImageVector by lazy {
+val ImageToolboxIcons.Rounded.Slider: ImageVector by lazy {
     Builder(
         name = "Slider", defaultWidth = 24.0.dp, defaultHeight = 24.0.dp,
         viewportWidth = 960.0f, viewportHeight = 960.0f

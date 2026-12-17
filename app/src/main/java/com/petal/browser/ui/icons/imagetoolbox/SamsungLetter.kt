@@ -24,7 +24,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
-val ImageToolboxIcons.Filled.SamsungLetter: ImageVector
+val ImageToolboxIcons.Rounded.SamsungLetter: ImageVector
     get() = ImageToolboxIcons.Outlined.SamsungLetter
 
 val ImageToolboxIcons.Outlined.SamsungLetter: ImageVector by lazy(LazyThreadSafetyMode.NONE) {

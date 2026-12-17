@@ -24,7 +24,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
-val ImageToolboxIcons.Filled.Android: ImageVector by lazy(LazyThreadSafetyMode.NONE) {
+val ImageToolboxIcons.Rounded.Android: ImageVector by lazy(LazyThreadSafetyMode.NONE) {
     ImageVector.Builder(
         name = "Rounded.Android",
         defaultWidth = 24.dp,
