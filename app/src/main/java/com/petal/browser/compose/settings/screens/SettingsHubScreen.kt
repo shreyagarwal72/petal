@@ -7,6 +7,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import com.petal.browser.ui.components.scrollMotionBlur
 
 import androidx.compose.animation.*
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
