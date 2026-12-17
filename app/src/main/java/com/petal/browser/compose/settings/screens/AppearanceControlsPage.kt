@@ -91,6 +91,50 @@ fun AppearanceControlsPage(
         onBack = onBack,
         modifier = modifier
     ) {
+        val context = LocalContext.current
+        val prefs = remember(context) { PreferenceManager.getDefaultSharedPreferences(context) }
+        var solidIcons by remember { mutableStateOf(prefs.getBoolean("sp_icon_style_solid", true)) }
+
         PetalControlStyleSection(targetHighlightItemId = targetHighlightItemId)
+
+        Spacer(Modifier.height(12.dp))
+
+        com.petal.browser.ui.containment.PetalGroupListRow(
+            position = com.petal.browser.ui.containment.PetalGroupPosition.SINGLE,
+            onClick = {
+                solidIcons = !solidIcons
+                prefs.edit().putBoolean("sp_icon_style_solid", solidIcons).apply()
+            },
+            leading = {
+                com.petal.browser.ui.containment.PetalGroupIconBadge(
+                    icon = com.petal.browser.ui.kit.PetalIcons.AutoAwesome
+                )
+            },
+            content = {
+                Text(
+                    text = "Solid Icons",
+                    style = PetalText.rowTitle,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "Use filled rounded icons instead of outlined",
+                    style = PetalText.rowSubtitle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+            },
+            trailing = {
+                Switch(
+                    checked = solidIcons,
+                    onCheckedChange = {
+                        solidIcons = it
+                        prefs.edit().putBoolean("sp_icon_style_solid", it).apply()
+                    }
+                )
+            }
+        )
     }
 }
