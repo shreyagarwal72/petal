@@ -14,6 +14,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -1093,10 +1094,11 @@ fun PetalConnectedButtonGroup(
                     }
                     Text(
                         text = item.label,
+                        modifier = Modifier.basicMarquee(),
                         style = (if (compact) PetalText.tabLabel else PetalText.chip).copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold),
                         maxLines = 1,
                         softWrap = false,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Clip
                     )
                 }
             }
@@ -1543,9 +1545,10 @@ fun PetalStatusHeroCard(
                         )
                         Text(
                             text = statusText,
+                            modifier = Modifier.basicMarquee(),
                             style = PetalText.badge,
                             maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Clip
                         )
                     }
                 }
