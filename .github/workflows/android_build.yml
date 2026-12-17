@@ -68,8 +68,6 @@ jobs:
         uses: gradle/actions/setup-gradle@v5
         with:
           cache-disabled: false
-          add-job-summary-as-pr-comment: never
-          gradle-home-cache-cleanup: true
 
       - name: Make gradlew executable
         run: chmod +x gradlew
@@ -263,7 +261,7 @@ jobs:
 
 
       - name: Upload Debug APK Artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         continue-on-error: true
         with:
           name: petal-browser-debug-arm64
