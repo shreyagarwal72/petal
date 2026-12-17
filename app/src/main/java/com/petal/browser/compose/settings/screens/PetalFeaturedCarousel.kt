@@ -64,7 +64,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 
-private val FeaturedCarouselHeight = 84.dp
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -99,6 +98,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
 import androidx.compose.material3.Icon
+
+private val FeaturedCarouselHeight = 84.dp
 
 // Data model for an item displayed in the Petal feature carousel.
 data class PetalFeaturedItem(
