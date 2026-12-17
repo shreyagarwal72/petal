@@ -527,7 +527,7 @@ private fun PetalPullRefreshStyle.icon(): ImageVector = when (this) {
     PetalPullRefreshStyle.FIREFOX -> Icons.Filled.Language
     PetalPullRefreshStyle.WAVY_ARC -> Icons.Filled.Waves
     PetalPullRefreshStyle.MORPH_LADDER -> ImageToolboxIcons.Rounded.AutoAwesome
-    PetalPullRefreshStyle.LIQUID_BRIDGE -> Icons.Rounded.WaterDrop
+    PetalPullRefreshStyle.LIQUID_BRIDGE -> Icons.Filled.WaterDrop
 }
 
 private fun PetalFlingType.icon(): ImageVector = when (this) {

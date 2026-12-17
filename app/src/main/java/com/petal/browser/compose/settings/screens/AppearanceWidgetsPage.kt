@@ -130,7 +130,7 @@ fun AppearanceWidgetsPage(
 
         PetalSettingsSection(
             title = "Liquid Glass Widgets",
-            icon = Icons.Rounded.AutoAwesome,
+            icon = Icons.Filled.AutoAwesome,
             cardId = "appearance_glass_widgets",
             targetHighlightId = targetHighlightItemId
         ) {
@@ -143,7 +143,7 @@ fun AppearanceWidgetsPage(
                 title = "Customize Liquid Glass Widgets",
                 subtitle = "Configure optics, wallpaper source, live wallpaper, and pin Search Bar or Pill",
                 position = com.petal.browser.ui.containment.PetalGroupPosition.SINGLE,
-                leadingIcon = { Icon(Icons.Rounded.AutoAwesome, contentDescription = null) },
+                leadingIcon = { Icon(Icons.Filled.AutoAwesome, contentDescription = null) },
                 onClick = {
                     context.startActivity(
                         Intent(
