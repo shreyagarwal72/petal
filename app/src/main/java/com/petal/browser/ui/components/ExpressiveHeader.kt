@@ -516,9 +516,9 @@ private fun HeaderTitleBlock(
             text = title,
             style = titleStyle,
             color = LocalHeaderGlassStyle.current?.content ?: MaterialTheme.colorScheme.onSurface,
-            maxLines = maxTitleLines,
-            softWrap = maxTitleLines > 1,
-            modifier = Modifier.fillMaxWidth()
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.fillMaxWidth().basicMarquee()
         )
 
         if (!subtitle.isNullOrBlank()) {
@@ -526,9 +526,9 @@ private fun HeaderTitleBlock(
                 text = subtitle,
                 style = PetalText.pageSubtitle,
                 color = LocalHeaderGlassStyle.current?.contentMuted ?: Color.Unspecified,
-                maxLines = maxSubtitleLines,
-                softWrap = true,
-                modifier = Modifier.fillMaxWidth()
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.fillMaxWidth().basicMarquee()
             )
         }
     }
