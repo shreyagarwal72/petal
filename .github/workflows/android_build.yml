@@ -42,7 +42,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 1
 
@@ -65,7 +65,7 @@ jobs:
           java-version: '17'
 
       - name: Setup Gradle & Build Cache
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
         with:
           cache-disabled: false
           add-job-summary-as-pr-comment: never
@@ -128,7 +128,7 @@ jobs:
 
       - name: Cache adblock-rust WASM output
         id: wasm
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: app/src/main/assets/web_extensions/petal_network_blocker/wasm
           key: wasm-nomodules-v2-${{ hashFiles('native/adblock_rs/**') }}
@@ -263,7 +263,7 @@ jobs:
 
 
       - name: Upload Debug APK Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         continue-on-error: true
         with:
           name: petal-browser-debug-arm64
@@ -272,7 +272,7 @@ jobs:
 
       - name: Upload Release AAB Bundle Artifact (Play Store)
         if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.build_play_bundle == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         continue-on-error: true
         with:
           name: petal-browser-release-bundle
