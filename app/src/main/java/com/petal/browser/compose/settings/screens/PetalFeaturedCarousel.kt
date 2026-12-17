@@ -527,14 +527,14 @@ private fun RowScope.FeaturedStepCard(
                             style = PetalText.cardTitle,
                             color = contentColor,
                             maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                            modifier = Modifier.basicMarquee()
                         )
                         Text(
                             text = item.description,
                             style = PetalText.cardBody,
                             color = contentColor.copy(alpha = 0.75f),
                             maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                            modifier = Modifier.basicMarquee()
                         )
                     }
                 }
