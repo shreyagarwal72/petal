@@ -1,5 +1,6 @@
 /*
  * PetalAdBlockMode.kt
+ * ─────────────────────────────────────────────────────────────────────────
  * Shields & Content Protection Modes for Petal Browser (Brave/Cromite/Firefox hybrid).
  */
 

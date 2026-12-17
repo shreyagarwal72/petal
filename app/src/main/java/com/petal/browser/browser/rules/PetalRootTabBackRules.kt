@@ -16,7 +16,9 @@ enum class PetalBackTarget {
     DELEGATE_TO_SYSTEM
 }
 
-// Pure decision rules engine for back gesture target resolution.
+/**
+ * Pure decision rules engine for back gesture target resolution.
+ */
 object PetalRootTabBackRules {
 
     @JvmStatic

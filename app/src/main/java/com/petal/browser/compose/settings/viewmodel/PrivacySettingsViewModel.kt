@@ -28,7 +28,7 @@ class PrivacySettingsViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
     val etpStrict: StateFlow<Boolean> = settingsRepository.etpStrict
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
     val biometricTabLock: StateFlow<Boolean> = settingsRepository.biometricTabLock
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
@@ -36,8 +36,11 @@ class PrivacySettingsViewModel @Inject constructor(
     val sessionPartitioning: StateFlow<Boolean> = settingsRepository.sessionPartitioning
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
-    val fingerprintProtection: StateFlow<Boolean> = settingsRepository.fingerprintProtection
+    val torPrivateWindow: StateFlow<Boolean> = settingsRepository.torPrivateWindow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    val fingerprintProtection: StateFlow<Boolean> = settingsRepository.fingerprintProtection
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
     val webrtcProtection: StateFlow<Boolean> = settingsRepository.webrtcProtection
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
@@ -52,13 +55,16 @@ class PrivacySettingsViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
     val httpsOnly: StateFlow<Boolean> = settingsRepository.httpsOnly
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
     val javaScriptEnabled: StateFlow<Boolean> = settingsRepository.javaScriptEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
     val blockPopups: StateFlow<Boolean> = settingsRepository.blockPopups
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+
+    val openRedirectsInBackground: StateFlow<Boolean> = settingsRepository.openRedirectsInBackground
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     val privateDnsMode: StateFlow<String> = settingsRepository.privateDnsMode
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "OFF")
@@ -70,7 +76,7 @@ class PrivacySettingsViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
 
     val privacyProfile: StateFlow<String> = settingsRepository.privacyProfile
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "STANDARD")
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "HARDENED")
 
     val webglEnabled: StateFlow<Boolean> = settingsRepository.webglEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
@@ -86,12 +92,6 @@ class PrivacySettingsViewModel @Inject constructor(
 
     val loginAutofillEnabled: StateFlow<Boolean> = settingsRepository.loginAutofillEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
-
-    val fetchShortcutFavicons: StateFlow<Boolean> = settingsRepository.fetchShortcutFavicons
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
-
-    val clearOnExit: StateFlow<Boolean> = settingsRepository.clearOnExit
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     fun setAdBlockEnabled(enabled: Boolean) = viewModelScope.launch {
         settingsRepository.setAdBlockEnabled(enabled)
@@ -119,6 +119,10 @@ class PrivacySettingsViewModel @Inject constructor(
 
     fun setSessionPartitioning(enabled: Boolean) = viewModelScope.launch {
         settingsRepository.setSessionPartitioning(enabled)
+    }
+
+    fun setTorPrivateWindow(enabled: Boolean) = viewModelScope.launch {
+        settingsRepository.setTorPrivateWindow(enabled)
     }
 
     fun setFingerprintProtection(enabled: Boolean) = viewModelScope.launch {
@@ -151,6 +155,10 @@ class PrivacySettingsViewModel @Inject constructor(
 
     fun setBlockPopups(enabled: Boolean) = viewModelScope.launch {
         settingsRepository.setBlockPopups(enabled)
+    }
+
+    fun setOpenRedirectsInBackground(enabled: Boolean) = viewModelScope.launch {
+        settingsRepository.setOpenRedirectsInBackground(enabled)
     }
 
     fun setPrivateDnsMode(mode: String) = viewModelScope.launch {
@@ -187,21 +195,5 @@ class PrivacySettingsViewModel @Inject constructor(
 
     fun setLoginAutofillEnabled(enabled: Boolean) = viewModelScope.launch {
         settingsRepository.setLoginAutofillEnabled(enabled)
-    }
-
-    fun setFetchShortcutFavicons(enabled: Boolean) = viewModelScope.launch {
-        settingsRepository.setFetchShortcutFavicons(enabled)
-    }
-
-    fun setClearOnExit(enabled: Boolean) = viewModelScope.launch {
-        settingsRepository.setClearOnExit(enabled)
-    }
-
-    fun setCrossSiteTracking(strict: Boolean) = viewModelScope.launch {
-        settingsRepository.setCrossSiteTracking(strict)
-    }
-
-    fun resetPrivacyToRecommended() = viewModelScope.launch {
-        settingsRepository.resetPrivacyToRecommended()
     }
 }

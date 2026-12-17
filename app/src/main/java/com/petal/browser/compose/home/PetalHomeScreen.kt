@@ -1,5 +1,6 @@
 /*
  * PetalHomeScreen.kt
+ * ─────────────────────────────────────────────────────────────────────────
  * Material 3 professional home screen for Petal Browser — Chrome/Edge-style
  * squircle shortcut grid with merged frequently-visited sites, slim top bar,
  * and existing search bar / edit dialog / persistence intact.
@@ -8,9 +9,6 @@
  */
 
 package com.petal.browser.compose.home
-
-import com.petal.browser.ui.components.PetalSpring
-import com.petal.browser.ui.theme.PetalText
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import com.petal.browser.ui.components.scrollMotionBlur
 
@@ -57,17 +55,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
-import com.petal.browser.ui.theme.PetalShapeGroup
 import com.petal.browser.ui.theme.toSafeShadowShape
 import kotlinx.coroutines.launch
 import androidx.compose.ui.graphics.Color
@@ -121,9 +109,7 @@ import kotlin.math.sin
 import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
 
-// 1. Data model & Persistence
-
-const val PREF_FETCH_SHORTCUT_FAVICONS = "sp_fetch_shortcut_favicons"
+// ── 1. Data model & Persistence ───────────────────────────────────────────
 
 @Immutable
 data class PetalShortcut(
@@ -132,67 +118,8 @@ data class PetalShortcut(
     val siteId: String,
     val containerColor: Color,
     val contentColor: Color = Color.White,
-    val shapeName: String? = null,
-    val id: String = java.util.UUID.randomUUID().toString(),
+    val shapeName: String? = null
 )
-
-data class ShortcutUrlValidation(
-    val isValid: Boolean,
-    val normalizedUrl: String? = null,
-    val errorRes: Int? = null,
-)
-
-fun validateShortcutUrl(rawUrl: String): ShortcutUrlValidation {
-    val trimmed = rawUrl.trim()
-    if (trimmed.isEmpty()) {
-        return ShortcutUrlValidation(isValid = false, errorRes = R.string.ui_shortcut_url_required)
-    }
-    if (trimmed.any { it.isWhitespace() }) {
-        return ShortcutUrlValidation(isValid = false, errorRes = R.string.ui_shortcut_url_invalid)
-    }
-    val hasScheme = trimmed.contains("://")
-    if (hasScheme && !trimmed.startsWith("http://", ignoreCase = true) && !trimmed.startsWith("https://", ignoreCase = true)) {
-        return ShortcutUrlValidation(isValid = false, errorRes = R.string.ui_shortcut_url_invalid)
-    }
-    if (!hasScheme && (trimmed.startsWith("javascript:", ignoreCase = true) || trimmed.startsWith("data:", ignoreCase = true))) {
-        return ShortcutUrlValidation(isValid = false, errorRes = R.string.ui_shortcut_url_invalid)
-    }
-    val candidate = if (hasScheme) trimmed else "https://$trimmed"
-    val host = try {
-        java.net.URI(candidate).host
-    } catch (_: Throwable) {
-        null
-    }
-    val isHostValid = !host.isNullOrBlank() && (host.contains('.') || host.equals("localhost", ignoreCase = true))
-    return if (isHostValid) {
-        ShortcutUrlValidation(isValid = true, normalizedUrl = candidate, errorRes = null)
-    } else {
-        ShortcutUrlValidation(isValid = false, errorRes = R.string.ui_shortcut_url_invalid)
-    }
-}
-
-@Composable
-fun rememberFetchShortcutFaviconsEnabled(): Boolean {
-    val context = LocalContext.current
-    val sp = remember(context) { PreferenceManager.getDefaultSharedPreferences(context) }
-    var enabled by remember(sp) { mutableStateOf(sp.getBoolean(PREF_FETCH_SHORTCUT_FAVICONS, true)) }
-    DisposableEffect(sp) {
-        enabled = sp.getBoolean(PREF_FETCH_SHORTCUT_FAVICONS, true)
-        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
-            if (key == null || key == PREF_FETCH_SHORTCUT_FAVICONS) {
-                enabled = prefs.getBoolean(PREF_FETCH_SHORTCUT_FAVICONS, true)
-            }
-        }
-        sp.registerOnSharedPreferenceChangeListener(listener)
-        onDispose { sp.unregisterOnSharedPreferenceChangeListener(listener) }
-    }
-    return enabled
-}
-
-private fun stableLegacyShortcutId(index: Int, label: String, url: String): String {
-    val seed = "petal_shortcut:$index:$label:$url"
-    return java.util.UUID.nameUUIDFromBytes(seed.toByteArray(Charsets.UTF_8)).toString()
-}
 
 fun loadRemovedShortcutUrls(context: Context): Set<String> {
     val sp = PreferenceManager.getDefaultSharedPreferences(context)
@@ -208,26 +135,43 @@ fun saveRemovedShortcutUrls(context: Context, set: Set<String>) {
         .apply()
 }
 
-internal fun parseShortcutHexColor(colorStr: String?): Color {
-    if (colorStr.isNullOrBlank()) return Color(0xFF4285F4)
-    val hex = colorStr.trim().removePrefix("#")
-    return try {
-        when (hex.length) {
-            6 -> Color((0xFF000000L or hex.toLong(16)).toInt())
-            8 -> Color(hex.toLong(16).toInt())
-            else -> Color(0xFF4285F4)
-        }
-    } catch (_: Throwable) {
-        Color(0xFF4285F4)
+fun loadHomeShortcuts(context: Context): List<PetalShortcut> {
+    if (com.petal.browser.flags.PetalFlagsRegistry.isAcPhase2Enabled()) {
+        try {
+            val pinned = com.petal.browser.engine.gecko.PetalEngineStore.getPinnedSiteStorage(context)
+            val sites = kotlinx.coroutines.runBlocking { pinned.getPinnedSites() }
+            if (sites.isNotEmpty()) {
+                val paletteColors = listOf(
+                    Color(0xFF4285F4), Color(0xFF34A853), Color(0xFFEA4335),
+                    Color(0xFFFBBC05), Color(0xFF9C27B0), Color(0xFF00BCD4)
+                )
+                return sites.mapIndexed { idx, topSite ->
+                    val host = try { Uri.parse(topSite.url).host ?: topSite.url } catch (_: Throwable) { topSite.url }
+                    val siteId = when {
+                        host.contains("youtube") -> "youtube"
+                        host.contains("github") -> "github"
+                        host.contains("wikipedia") -> "wikipedia"
+                        host.contains("duckduckgo") -> "duckduckgo"
+                        host.contains("google") -> "google"
+                        else -> "globe"
+                    }
+                    PetalShortcut(
+                        label = topSite.title ?: host,
+                        url = topSite.url,
+                        siteId = siteId,
+                        containerColor = paletteColors[idx % paletteColors.size]
+                    )
+                }
+            }
+        } catch (_: Throwable) {}
     }
-}
 
-fun loadHomeShortcutsFromPrefs(
-    sp: android.content.SharedPreferences,
-    scopedKey: String,
-    defaultFallbackKey: String? = "sp_custom_home_shortcuts_json_v3",
-): List<PetalShortcut> {
-    val jsonStr = sp.getString(scopedKey, null) ?: defaultFallbackKey?.let { sp.getString(it, null) }
+    val sp = PreferenceManager.getDefaultSharedPreferences(context)
+    val scopedKey = com.petal.browser.profile.PetalProfileManager.getScopedKey("sp_custom_home_shortcuts_json_v3")
+    val jsonStr = sp.getString(scopedKey, null) ?: if (com.petal.browser.profile.PetalProfileManager.activeProfile.isDefault) {
+        sp.getString("sp_custom_home_shortcuts_json_v3", null)
+    } else null
+
     if (jsonStr != null) {
         try {
             val array = JSONArray(jsonStr)
@@ -239,45 +183,18 @@ fun loadHomeShortcutsFromPrefs(
                 val siteId = obj.optString("siteId", "globe")
                 val colorStr = obj.optString("color", "#4285F4")
                 val shapeName = if (obj.has("shapeName")) obj.optString("shapeName") else null
-                val id = obj.optString("id").takeIf { it.isNotBlank() } ?: stableLegacyShortcutId(i, label, url)
-                val parsedColor = parseShortcutHexColor(colorStr)
-                list.add(PetalShortcut(label = label, url = url, siteId = siteId, containerColor = parsedColor, shapeName = shapeName, id = id))
+                val parsedColor = try {
+                    Color(android.graphics.Color.parseColor(colorStr))
+                } catch (_: Throwable) {
+                    Color(0xFF4285F4)
+                }
+                list.add(PetalShortcut(label, url, siteId, parsedColor, shapeName = shapeName))
             }
             return list
         } catch (_: Throwable) { }
     }
+
     return emptyList()
-}
-
-fun saveHomeShortcutsToPrefs(
-    sp: android.content.SharedPreferences,
-    scopedKey: String,
-    list: List<PetalShortcut>,
-) {
-    val array = JSONArray()
-    for (item in list) {
-        val obj = JSONObject()
-        obj.put("id", item.id)
-        obj.put("label", item.label)
-        obj.put("url", item.url)
-        obj.put("siteId", item.siteId)
-        val argb = item.containerColor.toArgb()
-        obj.put("color", String.format("#%08X", argb))
-        if (item.shapeName != null) {
-            obj.put("shapeName", item.shapeName)
-        }
-        array.put(obj)
-    }
-    sp.edit().putString(scopedKey, array.toString()).apply()
-}
-
-fun loadHomeShortcuts(context: Context): List<PetalShortcut> {
-    val sp = PreferenceManager.getDefaultSharedPreferences(context)
-    val scopedKey = com.petal.browser.profile.PetalProfileManager.getScopedKey("sp_custom_home_shortcuts_json_v3")
-    val fallback = if (com.petal.browser.profile.PetalProfileManager.activeProfile.isDefault) {
-        "sp_custom_home_shortcuts_json_v3"
-    } else null
-    return loadHomeShortcutsFromPrefs(sp, scopedKey, fallback)
 }
 
 fun fetchTopVisitedShortcuts(context: Context): List<PetalShortcut> {
@@ -325,15 +242,7 @@ fun fetchTopVisitedShortcuts(context: Context): List<PetalShortcut> {
             }
 
             val color = paletteColors[idx % paletteColors.size]
-            list.add(
-                PetalShortcut(
-                    label = rawLabel,
-                    url = firstRecord.url,
-                    siteId = siteId,
-                    containerColor = color,
-                    id = stableLegacyShortcutId(idx, rawLabel, firstRecord.url),
-                )
-            )
+            list.add(PetalShortcut(label = rawLabel, url = firstRecord.url, siteId = siteId, containerColor = color))
         }
     } catch (e: Exception) {
         e.printStackTrace()
@@ -342,8 +251,39 @@ fun fetchTopVisitedShortcuts(context: Context): List<PetalShortcut> {
 }
 
 fun saveHomeShortcuts(context: Context, list: List<PetalShortcut>) {
+    if (com.petal.browser.flags.PetalFlagsRegistry.isAcPhase2Enabled()) {
+        try {
+            val pinned = com.petal.browser.engine.gecko.PetalEngineStore.getPinnedSiteStorage(context)
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                val existing = pinned.getPinnedSites()
+                for (site in existing) {
+                    pinned.removePinnedSite(site)
+                }
+                for (item in list) {
+                    pinned.addPinnedSite(title = item.label, url = item.url)
+                }
+            }
+        } catch (_: Throwable) {}
+    }
+
+    val array = JSONArray()
+    for (item in list) {
+        val obj = JSONObject()
+        obj.put("label", item.label)
+        obj.put("url", item.url)
+        obj.put("siteId", item.siteId)
+        val argb = item.containerColor.toArgb()
+        obj.put("color", String.format("#%08X", argb))
+        if (item.shapeName != null) {
+            obj.put("shapeName", item.shapeName)
+        }
+        array.put(obj)
+    }
     val scopedKey = com.petal.browser.profile.PetalProfileManager.getScopedKey("sp_custom_home_shortcuts_json_v3")
-    saveHomeShortcutsToPrefs(PreferenceManager.getDefaultSharedPreferences(context), scopedKey, list)
+    PreferenceManager.getDefaultSharedPreferences(context)
+        .edit()
+        .putString(scopedKey, array.toString())
+        .apply()
 }
 
 val availableColors = listOf(
@@ -373,7 +313,7 @@ val availableIcons = listOf(
     "lock" to "Lock"
 )
 
-// Shapes kept as public API  referenced by other screens (e.g. PetalDownloadManagerScreen)
+// ── Shapes kept as public API — referenced by other screens (e.g. PetalDownloadManagerScreen) ──
 
 val FlowerShape: Shape = GenericShape { size, _ ->
     val cx = size.width / 2f
@@ -458,7 +398,7 @@ val PetalContainerShape: Shape = GenericShape { size, _ ->
     close()
 }
 
-// 2. Java Interop Callback Interface & Bridge
+// ── 2. Java Interop Callback Interface & Bridge ───────────────────────────
 
 interface PetalHomeActionHandler {
     fun onSearch(query: String)
@@ -496,7 +436,7 @@ object PetalComposeBridge {
     }
 }
 
-// 3. Compose View Host Extension
+// ── 3. Compose View Host Extension ────────────────────────────────────────
 
 fun ComposeView.setupExpressiveHomeScreen(
     activity: ComponentActivity,
@@ -554,7 +494,7 @@ fun ComposeView.setupExpressiveHomeScreen(
     }
 }
 
-// 4. Main Petal Home Screen Composable
+// ── 4. Main Petal Home Screen Composable ──────────────────────────────────
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -617,13 +557,14 @@ fun PetalHomeScreen(
         if (targetProfileId == com.petal.browser.profile.PetalProfileManager.activeProfile.id) return
         coroutineScope.launch {
             // Exit: 120ms tween fade & slide down
-            profileSwitchProgress.animateTo(0f, PetalSpring.quick())
+            profileSwitchProgress.animateTo(0f, tween(120, easing = FastOutSlowInEasing))
             com.petal.browser.profile.PetalProfileManager.switchProfile(context, targetProfileId)
             com.petal.browser.wallpaper.PetalWallpaperManager.loadForActiveProfile(context)
             shortcuts = loadHomeShortcuts(context)
             removedUrls = loadRemovedShortcutUrls(context)
+            com.petal.browser.haptics.PetalHapticEngine.getInstance(context).play(com.petal.browser.haptics.PetalHapticEngine.Pattern.CLICK, 0.5f)
             // Entrance: 460f stiffness / 0.78f damping ratio spring bounce
-            profileSwitchProgress.animateTo(1f, PetalSpring.quick())
+            profileSwitchProgress.animateTo(1f, spring(dampingRatio = 0.78f, stiffness = 460f))
         }
     }
 
@@ -658,29 +599,40 @@ fun PetalHomeScreen(
     }
 
     val activeWallpaperUri = com.petal.browser.wallpaper.PetalWallpaperManager.wallpaperUri
+    val effectiveWallpaperUri = when {
+        !activeWallpaperUri.isNullOrBlank() -> activeWallpaperUri
+        isGlassEnabled && glassBgMode == "IMAGE" && glassImageUri.isNotBlank() -> glassImageUri
+        else -> null
+    }
 
     CompositionLocalProvider(
         com.petal.browser.ui.glass.LocalPetalGlassWallpaper provides glassWallpaper
     ) {
         Surface(
             modifier = Modifier.fillMaxSize(),
-            color = if (isGlassEnabled || !activeWallpaperUri.isNullOrBlank()) Color.Transparent else MaterialTheme.colorScheme.background
+            color = if (isGlassEnabled || !effectiveWallpaperUri.isNullOrBlank()) Color.Transparent else MaterialTheme.colorScheme.background
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
-                // Page background (wallpaper / themed surface). It is handed to the glass header
-                // layout so the header refracts the real page and the wallpaper stays full-screen
-                // behind the scrolling content.
-                val homePageBackground: @Composable () -> Unit = {
-                // Layer 0: OmniBrowser Wallpaper engine (Home Wallpaper Only)
+                // ── Layer 0: OmniBrowser Wallpaper engine OR Living M3 background ───────────
 
                 Box(
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    if (!activeWallpaperUri.isNullOrBlank()) {
+                    if (!effectiveWallpaperUri.isNullOrBlank()) {
+                        val effDim = if (!activeWallpaperUri.isNullOrBlank()) {
+                            com.petal.browser.wallpaper.PetalWallpaperManager.wallpaperDim
+                        } else {
+                            glassBgDim
+                        }
+                        val effBlur = if (!activeWallpaperUri.isNullOrBlank()) {
+                            com.petal.browser.wallpaper.PetalWallpaperManager.wallpaperBlur
+                        } else {
+                            glassBgBlur
+                        }
                         com.petal.browser.wallpaper.PetalGlassAwareWallpaperBackground(
-                            wallpaperUri = activeWallpaperUri,
-                            dim = com.petal.browser.wallpaper.PetalWallpaperManager.wallpaperDim,
-                            blur = com.petal.browser.wallpaper.PetalWallpaperManager.wallpaperBlur,
+                            wallpaperUri = effectiveWallpaperUri,
+                            dim = effDim,
+                            blur = effBlur,
                             glassWallpaper = glassWallpaper,
                             modifier = Modifier.fillMaxSize()
                         )
@@ -690,34 +642,19 @@ fun PetalHomeScreen(
                             glassWallpaper = glassWallpaper
                         )
                     } else {
-                        val isAmoled = homeSp.getBoolean("sp_amoled", false)
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .then(
-                                    if (isGlassEnabled) Modifier.captureGlassWallpaper(glassWallpaper)
-                                    else Modifier
-                                )
-                                .background(if (isAmoled) Color.Black else MaterialTheme.colorScheme.background)
+                        com.petal.browser.ui.components.M3ExpressiveVariableBackground(
+                            modifier = Modifier.fillMaxSize(),
+                            pageSeed = "home_page"
                         )
                     }
-                }
-
                 }
 
                 Column(
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    com.petal.browser.ui.components.PetalGlassHeaderLayout(
-                        modifier = Modifier.fillMaxSize(),
-                        pageBackground = homePageBackground,
-                        header = { headerModifier, headerBackdrop ->
                     com.petal.browser.ui.components.ExpressiveHeader(
-                        modifier = headerModifier,
-                        backdrop = headerBackdrop,
                         title = "Petal",
                         subtitle = "Personal Window to the Web",
-                        hasWallpaper = !activeWallpaperUri.isNullOrBlank(),
                         actions = {
                                 // Wallpaper Customizer Action Button (expressive cookie)
                                 com.petal.browser.ui.components.HeaderActionIcon(
@@ -733,19 +670,13 @@ fun PetalHomeScreen(
                                 val currentProfile = com.petal.browser.profile.PetalProfileManager.activeProfile
                                 val isGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
                                 val profilePillShape = RoundedCornerShape(20.dp)
-                                // Inside the real-glass header the pill is a neutral frosted chip (no Material colours).
-                                val headerGlass = com.petal.browser.ui.components.LocalHeaderGlassStyle.current
                                 Surface(
                                     shape = profilePillShape,
-                                    color = headerGlass?.chip
-                                        ?: if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.85f),
-                                    border = when {
-                                        headerGlass != null -> BorderStroke(0.75.dp, headerGlass.content.copy(alpha = 0.16f))
-                                        else -> null
-                                    },
+                                    color = if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.85f),
+                                    border = if (isGlass) null else BorderStroke(1.dp, currentProfile.getComposeColor().copy(alpha = 0.5f)),
                                     modifier = Modifier
                                         .height(34.dp)
-                                        .liquidGlassChrome(shape = profilePillShape, enabled = isGlass && headerGlass == null)
+                                        .liquidGlassChrome(shape = profilePillShape, enabled = isGlass)
                                         .clickable { showProfileSwitchSheet = true }
                                 ) {
                                     Row(
@@ -768,8 +699,8 @@ fun PetalHomeScreen(
                                         Spacer(Modifier.width(6.dp))
                                         Text(
                                             text = currentProfile.name,
-                                            style = PetalText.chip,
-                                            color = headerGlass?.content ?: MaterialTheme.colorScheme.onSurface,
+                                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                            color = MaterialTheme.colorScheme.onSurface,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                             modifier = Modifier.widthIn(max = 84.dp)
@@ -779,13 +710,12 @@ fun PetalHomeScreen(
                             }
                         )
 
-                        }
-                    ) { topInset ->
                         // Main home scrolling column wrapped with Petal profile switch animation
                         val homeScrollState = rememberScrollState()
                         Column(
                             modifier = Modifier
-                                .fillMaxSize()
+                                .fillMaxWidth()
+                                .weight(1f)
                                 .graphicsLayer {
                                     alpha = profileSwitchProgress.value
                                     translationY = (1f - profileSwitchProgress.value) * 14.dp.toPx()
@@ -795,7 +725,7 @@ fun PetalHomeScreen(
                                 }
                                 .scrollMotionBlur(homeScrollState)
                                 .verticalScroll(homeScrollState)
-                                .padding(start = 20.dp, end = 20.dp, top = topInset + 12.dp, bottom = 12.dp),
+                                .padding(horizontal = 20.dp, vertical = 12.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             // Cap the content column width on large screens/tablets so the
@@ -806,17 +736,17 @@ fun PetalHomeScreen(
                             ) {
                                 Spacer(Modifier.height(20.dp))
 
-                                // Greeting Tagline (replaces removed quick shortcuts row)
+                                // ── Greeting Tagline (replaces removed quick shortcuts row) ──
                                 PetalGreetingTagline(profile = profile)
 
                                 Spacer(Modifier.height(18.dp))
 
-                                // Hero Search Bar (moved down into former quick-actions slot)
+                                // ── Hero Search Bar (moved down into former quick-actions slot) ──
                                 PetalSearchBar(onSearch = onSearch)
 
                                 Spacer(Modifier.height(26.dp))
 
-                                // Shortcuts Grid (4 columns, squircle tiles)
+                                // ── Shortcuts Grid (4 columns, squircle tiles) ──────────
                                 PetalShortcutGrid(
                                     items = mergedItems,
                                     onOpenShortcut = { shortcut -> onOpenShortcutUrl(shortcut.url) },
@@ -824,14 +754,14 @@ fun PetalHomeScreen(
                                     onAddShortcutClick = { isAddingNewShortcut = true }
                                 )
 
-                                // Brave News: Privacy RSS Top Stories
+                                // ── Brave News: Privacy RSS Top Stories ──────────────
                                 Spacer(Modifier.height(24.dp))
                                 com.petal.browser.home.news.PetalNewsSection(
                                     onArticleClick = { url -> onOpenShortcutUrl(url) },
                                     modifier = Modifier.fillMaxWidth()
                                 )
 
-                                // Tab Collections Section (Firefox-style persistent groups)
+                                // ── Tab Collections Section (Firefox-style persistent groups) ──
                                 LaunchedEffect(Unit) {
                                     com.petal.browser.collections.PetalCollectionManager.init(context)
                                 }
@@ -845,12 +775,12 @@ fun PetalHomeScreen(
                                     ) {
                                         Text(
                                             text = stringResource(R.string.ui_collections),
-                                            style = PetalText.sheetTitle,
+                                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
                                             text = stringResource(R.string.ui_saved, collections.size),
-                                            style = PetalText.badge,
+                                            style = MaterialTheme.typography.labelMedium,
                                             color = MaterialTheme.colorScheme.primary
                                         )
                                     }
@@ -893,14 +823,12 @@ fun PetalHomeScreen(
                                                             )
                                                             Text(
                                                                 text = col.name,
-                                                                style = PetalText.cardTitle,
-                                                                color = MaterialTheme.colorScheme.onSurface,
-                                                                maxLines = 2,
-                                                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                                                color = MaterialTheme.colorScheme.onSurface
                                                             )
                                                             Text(
                                                                 text = stringResource(R.string.ui_tabs_3, col.items.size),
-                                                                style = PetalText.cardBody,
+                                                                style = MaterialTheme.typography.bodySmall,
                                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                                             )
                                                         }
@@ -938,8 +866,8 @@ fun PetalHomeScreen(
 
                                                     androidx.compose.animation.AnimatedVisibility(
                                                         visible = isExpanded,
-                                                        enter = androidx.compose.animation.expandVertically(animationSpec = PetalSpring.calm()) + androidx.compose.animation.fadeIn(),
-                                                        exit = androidx.compose.animation.shrinkVertically(animationSpec = PetalSpring.calm()) + androidx.compose.animation.fadeOut()
+                                                        enter = androidx.compose.animation.expandVertically(animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.8f, stiffness = 400f)) + androidx.compose.animation.fadeIn(),
+                                                        exit = androidx.compose.animation.shrinkVertically(animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.8f, stiffness = 400f)) + androidx.compose.animation.fadeOut()
                                                     ) {
                                                         Column {
                                                             Spacer(Modifier.height(10.dp))
@@ -958,14 +886,14 @@ fun PetalHomeScreen(
                                                                     Column(modifier = Modifier.weight(1f)) {
                                                                         Text(
                                                                             text = tabItem.title.ifBlank { tabItem.url },
-                                                                            style = PetalText.listItemTitle,
+                                                                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
                                                                             color = MaterialTheme.colorScheme.onSurface,
                                                                             maxLines = 1,
-                                                                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                                                            overflow = TextOverflow.Ellipsis
                                                                         )
                                                                         Text(
                                                                             text = tabItem.url,
-                                                                            style = PetalText.listItemMeta,
+                                                                            style = MaterialTheme.typography.bodySmall,
                                                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                                             maxLines = 1,
                                                                             overflow = TextOverflow.Ellipsis
@@ -992,9 +920,7 @@ fun PetalHomeScreen(
                         }
                     }
 
-                    }
-
-                    // Profile Switcher Modal Sheet
+                    // ── Profile Switcher Modal Sheet ──────────────────────────────────
                     if (showProfileSwitchSheet) {
                         com.petal.browser.ui.components.PetalProfileSwitchSheet(
                             onDismissRequest = { showProfileSwitchSheet = false },
@@ -1005,18 +931,17 @@ fun PetalHomeScreen(
                         )
                     }
 
-                    // Wallpaper Customizer Modal Sheet
+                    // ── Wallpaper Customizer Modal Sheet ──────────────────────────────
                     if (showWallpaperSheet) {
                         com.petal.browser.ui.components.PetalWallpaperSheet(
                             onDismissRequest = { showWallpaperSheet = false }
                         )
                     }
 
-                    // Create New Shortcut Dialog
+                    // ── Create New Shortcut Dialog ────────────────────────────────────
                     if (isAddingNewShortcut) {
                         EditShortcutDialog(
-                            dialogTitle = stringResource(R.string.ui_add_shortcut),
-                            initialId = null,
+                            dialogTitle = "Add Shortcut",
                             initialName = "",
                             initialUrl = "",
                             initialColor = Color(0xFF4285F4),
@@ -1032,12 +957,10 @@ fun PetalHomeScreen(
                         )
                     }
 
-                    // Edit / Hide Shortcut Dialog
+                    // ── Edit / Remove Shortcut Dialog ─────────────────────────────────
                     editingItem?.let { (current, isCustom) ->
                         EditShortcutDialog(
-                            dialogTitle = if (isCustom) stringResource(R.string.ui_edit_shortcut) else stringResource(R.string.ui_hide_from_home),
-                            deleteLabelRes = if (isCustom) R.string.ui_delete else R.string.ui_hide,
-                            initialId = current.id,
+                            dialogTitle = if (isCustom) "Edit Shortcut" else "Remove Shortcut",
                             initialName = current.label,
                             initialUrl = current.url,
                             initialColor = current.containerColor,
@@ -1046,7 +969,7 @@ fun PetalHomeScreen(
                             onSave = { updatedShortcut ->
                                 if (isCustom) {
                                     val newList = shortcuts.toMutableList()
-                                    val idx = newList.indexOfFirst { it.id == current.id }
+                                    val idx = newList.indexOfFirst { it.url == current.url }
                                     if (idx != -1) {
                                         newList[idx] = updatedShortcut
                                     } else {
@@ -1070,7 +993,7 @@ fun PetalHomeScreen(
                             onDelete = {
                                 if (isCustom) {
                                     val newList = shortcuts.toMutableList()
-                                    newList.removeAll { it.id == current.id }
+                                    newList.removeAll { it.url == current.url }
                                     shortcuts = newList
                                     saveHomeShortcuts(context, newList)
                                 }
@@ -1084,14 +1007,14 @@ fun PetalHomeScreen(
                         )
                     }
 
-                    // Built-in Crash Recovery Dialog Host (Auto / Off)
+                    // ── Built-in Crash Recovery Dialog Host (Auto / Off) ──
                     com.petal.browser.ui.components.PetalCrashRecoveryHost()
             }
         }
     }
 }
 
-// 5. Shortcut Grid
+// ── 5. Shortcut Grid ──────────────────────────────────────────────────────
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
@@ -1109,16 +1032,14 @@ private fun PetalShortcutGrid(
     ) {
         items.forEachIndexed { index, item ->
             val (shortcut, isEditable) = item
-            key(shortcut.id) {
-                Box(modifier = Modifier.width(68.dp)) {
-                    ShortcutTile(
-                        shortcut = shortcut,
-                        isEditable = isEditable,
-                        index = index,
-                        onClick = { onOpenShortcut(shortcut) },
-                        onLongClick = { onEditShortcutItem(item) }
-                    )
-                }
+            Box(modifier = Modifier.width(68.dp)) {
+                ShortcutTile(
+                    shortcut = shortcut,
+                    isEditable = isEditable,
+                    index = index,
+                    onClick = { onOpenShortcut(shortcut) },
+                    onLongClick = { onEditShortcutItem(item) }
+                )
             }
         }
 
@@ -1155,19 +1076,21 @@ private fun ShortcutTile(
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (pressed) 0.92f else 1f,
-        animationSpec = PetalSpring.quick(),
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
         label = "shortcut_press_scale"
     )
 
-    val fetchFaviconsEnabled = rememberFetchShortcutFaviconsEnabled()
-    val faviconUrl = remember(shortcut.url, fetchFaviconsEnabled) {
-        if (fetchFaviconsEnabled) getFaviconUrl(shortcut.url) else null
-    }
-    var isImageError by remember(shortcut.url, fetchFaviconsEnabled) { mutableStateOf(false) }
+    val faviconUrl = remember(shortcut.url) { getFaviconUrl(shortcut.url) }
+    var isImageError by remember(shortcut.url) { mutableStateOf(false) }
 
-    val defaultShape = homeShortcutShape(index, shortcut.id.ifBlank { shortcut.url.ifBlank { shortcut.label } })
-    val tileShape = remember(shortcut.shapeName, index, shortcut.id) {
-        PetalMaterialShapes.resolveByName(shortcut.shapeName)?.toShape() ?: defaultShape
+    val defaultShape = homeShortcutShape(index, shortcut.url.ifBlank { shortcut.label })
+    val tileShape = remember(shortcut.shapeName, index) {
+        if (!shortcut.shapeName.isNullOrBlank()) {
+            val matched = PetalMaterialShapes.allShapes.find { it.name.equals(shortcut.shapeName, ignoreCase = true) }
+            matched?.toShape() ?: defaultShape
+        } else {
+            defaultShape
+        }
     }
 
     val isGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
@@ -1225,7 +1148,7 @@ private fun ShortcutTile(
         Spacer(Modifier.height(5.dp))
         Text(
             text = shortcut.label,
-            style = PetalText.tabLabel,
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -1266,7 +1189,7 @@ private fun AddShortcutTile(index: Int = 0, onClick: () -> Unit) {
         Spacer(Modifier.height(5.dp))
         Text(
             text = stringResource(R.string.ui_add),
-            style = PetalText.tabLabel,
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             textAlign = TextAlign.Center,
@@ -1281,7 +1204,7 @@ private fun homeShortcutShape(index: Int, key: Any? = null): Shape {
     return com.petal.browser.ui.theme.rememberExpressiveShape(mixedKey)
 }
 
-// 6. Search Bar
+// ── 6. Search Bar ─────────────────────────────────────────────────────────
 
 @Composable
 private fun PetalSearchBar(onSearch: (String) -> Unit) {
@@ -1300,7 +1223,7 @@ private fun PetalSearchBar(onSearch: (String) -> Unit) {
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (pressed) 0.98f else 1f,
-        animationSpec = PetalSpring.quick(),
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
         label = "search_bar_press_scale"
     )
     // Real on-screen bounds of this pill: the omnibox page grows out of / collapses back into it.
@@ -1335,7 +1258,7 @@ private fun PetalSearchBar(onSearch: (String) -> Unit) {
                 Spacer(Modifier.width(6.dp))
                 Text(
                     text = stringResource(R.string.ui_search_or_type_url_2),
-                    style = PetalText.rowTitle.copy(fontWeight = FontWeight.Normal),
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -1378,7 +1301,7 @@ private fun PetalSearchBar(onSearch: (String) -> Unit) {
     }
 }
 
-// 6b. Greeting Tagline
+// ── 6b. Greeting Tagline ─────────────────────────────────────────────────────
 // Replaces the old quick-shortcuts row (bookmarks/history/downloads/new tab).
 // Shows a rotating, personalized greeting where the search bar used to sit.
 // Holds a process-singleton greeting template chosen when the app starts,
@@ -1485,18 +1408,27 @@ private fun PetalGreetingTagline(profile: com.petal.browser.account.PetalUserPro
 
             Text(
                 text = tagline,
-                style = PetalText.rowTitle,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 14.5.sp,
+                    lineHeight = 20.sp
+                ),
                 color = if (updateWelcomeMessage != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Start,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
         }
     }
 }
 
-// 7. Site Brand Icons
+// ── 7. Site Brand Icons ────────────────────────────────────────────────────
 
-// Tinted variant used inside the grid tiles — icon uses the brand color as tint rather than white, so it reads well on the neutral surfaceContainerHigh tile bg.
+/**
+ * Tinted variant used inside the grid tiles — icon uses the brand color as tint
+ * rather than white, so it reads well on the neutral surfaceContainerHigh tile bg.
+ */
 @Composable
 private fun SiteBrandIconTinted(siteId: String, label: String, tint: Color) {
     when (siteId) {
@@ -1555,7 +1487,10 @@ private fun SiteBrandIconTinted(siteId: String, label: String, tint: Color) {
     }
 }
 
-// White-icon variant preserved for the EditShortcutDialog live preview surface which still uses PetalContainerShape with a solid brand-color background.
+/**
+ * White-icon variant preserved for the EditShortcutDialog live preview surface
+ * which still uses PetalContainerShape with a solid brand-color background.
+ */
 @Composable
 private fun SiteBrandIcon(siteId: String, label: String) {
     when (siteId) {
@@ -1614,79 +1549,11 @@ private fun SiteBrandIcon(siteId: String, label: String) {
     }
 }
 
-// 8. Edit Shortcut Dialog
-
-private fun Modifier.horizontalScrollEdgeFade(
-    scrollState: androidx.compose.foundation.ScrollState,
-    fadeWidth: Dp = 20.dp,
-): Modifier = this
-    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-    .drawWithContent {
-        drawContent()
-        val fadePx = fadeWidth.toPx().coerceAtMost(size.width / 3f)
-        if (scrollState.canScrollBackward && fadePx > 0f) {
-            drawRect(
-                brush = Brush.horizontalGradient(
-                    colors = listOf(Color.Transparent, Color.Black),
-                    startX = 0f,
-                    endX = fadePx,
-                ),
-                size = androidx.compose.ui.geometry.Size(fadePx, size.height),
-                blendMode = BlendMode.DstIn,
-            )
-        }
-        if (scrollState.canScrollForward && fadePx > 0f) {
-            drawRect(
-                brush = Brush.horizontalGradient(
-                    colors = listOf(Color.Black, Color.Transparent),
-                    startX = size.width - fadePx,
-                    endX = size.width,
-                ),
-                topLeft = androidx.compose.ui.geometry.Offset(size.width - fadePx, 0f),
-                size = androidx.compose.ui.geometry.Size(fadePx, size.height),
-                blendMode = BlendMode.DstIn,
-            )
-        }
-    }
-
-@Composable
-private fun shapeGroupLabel(group: PetalShapeGroup): String = when (group) {
-    PetalShapeGroup.BASIC -> stringResource(R.string.ui_shape_cat_basic)
-    PetalShapeGroup.COOKIE -> stringResource(R.string.ui_shape_cat_cookie)
-    PetalShapeGroup.DYNAMIC -> stringResource(R.string.ui_shape_cat_dynamic)
-    PetalShapeGroup.ORGANIC -> stringResource(R.string.ui_shape_cat_organic)
-    PetalShapeGroup.ENERGETIC -> stringResource(R.string.ui_shape_cat_energetic)
-}
-
-private fun deriveShortcutSiteId(url: String): String = try {
-    val host = Uri.parse(url).host.orEmpty()
-    when {
-        host.contains("youtube") -> "youtube"
-        host.contains("github") -> "github"
-        host.contains("wikipedia") -> "wikipedia"
-        host.contains("duckduckgo") -> "duckduckgo"
-        host.contains("google") -> "google"
-        else -> "globe"
-    }
-} catch (_: Throwable) {
-    "globe"
-}
-
-private fun deriveShortcutName(url: String): String? = try {
-    Uri.parse(url).host
-        ?.removePrefix("www.")
-        ?.substringBefore(".")
-        ?.takeIf { it.isNotBlank() }
-        ?.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
-} catch (_: Throwable) {
-    null
-}
+// ── 8. Edit Shortcut Dialog ───────────────────────────────────────────────
 
 @Composable
 private fun EditShortcutDialog(
     dialogTitle: String,
-    deleteLabelRes: Int = R.string.ui_delete,
-    initialId: String? = null,
     initialName: String,
     initialUrl: String,
     initialColor: Color,
@@ -1695,62 +1562,26 @@ private fun EditShortcutDialog(
     onSave: (PetalShortcut) -> Unit,
     onDelete: (() -> Unit)? = null
 ) {
-    val context = LocalContext.current
-    val resolvedInitialShape = remember(initialShapeName) {
-        PetalMaterialShapes.resolveByName(initialShapeName) ?: PetalMaterialShapes.Flower
-    }
     var nameText by remember(initialName) { mutableStateOf(initialName) }
     var urlText by remember(initialUrl) { mutableStateOf(initialUrl) }
-    var urlTouched by remember(initialUrl) { mutableStateOf(initialUrl.isNotBlank()) }
-    var selectedColor by remember(initialColor) { mutableStateOf(initialColor) }
-    var selectedShapeName by remember(resolvedInitialShape) { mutableStateOf(resolvedInitialShape.name) }
-    var selectedGroup by remember(resolvedInitialShape) { mutableStateOf(PetalMaterialShapes.groupFor(resolvedInitialShape)) }
+    var selectedShapeName by remember(initialShapeName) { mutableStateOf(initialShapeName ?: "Flower") }
 
-    val urlValidation = remember(urlText) { validateShortcutUrl(urlText) }
-    val showUrlError = !urlValidation.isValid && (urlTouched || urlText.isNotBlank())
+    val currentFaviconUrl = remember(urlText) { getFaviconUrl(urlText) }
+    var isImageError by remember(urlText) { mutableStateOf(false) }
 
-    val fetchFaviconsEnabled = rememberFetchShortcutFaviconsEnabled()
-    var debouncedUrl by remember(initialUrl) { mutableStateOf(initialUrl) }
-    LaunchedEffect(urlText, fetchFaviconsEnabled) {
-        if (!fetchFaviconsEnabled) {
-            debouncedUrl = ""
-        } else {
-            kotlinx.coroutines.delay(400L)
-            debouncedUrl = urlText
-        }
+    val previewTileShape = remember(selectedShapeName) {
+        val matched = PetalMaterialShapes.allShapes.find { it.name.equals(selectedShapeName, ignoreCase = true) }
+        matched?.toShape() ?: PetalMaterialShapes.Flower.toShape()
     }
-    val currentFaviconUrl = remember(debouncedUrl, fetchFaviconsEnabled) {
-        val debouncedValidation = validateShortcutUrl(debouncedUrl)
-        if (fetchFaviconsEnabled && debouncedValidation.isValid && debouncedValidation.normalizedUrl != null) {
-            getFaviconUrl(debouncedValidation.normalizedUrl)
-        } else null
-    }
-    var isImageError by remember(currentFaviconUrl) { mutableStateOf(false) }
-
-    val selectedShapeHolder = remember(selectedShapeName) {
-        PetalMaterialShapes.resolveByName(selectedShapeName) ?: PetalMaterialShapes.Flower
-    }
-    val previewTileShape = selectedShapeHolder.toShape()
-    val previewDerivedTitle = remember(nameText, urlValidation.normalizedUrl) {
-        nameText.trim().ifBlank {
-            urlValidation.normalizedUrl?.let { deriveShortcutName(it) } ?: "Shortcut"
-        }
-    }
-    val previewSiteId = remember(urlValidation.normalizedUrl) {
-        urlValidation.normalizedUrl?.let { deriveShortcutSiteId(it) } ?: "globe"
-    }
-
-    val isGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments") &&
-        !com.petal.browser.motion.MotionGate.isLowEndDevice(context)
 
     com.petal.browser.ui.containment.PetalMaterialAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(dialogTitle) },
         text = {
-            // No verticalScroll here: PetalMaterialAlertDialog already scrolls its whole content, and a
-            // nested vertical scroll gets infinite max height and crashes on open.
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 TextField(
@@ -1758,7 +1589,6 @@ private fun EditShortcutDialog(
                     onValueChange = { nameText = it },
                     label = { Text(stringResource(R.string.ui_name)) },
                     singleLine = true,
-                    glass = isGlass,
                     shape = RoundedCornerShape(16.dp),
                     colors = TextFieldDefaults.colors(
                         unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -1771,18 +1601,10 @@ private fun EditShortcutDialog(
 
                 TextField(
                     value = urlText,
-                    onValueChange = {
-                        urlText = it
-                        urlTouched = true
-                    },
+                    onValueChange = { urlText = it },
                     label = { Text(stringResource(R.string.ui_url)) },
                     singleLine = true,
                     placeholder = { Text("example.com") },
-                    isError = showUrlError,
-                    supportingText = if (!urlValidation.isValid && urlValidation.errorRes != null) {
-                        { Text(stringResource(urlValidation.errorRes)) }
-                    } else null,
-                    glass = isGlass,
                     shape = RoundedCornerShape(16.dp),
                     colors = TextFieldDefaults.colors(
                         unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -1793,206 +1615,58 @@ private fun EditShortcutDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                // Color picker swatches
-                Text(
-                    text = stringResource(R.string.ui_shortcut_color),
-                    style = PetalText.sectionHeader,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                val colorRowScrollState = rememberScrollState()
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScrollEdgeFade(colorRowScrollState)
-                        .horizontalScroll(colorRowScrollState)
-                        .padding(vertical = 2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    availableColors.forEach { (swatchColor, colorLabel) ->
-                        val isColorSelected = swatchColor.toArgb() == selectedColor.toArgb()
-                        val checkScale by animateFloatAsState(
-                            targetValue = if (isColorSelected) 1f else 0f,
-                            animationSpec = PetalSpring.playful(),
-                            label = "color_check_scale"
-                        )
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(CircleShape)
-                                .background(swatchColor)
-                                .then(if (isGlass) Modifier.liquidGlassChrome(CircleShape, enabled = true, sheenIntensity = 0.35f) else Modifier)
-                                .then(
-                                    if (isColorSelected) Modifier.border(2.5.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
-                                    else Modifier
-                                )
-                                .clickable { selectedColor = swatchColor }
-                                .semantics {
-                                    contentDescription = colorLabel
-                                    selected = isColorSelected
-                                    role = Role.RadioButton
-                                }
-                        ) {
-                            if (checkScale > 0.05f) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Check,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier
-                                        .size(18.dp)
-                                        .graphicsLayer { scaleX = checkScale; scaleY = checkScale }
-                                )
-                            }
-                        }
-                    }
-                }
-
                 Text(
                     text = stringResource(R.string.ui_material_3_expressive_shape),
-                    style = PetalText.sectionHeader,
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                // Category filter chips above the shape carousel so 35 shapes are organized cleanly
-                val categoryScrollState = rememberScrollState()
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScrollEdgeFade(categoryScrollState)
-                        .horizontalScroll(categoryScrollState),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    PetalShapeGroup.entries.forEach { group ->
-                        val catSelected = group == selectedGroup
-                        val catLabel = shapeGroupLabel(group)
-                        val catShape = RoundedCornerShape(50)
-                        val catContainer = when {
-                            catSelected -> MaterialTheme.colorScheme.primaryContainer
-                            isGlass -> com.petal.browser.ui.containment.petalGroupSurfaceColor()
-                            else -> MaterialTheme.colorScheme.surfaceContainerHighest
-                        }
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .clip(catShape)
-                                .background(catContainer, catShape)
-                                .then(
-                                    if (isGlass) {
-                                        Modifier.liquidGlassChrome(
-                                            shape = catShape,
-                                            enabled = true,
-                                            tintColor = if (catSelected) MaterialTheme.colorScheme.primaryContainer else Color.Unspecified,
-                                            sheenIntensity = 0.35f,
-                                            pressFx = true
-                                        )
-                                    } else Modifier
-                                )
-                                .then(
-                                    if (catSelected) Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, catShape)
-                                    else Modifier
-                                )
-                                .clickable { selectedGroup = group }
-                                .padding(horizontal = 12.dp, vertical = 6.dp)
-                                .semantics {
-                                    contentDescription = catLabel
-                                    selected = catSelected
-                                    role = Role.Tab
-                                }
-                        ) {
-                            Text(
-                                text = catLabel,
-                                style = PetalText.chip,
-                                color = if (catSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                }
+                val isGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
 
-                // Shape selector horizontal carousel drawing filled 48dp expressive shapes with left/right fade edges
-                val categoryShapes = remember(selectedGroup) { PetalMaterialShapes.shapesInGroup(selectedGroup) }
-                val shapeRowScrollState = rememberScrollState()
+                // Shape selector horizontal carousel showcasing all 35 M3 Expressive shapes
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .horizontalScrollEdgeFade(shapeRowScrollState)
-                        .horizontalScroll(shapeRowScrollState)
-                        .padding(vertical = 2.dp),
+                        .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    categoryShapes.forEach { shapeHolder ->
-                        val isSelected = shapeHolder.name.equals(selectedShapeHolder.name, ignoreCase = true)
+                    PetalMaterialShapes.allShapes.forEach { shapeHolder ->
+                        val isSelected = shapeHolder.name.equals(selectedShapeName, ignoreCase = true)
                         val shape = shapeHolder.toShape()
-                        val selectionScale by animateFloatAsState(
-                            targetValue = if (isSelected) 1.06f else 0.96f,
-                            animationSpec = PetalSpring.playful(),
-                            label = "shape_chip_scale"
-                        )
-                        val checkAlpha by animateFloatAsState(
-                            targetValue = if (isSelected) 1f else 0f,
-                            animationSpec = PetalSpring.quick(),
-                            label = "shape_check_alpha"
-                        )
                         Box(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
-                                .size(48.dp)
-                                .graphicsLayer {
-                                    scaleX = selectionScale
-                                    scaleY = selectionScale
-                                }
+                                .size(46.dp)
                                 .clip(shape)
                                 .background(
                                     if (isSelected) MaterialTheme.colorScheme.primary
                                     else if (isGlass) com.petal.browser.ui.containment.petalGroupSurfaceColor()
                                     else MaterialTheme.colorScheme.surfaceContainerHighest
                                 )
-                                .then(
-                                    if (isGlass) {
-                                        Modifier.liquidGlassChrome(
-                                            shape = shape,
-                                            enabled = true,
-                                            tintColor = if (isSelected) MaterialTheme.colorScheme.primary else Color.Unspecified,
-                                            sheenIntensity = 0.40f,
-                                            pressFx = true
-                                        )
-                                    } else Modifier
-                                )
-                                .then(
-                                    if (isSelected) Modifier.border(2.5.dp, MaterialTheme.colorScheme.onPrimaryContainer, shape)
-                                    else Modifier
+                                .then(if (isGlass) Modifier.liquidGlassChrome(shape, enabled = true, sheenIntensity = 0.35f, pressFx = true) else Modifier)
+                                .border(
+                                    width = if (isSelected) 2.dp else if (isGlass) 0.dp else 0.5.dp,
+                                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                                    shape = shape
                                 )
                                 .clickable {
                                     selectedShapeName = shapeHolder.name
                                 }
-                                .semantics {
-                                    contentDescription = shapeHolder.name
-                                    selected = isSelected
-                                    role = Role.RadioButton
-                                }
                         ) {
-                            if (checkAlpha > 0.05f) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Check,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimary,
-                                    modifier = Modifier
-                                        .size(20.dp)
-                                        .graphicsLayer {
-                                            alpha = checkAlpha
-                                            scaleX = checkAlpha
-                                            scaleY = checkAlpha
-                                        }
-                                )
-                            }
+                            Text(
+                                text = shapeHolder.name.take(2),
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 10.sp),
+                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }
 
-                // Live Preview at exact home screen tile size (60.dp) with 0-padding clipping and label
+                // Live Preview with 0-padding full-bleed expressive shape
                 val previewRowShape = RoundedCornerShape(16.dp)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .liquidGlassChrome(shape = previewRowShape, enabled = isGlass)
@@ -2002,79 +1676,40 @@ private fun EditShortcutDialog(
                         )
                         .padding(12.dp)
                 ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.width(68.dp)
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(54.dp)
+                            .then(if (isGlass) Modifier.liquidGlassChrome(previewTileShape, enabled = true, sheenIntensity = 0.45f) else Modifier.shadow(elevation = 2.dp, shape = previewTileShape.toSafeShadowShape()))
+                            .clip(previewTileShape)
+                            .background(if (isGlass) com.petal.browser.ui.containment.petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHighest)
                     ) {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .size(60.dp)
-                                .then(
-                                    if (isGlass) Modifier.liquidGlassChrome(previewTileShape, enabled = true, sheenIntensity = 0.45f)
-                                    else Modifier.shadow(elevation = 2.dp, shape = previewTileShape.toSafeShadowShape(), clip = false)
-                                )
-                                .clip(previewTileShape)
-                                .background(if (isGlass) com.petal.browser.ui.containment.petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHighest)
-                        ) {
-                            if (!currentFaviconUrl.isNullOrEmpty() && !isImageError) {
-                                AsyncImage(
-                                    model = currentFaviconUrl,
-                                    contentDescription = previewDerivedTitle,
-                                    contentScale = ContentScale.Crop,
-                                    onError = { isImageError = true },
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .clip(previewTileShape)
-                                )
-                            } else {
-                                Box(
-                                    contentAlignment = Alignment.Center,
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .clip(previewTileShape)
-                                        .background(selectedColor.copy(alpha = 0.22f))
-                                ) {
-                                    SiteBrandIconTinted(
-                                        siteId = previewSiteId,
-                                        label = previewDerivedTitle,
-                                        tint = selectedColor
-                                    )
-                                }
-                            }
+                        if (!currentFaviconUrl.isNullOrEmpty() && !isImageError) {
+                            // 0-padding full bleed
+                            AsyncImage(
+                                model = currentFaviconUrl,
+                                contentDescription = nameText,
+                                contentScale = ContentScale.Crop,
+                                onError = { isImageError = true },
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .clip(previewTileShape)
+                            )
+                        } else {
+                            Text(
+                                nameText.ifBlank { "S" }.take(1).uppercase(),
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.primary
+                            )
                         }
-                        Spacer(Modifier.height(5.dp))
-                        Text(
-                            text = previewDerivedTitle,
-                            style = PetalText.tabLabel,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth()
-                        )
                     }
-
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
-                    ) {
+                    Column {
+                        Text(stringResource(R.string.ui_live_preview, selectedShapeName), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold))
                         Text(
-                            text = stringResource(R.string.ui_shortcut_preview),
-                            style = PetalText.caption,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            text = previewDerivedTitle,
-                            style = PetalText.rowTitle,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            nameText.ifBlank { "Shortcut" },
+                            style = MaterialTheme.typography.bodyMedium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = selectedShapeHolder.name,
-                            style = PetalText.badge,
-                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
@@ -2082,22 +1717,43 @@ private fun EditShortcutDialog(
         },
         confirmButton = {
             val onSaveAction = {
-                val finalUrl = urlValidation.normalizedUrl
-                if (finalUrl != null) {
-                    val derivedName = nameText.trim().ifBlank {
-                        deriveShortcutName(finalUrl) ?: "Shortcut"
+                val finalUrl = if (urlText.isNotBlank() && !urlText.startsWith("http://") && !urlText.startsWith("https://")) {
+                    "https://$urlText"
+                } else urlText.ifBlank { "https://google.com" }
+
+                val derivedName = if (nameText.isNotBlank()) {
+                    nameText
+                } else {
+                    try {
+                        Uri.parse(finalUrl).host?.removePrefix("www.")?.substringBefore(".")
+                            ?.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
+                            ?: "Shortcut"
+                    } catch (_: Throwable) {
+                        "Shortcut"
                     }
-                    onSave(
-                        PetalShortcut(
-                            label = derivedName,
-                            url = finalUrl,
-                            siteId = deriveShortcutSiteId(finalUrl),
-                            containerColor = selectedColor,
-                            shapeName = selectedShapeHolder.name,
-                            id = initialId ?: java.util.UUID.randomUUID().toString(),
-                        )
-                    )
                 }
+
+                val siteId = try {
+                    val host = Uri.parse(finalUrl).host ?: ""
+                    when {
+                        host.contains("youtube") -> "youtube"
+                        host.contains("github") -> "github"
+                        host.contains("wikipedia") -> "wikipedia"
+                        host.contains("duckduckgo") -> "duckduckgo"
+                        host.contains("google") -> "google"
+                        else -> "globe"
+                    }
+                } catch (_: Throwable) { "globe" }
+
+                onSave(
+                    PetalShortcut(
+                        label = derivedName,
+                        url = finalUrl,
+                        siteId = siteId,
+                        containerColor = initialColor,
+                        shapeName = selectedShapeName
+                    )
+                )
             }
 
             if (onDelete != null) {
@@ -2118,7 +1774,7 @@ private fun EditShortcutDialog(
                             .heightIn(min = 48.dp),
                         contentPadding = PaddingValues(horizontal = 4.dp)
                     ) {
-                        Text(stringResource(deleteLabelRes), maxLines = 1)
+                        Text(stringResource(R.string.ui_delete), maxLines = 1)
                     }
                     FilledTonalButton(
                         onClick = onDismiss,
@@ -2136,7 +1792,6 @@ private fun EditShortcutDialog(
                     }
                     Button(
                         onClick = onSaveAction,
-                        enabled = urlValidation.isValid,
                         shape = petalConnectedShape(2, 3),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
@@ -2172,7 +1827,6 @@ private fun EditShortcutDialog(
                     }
                     Button(
                         onClick = onSaveAction,
-                        enabled = urlValidation.isValid,
                         shape = petalConnectedShape(1, 2),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,

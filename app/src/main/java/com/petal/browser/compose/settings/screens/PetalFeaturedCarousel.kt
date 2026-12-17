@@ -1,5 +1,6 @@
 /*
  * PetalFeaturedCarousel.kt
+ * ─────────────────────────────────────────────────────────────────────────
  * Expressive Featured Banner Carousel adapted from Zenith for Petal Browser.
  * Features:
  * - Fluid weighted step card transitions with spring physics (Spring.DampingRatioLowBouncy)
@@ -10,10 +11,6 @@
 
 package com.petal.browser.compose.settings.screens
 
-import com.petal.browser.ui.theme.PetalText
-
-import com.petal.browser.ui.components.PetalSpring
-
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import android.content.Intent
 import android.net.Uri
@@ -21,7 +18,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
@@ -61,6 +57,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.*
 import com.petal.browser.ui.kit.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -96,9 +93,10 @@ import com.petal.browser.ui.containment.PetalHeroCard
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
-import androidx.compose.material3.Icon
 
-// Data model for an item displayed in the Petal feature carousel.
+/**
+ * Data model for an item displayed in the Petal feature carousel.
+ */
 data class PetalFeaturedItem(
     val title: String,
     val description: String,
@@ -136,7 +134,7 @@ fun PetalFeaturedCarousel(
             ),
             PetalFeaturedItem(
                 title = "Custom Fonts & Typography",
-                description = "Google Sans Flex presets, Nunito, or custom TTF/OTF",
+                description = "Load custom TTF/OTF fonts or Product Sans",
                 icon = Icons.Rounded.FontDownload,
                 onClick = { onCategoryClick(SettingsCategory.APPEARANCE, "appearance_font") }
             ),
@@ -194,16 +192,16 @@ fun PetalFeaturedCarousel(
     val items = remember(suggestions) {
         val list = mutableListOf<PetalFeaturedItem>()
 
-        // 1. Support Development (Telegram Developer Support)
+        // 1. Support Development (Ko-fi / Developer Support)
         list.add(
             PetalFeaturedItem(
                 title = "Support Development",
-                description = "Direct payment support via Telegram to @hereyourchampion",
+                description = "Fuel our mission with a tip on Ko-fi",
                 icon = Icons.Rounded.Favorite,
                 isTertiary = true,
                 onClick = {
                     try {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/hereyourchampion?text=I%20want%20to%20support%20Petal%20Browser"))
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://ko-fi.com/shreyagarwal72"))
                         context.startActivity(intent)
                     } catch (_: Exception) {
                         onCategoryClick(SettingsCategory.ABOUT, "about_developer")
@@ -221,10 +219,8 @@ fun PetalFeaturedCarousel(
                 isTertiary = true,
                 onClick = {
                     try {
-                        val repoUrl = "https://github.com/shreyagarwal72/petal"
-                        if (!com.petal.browser.util.PetalStoreLinks.openGitHub(context, repoUrl)) {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(repoUrl)))
-                        }
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/shreyagarwal72/petal"))
+                        context.startActivity(intent)
                     } catch (_: Exception) {
                         onCategoryClick(SettingsCategory.ABOUT, "about_developer")
                     }
@@ -242,7 +238,10 @@ fun PetalFeaturedCarousel(
     val spacing = 4.dp
 
     val carouselAnimationSpec = remember {
-        PetalSpring.calm<Float>()
+        spring<Float>(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessLow
+        )
     }
 
     val autoScrollProgress = remember { Animatable(0f) }
@@ -276,7 +275,10 @@ fun PetalFeaturedCarousel(
 
     val interactionSources = remember(itemsCount) { List(itemsCount) { MutableInteractionSource() } }
 
-    val expressiveSpring = PetalSpring.quick<Float>()
+    val expressiveSpring = spring<Float>(
+        dampingRatio = Spring.DampingRatioLowBouncy,
+        stiffness = Spring.StiffnessLow
+    )
 
     val visualProgress by remember {
         derivedStateOf { pagerState.currentPage + pagerState.currentPageOffsetFraction }
@@ -411,17 +413,20 @@ fun PetalFeaturedCarousel(
 private fun CarouselIndicator(
     isActive: Boolean,
     progress: Float,
-    motionSpec: FiniteAnimationSpec<Float>
+    motionSpec: SpringSpec<Float>
 ) {
     val width = if (isActive) 32.dp else 8.dp
     val animatedWidth by animateDpAsState(
         targetValue = width,
-        animationSpec = PetalSpring.calm(),
+        animationSpec = spring(
+            dampingRatio = motionSpec.dampingRatio,
+            stiffness = motionSpec.stiffness
+        ),
         label = "IndicatorWidth"
     )
     val color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest
     val animatedColor by animateColorAsState(
-        targetValue = color, animationSpec = PetalSpring.calm(),
+        targetValue = color,
         label = "IndicatorColor"
     )
 
@@ -452,7 +457,7 @@ private fun RowScope.FeaturedStepCard(
     containerColor: Color,
     cornerRadius: Dp,
     modifier: Modifier = Modifier,
-    motionSpec: FiniteAnimationSpec<Float>
+    motionSpec: SpringSpec<Float>
 ) {
     val isGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
     val isFocused = dist < 0.6f
@@ -476,7 +481,10 @@ private fun RowScope.FeaturedStepCard(
         AnimatedContent(
             targetState = isFocused,
             transitionSpec = {
-                val springSpec = PetalSpring.calm<IntOffset>()
+                val springSpec = spring<IntOffset>(
+                    stiffness = motionSpec.stiffness,
+                    dampingRatio = motionSpec.dampingRatio
+                )
 
                 val slideIn = if (targetState) {
                     slideInHorizontally(animationSpec = springSpec) { if (isToTheLeft) -it else it }
@@ -490,11 +498,11 @@ private fun RowScope.FeaturedStepCard(
                     slideOutHorizontally(animationSpec = springSpec) { if (isToTheLeft) -it else it }
                 }
 
-                (fadeIn(animationSpec = PetalSpring.calm()) + slideIn +
-                 scaleIn(initialScale = 0.92f, animationSpec = PetalSpring.calm()))
+                (fadeIn(animationSpec = spring(stiffness = motionSpec.stiffness, dampingRatio = motionSpec.dampingRatio)) + slideIn +
+                 scaleIn(initialScale = 0.92f, animationSpec = spring(stiffness = motionSpec.stiffness, dampingRatio = motionSpec.dampingRatio)))
                     .togetherWith(
-                        fadeOut(animationSpec = PetalSpring.calm()) + slideOut +
-                        scaleOut(targetScale = 0.92f, animationSpec = PetalSpring.calm())
+                        fadeOut(animationSpec = spring(stiffness = motionSpec.stiffness, dampingRatio = motionSpec.dampingRatio)) + slideOut +
+                        scaleOut(targetScale = 0.92f, animationSpec = spring(stiffness = motionSpec.stiffness, dampingRatio = motionSpec.dampingRatio))
                     )
             },
             label = "CardContentTransition",
@@ -521,15 +529,19 @@ private fun RowScope.FeaturedStepCard(
                     ) {
                         Text(
                             text = item.title,
-                            style = PetalText.cardTitle,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
                             color = contentColor,
-                            maxLines = 2,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = item.description,
-                            style = PetalText.cardBody,
+                            style = MaterialTheme.typography.bodySmall,
                             color = contentColor.copy(alpha = 0.75f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            lineHeight = 14.sp
                         )
                     }
                 }

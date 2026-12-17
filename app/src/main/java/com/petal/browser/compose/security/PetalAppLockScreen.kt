@@ -1,13 +1,11 @@
 /*
  * PetalAppLockScreen.kt
+ * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive App Lock & Security Passcode Screen for Petal Browser.
  * Features PetalShapedPasswordInput with stable MaterialShapes per character.
  */
 
 package com.petal.browser.compose.security
-
-import com.petal.browser.ui.components.PetalSpring
-import com.petal.browser.ui.theme.PetalText
 
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import android.content.Context
@@ -34,8 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -45,6 +41,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Shape
 import com.petal.browser.haptics.PetalHapticEngine
 import com.petal.browser.ui.components.ExpressivePasswordShapes
+import com.petal.browser.ui.components.M3ExpressiveVariableBackground
 import com.petal.browser.ui.components.PetalShapedPasswordInput
 import com.petal.browser.ui.containment.PetalAlertDialog
 import com.petal.browser.ui.containment.PetalSnackbarHost
@@ -72,9 +69,6 @@ fun PetalAppLockScreen(
     val lockType = remember { sp.getString("sp_app_lock_type", "FINGERPRINT") ?: "FINGERPRINT" }
     val savedPasscode = remember { sp.getString("sp_app_lock_passcode", "") ?: "" }
     val isBiometricAllowed = remember { sp.getBoolean("sp_biometric_lock", false) }
-    val lockFilledIcon = ImageVector.vectorResource(R.drawable.lock_filled)
-    val fingerprintFilledIcon = ImageVector.vectorResource(R.drawable.fingerprint_filled)
-    val keyFilledIcon = ImageVector.vectorResource(R.drawable.key_filled)
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     var enteredPasscode by remember { mutableStateOf("") }
@@ -82,15 +76,11 @@ fun PetalAppLockScreen(
     var isUnlockedSuccess by remember { mutableStateOf(false) }
     var showForgotPasswordDialog by remember { mutableStateOf(false) }
 
-    val hasConfiguredPasscode = savedPasscode.isNotBlank()
-
     fun verifyPasscode() {
-        if (hasConfiguredPasscode &&
-            com.petal.browser.security.BiometricLockManager.matchesPasscode(enteredPasscode, savedPasscode)
-        ) {
-            com.petal.browser.security.BiometricLockManager.upgradeLegacyPasscodeIfNeeded(sp, enteredPasscode)
+        if (savedPasscode.isNotBlank() && enteredPasscode.trim() == savedPasscode.trim()) {
             errorMessage = null
             isUnlockedSuccess = true
+            PetalHapticEngine.getInstance(context).playIfEnabled(context, PetalHapticEngine.Pattern.DOUBLE_CLICK, 0.9f)
             val activity = context as? android.app.Activity
             val decor = activity?.window?.decorView
             if (decor != null) {
@@ -99,6 +89,7 @@ fun PetalAppLockScreen(
             onUnlocked()
         } else {
             errorMessage = "Incorrect app password. Please try again."
+            PetalHapticEngine.getInstance(context).playIfEnabled(context, PetalHapticEngine.Pattern.HEAVY_CLICK, 1.0f)
         }
     }
 
@@ -112,6 +103,7 @@ fun PetalAppLockScreen(
                 Runnable {
                     errorMessage = null
                     isUnlockedSuccess = true
+                    PetalHapticEngine.getInstance(context).playIfEnabled(context, PetalHapticEngine.Pattern.DOUBLE_CLICK, 0.9f)
                     val decor = activity.window?.decorView
                     if (decor != null) {
                         com.petal.browser.ui.layout.LiquidRippleEffect.trigger(decor)
@@ -120,6 +112,7 @@ fun PetalAppLockScreen(
                 },
                 java.util.function.Consumer { error ->
                     errorMessage = "Fingerprint error: $error"
+                    PetalHapticEngine.getInstance(context).playIfEnabled(context, PetalHapticEngine.Pattern.HEAVY_CLICK, 1.0f)
                 }
             )
         }
@@ -141,12 +134,11 @@ fun PetalAppLockScreen(
             message = stringResource(R.string.ui_select_how_you_would_like),
             icon = Icons.Rounded.Security,
             confirmText = stringResource(R.string.ui_use_fingerprint),
-            dismissText = if (hasConfiguredPasscode) stringResource(R.string.ui_use_password) else stringResource(R.string.ui_cancel),
+            dismissText = stringResource(R.string.ui_use_password),
             onConfirm = {
                 showChoiceDialog = false
                 triggerBiometricUnlock()
             },
-            onDismiss = { showChoiceDialog = false }
         )
     }
 
@@ -161,9 +153,9 @@ fun PetalAppLockScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
-                com.petal.browser.ui.components.PetalPageBackground(
+                M3ExpressiveVariableBackground(
                     modifier = Modifier.fillMaxSize(),
-                    pageKey = "security_app_lock"
+                    pageSeed = "security_app_lock"
                 )
 
                 Column(
@@ -177,7 +169,10 @@ fun PetalAppLockScreen(
                     LaunchedEffect(isUnlockedSuccess) {
                         avatarScale.animateTo(
                             1f,
-                            animationSpec = PetalSpring.calm()
+                            animationSpec = androidx.compose.animation.core.spring(
+                                dampingRatio = androidx.compose.animation.core.Spring.DampingRatioMediumBouncy,
+                                stiffness = androidx.compose.animation.core.Spring.StiffnessLow
+                            )
                         )
                     }
 
@@ -209,13 +204,8 @@ fun PetalAppLockScreen(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center
                         ) {
-                            val activeLockIcon = when {
-                                isUnlockedSuccess -> Icons.Rounded.CheckCircle
-                                lockType == "FINGERPRINT" -> fingerprintFilledIcon
-                                else -> keyFilledIcon
-                            }
                             Icon(
-                                imageVector = activeLockIcon,
+                                imageVector = if (isUnlockedSuccess) Icons.Rounded.CheckCircle else Icons.Rounded.Lock,
                                 contentDescription = stringResource(R.string.ui_app_lock),
                                 tint = if (isGlass) {
                                     if (isUnlockedSuccess) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
@@ -248,7 +238,7 @@ fun PetalAppLockScreen(
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 text = "${activeProfile.name} Profile",
-                                style = PetalText.chip,
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
@@ -256,47 +246,46 @@ fun PetalAppLockScreen(
 
                     Text(
                         text = if (isUnlockedSuccess) "Unlocked Successfully" else "App Protected",
-                        style = PetalText.pageTitle,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground
                     )
 
                     Text(
                         text = stringResource(R.string.ui_enter_your_passcode_or_use),
-                        style = PetalText.pageSubtitle,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(top = 4.dp, bottom = 24.dp)
                     )
 
-                    if (hasConfiguredPasscode) {
-                        PetalShapedPasswordInput(
-                            value = enteredPasscode,
-                            onValueChange = { newValue ->
-                                enteredPasscode = newValue
-                                if (errorMessage != null) errorMessage = null
-                                if (com.petal.browser.security.BiometricLockManager.matchesPasscode(newValue, savedPasscode)) {
-                                    verifyPasscode()
-                                }
-                            },
-                            hintText = "Enter App Password",
-                            isError = errorMessage != null,
-                            accentColor = MaterialTheme.colorScheme.primary,
-                            onUnlock = { verifyPasscode() },
-                            unlockButtonText = "Unlock",
-                            keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword,
-                            disableAutofill = true
-                        )
-                    }
+                    PetalShapedPasswordInput(
+                        value = enteredPasscode,
+                        onValueChange = { newValue ->
+                            enteredPasscode = newValue
+                            if (errorMessage != null) errorMessage = null
+                            if (savedPasscode.isNotBlank() && newValue.trim() == savedPasscode.trim()) {
+                                verifyPasscode()
+                            }
+                        },
+                        hintText = "Enter App Password",
+                        isError = errorMessage != null,
+                        accentColor = MaterialTheme.colorScheme.primary,
+                        onUnlock = { verifyPasscode() },
+                        unlockButtonText = "Unlock",
+                        keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword,
+                        disableAutofill = true
+                    )
 
                     AnimatedVisibility(
                         visible = errorMessage != null,
-                        enter = fadeIn(animationSpec = PetalSpring.calm()),
-                        exit = fadeOut(animationSpec = PetalSpring.calm())
+                        enter = fadeIn(),
+                        exit = fadeOut()
                     ) {
                         if (errorMessage != null) {
                             Text(
                                 text = errorMessage!!,
-                                style = PetalText.caption,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.error,
                                 modifier = Modifier.padding(top = 8.dp)
                             )
@@ -339,15 +328,13 @@ fun PetalAppLockScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        if (hasConfiguredPasscode) {
-                            TextButton(
-                                onClick = {
-                                    enteredPasscode = ""
-                                    errorMessage = null
-                                }
-                            ) {
-                                Text(stringResource(R.string.ui_clear_input))
+                        TextButton(
+                            onClick = {
+                                enteredPasscode = ""
+                                errorMessage = null
                             }
+                        ) {
+                            Text(stringResource(R.string.ui_clear_input))
                         }
 
                         TextButton(
@@ -377,6 +364,7 @@ fun PetalAppLockScreen(
             onConfirm = {
                 showForgotPasswordDialog = false
                 com.petal.browser.unit.PetalBrowserUtils.eraseAllAppData(context)
+                PetalHapticEngine.getInstance(context).playIfEnabled(context, PetalHapticEngine.Pattern.DOUBLE_CLICK, 0.9f)
                 coroutineScope.launch {
                     snackbarHostState.showSnackbar(
                         message = "All app data has been erased. Please do not forget your password again!",

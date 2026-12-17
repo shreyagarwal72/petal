@@ -1,7 +1,6 @@
 package com.petal.browser.tools
 
 import androidx.compose.animation.AnimatedVisibility
-import com.petal.browser.ui.theme.PetalText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -38,6 +37,7 @@ import com.petal.browser.ui.containment.petalGroupPositionFor
 
 /**
  * StorageItem
+ * ─────────────────────────────────────────────────────────────────────────
  * Represents an inspected Cookie or WebStorage key-value item.
  */
 data class StorageItem(
@@ -57,6 +57,7 @@ enum class StorageType(val label: String) {
 
 /**
  * PetalStorageInspectorSheet
+ * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive Site Data & Cookie Inspector.
  * Lets users inspect, copy, filter, and purge cookies and local storage
  * per site directly from mobile.
@@ -104,12 +105,8 @@ fun PetalStorageInspectorSheet(
         // 2. Fetch localStorage
         onExecuteJavascript("JSON.stringify(Object.entries(localStorage));") { result ->
             try {
-                val decoded = org.json.JSONTokener(result ?: "[]").nextValue()
-                val jsonArr = when (decoded) {
-                    is org.json.JSONArray -> decoded
-                    is String -> org.json.JSONArray(decoded)
-                    else -> org.json.JSONArray("[]")
-                }
+                val unquoted = result?.trim('"', '\'')?.replace("\\\"", "\"") ?: "[]"
+                val jsonArr = org.json.JSONArray(unquoted)
                 for (i in 0 until jsonArr.length()) {
                     val entry = jsonArr.getJSONArray(i)
                     localStorageItems.add(StorageItem(key = entry.getString(0), value = entry.getString(1)))
@@ -120,12 +117,8 @@ fun PetalStorageInspectorSheet(
         // 3. Fetch sessionStorage
         onExecuteJavascript("JSON.stringify(Object.entries(sessionStorage));") { result ->
             try {
-                val decoded = org.json.JSONTokener(result ?: "[]").nextValue()
-                val jsonArr = when (decoded) {
-                    is org.json.JSONArray -> decoded
-                    is String -> org.json.JSONArray(decoded)
-                    else -> org.json.JSONArray("[]")
-                }
+                val unquoted = result?.trim('"', '\'')?.replace("\\\"", "\"") ?: "[]"
+                val jsonArr = org.json.JSONArray(unquoted)
                 for (i in 0 until jsonArr.length()) {
                     val entry = jsonArr.getJSONArray(i)
                     sessionStorageItems.add(StorageItem(key = entry.getString(0), value = entry.getString(1)))
@@ -167,19 +160,19 @@ fun PetalStorageInspectorSheet(
                 Column {
                     Text(
                         text = "Site Storage & Cookies",
-                        style = PetalText.sheetTitle
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = domain,
-                        style = PetalText.pageSubtitle,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
                 FilledTonalButton(
                     onClick = {
+                        PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.4f)
                         refreshData()
                     },
                     shape = RoundedCornerShape(12.dp)
@@ -207,7 +200,7 @@ fun PetalStorageInspectorSheet(
                                 StorageType.LOCAL_STORAGE -> localStorageItems.size
                                 StorageType.SESSION_STORAGE -> sessionStorageItems.size
                             }
-                            Text("${type.label} ($count)", style = PetalText.tabLabel)
+                            Text("${type.label} ($count)", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                         }
                     )
                 }
@@ -247,7 +240,7 @@ fun PetalStorageInspectorSheet(
                 ) {
                     Text(
                         text = if (isLoading) "Reading storage data…" else "No entries found in ${selectedType.label}",
-                        style = PetalText.emptyState,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -261,6 +254,7 @@ fun PetalStorageInspectorSheet(
                             position = petalGroupPositionFor(index, filteredList.size),
                             onClick = {
                                 clipboardManager.setText(AnnotatedString("${item.key}=${item.value}"))
+                                PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.4f)
                             },
                             leading = {
                                 Box(
@@ -282,21 +276,21 @@ fun PetalStorageInspectorSheet(
                             trailing = {
                                 IconButton(
                                     onClick = {
-                                        // Purge item using proper JS string quoting
-                                        val quotedKey = org.json.JSONObject.quote(item.key)
+                                        // Purge item
+                                        PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.5f)
                                         when (selectedType) {
                                             StorageType.COOKIES -> {
-                                                onExecuteJavascript("document.cookie = $quotedKey + '=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';") {
+                                                onExecuteJavascript("document.cookie = '${item.key}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';") {
                                                     refreshData()
                                                 }
                                             }
                                             StorageType.LOCAL_STORAGE -> {
-                                                onExecuteJavascript("localStorage.removeItem($quotedKey);") {
+                                                onExecuteJavascript("localStorage.removeItem('${item.key}');") {
                                                     refreshData()
                                                 }
                                             }
                                             StorageType.SESSION_STORAGE -> {
-                                                onExecuteJavascript("sessionStorage.removeItem($quotedKey);") {
+                                                onExecuteJavascript("sessionStorage.removeItem('${item.key}');") {
                                                     refreshData()
                                                 }
                                             }
@@ -313,24 +307,19 @@ fun PetalStorageInspectorSheet(
 
             Spacer(Modifier.height(14.dp))
 
-            // Purge All For Site Button (DOM storage + Gecko HTTP cache/IndexedDB/HttpOnly cookies)
+            // Purge All For Site Button
             Button(
                 onClick = {
-                    com.petal.browser.unit.PetalCacheManager.clearSiteData(
-                        context = context,
-                        host = domain,
-                        includeCookies = true,
-                        includePermissions = false
-                    )
+                    PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.HEAVY_CLICK, 0.8f)
                     onExecuteJavascript("""
                         (function() {
-                            try { localStorage.clear(); } catch (e) {}
-                            try { sessionStorage.clear(); } catch (e) {}
+                            localStorage.clear();
+                            sessionStorage.clear();
                             var cookies = document.cookie.split(";");
                             for (var i = 0; i < cookies.length; i++) {
                                 var cookie = cookies[i];
                                 var eqPos = cookie.indexOf("=");
-                                var name = eqPos > -1 ? cookie.substr(0, eqPos).trim() : cookie.trim();
+                                var name = eqPos > -1 ? cookie.substr(0, eqPos) : cookie;
                                 document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
                             }
                         })();
@@ -349,7 +338,7 @@ fun PetalStorageInspectorSheet(
             ) {
                 Icon(Icons.Rounded.DeleteForever, null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Clear All Site Data (${domain})", maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                Text("Clear All Site Data (${domain})")
             }
         }
     }

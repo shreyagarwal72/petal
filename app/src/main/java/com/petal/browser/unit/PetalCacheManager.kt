@@ -14,7 +14,10 @@ import org.mozilla.geckoview.StorageController
 import java.io.File
 import java.util.concurrent.Executors
 
-// PetalCacheManager: High-grade website & application cache manager implementing the official Mozilla Firefox (GeckoView StorageController) caching architecture.
+/**
+ * PetalCacheManager: High-grade website & application cache manager implementing
+ * the official Mozilla Firefox (GeckoView StorageController) caching architecture.
+ */
 object PetalCacheManager {
 
     private const val TAG = "PetalCacheManager"
@@ -23,7 +26,7 @@ object PetalCacheManager {
         Thread(runnable, "PetalCacheWorker").apply { isDaemon = true }
     }
 
-    // Cache categories corresponding to standard browser and app storage
+    /** Cache categories corresponding to standard browser and app storage */
     object Flags {
         const val NETWORK_CACHE = 1L shl 0
         const val IMAGE_MEDIA_CACHE = 1L shl 1
@@ -32,11 +35,8 @@ object PetalCacheManager {
         const val THUMBNAILS_CACHE = 1L shl 4
         const val CODE_CACHE = 1L shl 5
         const val COOKIES = 1L shl 6
-        const val PERMISSIONS = 1L shl 7
-        const val AUTH_SESSIONS = 1L shl 8
-        const val SITE_SETTINGS = 1L shl 9
         const val ALL_CACHES = NETWORK_CACHE or IMAGE_MEDIA_CACHE or APP_TEMP_CACHE or CODE_CACHE
-        const val ALL_WEBSITE_DATA = ALL_CACHES or DOM_WEB_STORAGE or COOKIES or PERMISSIONS or AUTH_SESSIONS or SITE_SETTINGS
+        const val ALL_WEBSITE_DATA = ALL_CACHES or DOM_WEB_STORAGE or COOKIES
     }
 
     data class CacheSizeInfo(
@@ -45,7 +45,9 @@ object PetalCacheManager {
         val details: Map<String, Long> = emptyMap()
     )
 
-    // Calculates the cache size across all subsystems asynchronously.
+    /**
+     * Calculates the cache size across all subsystems asynchronously.
+     */
     @JvmStatic
     suspend fun calculateCacheSize(context: Context): CacheSizeInfo = withContext(Dispatchers.IO) {
         val appContext = context.applicationContext
@@ -56,57 +58,13 @@ object PetalCacheManager {
         try {
             val cacheDir = appContext.cacheDir
             if (cacheDir != null && cacheDir.isDirectory) {
-                val size = calculateDirSizeExcluding(cacheDir, "gecko", "mozilla", "profile", "cookies.sqlite", "databases")
+                val size = calculateDirSizeExcluding(cacheDir, "gecko", "profile", "cookies.sqlite", "databases")
                 map["app_cache"] = size
                 total += size
             }
         } catch (e: Throwable) {
             if (e is kotlinx.coroutines.CancellationException) throw e
             Log.w(TAG, "Failed calculating app cache size: ${e.message}")
-        }
-
-        // 1b. Gecko Web Cache (HTTP disk cache / startup cache inside cacheDir/mozilla or gecko profile)
-        try {
-            var geckoWebCacheBytes = 0L
-            for (parent in listOfNotNull(appContext.cacheDir, appContext.filesDir)) {
-                val mozillaDir = File(parent, "mozilla")
-                if (mozillaDir.isDirectory) {
-                    mozillaDir.listFiles()?.forEach { profileDir ->
-                        if (profileDir.isDirectory) {
-                            geckoWebCacheBytes += calculateDirSize(File(profileDir, "cache2"))
-                            geckoWebCacheBytes += calculateDirSize(File(profileDir, "startupCache"))
-                            geckoWebCacheBytes += calculateDirSize(File(profileDir, "OfflineCache"))
-                        }
-                    }
-                }
-            }
-            if (geckoWebCacheBytes > 0L) {
-                map["gecko_web_cache"] = geckoWebCacheBytes
-                total += geckoWebCacheBytes
-            }
-        } catch (e: Throwable) {
-            if (e is kotlinx.coroutines.CancellationException) throw e
-            Log.w(TAG, "Failed calculating Gecko web cache size: ${e.message}")
-        }
-
-        // 1c. Website DOM / IndexedDB / ServiceWorker storage inside Gecko profile
-        try {
-            var siteStorageBytes = 0L
-            val mozillaFilesDir = File(appContext.filesDir, "mozilla")
-            if (mozillaFilesDir.isDirectory) {
-                mozillaFilesDir.listFiles()?.forEach { profileDir ->
-                    if (profileDir.isDirectory) {
-                        siteStorageBytes += calculateDirSize(File(profileDir, "storage"))
-                    }
-                }
-            }
-            if (siteStorageBytes > 0L) {
-                map["site_storage"] = siteStorageBytes
-                total += siteStorageBytes
-            }
-        } catch (e: Throwable) {
-            if (e is kotlinx.coroutines.CancellationException) throw e
-            Log.w(TAG, "Failed calculating site storage size: ${e.message}")
         }
 
         // 2. External Cache Dir
@@ -135,20 +93,7 @@ object PetalCacheManager {
             Log.w(TAG, "Failed calculating thumbnail cache size: ${e.message}")
         }
 
-        // 4. Favicon database
-        try {
-            val faviconDb = appContext.getDatabasePath("favicon.db")
-            if (faviconDb != null && faviconDb.isFile) {
-                val size = faviconDb.length()
-                map["favicon_db"] = size
-                total += size
-            }
-        } catch (e: Throwable) {
-            if (e is kotlinx.coroutines.CancellationException) throw e
-            Log.w(TAG, "Failed calculating favicon db size: ${e.message}")
-        }
-
-        // 5. Code Cache Dir
+        // 4. Code Cache Dir
         try {
             val codeCache = appContext.codeCacheDir
             if (codeCache != null && codeCache.isDirectory) {
@@ -180,13 +125,18 @@ object PetalCacheManager {
         clearCache(context, Flags.ALL_CACHES, null)
     }
 
-    // Clear all website data including caches, cookies, DOM storages, and IndexedDB as per Firefox Fenix Clear Browsing Data specification.
+    /**
+     * Clear all website data including caches, cookies, DOM storages, and IndexedDB
+     * as per Firefox Fenix Clear Browsing Data specification.
+     */
     @JvmStatic
     fun clearAllWebsiteData(context: Context) {
         clearCache(context, Flags.ALL_WEBSITE_DATA, null)
     }
 
-    // Clears all cache sources matching the official Firefox Fenix + Chromium pipeline.
+    /**
+     * Clears all cache sources matching the official Firefox Fenix + Chromium pipeline.
+     */
     @JvmStatic
     @JvmOverloads
     fun clearCache(
@@ -195,13 +145,6 @@ object PetalCacheManager {
         onCompleted: Runnable? = null
     ) {
         val appContext = context.applicationContext
-
-        val pendingTasks = java.util.concurrent.atomic.AtomicInteger(1)
-        val finishOne = {
-            if (pendingTasks.decrementAndGet() == 0 && onCompleted != null) {
-                mainHandler.post(onCompleted)
-            }
-        }
 
         // 1. Mozilla GeckoView StorageController pipeline (Firefox official engine)
         try {
@@ -219,20 +162,8 @@ object PetalCacheManager {
                 geckoFlags = geckoFlags or StorageController.ClearFlags.COOKIES
                 geckoFlags = geckoFlags or StorageController.ClearFlags.AUTH_SESSIONS
             }
-            if ((flags and Flags.PERMISSIONS) != 0L) {
-                geckoFlags = geckoFlags or StorageController.ClearFlags.PERMISSIONS
-            }
-            if ((flags and Flags.AUTH_SESSIONS) != 0L) {
-                geckoFlags = geckoFlags or StorageController.ClearFlags.AUTH_SESSIONS
-            }
-            if ((flags and Flags.SITE_SETTINGS) != 0L) {
-                geckoFlags = geckoFlags or StorageController.ClearFlags.SITE_SETTINGS
-            }
             if (geckoFlags != 0L) {
-                pendingTasks.incrementAndGet()
-                PetalGeckoRuntime.clearDataAsync(appContext, geckoFlags) {
-                    finishOne()
-                }
+                PetalGeckoRuntime.clearData(appContext, geckoFlags)
             }
         } catch (e: Exception) {
             Log.w(TAG, "Error clearing GeckoView storage", e)
@@ -254,6 +185,7 @@ object PetalCacheManager {
         }
 
         // 4. Legacy HTTP response cache: only when the network cache was requested
+        // (a cookies-only clear used to throw it away as well).
         if ((flags and Flags.NETWORK_CACHE) != 0L) {
             try {
                 HttpResponseCache.getInstalled()?.delete()
@@ -263,10 +195,12 @@ object PetalCacheManager {
         // 5. File system temporary directories on background worker
         diskExecutor.execute {
             try {
+                // Only an explicit APP_TEMP_CACHE request may touch the app cache directory: it
+                // also holds share/export temp files and in-progress work unrelated to web caches.
                 if ((flags and Flags.APP_TEMP_CACHE) != 0L) {
                     val cacheDir = appContext.cacheDir
                     if (cacheDir != null && cacheDir.isDirectory) {
-                        deleteDirContentsExcluding(cacheDir, "gecko", "mozilla", "profile", "cookies.sqlite", "databases")
+                        deleteDirContentsExcluding(cacheDir, "gecko", "profile", "cookies.sqlite", "databases")
                     }
                     val extCache = appContext.externalCacheDir
                     if (extCache != null && extCache.isDirectory) {
@@ -283,7 +217,9 @@ object PetalCacheManager {
             } catch (e: Exception) {
                 Log.w(TAG, "Error deleting cache directory contents", e)
             } finally {
-                finishOne()
+                if (onCompleted != null) {
+                    mainHandler.post(onCompleted)
+                }
             }
         }
     }
@@ -299,13 +235,18 @@ object PetalCacheManager {
         clearCache(context, flags, onCompleted)
     }
 
-    // Clears cached data for a specific host/domain (Per-site data clearing).
+    /**
+     * Clears cached data for a specific host/domain (Per-site data clearing).
+     */
     @JvmStatic
     fun clearSiteCache(context: Context, host: String) {
         clearSiteData(context, host, includeCookies = false, includePermissions = false)
     }
 
-    // Official Firefox (GeckoView StorageController) per-site data clearing. Clears caches, DOM storages, IndexedDB, cookies, and optionally permissions.
+    /**
+     * Official Firefox (GeckoView StorageController) per-site data clearing.
+     * Clears caches, DOM storages, IndexedDB, cookies, and optionally permissions.
+     */
     @JvmStatic
     @JvmOverloads
     fun clearSiteData(
@@ -352,9 +293,24 @@ object PetalCacheManager {
         }
     }
 
+    /**
+     * Official memory trim integration for low-memory events.
+     */
+    @JvmStatic
+    fun onTrimMemory(context: Context, level: Int) {
+        val appContext = context.applicationContext
+        try {
+            PetalGeckoRuntime.onTrimMemory(appContext, level)
+            // Thumbnails are trimmed in tiers by TabThumbnailCache itself. The old check
+            // (level >= RUNNING_CRITICAL) is true for TRIM_MEMORY_UI_HIDDEN, so every time the
+            // app was backgrounded all previews, including RAM-only incognito ones, were lost.
+            TabThumbnailCache.trimMemory(level)
+        } catch (_: Throwable) {}
+    }
 
+    // ─────────────────────────────────────────────────────────────────────────
     // Utility helpers
-
+    // ─────────────────────────────────────────────────────────────────────────
 
     private fun runOnMainThread(action: () -> Unit) {
         if (Looper.myLooper() == Looper.getMainLooper()) {

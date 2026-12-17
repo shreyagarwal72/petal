@@ -1,5 +1,6 @@
 /*
  * PetalFileViewerScreen.kt
+ * ─────────────────────────────────────────────────────────────────────────
  * Built-in native Material 3 Expressive Petal File Viewer for Petal Browser.
  * Supports viewing all major file formats with ZArchiver-inspired directory
  * navigation, file type detection, and Petal Containment design:
@@ -20,7 +21,6 @@
 package com.petal.browser.compose.file
 
 import com.petal.browser.ui.theme.ExpressiveButtonShape
-import com.petal.browser.ui.theme.PetalText
 import com.petal.browser.ui.components.petalContainerEnter
 import android.content.Context
 import android.content.Intent
@@ -121,12 +121,13 @@ object PetalFileViewerBridge {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
                 val sp = PreferenceManager.getDefaultSharedPreferences(activity)
+                val fontName = sp.getString("sp_app_font", "GS_FLEX") ?: "GS_FLEX"
                 val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                 val paletteId = sp.getString("sp_palette_id", defaultPaletteId) ?: defaultPaletteId
                 val dynamicColor = sp.getBoolean("useDynamicColor", isDynamicColorSupported)
                 val isAmoled = sp.getBoolean("sp_amoled", false)
 
-                val fontState = com.petal.browser.ui.theme.rememberFontState()
+                val appFont = remember(fontName) { AppFont.fromName(fontName) }
                 val colorStyle = remember(styleName) {
                     try { ColorStyle.valueOf(styleName) } catch (_: Exception) { ColorStyle.TONAL_SPOT }
                 }
@@ -134,7 +135,7 @@ object PetalFileViewerBridge {
                 PetalExpressiveTheme(
                     dynamicColor = dynamicColor,
                     useAmoled = isAmoled,
-                    fontState = fontState,
+                    appFont = appFont,
                     colorStyle = colorStyle,
                     paletteId = paletteId,
                 ) {
@@ -311,9 +312,9 @@ fun PetalFileViewerScreen(
                                 else Modifier
                             )
                     ) {
-                        com.petal.browser.ui.components.PetalPageBackground(
+                        com.petal.browser.ui.components.M3ExpressiveVariableBackground(
                             modifier = Modifier.fillMaxSize(),
-                            pageKey = "petal_file_viewer"
+                            pageSeed = "petal_file_viewer"
                         )
                     }
                     Scaffold(
@@ -420,14 +421,14 @@ private fun PetalFileViewerTopBar(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    style = PetalText.sheetTitle,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = if (extension.isNotEmpty()) "${extension.uppercase(Locale.US)} File" else "File",
-                    style = PetalText.caption,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
@@ -496,7 +497,7 @@ private fun PetalFileViewerTopBar(
     }
 }
 
-// ARCHIVE VIEWER (ZArchiver style separate directory exploration)
+// ── ARCHIVE VIEWER (ZArchiver style separate directory exploration) ───────────
 
 private data class ArchiveEntry(
     val path: String,
@@ -615,7 +616,7 @@ private fun ArchiveViewerContent(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     PetalContainedLoadingIndicator(size = 48.dp)
                     Spacer(Modifier.height(14.dp))
-                    Text(stringResource(R.string.ui_opening_archive), style = PetalText.cardBody)
+                    Text(stringResource(R.string.ui_opening_archive), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
@@ -635,7 +636,7 @@ private fun ArchiveViewerContent(
                 }
 
                 Column(Modifier.fillMaxSize()) {
-                    // ZArchiver Style Interactive Path Breadcrumbs & Hero Header
+                    // ── ZArchiver Style Interactive Path Breadcrumbs & Hero Header ──────
                     val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
                     val headerShape = RoundedCornerShape(20.dp)
                     Surface(
@@ -678,13 +679,13 @@ private fun ArchiveViewerContent(
                                 Column(Modifier.weight(1f)) {
                                     Text(
                                         text = if (pathSegments.isEmpty()) displayName else pathSegments.last(),
-                                        style = PetalText.sheetTitle,
+                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
                                         text = stringResource(R.string.ui_items, visibleEntries.size),
-                                        style = PetalText.caption,
+                                        style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
@@ -740,7 +741,7 @@ private fun ArchiveViewerContent(
                         }
                     }
 
-                    // Items List with Petal Containment Grouping
+                    // ── Items List with Petal Containment Grouping ──────────────────────
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
@@ -764,7 +765,7 @@ private fun ArchiveViewerContent(
                                         Spacer(Modifier.height(10.dp))
                                         Text(
                                             stringResource(R.string.ui_this_folder_is_empty),
-                                            style = PetalText.emptyState,
+                                            style = MaterialTheme.typography.bodyLarge,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
@@ -855,12 +856,14 @@ private fun ArchiveEntryRow(
         content = {
             Text(
                 text = name,
-                style = PetalText.listItemTitle,
+                style = MaterialTheme.typography.bodyLarge,
                 fontWeight = if (isFolder) FontWeight.SemiBold else FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = if (isFolder) "Directory" else formatArchiveSize(entry.size),
-                style = PetalText.listItemMeta,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         },
@@ -931,7 +934,9 @@ private fun ArchiveEntryPreview(
                 }
                 Text(
                     entry.path.substringAfterLast('/'),
-                    style = PetalText.sheetTitle,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -995,7 +1000,7 @@ private fun ArchiveEntryPreview(
                                     iconSize = 32.dp
                                 )
                                 Spacer(Modifier.height(16.dp))
-                                Text(name, style = PetalText.sheetTitle, textAlign = TextAlign.Center)
+                                Text(name, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                                 Spacer(Modifier.height(8.dp))
                                 Text(
                                     stringResource(R.string.ui_this_entry_was_extracted_successfully),
@@ -1022,7 +1027,7 @@ private fun ArchiveEntryPreview(
     }
 }
 
-// IMAGE VIEWER COMPONENT
+// ── IMAGE VIEWER COMPONENT ───────────────────────────────────────────────────
 
 @Composable
 private fun ImageViewerContent(fileUri: Uri, displayName: String) {
@@ -1056,7 +1061,7 @@ private fun ImageViewerContent(fileUri: Uri, displayName: String) {
     }
 }
 
-// MEDIA VIEWER COMPONENT
+// ── MEDIA VIEWER COMPONENT ───────────────────────────────────────────────────
 
 @Composable
 private fun MediaViewerContent(fileUri: Uri, displayName: String, extension: String) {
@@ -1074,9 +1079,9 @@ private fun MediaViewerContent(fileUri: Uri, displayName: String, extension: Str
                 iconSize = 44.dp
             )
             Spacer(Modifier.height(16.dp))
-            Text(displayName, style = PetalText.pageTitle, textAlign = TextAlign.Center)
+            Text(displayName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
-            Text("${extension.uppercase(Locale.US)} Media", style = PetalText.pageSubtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("${extension.uppercase(Locale.US)} Media", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(24.dp))
             Button(
                 onClick = { openExternal(context, fileUri) },
@@ -1090,7 +1095,7 @@ private fun MediaViewerContent(fileUri: Uri, displayName: String, extension: Str
     }
 }
 
-// TEXT & CODE VIEWER COMPONENT
+// ── TEXT & CODE VIEWER COMPONENT ─────────────────────────────────────────────
 
 @Composable
 private fun TextCodeViewerContent(
@@ -1252,7 +1257,7 @@ private fun TextCodeViewerContent(
     }
 }
 
-// OFFICE / SPREADSHEET / PRESENTATION VIEWERS
+// ── OFFICE / SPREADSHEET / PRESENTATION VIEWERS ───────────────────────────────
 
 @Composable
 private fun PptxViewerContent(fileUri: Uri) {
@@ -1335,7 +1340,7 @@ private fun PptxViewerContent(fileUri: Uri) {
                                 ) {
                                     Text(
                                         text = "Slide ${index + 1}",
-                                        style = PetalText.badge,
+                                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                     )
@@ -1344,7 +1349,7 @@ private fun PptxViewerContent(fileUri: Uri) {
                             Spacer(Modifier.height(8.dp))
                             Text(
                                 text = slideText,
-                                style = PetalText.cardBody,
+                                style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 lineHeight = 22.sp
                             )
@@ -1459,14 +1464,14 @@ private fun XlsxViewerContent(fileUri: Uri) {
                             ) {
                                 Text(
                                     text = "${rowIndex + 1}",
-                                    style = PetalText.caption,
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                                     modifier = Modifier.width(32.dp)
                                 )
                                 cellValues.forEach { cell ->
                                     Text(
                                         text = cell,
-                                        style = PetalText.listItemTitle.copy(
+                                        style = MaterialTheme.typography.bodyMedium.copy(
                                             fontWeight = if (rowIndex == 0) FontWeight.Bold else FontWeight.Normal
                                         ),
                                         color = if (rowIndex == 0) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
@@ -1551,7 +1556,7 @@ private fun DocxViewerContent(fileUri: Uri) {
                     ) {
                         Text(
                             text = para,
-                            style = PetalText.cardBody,
+                            style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.padding(14.dp),
                             lineHeight = 24.sp,
@@ -1563,7 +1568,7 @@ private fun DocxViewerContent(fileUri: Uri) {
     }
 }
 
-// FALLBACK & ERROR SCREENS
+// ── FALLBACK & ERROR SCREENS ──────────────────────────────────────────────────
 
 @Composable
 private fun GenericBinaryContent(fileUri: Uri, displayName: String, extension: String) {
@@ -1590,18 +1595,19 @@ private fun GenericBinaryContent(fileUri: Uri, displayName: String, extension: S
         Spacer(Modifier.height(16.dp))
         Text(
             text = displayName,
-            style = PetalText.pageTitle,
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onSurface,
         )
         Spacer(Modifier.height(6.dp))
         Text(
             text = if (extension.isNotEmpty()) "${extension.uppercase(Locale.US)} File" else "Binary Data",
-            style = PetalText.pageSubtitle,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(24.dp))
         PetalLiquidButton(
             onClick = {
+                PetalHapticEngine.getInstance(context).playClick(context)
                 openExternal(context, fileUri)
             },
             variant = PetalButtonVariant.Tonal,
@@ -1646,13 +1652,13 @@ private fun ErrorDisplayBox(error: String) {
                 Spacer(Modifier.height(12.dp))
                 Text(
                     text = stringResource(R.string.ui_cannot_view_file),
-                    style = PetalText.cardTitle,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onErrorContainer
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = error,
-                    style = PetalText.cardBody,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.8f)
                 )
             }
@@ -1660,7 +1666,7 @@ private fun ErrorDisplayBox(error: String) {
     }
 }
 
-// UTILITIES
+// ── UTILITIES ─────────────────────────────────────────────────────────────────
 
 private fun mimeTypeForExtension(extension: String): String = when (extension.lowercase(Locale.US)) {
     "png" -> "image/png"

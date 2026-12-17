@@ -12,13 +12,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.petal.browser.ui.theme.PetalText
+import androidx.compose.ui.unit.sp
 import com.petal.browser.ui.containment.isLiquidGlassEnabled
 import com.petal.browser.ui.containment.liquidGlassChrome
 import com.petal.browser.ui.glass.rememberGlassSheen
 
-// ExpressiveTabGroupPill renders Material 3 Expressive color-coded tab group tags.
+/**
+ * ExpressiveTabGroupPill renders Material 3 Expressive color-coded tab group tags.
+ */
 @Composable
 fun ExpressiveTabGroupPill(
     groupName: String,
@@ -59,7 +62,10 @@ fun ExpressiveTabGroupPill(
             Spacer(Modifier.width(6.dp))
             Text(
                 text = groupName,
-                style = PetalText.badge
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 12.sp
+                )
             )
         }
     }

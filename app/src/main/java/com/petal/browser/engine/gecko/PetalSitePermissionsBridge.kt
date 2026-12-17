@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.net.Uri
 import androidx.preference.PreferenceManager
+import com.petal.browser.flags.PetalFlagsRegistry
 import com.petal.browser.ui.components.PetalActiveMediaSensors
 import com.petal.browser.ui.components.PetalPermissionDialogBridge
 import com.petal.browser.ui.components.PetalPermissionType
@@ -24,6 +25,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * PetalSitePermissionsBridge
+ * ─────────────────────────────────────────────────────────────────────────────
  * Official Mozilla Android Components 159.0.1 Site Permissions integration.
  * Connects [OnDiskSitePermissionsStorage] and [SitePermissionsRules] with Petal's
  * Material 3 Expressive and Live Liquid Glass permission prompter sheets.
@@ -39,147 +41,6 @@ object PetalSitePermissionsBridge {
     // Session grants for temporary non-remembered decisions or incognito tabs:
     // Key format: "$isPrivate#$origin#$permKey" to prevent private-tab grants from leaking into normal tabs.
     private val sessionGrants = ConcurrentHashMap<String, SitePermissions.Status>()
-
-    data class SitePermissionSummary(
-        val permission: Permission,
-        val status: SitePermissions.Status
-    )
-
-    private val trackedPermissionChecks = listOf(
-        "camera" to Permission.CAMERA,
-        "microphone" to Permission.MICROPHONE,
-        "location" to Permission.LOCATION,
-        "notification" to Permission.NOTIFICATION,
-        "persistent_storage" to Permission.LOCAL_STORAGE,
-        "storage_access" to Permission.STORAGE_ACCESS,
-        "local_device" to Permission.LOCAL_DEVICE_ACCESS,
-        "local_network" to Permission.LOCAL_NETWORK_ACCESS
-    )
-
-    private fun permKeyFor(permission: Permission): String? =
-        trackedPermissionChecks.firstOrNull { it.second == permission }?.first
-
-    private fun applyPermissionUpdate(
-        existing: SitePermissions,
-        permission: Permission,
-        status: SitePermissions.Status
-    ): SitePermissions = when (permission) {
-        Permission.CAMERA -> existing.copy(camera = status)
-        Permission.MICROPHONE -> existing.copy(microphone = status)
-        Permission.LOCATION -> existing.copy(location = status)
-        Permission.NOTIFICATION -> existing.copy(notification = status)
-        Permission.LOCAL_STORAGE -> existing.copy(localStorage = status)
-        Permission.STORAGE_ACCESS -> existing.copy(crossOriginStorageAccess = status)
-        Permission.LOCAL_DEVICE_ACCESS -> existing.copy(localDeviceAccess = status)
-        Permission.LOCAL_NETWORK_ACCESS -> existing.copy(localNetworkAccess = status)
-        else -> existing
-    }
-
-    suspend fun getOriginPermissionStatuses(
-        context: Context,
-        url: String,
-        isPrivate: Boolean
-    ): Map<Permission, SitePermissions.Status> {
-        if (url.isBlank() || (!url.startsWith("http://", ignoreCase = true) && !url.startsWith("https://", ignoreCase = true))) {
-            return emptyMap()
-        }
-        val origin = extractOrigin(url)
-        val stored = if (isPrivate) null else {
-            try {
-                getStorage(context).findSitePermissionsBy(origin = origin, includeTemporary = false, private = false)
-            } catch (_: Throwable) {
-                null
-            }
-        }
-        val prefix = "$isPrivate#$origin#"
-        val result = LinkedHashMap<Permission, SitePermissions.Status>(trackedPermissionChecks.size)
-        for ((key, perm) in trackedPermissionChecks) {
-            val status = sessionGrants["$prefix$key"]
-                ?: stored?.get(perm)
-                ?: SitePermissions.Status.NO_DECISION
-            result[perm] = status
-        }
-        return result
-    }
-
-    suspend fun getSitePermissionsSummary(
-        context: Context,
-        url: String,
-        isPrivate: Boolean
-    ): List<SitePermissionSummary> {
-        val statuses = getOriginPermissionStatuses(context, url, isPrivate)
-        return statuses.entries
-            .filter { it.value != SitePermissions.Status.NO_DECISION }
-            .map { (perm, status) -> SitePermissionSummary(perm, status) }
-    }
-
-    fun setOriginPermission(
-        context: Context,
-        url: String,
-        isPrivate: Boolean,
-        permission: Permission,
-        status: SitePermissions.Status
-    ) {
-        if (url.isBlank() || (!url.startsWith("http://", ignoreCase = true) && !url.startsWith("https://", ignoreCase = true))) {
-            return
-        }
-        val origin = extractOrigin(url)
-        val permKey = permKeyFor(permission)
-        if (permKey != null) {
-            if (isPrivate) {
-                if (status == SitePermissions.Status.NO_DECISION) {
-                    sessionGrants.remove("true#$origin#$permKey")
-                } else {
-                    sessionGrants["true#$origin#$permKey"] = status
-                }
-                return
-            }
-            // Clear any transient in-memory decision so persistent override applies cleanly.
-            sessionGrants.remove("false#$origin#$permKey")
-        }
-        if (isPrivate) return
-        val storage = getStorage(context)
-        scope.launch {
-            try {
-                val current = storage.findSitePermissionsBy(origin = origin, includeTemporary = false, private = false)
-                    ?: SitePermissions(origin)
-                storage.update(applyPermissionUpdate(current, permission, status), false)
-            } catch (t: Throwable) {
-                android.util.Log.w("PetalSitePermissions", "Failed updating permission $permission for $origin: ${t.message}")
-            }
-        }
-    }
-
-    fun clearOriginPermissions(context: Context, url: String, isPrivate: Boolean) {
-        if (url.isBlank() || (!url.startsWith("http://", ignoreCase = true) && !url.startsWith("https://", ignoreCase = true))) {
-            return
-        }
-        val origin = extractOrigin(url)
-        clearSessionGrants(isPrivate = isPrivate, origin = origin)
-        val sp = PreferenceManager.getDefaultSharedPreferences(context)
-        val host = try { Uri.parse(url).host.orEmpty() } catch (_: Throwable) { "" }
-        sp.edit()
-            .remove("perm_autoplay_audible_$origin")
-            .apply {
-                if (host.isNotBlank()) remove("sp_desktop_site_$host")
-            }
-            .apply()
-        if (isPrivate) return
-        val storage = getStorage(context)
-        scope.launch {
-            try {
-                val current = storage.findSitePermissionsBy(origin = origin, includeTemporary = false, private = false)
-                    ?: return@launch
-                var reset = current
-                for ((_, perm) in trackedPermissionChecks) {
-                    reset = applyPermissionUpdate(reset, perm, SitePermissions.Status.NO_DECISION)
-                }
-                storage.update(reset, false)
-            } catch (t: Throwable) {
-                android.util.Log.w("PetalSitePermissions", "Failed clearing permissions for $origin: ${t.message}")
-            }
-        }
-    }
 
     fun clearSessionGrants(isPrivate: Boolean? = null, origin: String? = null) {
         if (isPrivate == null && origin == null) {
@@ -323,8 +184,7 @@ object PetalSitePermissionsBridge {
         val storage = getStorage(context)
 
         scope.launch {
-            try {
-            val sitePerms = storage.findSitePermissionsBy(origin = origin, includeTemporary = false, private = isPrivate)
+            val sitePerms = storage.findSitePermissionsBy(origin, isPrivate, false)
             val sessionCam = sessionGrants["$isPrivate#$origin#camera"]
             val sessionMic = sessionGrants["$isPrivate#$origin#microphone"]
 
@@ -352,7 +212,7 @@ object PetalSitePermissionsBridge {
                         onAllow = { remember ->
                             if (remember && !isPrivate) {
                                 scope.launch {
-                                    val current = storage.findSitePermissionsBy(origin = origin, includeTemporary = false, private = false) ?: SitePermissions(origin)
+                                    val current = storage.findSitePermissionsBy(origin, false, false) ?: SitePermissions(origin)
                                     storage.update(current.copy(camera = SitePermissions.Status.ALLOWED, microphone = SitePermissions.Status.ALLOWED), false)
                                 }
                             } else {
@@ -364,20 +224,14 @@ object PetalSitePermissionsBridge {
                             act.runOnUiThread { callback.grant(video?.firstOrNull(), audio?.firstOrNull()) }
                         },
                         onDeny = { remember ->
-                            val newCam = if (camStatus == SitePermissions.Status.ALLOWED) SitePermissions.Status.ALLOWED else SitePermissions.Status.BLOCKED
-                            val newMic = if (micStatus == SitePermissions.Status.ALLOWED) SitePermissions.Status.ALLOWED else SitePermissions.Status.BLOCKED
                             if (remember && !isPrivate) {
                                 scope.launch {
-                                    val current = storage.findSitePermissionsBy(origin = origin, includeTemporary = false, private = false) ?: SitePermissions(origin)
-                                    storage.update(current.copy(camera = newCam, microphone = newMic), false)
+                                    val current = storage.findSitePermissionsBy(origin, false, false) ?: SitePermissions(origin)
+                                    storage.update(current.copy(camera = SitePermissions.Status.BLOCKED, microphone = SitePermissions.Status.BLOCKED), false)
                                 }
                             } else {
-                                if (camStatus != SitePermissions.Status.ALLOWED) {
-                                    sessionGrants["$isPrivate#$origin#camera"] = SitePermissions.Status.BLOCKED
-                                }
-                                if (micStatus != SitePermissions.Status.ALLOWED) {
-                                    sessionGrants["$isPrivate#$origin#microphone"] = SitePermissions.Status.BLOCKED
-                                }
+                                sessionGrants["$isPrivate#$origin#camera"] = SitePermissions.Status.BLOCKED
+                                sessionGrants["$isPrivate#$origin#microphone"] = SitePermissions.Status.BLOCKED
                             }
                             PetalActiveMediaSensors.setRecording(origin, PetalPermissionType.CAMERA, false)
                             PetalActiveMediaSensors.setRecording(origin, PetalPermissionType.MICROPHONE, false)
@@ -434,10 +288,6 @@ object PetalSitePermissionsBridge {
                         act.runOnUiThread { callback.reject() }
                     }
                 )
-            }
-            } catch (t: Throwable) {
-                android.util.Log.w("PetalSitePermissions", "Media permission lookup failed: ${t.message}")
-                act.runOnUiThread { callback.reject() }
             }
         }
     }
@@ -500,8 +350,7 @@ object PetalSitePermissionsBridge {
         val sessionStatus = sessionGrants["$isPrivate#$origin#$permKey"]
 
         scope.launch {
-            try {
-            val sitePerms = storage.findSitePermissionsBy(origin = origin, includeTemporary = false, private = isPrivate)
+            val sitePerms = storage.findSitePermissionsBy(origin, isPrivate, false)
             val storedStatus = acPermission?.let { sitePerms?.get(it) } ?: SitePermissions.Status.NO_DECISION
             val effectiveStatus = sessionStatus ?: storedStatus
 
@@ -521,7 +370,7 @@ object PetalSitePermissionsBridge {
                     onAllow = { remember ->
                         if (remember && !isPrivate && acPermission != null) {
                             scope.launch {
-                                val current = storage.findSitePermissionsBy(origin = origin, includeTemporary = false, private = false) ?: SitePermissions(origin)
+                                val current = storage.findSitePermissionsBy(origin, false, false) ?: SitePermissions(origin)
                                 val updated = when (acPermission) {
                                     Permission.LOCATION -> current.copy(location = SitePermissions.Status.ALLOWED)
                                     Permission.NOTIFICATION -> current.copy(notification = SitePermissions.Status.ALLOWED)
@@ -541,7 +390,7 @@ object PetalSitePermissionsBridge {
                     onDeny = { remember ->
                         if (remember && !isPrivate && acPermission != null) {
                             scope.launch {
-                                val current = storage.findSitePermissionsBy(origin = origin, includeTemporary = false, private = false) ?: SitePermissions(origin)
+                                val current = storage.findSitePermissionsBy(origin, false, false) ?: SitePermissions(origin)
                                 val updated = when (acPermission) {
                                     Permission.LOCATION -> current.copy(location = SitePermissions.Status.BLOCKED)
                                     Permission.NOTIFICATION -> current.copy(notification = SitePermissions.Status.BLOCKED)
@@ -559,10 +408,6 @@ object PetalSitePermissionsBridge {
                         act.runOnUiThread { result.complete(GeckoSession.PermissionDelegate.ContentPermission.VALUE_DENY) }
                     }
                 )
-            }
-            } catch (t: Throwable) {
-                android.util.Log.w("PetalSitePermissions", "Content permission lookup failed: ${t.message}")
-                act.runOnUiThread { result.complete(GeckoSession.PermissionDelegate.ContentPermission.VALUE_DENY) }
             }
         }
 

@@ -1,7 +1,6 @@
 package com.petal.browser.ui.components
 
 import com.petal.browser.ui.theme.ExpressiveButtonShape
-import com.petal.browser.ui.theme.PetalText
 import com.petal.browser.view.PetalToast;
 import com.petal.browser.ui.containment.PetalGroup
 import com.petal.browser.ui.containment.PetalGroupIconBadge
@@ -96,7 +95,11 @@ object PetalWelcomeBridge {
                 setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
                 setContent {
                     val sp = PreferenceManager.getDefaultSharedPreferences(activity)
-                    val fontState = com.petal.browser.ui.theme.rememberFontState()
+                    var fontName by remember { mutableStateOf(sp.getString("sp_app_font", "PETAL") ?: "PETAL") }
+                    var fontWidthVal by remember { mutableFloatStateOf(sp.getFloat("sp_font_width", 92f)) }
+                    var fontWeightVal by remember { mutableIntStateOf(sp.getInt("sp_font_weight", 750)) }
+                    var fontRoundnessVal by remember { mutableFloatStateOf(sp.getFloat("sp_font_roundness", 100f)) }
+                    var presetName by remember { mutableStateOf(sp.getString("sp_gs_flex_preset", "PETAL") ?: "PETAL") }
                     var styleName by remember { mutableStateOf(sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT") }
                     var paletteId by remember { mutableStateOf(sp.getString("sp_palette_id", com.petal.browser.ui.theme.defaultPaletteId) ?: com.petal.browser.ui.theme.defaultPaletteId) }
                     var isAmoled by remember { mutableStateOf(sp.getBoolean("sp_amoled", false)) }
@@ -105,6 +108,11 @@ object PetalWelcomeBridge {
                     DisposableEffect(sp) {
                         val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
                             when (key) {
+                                "sp_app_font" -> fontName = sp.getString("sp_app_font", "PETAL") ?: "PETAL"
+                                "sp_font_width" -> fontWidthVal = sp.getFloat("sp_font_width", 92f)
+                                "sp_font_weight" -> fontWeightVal = sp.getInt("sp_font_weight", 750)
+                                "sp_font_roundness" -> fontRoundnessVal = sp.getFloat("sp_font_roundness", 100f)
+                                "sp_gs_flex_preset" -> presetName = sp.getString("sp_gs_flex_preset", "PETAL") ?: "PETAL"
                                 "sp_color_style" -> styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                                 "sp_palette_id" -> paletteId = sp.getString("sp_palette_id", com.petal.browser.ui.theme.defaultPaletteId) ?: com.petal.browser.ui.theme.defaultPaletteId
                                 "sp_amoled" -> isAmoled = sp.getBoolean("sp_amoled", false)
@@ -115,6 +123,15 @@ object PetalWelcomeBridge {
                         onDispose { sp.unregisterOnSharedPreferenceChangeListener(listener) }
                     }
 
+                    val appFont = remember(fontName) {
+                        com.petal.browser.ui.theme.AppFont.fromName(fontName)
+                    }
+                    val resolvedPreset = remember(presetName) {
+                        com.petal.browser.ui.theme.GSFlexPreset.fromName(presetName)
+                    }
+                    val gsFlexSettings = remember(presetName) {
+                        com.petal.browser.ui.theme.loadGSFlexSettings(sp)
+                    }
                     val colorStyle = remember(styleName) {
                         try { com.petal.browser.ui.theme.ColorStyle.valueOf(styleName) } catch (_: Exception) { com.petal.browser.ui.theme.ColorStyle.TONAL_SPOT }
                     }
@@ -122,7 +139,11 @@ object PetalWelcomeBridge {
                     PetalExpressiveTheme(
                         dynamicColor = dynamicColor,
                         useAmoled = isAmoled,
-                        fontState = fontState,
+                        appFont = appFont,
+                        fontWidth = fontWidthVal,
+                        fontWeight = fontWeightVal,
+                        fontRoundness = fontRoundnessVal,
+                        gsFlexSettings = gsFlexSettings,
                         colorStyle = colorStyle,
                         paletteId = paletteId
                     ) {
@@ -161,20 +182,15 @@ fun PetalWelcomeScreen(onGetStarted: () -> Unit) {
     val sp = remember { PreferenceManager.getDefaultSharedPreferences(context) }
 
     Surface(
-        color = Color.Transparent,
+        color = MaterialTheme.colorScheme.background,
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding()
             .navigationBarsPadding()
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            PetalPageBackground(
-                pageKey = "welcome_page",
-                modifier = Modifier.fillMaxSize()
-            )
-            Column(
-                modifier = Modifier.fillMaxSize()
-            ) {
+        Column(
+            modifier = Modifier.fillMaxSize()
+        ) {
             // Header Page Indicators (Pills)
             Row(
                 modifier = Modifier
@@ -191,11 +207,11 @@ fun PetalWelcomeScreen(onGetStarted: () -> Unit) {
                         val isSelected = pagerState.currentPage == index
                         val width by animateDpAsState(
                             targetValue = if (isSelected) 24.dp else 6.dp,
-                            animationSpec = PetalSpring.calm(),
+                            animationSpec = spring(),
                             label = "indicatorWidth"
                         )
                         val color by animateColorAsState(
-                            targetValue = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f), animationSpec = PetalSpring.quick(),
+                            targetValue = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
                             label = "indicatorColor"
                         )
                         Box(
@@ -210,7 +226,7 @@ fun PetalWelcomeScreen(onGetStarted: () -> Unit) {
 
                 Text(
                     text = if (pagerState.currentPage == 0) "Welcome" else "${pagerState.currentPage} / 8",
-                    style = PetalText.badge,
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.primary
                 )
             }
@@ -260,7 +276,6 @@ fun PetalWelcomeScreen(onGetStarted: () -> Unit) {
                 }
             )
         }
-        }
     }
 }
 
@@ -280,15 +295,15 @@ private fun SetupBottomBar(
         else -> listOf(18f, 50f, 18f, 50f)
     }
 
-    val animTopStart by animateFloatAsState(targetShapeValues[0], PetalSpring.calm(), label = "TopStart")
-    val animTopEnd by animateFloatAsState(targetShapeValues[1], PetalSpring.calm(), label = "TopEnd")
-    val animBottomStart by animateFloatAsState(targetShapeValues[2], PetalSpring.calm(), label = "BottomStart")
-    val animBottomEnd by animateFloatAsState(targetShapeValues[3], PetalSpring.calm(), label = "BottomEnd")
+    val animTopStart by animateFloatAsState(targetShapeValues[0], tween(500, easing = FastOutSlowInEasing), label = "TopStart")
+    val animTopEnd by animateFloatAsState(targetShapeValues[1], tween(500, easing = FastOutSlowInEasing), label = "TopEnd")
+    val animBottomStart by animateFloatAsState(targetShapeValues[2], tween(500, easing = FastOutSlowInEasing), label = "BottomStart")
+    val animBottomEnd by animateFloatAsState(targetShapeValues[3], tween(500, easing = FastOutSlowInEasing), label = "BottomEnd")
 
     // Rotation Animation
     val animatedRotation by animateFloatAsState(
         targetValue = pagerState.currentPage * 360f,
-        animationSpec = PetalSpring.calm(),
+        animationSpec = tween(750, easing = FastOutSlowInEasing),
         label = "FabRotation"
     )
 
@@ -313,9 +328,9 @@ private fun SetupBottomBar(
                     .padding(end = 12.dp),
                 transitionSpec = {
                     if (targetState > initialState) {
-                        (slideInVertically { height -> height } + fadeIn(animationSpec = PetalSpring.calm())).togetherWith(slideOutVertically { height -> -height } + fadeOut(animationSpec = PetalSpring.calm()))
+                        (slideInVertically { height -> height } + fadeIn()).togetherWith(slideOutVertically { height -> -height } + fadeOut())
                     } else {
-                        (slideInVertically { height -> -height } + fadeIn(animationSpec = PetalSpring.calm())).togetherWith(slideOutVertically { height -> height } + fadeOut(animationSpec = PetalSpring.calm()))
+                        (slideInVertically { height -> -height } + fadeIn()).togetherWith(slideOutVertically { height -> height } + fadeOut())
                     }.using(SizeTransform(clip = false))
                 },
                 label = "StepTextAnim"
@@ -323,13 +338,13 @@ private fun SetupBottomBar(
                 if (targetPage == 0) {
                     Text(
                         text = stringResource(R.string.ui_welcome_to_petal),
-                        style = PetalText.rowTitle,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.primary
                     )
                 } else {
                     Text(
                         text = stringResource(R.string.ui_step_of_8, targetPage),
-                        style = PetalText.cardTitle,
+                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -355,7 +370,7 @@ private fun SetupBottomBar(
                     AnimatedContent(
                         targetState = isLastPage,
                         transitionSpec = {
-                            (fadeIn(PetalSpring.calm()) + scaleIn(initialScale = 0.8f)).togetherWith(fadeOut(PetalSpring.calm()) + scaleOut(targetScale = 0.8f))
+                            (fadeIn(tween(200)) + scaleIn(initialScale = 0.8f)).togetherWith(fadeOut(tween(150)) + scaleOut(targetScale = 0.8f))
                         },
                         label = "FabIconAnim"
                     ) { lastPage ->
@@ -433,12 +448,14 @@ private fun WelcomeStepPage() {
             ) {
                 Text(
                     text = "v1.7.7",
-                    style = PetalText.badge,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Black,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
                     text = stringResource(R.string.ui_official_release),
-                    style = PetalText.badge,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
@@ -480,7 +497,7 @@ private fun WelcomeStepPage() {
 
             Text(
                 text = stringResource(R.string.ui_fast_private_customizable_web_browser),
-                style = PetalText.pageSubtitle,
+                style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
@@ -493,28 +510,28 @@ private fun WelcomeStepPage() {
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
             ) {
-                com.petal.browser.ui.containment.PetalSuggestionChip(
+                SuggestionChip(
                     onClick = {},
                     label = { Text(stringResource(R.string.ui_privacy_first)) },
                     icon = { Icon(Icons.Rounded.Shield, null, modifier = Modifier.size(16.dp)) },
                     border = null,
                     colors = SuggestionChipDefaults.suggestionChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest)
                 )
-                com.petal.browser.ui.containment.PetalSuggestionChip(
+                SuggestionChip(
                     onClick = {},
                     label = { Text(stringResource(R.string.ui_material_3_expressive)) },
                     icon = { Icon(Icons.Rounded.Palette, null, modifier = Modifier.size(16.dp)) },
                     border = null,
                     colors = SuggestionChipDefaults.suggestionChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest)
                 )
-                com.petal.browser.ui.containment.PetalSuggestionChip(
+                SuggestionChip(
                     onClick = {},
                     label = { Text(stringResource(R.string.ui_ai_deep_research)) },
                     icon = { Icon(Icons.Rounded.AutoAwesome, null, modifier = Modifier.size(16.dp)) },
                     border = null,
                     colors = SuggestionChipDefaults.suggestionChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest)
                 )
-                com.petal.browser.ui.containment.PetalSuggestionChip(
+                SuggestionChip(
                     onClick = {},
                     label = { Text(stringResource(R.string.ui_fast_mdm_downloads)) },
                     icon = { Icon(Icons.Rounded.Download, null, modifier = Modifier.size(16.dp)) },
@@ -551,7 +568,7 @@ private fun EssentialPermissionsStepPage(activity: Activity?, context: Context) 
 
     Text(
         text = stringResource(R.string.ui_essential_permissions),
-        style = PetalText.pageTitle,
+        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center
     )
@@ -560,7 +577,7 @@ private fun EssentialPermissionsStepPage(activity: Activity?, context: Context) 
 
     Text(
         text = stringResource(R.string.ui_grant_camera_microphone_and_location),
-        style = PetalText.pageSubtitle,
+        style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center
     )
@@ -639,8 +656,8 @@ private fun PermissionStatusRow(
             Icon(imageVector = icon, contentDescription = title, tint = if (isGranted) Color(0xFF2E7D32) else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(12.dp))
             Column {
-                Text(text = title, style = PetalText.rowTitle, color = MaterialTheme.colorScheme.onSurface)
-                Text(text = description, style = PetalText.rowSubtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(text = title, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
+                Text(text = description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
@@ -650,11 +667,11 @@ private fun PermissionStatusRow(
             FilledTonalButton(onClick = {}, enabled = false, shape = ExpressiveButtonShape, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
                 Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
-                Text(stringResource(R.string.ui_granted), style = PetalText.button)
+                Text(stringResource(R.string.ui_granted), style = MaterialTheme.typography.labelSmall)
             }
         } else {
             Button(onClick = onGrant, shape = ExpressiveButtonShape, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
-                Text(stringResource(R.string.ui_grant), style = PetalText.button)
+                Text(stringResource(R.string.ui_grant), style = MaterialTheme.typography.labelSmall)
             }
         }
     }
@@ -689,7 +706,7 @@ private fun NotificationPermissionStepPage(activity: Activity?, context: Context
 
     Text(
         text = stringResource(R.string.ui_downloads_media_notifications),
-        style = PetalText.pageTitle,
+        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center
     )
@@ -698,7 +715,7 @@ private fun NotificationPermissionStepPage(activity: Activity?, context: Context
 
     Text(
         text = stringResource(R.string.ui_allow_notifications_to_receive_real),
-        style = PetalText.pageSubtitle,
+        style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center
     )
@@ -725,7 +742,7 @@ private fun NotificationPermissionStepPage(activity: Activity?, context: Context
 
             Text(
                 text = if (hasNotification) "Notification Permission Enabled" else "Notification Permission Disabled",
-                style = PetalText.cardTitle,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onSurface
             )
 
@@ -744,7 +761,7 @@ private fun NotificationPermissionStepPage(activity: Activity?, context: Context
                     .fillMaxWidth()
                     .height(48.dp)
             ) {
-                Text(if (hasNotification) "Notifications Allowed" else "Allow Notifications", style = PetalText.button)
+                Text(if (hasNotification) "Notifications Allowed" else "Allow Notifications", fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -795,7 +812,7 @@ private fun BackupFeatureStepPage(context: Context) {
 
     Text(
         text = stringResource(R.string.ui_restore_data_from_backup),
-        style = PetalText.pageTitle,
+        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center
     )
@@ -804,7 +821,7 @@ private fun BackupFeatureStepPage(context: Context) {
 
     Text(
         text = stringResource(R.string.ui_have_a_previous_petal_browser),
-        style = PetalText.pageSubtitle,
+        style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center
     )
@@ -826,8 +843,8 @@ private fun BackupFeatureStepPage(context: Context) {
                 }
                 Spacer(Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.ui_restore_existing_backup), style = PetalText.rowTitle, color = MaterialTheme.colorScheme.onSurface)
-                    Text(stringResource(R.string.ui_select_a_json_backup_file), style = PetalText.rowSubtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.ui_restore_existing_backup), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
+                    Text(stringResource(R.string.ui_select_a_json_backup_file), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
             }
@@ -847,7 +864,7 @@ private fun BackupFeatureStepPage(context: Context) {
                     Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Text(
                         text = restoreSuccessMessage!!,
-                        style = PetalText.cardBody,
+                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 }
@@ -911,7 +928,7 @@ private fun ThemeAndLanguageStepPage(sp: SharedPreferences, activity: Activity?)
 
     Text(
         text = stringResource(R.string.ui_theme_language),
-        style = PetalText.pageTitle,
+        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center
     )
@@ -920,7 +937,7 @@ private fun ThemeAndLanguageStepPage(sp: SharedPreferences, activity: Activity?)
 
     Text(
         text = stringResource(R.string.ui_customize_your_visual_style_with),
-        style = PetalText.pageSubtitle,
+        style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center
     )
@@ -933,7 +950,7 @@ private fun ThemeAndLanguageStepPage(sp: SharedPreferences, activity: Activity?)
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
-            Text(stringResource(R.string.ui_app_theme_mode), style = PetalText.rowTitle, color = MaterialTheme.colorScheme.onSurface)
+            Text(stringResource(R.string.ui_app_theme_mode), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
             Spacer(Modifier.height(12.dp))
 
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
@@ -972,7 +989,7 @@ private fun ThemeAndLanguageStepPage(sp: SharedPreferences, activity: Activity?)
                         ) {
                             Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp), tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.width(6.dp))
-                            Text(label, style = PetalText.chip.copy(fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium), color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+                            Text(label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium), color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
                         }
                     }
                 }
@@ -996,8 +1013,8 @@ private fun ThemeAndLanguageStepPage(sp: SharedPreferences, activity: Activity?)
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.ui_amoled_pure_black), style = PetalText.rowTitle, color = MaterialTheme.colorScheme.onSurface)
-                        Text(stringResource(R.string.ui_deep_oled_pitch_black_background), style = PetalText.rowSubtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.ui_amoled_pure_black), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
+                        Text(stringResource(R.string.ui_deep_oled_pitch_black_background), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     IconSwitch(
                         checked = isAmoled,
@@ -1012,7 +1029,7 @@ private fun ThemeAndLanguageStepPage(sp: SharedPreferences, activity: Activity?)
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 14.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
 
-            Text(stringResource(R.string.ui_display_language), style = PetalText.rowTitle, color = MaterialTheme.colorScheme.onSurface)
+            Text(stringResource(R.string.ui_display_language), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
             Spacer(Modifier.height(8.dp))
 
             val languages = remember { com.petal.browser.unit.PetalLanguages.ALL_LANGUAGES }
@@ -1044,7 +1061,7 @@ private fun ThemeAndLanguageStepPage(sp: SharedPreferences, activity: Activity?)
                                 Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
                             }
-                            Text(lang.displayLabel, style = PetalText.chip.copy(fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium), color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+                            Text(lang.displayLabel, style = MaterialTheme.typography.labelMedium.copy(fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium), color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
                         }
                     }
                 }
@@ -1058,15 +1075,8 @@ private fun ThemeAndLanguageStepPage(sp: SharedPreferences, activity: Activity?)
 // ==========================================
 @Composable
 private fun SetupPetalAiKeyStepPage(sp: SharedPreferences) {
-    val context = LocalContext.current
-    var selectedProvider by remember {
-        mutableStateOf(com.petal.browser.compose.ai.PetalAiResearchEngine.getSelectedProvider(context))
-    }
-    var apiKey by remember(selectedProvider) {
-        mutableStateOf(
-            com.petal.browser.compose.ai.PetalAiResearchEngine.getApiKey(context, selectedProvider)
-        )
-    }
+    var apiKey by remember { mutableStateOf(sp.getString("sp_gemini_api_key", "") ?: "") }
+    var selectedProvider by remember { mutableStateOf(sp.getString("sp_ai_provider", "Gemini 2.5 Flash") ?: "Gemini 2.5 Flash") }
 
     Spacer(Modifier.height(12.dp))
 
@@ -1084,7 +1094,7 @@ private fun SetupPetalAiKeyStepPage(sp: SharedPreferences) {
 
     Text(
         text = stringResource(R.string.ui_petal_ai_deep_research),
-        style = PetalText.pageTitle,
+        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center
     )
@@ -1093,7 +1103,7 @@ private fun SetupPetalAiKeyStepPage(sp: SharedPreferences) {
 
     Text(
         text = stringResource(R.string.ui_configure_your_preferred_ai_api),
-        style = PetalText.pageSubtitle,
+        style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center
     )
@@ -1106,14 +1116,10 @@ private fun SetupPetalAiKeyStepPage(sp: SharedPreferences) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
-            Text(stringResource(R.string.ui_select_ai_engine_provider), style = PetalText.rowTitle, color = MaterialTheme.colorScheme.onSurface)
+            Text(stringResource(R.string.ui_select_ai_engine_provider), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
             Spacer(Modifier.height(10.dp))
 
-            val providers = listOf(
-                com.petal.browser.compose.ai.AiProvider.GEMINI,
-                com.petal.browser.compose.ai.AiProvider.GROQ,
-                com.petal.browser.compose.ai.AiProvider.CUSTOM
-            )
+            val providers = listOf("Gemini 2.5 Flash", "OpenAI GPT-4o", "DeepSeek R1", "Groq Llama 3")
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1125,14 +1131,14 @@ private fun SetupPetalAiKeyStepPage(sp: SharedPreferences) {
                     Surface(
                         onClick = {
                             selectedProvider = provider
-                            com.petal.browser.compose.ai.PetalAiResearchEngine.setSelectedProvider(context, provider)
+                            sp.edit().putString("sp_ai_provider", provider).apply()
                         },
                         shape = RoundedCornerShape(50.dp),
                         color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
                         modifier = Modifier.height(36.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 14.dp)) {
-                            Text(provider.displayName, style = PetalText.chip.copy(fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium), color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+                            Text(provider, style = MaterialTheme.typography.labelMedium.copy(fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium), color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
                         }
                     }
                 }
@@ -1144,8 +1150,7 @@ private fun SetupPetalAiKeyStepPage(sp: SharedPreferences) {
                 value = apiKey,
                 onValueChange = { input ->
                     apiKey = input
-                    com.petal.browser.compose.ai.PetalAiResearchEngine.setSelectedProvider(context, selectedProvider)
-                    com.petal.browser.compose.ai.PetalAiResearchEngine.setApiKey(context, selectedProvider, input)
+                    sp.edit().putString("sp_gemini_api_key", input).apply()
                 },
                 label = { Text(stringResource(R.string.ui_api_key_optional)) },
                 placeholder = { Text(stringResource(R.string.ui_paste_your_api_key_here)) },
@@ -1163,7 +1168,7 @@ private fun SetupPetalAiKeyStepPage(sp: SharedPreferences) {
             Spacer(Modifier.height(8.dp))
             Text(
                 text = stringResource(R.string.ui_keys_are_securely_stored_in),
-                style = PetalText.caption,
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -1204,7 +1209,7 @@ private fun SearchEngineStepPage(sp: SharedPreferences) {
 
     Text(
         text = stringResource(R.string.ui_default_search_engine),
-        style = PetalText.pageTitle,
+        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center
     )
@@ -1213,7 +1218,7 @@ private fun SearchEngineStepPage(sp: SharedPreferences) {
 
     Text(
         text = stringResource(R.string.ui_select_your_default_search_provider),
-        style = PetalText.pageSubtitle,
+        style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center
     )
@@ -1231,7 +1236,7 @@ private fun SearchEngineStepPage(sp: SharedPreferences) {
                 sp.edit().putString("sp_search_engine", indexStr).putBoolean("sp_search_engine_chosen", true).putBoolean("searchEngineSwitch", false).apply()
             },
             leading = { PetalGroupIconBadge(Icons.Rounded.Search, size = 40.dp, iconSize = 20.dp) },
-            content = { Text(name, style = PetalText.rowTitle) },
+            content = { Text(name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium) },
             trailing = {
                 RadioButton(
                     selected = isSelected,
@@ -1250,36 +1255,7 @@ private fun SearchEngineStepPage(sp: SharedPreferences) {
 // ==========================================
 @Composable
 private fun DefaultFontStepPage(sp: SharedPreferences) {
-    val context = LocalContext.current
-    val fontState = com.petal.browser.ui.theme.rememberFontState()
-    var showFontPicker by remember { mutableStateOf(false) }
-
-    val systemFontPicker = androidx.activity.compose.rememberLauncherForActivityResult(
-        contract = androidx.activity.result.contract.ActivityResultContracts.GetContent()
-    ) { uri: android.net.Uri? ->
-        uri?.let {
-            if (com.petal.browser.ui.theme.PetalFontHelper.saveCustomFontUri(context, it) != null) {
-                com.petal.browser.ui.theme.PetalFontPrefs.setAppFont(sp, com.petal.browser.ui.theme.AppFont.CUSTOM)
-            }
-        }
-    }
-
-    if (showFontPicker) {
-        com.petal.browser.compose.file.PetalFilePickerScreen(
-            mimeTypes = arrayOf("font/ttf", "font/otf", "application/x-font-ttf", "application/x-font-otf", "*/*"),
-            onDismissRequest = { showFontPicker = false },
-            onFileSelected = { file ->
-                showFontPicker = false
-                if (com.petal.browser.ui.theme.PetalFontHelper.saveCustomFontUri(context, android.net.Uri.fromFile(file)) != null) {
-                    com.petal.browser.ui.theme.PetalFontPrefs.setAppFont(sp, com.petal.browser.ui.theme.AppFont.CUSTOM)
-                }
-            },
-            onBrowseSystemFallback = {
-                showFontPicker = false
-                systemFontPicker.launch("*/*")
-            }
-        )
-    }
+    var fontSelection by remember { mutableStateOf(sp.getString("sp_app_font", "PETAL") ?: "PETAL") }
 
     Spacer(Modifier.height(12.dp))
 
@@ -1297,7 +1273,7 @@ private fun DefaultFontStepPage(sp: SharedPreferences) {
 
     Text(
         text = stringResource(R.string.ui_typography_font_family),
-        style = PetalText.pageTitle,
+        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center
     )
@@ -1306,7 +1282,7 @@ private fun DefaultFontStepPage(sp: SharedPreferences) {
 
     Text(
         text = "Choose your preferred typography style or import a custom font file.",
-        style = PetalText.pageSubtitle,
+        style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center
     )
@@ -1319,10 +1295,12 @@ private fun DefaultFontStepPage(sp: SharedPreferences) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            val isFlexSelected = fontState.appFont == com.petal.browser.ui.theme.AppFont.PETAL
+            val isFlexSelected = fontSelection == "PETAL" || fontSelection == "GS_FLEX"
             Surface(
                 onClick = {
-                    com.petal.browser.ui.theme.PetalFontPrefs.setAppFont(sp, com.petal.browser.ui.theme.AppFont.PETAL)
+                    fontSelection = "PETAL"
+                    sp.edit().putString("sp_app_font", "PETAL").apply()
+                    com.petal.browser.ui.theme.PetalThemePrefs.bump()
                 },
                 color = if (isFlexSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f) else MaterialTheme.colorScheme.surfaceContainerHighest,
                 shape = RoundedCornerShape(16.dp),
@@ -1332,17 +1310,19 @@ private fun DefaultFontStepPage(sp: SharedPreferences) {
                     Icon(Icons.Rounded.FontDownload, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
                     Spacer(Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Google Sans Flex", style = PetalText.rowTitle, color = MaterialTheme.colorScheme.onSurface)
-                        Text(stringResource(R.string.ui_google_sans_flex_variable_font), style = PetalText.rowSubtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Google Sans Flex", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
+                        Text(stringResource(R.string.ui_google_sans_flex_variable_font), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (isFlexSelected) Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 }
             }
 
-            val isNunitoSelected = fontState.appFont == com.petal.browser.ui.theme.AppFont.NUNITO
+            val isNunitoSelected = fontSelection == "NUNITO"
             Surface(
                 onClick = {
-                    com.petal.browser.ui.theme.PetalFontPrefs.setAppFont(sp, com.petal.browser.ui.theme.AppFont.NUNITO)
+                    fontSelection = "NUNITO"
+                    sp.edit().putString("sp_app_font", "NUNITO").apply()
+                    com.petal.browser.ui.theme.PetalThemePrefs.bump()
                 },
                 color = if (isNunitoSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f) else MaterialTheme.colorScheme.surfaceContainerHighest,
                 shape = RoundedCornerShape(16.dp),
@@ -1352,17 +1332,19 @@ private fun DefaultFontStepPage(sp: SharedPreferences) {
                     Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(24.dp))
                     Spacer(Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Nunito", style = PetalText.rowTitle, color = MaterialTheme.colorScheme.onSurface)
-                        Text("Soft geometric rounded variable font", style = PetalText.rowSubtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Nunito", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
+                        Text("Zenith soft geometric rounded variable font", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (isNunitoSelected) Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 }
             }
 
-            val isSystemSelected = fontState.appFont == com.petal.browser.ui.theme.AppFont.SYSTEM
+            val isSystemSelected = fontSelection == "SYSTEM"
             Surface(
                 onClick = {
-                    com.petal.browser.ui.theme.PetalFontPrefs.setAppFont(sp, com.petal.browser.ui.theme.AppFont.SYSTEM)
+                    fontSelection = "SYSTEM"
+                    sp.edit().putString("sp_app_font", "SYSTEM").apply()
+                    com.petal.browser.ui.theme.PetalThemePrefs.bump()
                 },
                 color = if (isSystemSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f) else MaterialTheme.colorScheme.surfaceContainerHighest,
                 shape = RoundedCornerShape(16.dp),
@@ -1372,22 +1354,19 @@ private fun DefaultFontStepPage(sp: SharedPreferences) {
                     Icon(Icons.Rounded.Android, contentDescription = null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(24.dp))
                     Spacer(Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("System Default", style = PetalText.rowTitle, color = MaterialTheme.colorScheme.onSurface)
-                        Text("Follows device OS typography and accessibility scale", style = PetalText.rowSubtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("System Default", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
+                        Text("Follows device OS typography and accessibility scale", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (isSystemSelected) Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 }
             }
 
-            val isCustomSelected = fontState.appFont == com.petal.browser.ui.theme.AppFont.CUSTOM
-            val hasCustomFile = com.petal.browser.ui.theme.PetalFontHelper.resolveReadableCustomFontFile(fontState.customFont) != null
+            val isCustomSelected = fontSelection == "CUSTOM"
             Surface(
                 onClick = {
-                    if (hasCustomFile) {
-                        com.petal.browser.ui.theme.PetalFontPrefs.setAppFont(sp, com.petal.browser.ui.theme.AppFont.CUSTOM)
-                    } else {
-                        showFontPicker = true
-                    }
+                    fontSelection = "CUSTOM"
+                    sp.edit().putString("sp_app_font", "CUSTOM").apply()
+                    com.petal.browser.ui.theme.PetalThemePrefs.bump()
                 },
                 color = if (isCustomSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f) else MaterialTheme.colorScheme.surfaceContainerHighest,
                 shape = RoundedCornerShape(16.dp),
@@ -1397,20 +1376,10 @@ private fun DefaultFontStepPage(sp: SharedPreferences) {
                     Icon(Icons.Rounded.FolderZip, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(24.dp))
                     Spacer(Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.ui_custom_font_file), style = PetalText.rowTitle, color = MaterialTheme.colorScheme.onSurface)
-                        Text(
-                            text = if (hasCustomFile) fontState.customFont.name else stringResource(R.string.ui_import_custom_ttf_otf_variable),
-                            style = PetalText.rowSubtitle,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        Text(stringResource(R.string.ui_custom_font_file), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
+                        Text(stringResource(R.string.ui_import_custom_ttf_otf_variable), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    if (isCustomSelected) {
-                        Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Spacer(Modifier.width(8.dp))
-                    }
-                    FilledTonalButton(onClick = { showFontPicker = true }) {
-                        Text(stringResource(R.string.ui_browse), style = PetalText.button)
-                    }
+                    if (isCustomSelected) Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 }
             }
         }
@@ -1440,7 +1409,7 @@ private fun AdBlockerStepPage(sp: SharedPreferences) {
 
     Text(
         text = stringResource(R.string.ui_ad_tracker_shield),
-        style = PetalText.pageTitle,
+        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center
     )
@@ -1449,7 +1418,7 @@ private fun AdBlockerStepPage(sp: SharedPreferences) {
 
     Text(
         text = stringResource(R.string.ui_block_intrusive_web_ads_popups),
-        style = PetalText.pageSubtitle,
+        style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center
     )
@@ -1477,8 +1446,8 @@ private fun AdBlockerStepPage(sp: SharedPreferences) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.ui_enable_petal_shield), style = PetalText.rowTitle, color = MaterialTheme.colorScheme.onSurface)
-                    Text(stringResource(R.string.ui_block_ads_trackers_popups_across), style = PetalText.rowSubtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.ui_enable_petal_shield), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
+                    Text(stringResource(R.string.ui_block_ads_trackers_popups_across), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 IconSwitch(
                     checked = isAdBlockEnabled,

@@ -1,7 +1,6 @@
 package com.petal.browser.passwords
 
 import android.os.Environment
-import com.petal.browser.ui.theme.PetalText
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -45,7 +44,8 @@ fun PetalPasswordExportDialog(
     ) {
         Text(
             text = "Export Password Backup",
-            style = PetalText.dialogTitle,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface
         )
 
@@ -55,7 +55,7 @@ fun PetalPasswordExportDialog(
             } else {
                 "Your password vault will be exported as a plaintext JSON file saved to your Downloads folder.\n\nKeep this file secure, as anyone with access can read the exported passwords."
             },
-            style = PetalText.dialogBody,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
@@ -93,12 +93,13 @@ fun PetalPasswordExportDialog(
                     Column {
                         Text(
                             text = "Password-protected backup",
-                            style = PetalText.rowTitle,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = if (exportEncrypted) "Opens only with your password (*.petal)" else "Standard JSON format (*.json)",
-                            style = PetalText.rowSubtitle,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }

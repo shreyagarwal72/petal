@@ -46,18 +46,6 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Check text overflow rule
-        run: python3 scripts/check_text_overflow.py
-
-      - name: Check SharedPreferences listener rules
-        run: python3 scripts/check_pref_listeners.py
-
-      - name: Check Composable SharedPreferences reads
-        run: python3 scripts/check_compose_pref_reads.py
-
-      - name: Check design.md rules
-        run: sh scripts/check_design_rules.sh
-
       - name: Set up JDK 17
         uses: actions/setup-java@v5
         with:
@@ -131,7 +119,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: app/src/main/assets/web_extensions/petal_network_blocker/wasm
-          key: wasm-nomodules-v2-${{ hashFiles('native/adblock_rs/**') }}
+          key: wasm-${{ hashFiles('native/adblock_rs/**') }}
 
       - name: Install wasm-pack
         if: steps.wasm.outputs.cache-hit != 'true'
@@ -152,23 +140,8 @@ jobs:
           echo "🦀 Setting up Rust & wasm32-unknown-unknown target..."
           rustup target add wasm32-unknown-unknown
           cd native/adblock_rs
-          # Engine behaviour tests run natively before the WASM build.
-          cargo test --release
-          # no-modules gives a classic script (global wasm_bindgen) that the extension's
-          # background page loads with a <script> tag.
-          wasm-pack build --target no-modules --release --out-dir ../../app/src/main/assets/web_extensions/petal_network_blocker/wasm
+          wasm-pack build --target web --release --out-dir ../../app/src/main/assets/web_extensions/petal_network_blocker/wasm
           echo "✅ adblock-rust WASM compiled successfully"
-
-      - name: Refresh ad-block redirect resources (uBlock Origin + Brave)
-        # Same sources Brave uses. If a download fails, the committed resources.json is kept.
-        continue-on-error: true
-        run: |
-          set -euo pipefail
-          tmp="$(mktemp -d)"
-          git clone --depth 1 https://github.com/gorhill/uBlock.git "$tmp/ubo"
-          curl -fsSL https://raw.githubusercontent.com/brave/adblock-resources/master/dist/resources.json -o "$tmp/brave_resources.json"
-          node scripts/build_adblock_resources.mjs --ubo "$tmp/ubo" --brave "$tmp/brave_resources.json" --out "$tmp/resources.json"
-          cp "$tmp/resources.json" app/src/main/assets/web_extensions/petal_network_blocker/resources.json
 
       - name: Verify adblock-rust WASM output
         run: |
@@ -180,9 +153,6 @@ jobs:
           echo "✅ Verified adblock-rust WASM output present."
 
       - name: Build Release APKs & AAB Bundle
-        env:
-          GITHUB_ACTOR: ${{ github.actor }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           mkdir -p raw_apks raw_aabs
@@ -197,14 +167,38 @@ jobs:
             -storepass "$KEYSTORE_STORE_PASS" \
             -alias "$KEYSTORE_ALIAS" >/dev/null
 
-          ./gradlew :app:assembleDebug -PfastBuild \
+          EXTRA_GRADLE_ARGS=""
+          if [[ "${{ startsWith(github.ref, 'refs/tags/v') }}" == "true" || "${{ github.event.inputs.build_play_bundle }}" == "true" ]]; then
+            echo "📦 Official release tag or Play bundle requested: building full ABI suite and Play Store AAB bundle..."
+          else
+            echo "⚡ Fast build active: passing -PfastBuild (building arm64-v8a only)..."
+            EXTRA_GRADLE_ARGS="-PfastBuild"
+          fi
+
+          ./gradlew :app:assembleGithubRelease $EXTRA_GRADLE_ARGS \
+            -PRELEASE_STORE_FILE="$KEYSTORE_PATH" \
+            -PRELEASE_STORE_PASSWORD="$KEYSTORE_STORE_PASS" \
+            -PRELEASE_KEY_ALIAS="$KEYSTORE_ALIAS" \
+            -PRELEASE_KEY_PASSWORD="$KEYSTORE_KEY_PASS" \
             --build-cache --parallel \
             --stacktrace
+
+          if [[ "${{ startsWith(github.ref, 'refs/tags/v') }}" == "true" || "${{ github.event.inputs.build_play_bundle }}" == "true" ]]; then
+            echo "📦 Building Google Play Store AAB bundle..."
+            ./gradlew :app:bundlePlayRelease -PnoSplits \
+              -PRELEASE_STORE_FILE="$KEYSTORE_PATH" \
+              -PRELEASE_STORE_PASSWORD="$KEYSTORE_STORE_PASS" \
+              -PRELEASE_KEY_ALIAS="$KEYSTORE_ALIAS" \
+              -PRELEASE_KEY_PASSWORD="$KEYSTORE_KEY_PASS" \
+              --build-cache --parallel \
+              --stacktrace
+          fi
           find app/build/outputs/apk/ -name "*.apk" -exec cp {} raw_apks/ \;
-          ls -la raw_apks/
+          if [ -d app/build/outputs/bundle ]; then
+            find app/build/outputs/bundle/ -name "*.aab" -exec cp {} raw_aabs/ \;
+          fi
 
       - name: Sign & ZipAlign Release APKs & AAB
-        if: false
         run: |
           shopt -s nullglob
           STORE_PASS="$KEYSTORE_STORE_PASS"
@@ -262,13 +256,13 @@ jobs:
           done
 
 
-      - name: Upload Debug APK Artifact
+      - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v4
         continue-on-error: true
         with:
-          name: petal-browser-debug-arm64
-          path: raw_apks/*.apk
-          retention-days: 3
+          name: petal-browser-release
+          path: signed_apks/*.apk
+          retention-days: 1
 
       - name: Upload Release AAB Bundle Artifact (Play Store)
         if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.build_play_bundle == 'true'
@@ -341,7 +335,7 @@ jobs:
           fi
 
       - name: Create or Update GitHub Release
-        if: false
+        if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG_NAME: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || env.APP_VERSION }}

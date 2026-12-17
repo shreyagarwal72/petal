@@ -1,8 +1,5 @@
 package com.petal.browser.compose.tabs
 
-import com.petal.browser.ui.components.PetalSpring
-import com.petal.browser.ui.theme.PetalText
-
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
@@ -27,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.VolumeOff
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -44,9 +42,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.petal.browser.ui.containment.isLiquidGlassEnabled
 import com.petal.browser.ui.containment.liquidGlassChrome
-import androidx.compose.material3.Icon
 
-// Zen Essentials / Pinned Tabs Shelf. Provides a high-speed pinned tabs dock above the tab grid switcher.
+/**
+ * Zen Essentials / Pinned Tabs Shelf.
+ * Provides a high-speed pinned tabs dock above the tab grid switcher.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PetalPinnedTabsShelf(
@@ -73,7 +73,8 @@ fun PetalPinnedTabsShelf(
                 }
             ),
         shape = shelfShape,
-        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = if (isGlass) 0.55f else 0.85f)
+        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = if (isGlass) 0.55f else 0.85f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
@@ -93,14 +94,17 @@ fun PetalPinnedTabsShelf(
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "Essentials",
-                        style = PetalText.sectionHeader.copy(letterSpacing = 0.5.sp),
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.5.sp
+                        ),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
                 Text(
                     text = "${pinnedTabs.size}",
-                    style = PetalText.badge,
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.primary
                 )
             }
@@ -121,7 +125,7 @@ fun PetalPinnedTabsShelf(
                         } else {
                             MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f)
                         },
-                        animationSpec = PetalSpring.calm(),
+                        animationSpec = spring(),
                         label = "pinned_tile_bg"
                     )
 
@@ -131,7 +135,7 @@ fun PetalPinnedTabsShelf(
                         } else {
                             Color.Transparent
                         },
-                        animationSpec = PetalSpring.calm(),
+                        animationSpec = spring(),
                         label = "pinned_tile_border"
                     )
 
@@ -175,7 +179,7 @@ fun PetalPinnedTabsShelf(
                                         Box(contentAlignment = Alignment.Center) {
                                             Text(
                                                 text = tab.title.take(1).uppercase().ifBlank { "?" },
-                                                style = PetalText.badge,
+                                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                                 color = MaterialTheme.colorScheme.primary
                                             )
                                         }
@@ -202,7 +206,8 @@ fun PetalPinnedTabsShelf(
 
                             Text(
                                 text = tab.title,
-                                style = PetalText.tabLabel.copy(
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontSize = 10.sp,
                                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
                                 ),
                                 color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,

@@ -1,5 +1,6 @@
 /*
  * PetalAudioPlayerScreen.kt
+ * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive Standalone Music / Audio Player screen.
  * Faithfully redesigned with UI/UX, physics, and animations from PixelPlayer:
  * - Dynamic blurred ambient mesh gradient background
@@ -16,14 +17,6 @@
 
 package com.petal.browser.media
 
-import com.petal.browser.ui.components.PetalSpring
-import com.petal.browser.ui.theme.PetalText
-
-import com.petal.browser.ui.containment.PetalSheetPill
-import com.petal.browser.ui.containment.PetalSheetActionRow
-import com.petal.browser.ui.containment.PetalSheetTone
-import com.petal.browser.ui.containment.petalSheetSurface
-import androidx.compose.foundation.shape.CircleShape
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import android.content.Context
 import android.content.Intent
@@ -90,6 +83,7 @@ import com.petal.browser.media.sheets.PetalSongInfoSheet
 import com.petal.browser.media.sheets.PetalSpeedSelectorSheet
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import com.petal.browser.ui.kit.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -145,7 +139,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import java.util.Locale
-import androidx.compose.material3.Icon
 
 data class AudioTrackMetadata(
     val title: String,
@@ -171,7 +164,7 @@ fun PetalAudioPlayerScreen(
 ) {
     val context = LocalContext.current
 
-    // Media3 ExoPlayer Instance
+    // ── Media3 ExoPlayer Instance ──
     val exoPlayer = remember(mediaUri) {
         androidx.media3.exoplayer.ExoPlayer.Builder(context).build().apply {
             val item = MediaItem.fromUri(mediaUri)
@@ -228,7 +221,7 @@ fun PetalAudioPlayerScreen(
         sleepTimerSeconds = s - 1L
     }
 
-    // PixelPlayer-style smooth progress wiring
+    // ── PixelPlayer-style smooth progress wiring ──────────────────────────────
     // currentPositionProvider is a lambda so WavySliderExpressive reads it
     // on every draw frame — no snapshot recomposition per tick.
     val currentPositionProvider: () -> Long = remember(exoPlayer) { { exoPlayer.currentPosition } }
@@ -432,7 +425,7 @@ fun PetalAudioPlayerScreen(
         }
     }
 
-    // PixelPlayer-style position sampler
+    // ── PixelPlayer-style position sampler ────────────────────────────────────
     // When paused: polls slowly (every 500 ms) waiting for resume, saving CPU.
     // When playing: samples every ~180 ms (matches PixelPlayer's cadence).
     // Skips sampledPositionMs update while user is dragging (sliderDragValue != null).
@@ -483,7 +476,7 @@ fun PetalAudioPlayerScreen(
     // Album art pause squish animation (1.0f playing ↔ 0.95f paused)
     val albumArtScale by animateFloatAsState(
         targetValue = if (isPlaying) 1.0f else 0.95f,
-        animationSpec = PetalSpring.calm(),
+        animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
         label = "albumArtScale"
     )
 
@@ -540,14 +533,15 @@ fun PetalAudioPlayerScreen(
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = metadata.title,
-                    style = PetalText.listItemTitle,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
                     color = audioPalette.onSurface,
                     maxLines = 1,
                     modifier = Modifier.basicMarquee()
                 )
                 Text(
                     text = metadata.artist,
-                    style = PetalText.listItemMeta,
+                    style = MaterialTheme.typography.labelSmall,
                     color = audioPalette.onSurfaceVariant,
                     maxLines = 1
                 )
@@ -600,13 +594,15 @@ fun PetalAudioPlayerScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    // 1. Top Navigation Bar (PixelPlayer Header)
+                    // ── 1. Top Navigation Bar (PixelPlayer Header) ──
                     PetalPlayerHeaderTopBar(
                         onCollapse = onClose,
                         onQueueClick = {
+                            PetalHapticEngine.getInstance(context).playClick(context)
                             showQueueSheet = true
                         },
                         onAudioRouteClick = {
+                            PetalHapticEngine.getInstance(context).playClick(context)
                             showAudioRouteSheet = true
                         },
                         title = stringResource(R.string.ui_now_playing),
@@ -617,7 +613,7 @@ fun PetalAudioPlayerScreen(
 
                     Spacer(modifier = Modifier.weight(0.3f))
 
-                    // 2. Album Artwork: PixelPlayer Squircle continuous rounded art (32dp)
+                    // ── 2. Album Artwork: PixelPlayer Squircle continuous rounded art (32dp) ──
                     val artShape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(32.dp)
 
                     if (!isVinylMode) {
@@ -634,6 +630,7 @@ fun PetalAudioPlayerScreen(
                                 .clip(artShape)
                                 .clickable {
                                     isVinylMode = true
+                                    PetalHapticEngine.getInstance(context).playClick(context)
                                 }
                                 .then(
                                     if (isGlass) Modifier.liquidGlassChrome(artShape, enabled = true, sheenIntensity = 0.85f)
@@ -681,6 +678,7 @@ fun PetalAudioPlayerScreen(
                                 .background(Color(0xFF161618))
                                 .clickable {
                                     isVinylMode = false
+                                    PetalHapticEngine.getInstance(context).playClick(context)
                                 },
                             contentAlignment = Alignment.Center,
                         ) {
@@ -733,7 +731,7 @@ fun PetalAudioPlayerScreen(
 
                     Spacer(modifier = Modifier.weight(0.35f))
 
-                    // 3. Metadata Row & Action Buttons (PixelPlayer Layout)
+                    // ── 3. Metadata Row & Action Buttons (PixelPlayer Layout) ──
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -750,7 +748,10 @@ fun PetalAudioPlayerScreen(
                         ) {
                             Text(
                                 text = metadata.title,
-                                style = PetalText.pageTitle,
+                                style = MaterialTheme.typography.titleLarge.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 22.sp
+                                ),
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -759,7 +760,7 @@ fun PetalAudioPlayerScreen(
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = "${metadata.artist} • ${metadata.album}",
-                                style = PetalText.pageSubtitle,
+                                style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -784,6 +785,7 @@ fun PetalAudioPlayerScreen(
                                         else Modifier
                                     )
                                     .clickable {
+                                        PetalHapticEngine.getInstance(context).playClick(context)
                                         showLyricsSheet = true
                                     },
                                 contentAlignment = Alignment.Center
@@ -807,6 +809,7 @@ fun PetalAudioPlayerScreen(
                                         else Modifier
                                     )
                                     .clickable {
+                                        PetalHapticEngine.getInstance(context).playClick(context)
                                         showMoreBottomSheet = true
                                     },
                                 contentAlignment = Alignment.Center
@@ -823,7 +826,7 @@ fun PetalAudioPlayerScreen(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // 4. Wavy Seekbar & Specs Badge Row (PixelPlayer Wiring)
+                    // ── 4. Wavy Seekbar & Specs Badge Row (PixelPlayer Wiring) ──
                     Column(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally
@@ -894,7 +897,7 @@ fun PetalAudioPlayerScreen(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // 5. M3 Expressive Morphing Playback Controls Triad (PixelPlayer)
+                    // ── 5. M3 Expressive Morphing Playback Controls Triad (PixelPlayer) ──
                     PetalAnimatedPlaybackControls(
                         isPlayingProvider = { isPlaying },
                         onPrevious = {
@@ -947,7 +950,7 @@ fun PetalAudioPlayerScreen(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // 6. Bottom Connected Segmented Compartment Pill Bar
+                    // ── 6. Bottom Connected Segmented Compartment Pill Bar ──
                     PetalBottomToggleRow(
                         isShuffleEnabled = isShuffleEnabled,
                         repeatMode = repeatMode,
@@ -978,11 +981,10 @@ fun PetalAudioPlayerScreen(
                     )
                 }
 
-                // More Options Modal Bottom Sheet
+                // ── More Options Modal Bottom Sheet ──
                 if (showMoreBottomSheet) {
                     com.petal.browser.ui.containment.PetalSheet(
                         onDismissRequest = { showMoreBottomSheet = false },
-                        blurSurface = com.petal.browser.ui.blur.PetalBlurSurface.MEDIA,
                         title = "Track Options"
                     ) {
                         Column(
@@ -995,7 +997,8 @@ fun PetalAudioPlayerScreen(
                             // Playback Speed Selector
                             Text(
                                 text = "Playback Speed",
-                                style = PetalText.sectionHeader,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Row(
@@ -1007,62 +1010,96 @@ fun PetalAudioPlayerScreen(
                                 val speeds = listOf(0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f)
                                 speeds.forEach { speed ->
                                     val isSelected = (playbackSpeed == speed)
+                                    val shape = RoundedCornerShape(16.dp)
                                     Box(
                                         modifier = Modifier
-                                            .petalSheetSurface(
-                                                CircleShape,
+                                            .clip(shape)
+                                            .background(
                                                 if (isSelected) MaterialTheme.colorScheme.primary
-                                                else MaterialTheme.colorScheme.surfaceContainerHighest,
-                                                {
-                                                    playbackSpeed = speed
-                                                    exoPlayer.playbackParameters = PlaybackParameters(speed)
-                                                }
+                                                else MaterialTheme.colorScheme.surfaceContainerHighest
                                             )
-                                            .padding(horizontal = 18.dp, vertical = 12.dp),
+                                            .clickable {
+                                                playbackSpeed = speed
+                                                exoPlayer.playbackParameters = PlaybackParameters(speed)
+                                                PetalHapticEngine.getInstance(context).playClick(context)
+                                            }
+                                            .padding(horizontal = 14.dp, vertical = 8.dp),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(
                                             text = if (speed == 1.0f) "1x" else "${speed}x",
                                             color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                                            style = PetalText.chip,
+                                            fontWeight = FontWeight.SemiBold,
+                                            fontSize = 13.sp
                                         )
                                     }
                                 }
                             }
 
-                            // Details + Sleep timer
-                            PetalSheetActionRow {
-                                PetalSheetPill(
-                                    text = "Details",
-                                    icon = Icons.Rounded.Info,
-                                    tone = PetalSheetTone.Primary,
-                                    modifier = Modifier.weight(0.5f),
-                                    onClick = {
+                            // Details / Song Info Row
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .clickable {
                                         showMoreBottomSheet = false
+                                        PetalHapticEngine.getInstance(context).playClick(context)
                                         showSongInfoSheet = true
                                     }
+                                    .padding(vertical = 10.dp, horizontal = 4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Info,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(24.dp)
                                 )
-                                PetalSheetPill(
-                                    text = if (sleepTimerSeconds != null) "${sleepTimerSeconds!! / 60}m left" else "Sleep timer",
-                                    icon = Icons.Rounded.Timer,
-                                    tone = PetalSheetTone.Tertiary,
-                                    modifier = Modifier.weight(0.5f),
-                                    onClick = {
-                                        showMoreBottomSheet = false
-                                        showSleepTimerSheet = true
-                                    }
+                                Text(
+                                    text = "Track Details & Audio Specs",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
 
-                            // Equalizer + Vinyl mode
-                            PetalSheetActionRow {
-                                PetalSheetPill(
-                                    text = "Equalizer",
-                                    icon = Icons.Rounded.Equalizer,
-                                    tone = PetalSheetTone.Secondary,
-                                    modifier = Modifier.weight(0.5f),
-                                    onClick = {
+                            // Sleep Timer Row
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .clickable {
                                         showMoreBottomSheet = false
+                                        PetalHapticEngine.getInstance(context).playClick(context)
+                                        showSleepTimerSheet = true
+                                    }
+                                    .padding(vertical = 10.dp, horizontal = 4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Timer,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                                Text(
+                                    text = if (sleepTimerSeconds != null) "Sleep Timer (${sleepTimerSeconds!! / 60}m remaining)" else "Sleep Timer",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+
+                            // System Equalizer Row
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .clickable {
+                                        showMoreBottomSheet = false
+                                        PetalHapticEngine.getInstance(context).playClick(context)
                                         try {
                                             val eqIntent = Intent(android.media.audiofx.AudioEffect.ACTION_DISPLAY_AUDIO_EFFECT_CONTROL_PANEL).apply {
                                                 putExtra(android.media.audiofx.AudioEffect.EXTRA_AUDIO_SESSION, exoPlayer.audioSessionId)
@@ -1074,44 +1111,92 @@ fun PetalAudioPlayerScreen(
                                             Toast.makeText(context, "System equalizer not available on this device", Toast.LENGTH_SHORT).show()
                                         }
                                     }
+                                    .padding(vertical = 10.dp, horizontal = 4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Equalizer,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(24.dp)
                                 )
-                                PetalSheetPill(
-                                    text = if (isVinylMode) "Squircle" else "Vinyl",
-                                    icon = if (isVinylMode) Icons.Rounded.GraphicEq else Icons.Rounded.Album,
-                                    tone = PetalSheetTone.TertiaryStrong,
-                                    modifier = Modifier.weight(0.5f),
-                                    onClick = {
-                                        isVinylMode = !isVinylMode
-                                        showMoreBottomSheet = false
-                                    }
+                                Text(
+                                    text = "Equalizer & Audio Effects",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
 
-                            // Share
-                            PetalSheetPill(
-                                text = "Share Track",
-                                icon = Icons.Rounded.Share,
-                                tone = PetalSheetTone.Primary,
-                                modifier = Modifier.fillMaxWidth(),
-                                onClick = {
-                                    showMoreBottomSheet = false
-                                    try {
-                                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                            type = "audio/*"
-                                            putExtra(Intent.EXTRA_STREAM, mediaUri)
-                                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                        }
-                                        context.startActivity(Intent.createChooser(shareIntent, "Share Audio"))
-                                    } catch (e: Exception) {
-                                        Toast.makeText(context, "Cannot share: ${e.message}", Toast.LENGTH_SHORT).show()
+                            // Vinyl / Squircle Mode Toggle
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .clickable {
+                                        isVinylMode = !isVinylMode
+                                        showMoreBottomSheet = false
+                                        PetalHapticEngine.getInstance(context).playClick(context)
                                     }
-                                }
-                            )
+                                    .padding(vertical = 10.dp, horizontal = 4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = if (isVinylMode) Icons.Rounded.GraphicEq else Icons.Rounded.Album,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                                Text(
+                                    text = if (isVinylMode) "Switch to Squircle Artwork" else "Switch to Turntable Vinyl Mode",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+
+                            // Share Option
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .clickable {
+                                        showMoreBottomSheet = false
+                                        try {
+                                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                                type = "audio/*"
+                                                putExtra(Intent.EXTRA_STREAM, mediaUri)
+                                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                            }
+                                            context.startActivity(Intent.createChooser(shareIntent, "Share Audio"))
+                                        } catch (e: Exception) {
+                                            Toast.makeText(context, "Cannot share: ${e.message}", Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                                    .padding(vertical = 10.dp, horizontal = 4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Share,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                                Text(
+                                    text = "Share Track",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
                         }
                     }
                 }
 
-                // Lyrics Sheet (PixelPlayer Karaoke View)
+                // ── Lyrics Sheet (PixelPlayer Karaoke View) ──
                 if (showLyricsSheet) {
                     PetalLyricsSheet(
                         lyrics = lyrics,
@@ -1143,7 +1228,7 @@ fun PetalAudioPlayerScreen(
                     )
                 }
 
-                // Queue & Playlist Sheet
+                // ── Queue & Playlist Sheet ──
                 if (showQueueSheet) {
                     PetalQueueBottomSheet(
                         queueManager = queueManager,
@@ -1158,7 +1243,7 @@ fun PetalAudioPlayerScreen(
                     )
                 }
 
-                // Sleep Timer Sheet
+                // ── Sleep Timer Sheet ──
                 if (showSleepTimerSheet) {
                     PetalSleepTimerSheet(
                         remainingSeconds = sleepTimerSeconds,
@@ -1175,7 +1260,7 @@ fun PetalAudioPlayerScreen(
                     )
                 }
 
-                // Track Info Sheet
+                // ── Track Info Sheet ──
                 if (showSongInfoSheet) {
                     PetalSongInfoSheet(
                         metadata = metadata,
@@ -1186,7 +1271,7 @@ fun PetalAudioPlayerScreen(
                     )
                 }
 
-                // Speed Selector Sheet
+                // ── Speed Selector Sheet ──
                 if (showSpeedSheet) {
                     PetalSpeedSelectorSheet(
                         currentSpeed = playbackSpeed,
@@ -1199,7 +1284,7 @@ fun PetalAudioPlayerScreen(
                     )
                 }
 
-                // Audio Route Sheet
+                // ── Audio Route Sheet ──
                 if (showAudioRouteSheet) {
                     PetalAudioRouteSheet(
                         audioPalette = audioPalette,

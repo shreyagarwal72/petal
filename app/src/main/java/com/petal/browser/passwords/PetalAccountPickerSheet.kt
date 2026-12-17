@@ -1,7 +1,6 @@
 package com.petal.browser.passwords
 
 import com.petal.browser.ui.theme.ExpressiveButtonShape
-import com.petal.browser.ui.theme.PetalText
 import android.app.Dialog
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
@@ -187,12 +186,12 @@ private fun AccountPickerSheetContent(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "Choose account to fill",
-                            style = PetalText.sheetTitle,
+                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = cleanDomain,
-                            style = PetalText.pageSubtitle,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.primary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -231,6 +230,7 @@ private fun AccountPickerSheetContent(
                                     .fillMaxWidth()
                                     .clip(itemShape)
                                     .clickable {
+                                        haptic.playClick(context)
                                         onSelect(cred)
                                     }
                             ) {
@@ -250,7 +250,7 @@ private fun AccountPickerSheetContent(
                                             val initial = cred.username.trim().take(1).uppercase().ifBlank { "?" }
                                             Text(
                                                 text = initial,
-                                                style = PetalText.badge,
+                                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                                             )
                                         }
@@ -261,12 +261,14 @@ private fun AccountPickerSheetContent(
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = cred.username.ifBlank { "Saved Login" },
-                                            style = PetalText.listItemTitle,
+                                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                                             color = MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
                                             text = "••••••••",
-                                            style = PetalText.listItemMeta,
+                                            style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
@@ -292,6 +294,7 @@ private fun AccountPickerSheetContent(
                 ) {
                     FilledTonalButton(
                         onClick = {
+                            haptic.playClick(context)
                             onSuggest()
                         },
                         shape = RoundedCornerShape(16.dp),
@@ -307,13 +310,14 @@ private fun AccountPickerSheetContent(
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = "Suggest Password",
-                            style = PetalText.button,
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                             maxLines = 1
                         )
                     }
 
                     FilledTonalButton(
                         onClick = {
+                            haptic.playClick(context)
                             onManage()
                         },
                         shape = RoundedCornerShape(16.dp),
@@ -329,7 +333,7 @@ private fun AccountPickerSheetContent(
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = "Manage",
-                            style = PetalText.button,
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                             maxLines = 1
                         )
                     }

@@ -1,15 +1,10 @@
 package com.petal.browser.compose.settings.screens
 
-import com.petal.browser.ui.theme.PetalText
-
-import com.petal.browser.ui.components.PetalSpring
-
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.ui.draw.rotate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -22,7 +17,6 @@ import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextField
 import com.petal.browser.ui.kit.Button
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,6 +33,7 @@ import com.petal.browser.browser.PetalAdBlockEngine
 import com.petal.browser.compose.settings.viewmodel.PrivacySettingsViewModel
 import com.petal.browser.passwords.PetalPasswordsScreen
 import com.petal.browser.ui.components.ExpressiveHeader
+import com.petal.browser.ui.components.M3ExpressiveVariableBackground
 import com.petal.browser.ui.components.scrollMotionBlur
 import com.petal.browser.ui.containment.*
 import com.petal.browser.ui.glass.LocalPetalGlassWallpaper
@@ -62,10 +57,8 @@ fun PrivacySettingsScreen(
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
     targetHighlightItemId: String? = null,
-    onNavigateToAppLock: () -> Unit = {},
     viewModel: PrivacySettingsViewModel = hiltViewModel()
 ) {
-    val privacyProfile by viewModel.privacyProfile.collectAsStateWithLifecycle()
     val adBlockEnabled by viewModel.adBlockEnabled.collectAsStateWithLifecycle()
     val blockThirdPartyCookies by viewModel.blockThirdPartyCookies.collectAsStateWithLifecycle()
     val totalCookieProtection by viewModel.totalCookieProtection.collectAsStateWithLifecycle()
@@ -77,11 +70,10 @@ fun PrivacySettingsScreen(
     val webrtcProtection by viewModel.webrtcProtection.collectAsStateWithLifecycle()
     val dntGpc by viewModel.dntGpc.collectAsStateWithLifecycle()
     val trimReferrers by viewModel.trimReferrers.collectAsStateWithLifecycle()
-    val webauthnEnabled by viewModel.webauthnEnabled.collectAsStateWithLifecycle()
-    val webglEnabled by viewModel.webglEnabled.collectAsStateWithLifecycle()
     val httpsOnly by viewModel.httpsOnly.collectAsStateWithLifecycle()
     val javaScriptEnabled by viewModel.javaScriptEnabled.collectAsStateWithLifecycle()
     val blockPopups by viewModel.blockPopups.collectAsStateWithLifecycle()
+    val openRedirectsInBackground by viewModel.openRedirectsInBackground.collectAsStateWithLifecycle()
     val privateDnsMode by viewModel.privateDnsMode.collectAsStateWithLifecycle()
     val customDohUrl by viewModel.customDohUrl.collectAsStateWithLifecycle()
     val nextDnsProfileId by viewModel.nextDnsProfileId.collectAsStateWithLifecycle()
@@ -89,11 +81,8 @@ fun PrivacySettingsScreen(
     val canvasLetterboxing by viewModel.canvasLetterboxing.collectAsStateWithLifecycle()
     val drmEnabled by viewModel.drmEnabled.collectAsStateWithLifecycle()
     val loginAutofillEnabled by viewModel.loginAutofillEnabled.collectAsStateWithLifecycle()
-    val fetchShortcutFavicons by viewModel.fetchShortcutFavicons.collectAsStateWithLifecycle()
-    val clearOnExit by viewModel.clearOnExit.collectAsStateWithLifecycle()
 
     PrivacySettingsScreenContent(
-        privacyProfile = privacyProfile,
         adBlockEnabled = adBlockEnabled,
         blockThirdPartyCookies = blockThirdPartyCookies,
         totalCookieProtection = totalCookieProtection,
@@ -105,11 +94,10 @@ fun PrivacySettingsScreen(
         webrtcProtection = webrtcProtection,
         dntGpc = dntGpc,
         trimReferrers = trimReferrers,
-        webauthnEnabled = webauthnEnabled,
-        webglEnabled = webglEnabled,
         httpsOnly = httpsOnly,
         javaScriptEnabled = javaScriptEnabled,
         blockPopups = blockPopups,
+        openRedirectsInBackground = openRedirectsInBackground,
         privateDnsMode = privateDnsMode,
         customDohUrl = customDohUrl,
         nextDnsProfileId = nextDnsProfileId,
@@ -117,13 +105,9 @@ fun PrivacySettingsScreen(
         canvasLetterboxing = canvasLetterboxing,
         drmEnabled = drmEnabled,
         loginAutofillEnabled = loginAutofillEnabled,
-        fetchShortcutFavicons = fetchShortcutFavicons,
-        clearOnExit = clearOnExit,
-        onPrivacyProfileChange = viewModel::setPrivacyProfile,
         onAdBlockEnabledChange = viewModel::setAdBlockEnabled,
         onBlockThirdPartyCookiesChange = viewModel::setBlockThirdPartyCookies,
         onTotalCookieProtectionChange = viewModel::setTotalCookieProtection,
-        onCrossSiteTrackingChange = viewModel::setCrossSiteTracking,
         onCookieBannerAutoRejectChange = viewModel::setCookieBannerAutoReject,
         onEtpStrictChange = viewModel::setEtpStrict,
         onBiometricTabLockChange = viewModel::setBiometricTabLock,
@@ -132,11 +116,10 @@ fun PrivacySettingsScreen(
         onWebrtcProtectionChange = viewModel::setWebrtcProtection,
         onDntGpcChange = viewModel::setDntGpc,
         onTrimReferrersChange = viewModel::setTrimReferrers,
-        onWebauthnEnabledChange = viewModel::setWebauthnEnabled,
-        onWebglEnabledChange = viewModel::setWebglEnabled,
         onHttpsOnlyChange = viewModel::setHttpsOnly,
         onJavaScriptEnabledChange = viewModel::setJavaScriptEnabled,
         onBlockPopupsChange = viewModel::setBlockPopups,
+        onOpenRedirectsInBackgroundChange = viewModel::setOpenRedirectsInBackground,
         onPrivateDnsModeChange = viewModel::setPrivateDnsMode,
         onCustomDohUrlChange = viewModel::setCustomDohUrl,
         onNextDnsProfileIdChange = viewModel::setNextDnsProfileId,
@@ -144,11 +127,7 @@ fun PrivacySettingsScreen(
         onCanvasLetterboxingChange = viewModel::setCanvasLetterboxing,
         onDrmEnabledChange = viewModel::setDrmEnabled,
         onLoginAutofillEnabledChange = viewModel::setLoginAutofillEnabled,
-        onFetchShortcutFaviconsChange = viewModel::setFetchShortcutFavicons,
-        onClearOnExitChange = viewModel::setClearOnExit,
-        onResetPrivacyToRecommended = viewModel::resetPrivacyToRecommended,
         onNavigateBack = onNavigateBack,
-        onNavigateToAppLock = onNavigateToAppLock,
         targetHighlightItemId = targetHighlightItemId,
         modifier = modifier
     )
@@ -157,23 +136,21 @@ fun PrivacySettingsScreen(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PrivacySettingsScreenContent(
-    privacyProfile: String = "STANDARD",
     adBlockEnabled: Boolean,
     blockThirdPartyCookies: Boolean,
     totalCookieProtection: Boolean = true,
     cookieBannerAutoReject: Boolean = true,
-    etpStrict: Boolean = false,
+    etpStrict: Boolean = true,
     biometricTabLock: Boolean = false,
     sessionPartitioning: Boolean = true,
     fingerprintProtection: Boolean,
     webrtcProtection: Boolean,
     dntGpc: Boolean,
     trimReferrers: Boolean,
-    webauthnEnabled: Boolean = true,
-    webglEnabled: Boolean = true,
     httpsOnly: Boolean,
     javaScriptEnabled: Boolean,
     blockPopups: Boolean,
+    openRedirectsInBackground: Boolean,
     privateDnsMode: String,
     customDohUrl: String,
     nextDnsProfileId: String = "",
@@ -181,13 +158,9 @@ fun PrivacySettingsScreenContent(
     canvasLetterboxing: Boolean = false,
     drmEnabled: Boolean = true,
     loginAutofillEnabled: Boolean = true,
-    fetchShortcutFavicons: Boolean = true,
-    clearOnExit: Boolean = false,
-    onPrivacyProfileChange: (String) -> Unit = {},
     onAdBlockEnabledChange: (Boolean) -> Unit,
     onBlockThirdPartyCookiesChange: (Boolean) -> Unit,
     onTotalCookieProtectionChange: (Boolean) -> Unit = {},
-    onCrossSiteTrackingChange: (Boolean) -> Unit = {},
     onCookieBannerAutoRejectChange: (Boolean) -> Unit = {},
     onEtpStrictChange: (Boolean) -> Unit = {},
     onBiometricTabLockChange: (Boolean) -> Unit = {},
@@ -196,11 +169,10 @@ fun PrivacySettingsScreenContent(
     onWebrtcProtectionChange: (Boolean) -> Unit,
     onDntGpcChange: (Boolean) -> Unit,
     onTrimReferrersChange: (Boolean) -> Unit,
-    onWebauthnEnabledChange: (Boolean) -> Unit = {},
-    onWebglEnabledChange: (Boolean) -> Unit = {},
     onHttpsOnlyChange: (Boolean) -> Unit,
     onJavaScriptEnabledChange: (Boolean) -> Unit,
     onBlockPopupsChange: (Boolean) -> Unit,
+    onOpenRedirectsInBackgroundChange: (Boolean) -> Unit,
     onPrivateDnsModeChange: (String) -> Unit,
     onCustomDohUrlChange: (String) -> Unit,
     onNextDnsProfileIdChange: (String) -> Unit = {},
@@ -208,11 +180,7 @@ fun PrivacySettingsScreenContent(
     onCanvasLetterboxingChange: (Boolean) -> Unit = {},
     onDrmEnabledChange: (Boolean) -> Unit = {},
     onLoginAutofillEnabledChange: (Boolean) -> Unit = {},
-    onFetchShortcutFaviconsChange: (Boolean) -> Unit = {},
-    onClearOnExitChange: (Boolean) -> Unit = {},
-    onResetPrivacyToRecommended: () -> Unit = {},
     onNavigateBack: () -> Unit,
-    onNavigateToAppLock: () -> Unit = {},
     targetHighlightItemId: String? = null,
     modifier: Modifier = Modifier
 ) {
@@ -226,68 +194,26 @@ fun PrivacySettingsScreenContent(
     var showAdBlockSettings by remember { mutableStateOf(false) }
     var showWhitelistDialog by remember { mutableStateOf(false) }
     var showDeleteScreenDialog by remember { mutableStateOf(false) }
-    var showResetPrivacyDialog by remember { mutableStateOf(false) }
     var whitelistDomainInput by remember { mutableStateOf("") }
     var whitelistedDomainsState by remember { mutableStateOf(PetalAdBlockEngine.getWhitelistedDomains()) }
 
-    val advancedHighlightIds = remember {
-        listOf(
-            "privacy_advanced",
-            "privacy_etp",
-            "privacy_cross_site",
-            "privacy_cookies",
-            "privacy_session_partitioning",
-            "privacy_bounce_tracking",
-            "privacy_fingerprinting",
-            "privacy_letterboxing",
-            "privacy_webrtc",
-            "privacy_dnt_gpc",
-            "privacy_trim_referrers",
-            "privacy_webgl",
-            "privacy_webauthn",
-            "privacy_drm",
-            "privacy_autofill",
-            "privacy_shortcut_favicons",
-            "privacy_private_dns",
-            "privacy_javascript",
-        )
-    }
-    var advancedExpanded by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(targetHighlightItemId) {
-        val target = targetHighlightItemId?.trim()?.lowercase().orEmpty()
-        if (target.isNotEmpty() && advancedHighlightIds.any { id ->
-                id == target || target.contains(id) || id.contains(target)
-            }
-        ) {
-            advancedExpanded = true
-        }
-    }
-
-    if (showResetPrivacyDialog) {
-        PetalAlertDialog(
-            onDismissRequest = { showResetPrivacyDialog = false },
-            title = "Reset privacy to recommended",
-            confirmText = "Reset",
-            onConfirm = {
-                showResetPrivacyDialog = false
-                onResetPrivacyToRecommended()
-                PetalAdBlockEngine.setAdBlockEnabled(context, true)
-            },
-            dismissText = stringResource(R.string.ui_cancel),
-            onDismiss = { showResetPrivacyDialog = false },
-            icon = Icons.Rounded.RestartAlt,
-            content = {
-                Text(
-                    "Restore default Hardened profile, tracking protection, fingerprinting, connection, and content privacy settings?",
-                    style = PetalText.dialogBody,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        )
+    var clearOnExit by remember {
+        mutableStateOf(sp.getBoolean("sp_clear_quit", false) || sp.getBoolean("sp_clear_on_exit", false))
     }
 
     val totalBlockedCount = remember(adBlockEnabled) {
         PetalAdBlockEngine.getTotalBlockedCount()
+    }
+
+    if (showAdBlockSettings) {
+        PetalAdBlockSettingsScreen(
+            onNavigateBack = {
+                showAdBlockSettings = false
+                whitelistedDomainsState = PetalAdBlockEngine.getWhitelistedDomains()
+            },
+            modifier = modifier
+        )
+        return
     }
 
     if (showWhitelistDialog) {
@@ -301,7 +227,7 @@ fun PrivacySettingsScreenContent(
             content = {
                 Text(
                     stringResource(R.string.ui_domains_added_here_will_bypass),
-                    style = PetalText.dialogBody,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
@@ -340,7 +266,7 @@ fun PrivacySettingsScreenContent(
                 if (whitelistedDomainsState.isEmpty()) {
                     Text(
                         stringResource(R.string.ui_no_whitelisted_domains),
-                        style = PetalText.emptyState,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else {
@@ -355,7 +281,7 @@ fun PrivacySettingsScreenContent(
                                     PetalAdBlockEngine.removeDomainFromWhitelist(context, domain)
                                     whitelistedDomainsState = PetalAdBlockEngine.getWhitelistedDomains()
                                 },
-                                label = { Text(domain, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
+                                label = { Text(domain) },
                                 trailingIcon = {
                                     Icon(
                                         Icons.Rounded.Close,
@@ -372,139 +298,37 @@ fun PrivacySettingsScreenContent(
     }
 
     CompositionLocalProvider(LocalPetalGlassWallpaper provides wallpaper) {
-        val passwordsActivity = context as? ComponentActivity
-        val hasAdBlockSub = showAdBlockSettings
-        val hasPasswordsSub = showPasswordsScreen && passwordsActivity != null
-        // AdBlock Settings and Password Manager are real sub-pages: this page stays composed
-        // (and blurred / dimmed by the sub-page's own back gesture) behind them.
-        com.petal.browser.predictive.PetalSubPageHost(
-            visible = hasAdBlockSub || hasPasswordsSub,
-            onBack = {
-                if (hasAdBlockSub) {
-                    showAdBlockSettings = false
-                    whitelistedDomainsState = PetalAdBlockEngine.getWhitelistedDomains()
-                } else {
-                    showPasswordsScreen = false
-                }
-            },
-            modifier = modifier,
-            subPage = {
-                if (hasAdBlockSub) {
-                    PetalAdBlockSettingsScreen(
-                        onNavigateBack = {
-                            showAdBlockSettings = false
-                            whitelistedDomainsState = PetalAdBlockEngine.getWhitelistedDomains()
-                        },
-                        modifier = Modifier.fillMaxSize()
-                    )
-                } else if (hasPasswordsSub && passwordsActivity != null) {
-                    PetalPasswordsScreen(
-                        activity = passwordsActivity,
-                        onNavigateBack = { showPasswordsScreen = false },
-                        embedded = true
-                    )
-                }
-            },
-            parent = {
-        Box(modifier = Modifier.fillMaxSize()) {
-            com.petal.browser.ui.components.PetalGlassHeaderLayout(
-                modifier = Modifier.fillMaxSize(),
-                pageBackground = { com.petal.browser.ui.components.PetalPageBackground(pageKey = "privacy_settings", modifier = Modifier.fillMaxSize()) },
-                header = { headerModifier, headerBackdrop ->
-                    ExpressiveHeader(
-                        modifier = headerModifier,
-                        backdrop = headerBackdrop,
-                        title = "Privacy & Security",
-                        subtitle = "AdBlock, Tracking Protection & Connection Security",
-                        onBack = onNavigateBack
-                    )
-                }
-            ) { topInset ->
+        Box(modifier = modifier.fillMaxSize()) {
+            M3ExpressiveVariableBackground(
+                pageSeed = "privacy_settings",
+                modifier = Modifier.matchParentSize()
+            )
+
+            Column(modifier = Modifier.fillMaxSize()) {
+                ExpressiveHeader(
+                    title = "Privacy & Security",
+                    subtitle = "AdBlock, Tracking Protection & Connection Security",
+                    onBack = onNavigateBack
+                )
 
                 val scrollState = rememberScrollState()
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .fillMaxSize()
+                        .weight(1f)
                         .scrollMotionBlur(scrollState)
                         .verticalScroll(scrollState, flingBehavior = com.petal.browser.ui.theme.layout.petalFlingBehavior())
-                        .padding(start = 16.dp, end = 16.dp, top = topInset + 12.dp, bottom = 12.dp),
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // 1. Privacy Profile (Standard / Hardened / Strict)
+                    // ── 1. Ad & Tracker Blocking (Master Switch + Hero Counter + Filters + Whitelist) ──
                     PetalSettingsSection(
-                        title = "Privacy Profile",
-                        icon = Icons.Rounded.Security,
-                        cardId = "privacy_profile",
-                        targetHighlightId = targetHighlightItemId
-                    ) {
-                        val profileOptions = listOf(
-                            Triple(
-                                "STANDARD",
-                                "Standard",
-                                "Balanced privacy protections with maximum website compatibility"
-                            ),
-                            Triple(
-                                "HARDENED",
-                                "Hardened (Recommended)",
-                                "Arkenfox baseline with WebRTC leak defense and referrer trimming"
-                            ),
-                            Triple(
-                                "STRICT",
-                                "Strict",
-                                "Tor-style resist fingerprinting, strict origin rules, and hardware API blocks"
-                            )
-                        )
-                        PetalGroup(rowCount = profileOptions.size) { index, position ->
-                            val (key, title, subtitle) = profileOptions[index]
-                            val isSelected = privacyProfile.equals(key, ignoreCase = true)
-                            PetalGroupListRow(
-                                position = position,
-                                selected = isSelected,
-                                onClick = { onPrivacyProfileChange(key) },
-                                leading = {
-                                    PetalGroupIconBadge(
-                                        icon = when (key) {
-                                            "STRICT" -> Icons.Rounded.PrivacyTip
-                                            "HARDENED" -> Icons.Rounded.Security
-                                            else -> Icons.Rounded.Shield
-                                        },
-                                        variant = if (isSelected) PetalBadgeVariant.PRIMARY else PetalBadgeVariant.SURFACE_TONAL
-                                    )
-                                },
-                                content = {
-                                    Text(
-                                        text = title,
-                                        style = PetalText.rowTitle,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Text(
-                                        text = subtitle,
-                                        style = PetalText.rowSubtitle,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                },
-                                trailing = {
-                                    if (isSelected) {
-                                        Icon(
-                                            Icons.Rounded.CheckCircle,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(22.dp)
-                                        )
-                                    }
-                                }
-                            )
-                        }
-                    }
-
-                    // 2. Ad & Tracker Shield (Stats + Master Switch + Filter Lists + Site Exceptions)
-                    PetalSettingsSection(
-                        title = "Ad & Tracker Shield",
+                        title = "Ad & Tracker Blocking",
                         icon = Icons.Rounded.Shield,
                         cardId = "privacy_adblock",
                         targetHighlightId = targetHighlightItemId
                     ) {
+                        // Live Blocked Stats Hero Banner
                         PetalHeroCard {
                             Row(
                                 modifier = Modifier
@@ -513,20 +337,32 @@ fun PrivacySettingsScreenContent(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
-                                PetalGroupIconBadge(
-                                    icon = if (adBlockEnabled) Icons.Rounded.VerifiedUser else Icons.Rounded.Shield,
-                                    variant = if (adBlockEnabled) PetalBadgeVariant.PRIMARY else PetalBadgeVariant.SURFACE_TONAL,
-                                    size = 48.dp
-                                )
+                                Box(
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .clip(CircleShape)
+                                        .background(
+                                            if (adBlockEnabled) MaterialTheme.colorScheme.primaryContainer
+                                            else MaterialTheme.colorScheme.surfaceVariant
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = if (adBlockEnabled) Icons.Rounded.VerifiedUser else Icons.Rounded.Shield,
+                                        contentDescription = null,
+                                        tint = if (adBlockEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                }
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = if (adBlockEnabled) "Shields Actively Blocking" else "Shields Paused",
-                                        style = PetalText.cardTitle,
+                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
                                         text = "${NumberFormat.getInstance().format(totalBlockedCount)} ads & trackers blocked",
-                                        style = PetalText.cardBody,
+                                        style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
@@ -534,11 +370,10 @@ fun PrivacySettingsScreenContent(
                         }
 
                         PetalSettingsToggleRow(
-                            variant = privacyRowVariants[0],
                             position = PetalGroupPosition.TOP,
                             title = "Ad & Tracker Shield",
                             subtitle = "Intercepts ads, analytics, and third-party trackers via WebExtension blocker and Gecko ETP",
-                            icon = Icons.Rounded.Block,
+                            icon = Icons.Rounded.Shield,
                             checked = adBlockEnabled,
                             onCheckedChange = { newValue ->
                                 onAdBlockEnabledChange(newValue)
@@ -547,7 +382,6 @@ fun PrivacySettingsScreenContent(
                         )
 
                         PetalGroupNavigationRow(
-                            variant = privacyRowVariants[1],
                             title = "Filter Lists & Rules",
                             subtitle = "EasyList, uAssets, Hagezi, and custom subscriptions",
                             position = PetalGroupPosition.MIDDLE,
@@ -556,7 +390,6 @@ fun PrivacySettingsScreenContent(
                         )
 
                         PetalGroupNavigationRow(
-                            variant = privacyRowVariants[2],
                             title = "Site Exceptions (Whitelist)",
                             subtitle = "${whitelistedDomainsState.size} domains allowed",
                             position = PetalGroupPosition.BOTTOM,
@@ -565,154 +398,41 @@ fun PrivacySettingsScreenContent(
                         )
                     }
 
-                    // 3. Browsing Protection (HTTPS-Only, Block Pop-ups, Auto-Reject Cookie Banners)
+                    // ── 2. Tracking Protection (Standard / Strict + TCP + Session Partitioning) ──
                     PetalSettingsSection(
-                        title = "Browsing Protection",
-                        icon = Icons.Rounded.Https,
-                        cardId = "privacy_https_only",
-                        highlightIds = listOf("privacy_popups", "privacy_cookie_banners"),
+                        title = "Tracking Protection",
+                        icon = Icons.Rounded.Security,
+                        cardId = "privacy_etp",
                         targetHighlightId = targetHighlightItemId
                     ) {
-                        PetalSettingsToggleRow(
-                            variant = privacyRowVariants[0],
-                            position = PetalGroupPosition.TOP,
-                            title = "HTTPS-Only Mode",
-                            subtitle = "Automatically upgrade connections to HTTPS and warn on insecure HTTP",
-                            icon = Icons.Rounded.Https,
-                            checked = httpsOnly,
-                            onCheckedChange = onHttpsOnlyChange
+                        val trackingModes = listOf(
+                            Pair(false, Pair("Standard", "Balanced protection: blocks trackers in private windows, isolates third-party cookies")),
+                            Pair(true, Pair("Strict (Recommended)", "Maximum protection: blocks known trackers in all windows, fingerprinters, and cryptominers"))
                         )
 
-                        PetalSettingsToggleRow(
-                            variant = privacyRowVariants[1],
-                            position = PetalGroupPosition.MIDDLE,
-                            title = "Block Pop-up Windows",
-                            subtitle = "Prevents unwanted new windows and intrusive pop-ups",
-                            icon = Icons.Rounded.OpenInNew,
-                            checked = blockPopups,
-                            onCheckedChange = onBlockPopupsChange
-                        )
-
-                        PetalSettingsToggleRow(
-                            variant = privacyRowVariants[2],
-                            position = PetalGroupPosition.BOTTOM,
-                            title = "Auto-Reject Cookie Banners (GDPR)",
-                            subtitle = "Automatically declines cookie consent popups and modals",
-                            icon = Icons.Rounded.VerifiedUser,
-                            checked = cookieBannerAutoReject,
-                            onCheckedChange = onCookieBannerAutoRejectChange
-                        )
-                    }
-
-                    // 4. Data, Lock & Passwords (Clear Data, Exit Purge, App Lock, Biometric Tab Lock, Password Manager)
-                    PetalSettingsSection(
-                        title = "Data, Lock & Passwords",
-                        icon = Icons.Rounded.Lock,
-                        cardId = "privacy_incognito",
-                        highlightIds = listOf("privacy_clear_data", "privacy_app_lock", "privacy_passwords"),
-                        targetHighlightId = targetHighlightItemId
-                    ) {
-                        com.petal.browser.ui.containment.PetalGroupRow(
-                            position = PetalGroupPosition.TOP,
-                            title = "Clear Browsing Data",
-                            subtitle = "Permanently remove history, cache, cookies, and local database storage",
-                            icon = Icons.Rounded.DeleteOutline,
-                            onClick = { showDeleteScreenDialog = true }
-                        )
-
-                        PetalSettingsToggleRow(
-                            variant = privacyRowVariants[0],
-                            position = PetalGroupPosition.MIDDLE,
-                            title = "Clear Data on Exit",
-                            subtitle = "Automatically purge cache, cookies, and browsing sessions when closing Petal",
-                            icon = Icons.Rounded.DeleteSweep,
-                            checked = clearOnExit,
-                            onCheckedChange = onClearOnExitChange
-                        )
-
-                        PetalGroupNavigationRow(
-                            variant = privacyRowVariants[1],
-                            title = "App Lock",
-                            subtitle = "Fingerprint or passcode protection for Petal",
-                            position = PetalGroupPosition.MIDDLE,
-                            onClick = onNavigateToAppLock,
-                            leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null) }
-                        )
-
-                        PetalSettingsToggleRow(
-                            variant = privacyRowVariants[2],
-                            position = PetalGroupPosition.MIDDLE,
-                            title = "Biometric Tab Lock",
-                            subtitle = "Require biometric authentication (fingerprint/face) to view incognito tabs",
-                            icon = Icons.Rounded.Fingerprint,
-                            checked = biometricTabLock,
-                            onCheckedChange = onBiometricTabLockChange
-                        )
-
-                        PetalGroupNavigationRow(
-                            variant = privacyRowVariants[0],
-                            title = "Password Manager & Autofill Vault",
-                            subtitle = "Encrypted local credentials, passkeys, and breach alert monitoring",
-                            position = PetalGroupPosition.BOTTOM,
-                            onClick = { showPasswordsScreen = true },
-                            leadingIcon = { Icon(Icons.Rounded.VpnKey, contentDescription = null) }
-                        )
-                    }
-
-                    // 5. Advanced (Collapsed by default; auto-expands on search target match)
-                    PetalSettingsSection(
-                        title = "Advanced",
-                        icon = Icons.Rounded.Tune,
-                        cardId = "privacy_advanced",
-                        highlightIds = advancedHighlightIds,
-                        targetHighlightId = targetHighlightItemId,
-                        collapsible = true,
-                        expanded = advancedExpanded,
-                        onToggleExpand = { advancedExpanded = !advancedExpanded }
-                    ) {
-                        // Cross-site tracking Standard / Strict grouped control + underlying sp_ switches
-                        PetalSectionLabel("Cross-site tracking")
-                        val isCrossSiteStrict =
-                            etpStrict && blockThirdPartyCookies && bounceTracking && totalCookieProtection && sessionPartitioning
-                        val crossSiteModes = listOf(
-                            Pair(
-                                false,
-                                Pair(
-                                    "Standard",
-                                    "Total Cookie Protection and session partitioning with high site compatibility"
-                                )
-                            ),
-                            Pair(
-                                true,
-                                Pair(
-                                    "Strict",
-                                    "Enables strict tracking protection, third-party cookie blocking, and bounce tracking purge"
-                                )
-                            )
-                        )
-                        PetalGroup(rowCount = crossSiteModes.size) { index, position ->
-                            val (strictMode, info) = crossSiteModes[index]
+                        PetalGroup(rowCount = trackingModes.size) { index, position ->
+                            val (isStrict, info) = trackingModes[index]
                             val (title, subtitle) = info
-                            val isSelected = isCrossSiteStrict == strictMode
+                            val isSelected = etpStrict == isStrict
                             PetalGroupListRow(
                                 position = position,
                                 selected = isSelected,
-                                onClick = { onCrossSiteTrackingChange(strictMode) },
+                                onClick = { onEtpStrictChange(isStrict) },
                                 leading = {
                                     PetalGroupIconBadge(
-                                        icon = if (strictMode) Icons.Rounded.Security else Icons.Rounded.Shield,
+                                        icon = if (isStrict) Icons.Rounded.Security else Icons.Rounded.Shield,
                                         variant = if (isSelected) PetalBadgeVariant.PRIMARY else PetalBadgeVariant.SURFACE_TONAL
                                     )
                                 },
                                 content = {
                                     Text(
                                         text = title,
-                                        style = PetalText.rowTitle,
+                                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
                                         text = subtitle,
-                                        style = PetalText.rowSubtitle,
+                                        style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 },
@@ -730,37 +450,27 @@ fun PrivacySettingsScreenContent(
                         }
 
                         PetalSettingsToggleRow(
-                            variant = privacyRowVariants[0],
-                            position = PetalGroupPosition.TOP,
+                            position = PetalGroupPosition.MIDDLE,
                             title = "Total Cookie Protection",
                             subtitle = "Dynamic first-party cookie jar isolation and state partitioning",
                             icon = Icons.Rounded.Cookie,
                             checked = totalCookieProtection,
-                            onCheckedChange = onTotalCookieProtectionChange
+                            onCheckedChange = { newValue ->
+                                onTotalCookieProtectionChange(newValue)
+                                onBlockThirdPartyCookiesChange(newValue)
+                            }
                         )
 
                         PetalSettingsToggleRow(
-                            variant = privacyRowVariants[1],
                             position = PetalGroupPosition.MIDDLE,
                             title = "Unlinkable Session Partitioning",
-                            subtitle = "Isolates client network state per tab session to prevent cross-site linkability",
+                            subtitle = "Isolates client network state per tab session to defeat bounce tracking",
                             icon = Icons.Rounded.Splitscreen,
                             checked = sessionPartitioning,
                             onCheckedChange = onSessionPartitioningChange
                         )
 
                         PetalSettingsToggleRow(
-                            variant = privacyRowVariants[2],
-                            position = PetalGroupPosition.MIDDLE,
-                            title = "Block Third-Party Cookies",
-                            subtitle = "Prevent cross-site tracking cookies across sites",
-                            icon = Icons.Rounded.Block,
-                            checked = blockThirdPartyCookies,
-                            onCheckedChange = onBlockThirdPartyCookiesChange
-                        )
-
-                        PetalSettingsToggleRow(
-                            variant = privacyRowVariants[0],
                             position = PetalGroupPosition.BOTTOM,
                             title = "Bounce Tracking Protection",
                             subtitle = "Purges redirect tracker state when traversing bounce redirect intermediaries",
@@ -768,12 +478,16 @@ fun PrivacySettingsScreenContent(
                             checked = bounceTracking,
                             onCheckedChange = onBounceTrackingChange
                         )
+                    }
 
-                        Spacer(Modifier.height(4.dp))
-
-                        // Resist Fingerprinting with Canvas Letterboxing nested underneath
+                    // ── 3. Fingerprinting Protection (Gecko RFP / FPP Primary Defense) ──
+                    PetalSettingsSection(
+                        title = "Fingerprinting Protection",
+                        icon = Icons.Rounded.Fingerprint,
+                        cardId = "privacy_fingerprinting",
+                        targetHighlightId = targetHighlightItemId
+                    ) {
                         PetalSettingsToggleRow(
-                            variant = privacyRowVariants[0],
                             position = PetalGroupPosition.TOP,
                             title = "Resist Fingerprinting (Gecko RFP)",
                             subtitle = "Uniform canvas, audio context, hardware metrics, and reduced timer precision",
@@ -783,273 +497,77 @@ fun PrivacySettingsScreenContent(
                         )
 
                         PetalSettingsToggleRow(
-                            variant = privacyRowVariants[1],
                             position = PetalGroupPosition.BOTTOM,
-                            modifier = Modifier.padding(start = 16.dp),
                             title = "Canvas Letterboxing",
-                            subtitle = "Nested under Resist Fingerprinting: adds viewport margins to mask display size (may break some sites)",
+                            subtitle = "Appends margins to canvas viewport to prevent display dimension fingerprinting",
                             icon = Icons.Rounded.AspectRatio,
                             checked = canvasLetterboxing,
                             onCheckedChange = onCanvasLetterboxingChange
                         )
+                    }
 
-                        Spacer(Modifier.height(4.dp))
-
-                        // Referrers, Signals, WebRTC, DRM, Autofill, JavaScript
+                    // ── 4. Connection & DNS (HTTPS-Only, DoH, WebRTC, GPC/DNT, Referrer) ──
+                    PetalSettingsSection(
+                        title = "Connection & DNS",
+                        icon = Icons.Rounded.Lock,
+                        cardId = "privacy_connection",
+                        targetHighlightId = targetHighlightItemId
+                    ) {
                         PetalSettingsToggleRow(
-                            variant = privacyRowVariants[2],
                             position = PetalGroupPosition.TOP,
-                            title = "Strict Referrer Trimming",
-                            subtitle = "Strips cross-origin URL paths and query parameters from HTTP Referer headers",
-                            icon = Icons.Rounded.LinkOff,
-                            checked = trimReferrers,
-                            onCheckedChange = onTrimReferrersChange
+                            title = "HTTPS-Only Mode",
+                            subtitle = "Automatically upgrade connections to HTTPS and warn on insecure HTTP",
+                            icon = Icons.Rounded.Https,
+                            checked = httpsOnly,
+                            onCheckedChange = onHttpsOnlyChange
                         )
 
-                        PetalSettingsToggleRow(
-                            variant = privacyRowVariants[0],
-                            position = PetalGroupPosition.MIDDLE,
-                            title = "Privacy Signals (GPC + DNT)",
-                            subtitle = "Broadcasts Global Privacy Control and Do Not Track signals with every HTTP request",
-                            icon = Icons.Rounded.Security,
-                            checked = dntGpc,
-                            onCheckedChange = onDntGpcChange
-                        )
-
-                        PetalSettingsToggleRow(
-                            variant = privacyRowVariants[1],
-                            position = PetalGroupPosition.MIDDLE,
-                            title = "WebRTC IP Leak Protection",
-                            subtitle = "Prevents leaking local private IP address via WebRTC peer connections",
-                            icon = Icons.Rounded.WifiProtectedSetup,
-                            checked = webrtcProtection,
-                            onCheckedChange = onWebrtcProtectionChange
-                        )
-
-                        PetalSettingsToggleRow(
-                            variant = privacyRowVariants[2],
-                            position = PetalGroupPosition.MIDDLE,
-                            title = "WebGL 3D Graphics",
-                            subtitle = "Allow WebGL canvas rendering (disabling reduces GPU fingerprinting)",
-                            icon = Icons.Rounded.Widgets,
-                            checked = webglEnabled,
-                            onCheckedChange = onWebglEnabledChange
-                        )
-
-                        PetalSettingsToggleRow(
-                            variant = privacyRowVariants[0],
-                            position = PetalGroupPosition.MIDDLE,
-                            title = "Passkeys & Security Keys (WebAuthn)",
-                            subtitle = "Allow websites to use hardware security keys and FIDO2 passkeys",
-                            icon = Icons.Rounded.Key,
-                            checked = webauthnEnabled,
-                            onCheckedChange = onWebauthnEnabledChange
-                        )
-
-                        PetalSettingsToggleRow(
-                            variant = privacyRowVariants[2],
-                            position = PetalGroupPosition.MIDDLE,
-                            title = "DRM Content Playback",
-                            subtitle = "Allow playing DRM-protected digital media (Widevine)",
-                            icon = Icons.Rounded.PlayCircle,
-                            checked = drmEnabled,
-                            onCheckedChange = onDrmEnabledChange
-                        )
-
-                        PetalSettingsToggleRow(
-                            variant = privacyRowVariants[0],
-                            position = PetalGroupPosition.MIDDLE,
-                            title = "Autofill Logins & Passwords",
-                            subtitle = "Automatically suggest and fill saved credentials on web forms",
-                            icon = Icons.Rounded.Password,
-                            checked = loginAutofillEnabled,
-                            onCheckedChange = onLoginAutofillEnabledChange
-                        )
-
-                        PetalSettingsToggleRow(
-                            variant = privacyRowVariants[1],
-                            position = PetalGroupPosition.MIDDLE,
-                            title = "JavaScript",
-                            subtitle = "Enable JavaScript execution for web pages",
-                            icon = Icons.Rounded.Code,
-                            checked = javaScriptEnabled,
-                            onCheckedChange = onJavaScriptEnabledChange
-                        )
-
-                        PetalSettingsToggleRow(
-                            variant = privacyRowVariants[2],
-                            position = PetalGroupPosition.BOTTOM,
-                            title = stringResource(R.string.ui_shortcut_favicon_fetching),
-                            subtitle = stringResource(R.string.ui_shortcut_favicon_fetching_desc),
-                            icon = Icons.Rounded.Public,
-                            checked = fetchShortcutFavicons,
-                            onCheckedChange = onFetchShortcutFaviconsChange
-                        )
-
-                        Spacer(Modifier.height(4.dp))
-
-                        // Secure Private DNS (DoH) inside Advanced
-                        PetalSectionLabel("Secure Private DNS (DoH)")
-                        val dnsEntries = remember {
-                            buildList<DnsEntry> {
-                                add(DnsEntry.Single("OFF", "System Default (Off)", "Use default network DNS", false))
-                                com.petal.browser.unit.PetalDnsCatalog.presets.groupBy { it.provider }.forEach { (provider, list) ->
-                                    if (list.size == 1) {
-                                        add(DnsEntry.Single(list[0].mode, list[0].title, list[0].description, false))
-                                    } else {
-                                        add(DnsEntry.Group(provider, list.map { DnsChoice(it.mode, it.variant ?: it.provider, it.description) }))
-                                    }
+                        val dnsOptions = remember {
+                            buildList {
+                                add(Triple("OFF", "System Default (Off)", "Use default network DNS"))
+                                com.petal.browser.unit.PetalDnsCatalog.presets.forEach {
+                                    add(Triple(it.mode, it.title, it.description))
                                 }
-                                add(DnsEntry.Single("CUSTOM", "Custom DNS-over-HTTPS (DoH)", "Enter your preferred DoH resolver endpoint URL", true))
+                                add(Triple("CUSTOM", "Custom DNS-over-HTTPS (DoH)", "Enter your preferred DoH resolver endpoint URL"))
                             }
                         }
-                        var expandedDns by rememberSaveable { mutableStateOf<String?>(null) }
 
-                        PetalGroup(rowCount = dnsEntries.size) { index, position ->
-                            when (val entry = dnsEntries[index]) {
-                                is DnsEntry.Single -> {
-                                    val isSelected = privateDnsMode == entry.mode
-                                    PetalGroupListRow(
-                                        position = position,
-                                        selected = isSelected,
-                                        onClick = {
-                                            expandedDns = null
-                                            onPrivateDnsModeChange(entry.mode)
-                                        },
-                                        leading = {
-                                            PetalGroupIconBadge(
-                                                icon = if (entry.custom) Icons.Rounded.Dns else Icons.Rounded.Security,
-                                                variant = if (isSelected) PetalBadgeVariant.PRIMARY else PetalBadgeVariant.SURFACE_TONAL
-                                            )
-                                        },
-                                        content = {
-                                            Text(
-                                                text = entry.title,
-                                                style = PetalText.rowTitle,
-                                                color = MaterialTheme.colorScheme.onSurface,
-                                                maxLines = 2,
-                                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                                            )
-                                            Text(
-                                                text = entry.desc,
-                                                style = PetalText.rowSubtitle,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        },
-                                        trailing = {
-                                            if (isSelected) {
-                                                Icon(
-                                                    Icons.Rounded.CheckCircle,
-                                                    contentDescription = null,
-                                                    tint = MaterialTheme.colorScheme.primary,
-                                                    modifier = Modifier.size(22.dp)
-                                                )
-                                            }
-                                        }
+                        PetalGroup(rowCount = dnsOptions.size) { index, position ->
+                            val (mode, name, desc) = dnsOptions[index]
+                            val isSelected = privateDnsMode == mode
+                            PetalGroupListRow(
+                                position = position,
+                                selected = isSelected,
+                                onClick = { onPrivateDnsModeChange(mode) },
+                                leading = {
+                                    PetalGroupIconBadge(
+                                        icon = if (mode == "CUSTOM") Icons.Rounded.Dns else Icons.Rounded.Security,
+                                        variant = if (isSelected) PetalBadgeVariant.PRIMARY else PetalBadgeVariant.SURFACE_TONAL
                                     )
-                                }
-                                is DnsEntry.Group -> {
-                                    val activeChoice = entry.choices.firstOrNull { it.mode == privateDnsMode }
-                                    val isExpanded = expandedDns == entry.provider
-                                    val chevronAngle by androidx.compose.animation.core.animateFloatAsState(
-                                        targetValue = if (isExpanded) 180f else 0f,
-                                        label = "dnsChevron"
+                                },
+                                content = {
+                                    Text(
+                                        text = name,
+                                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
-                                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                        PetalGroupListRow(
-                                            position = position,
-                                            selected = activeChoice != null,
-                                            onClick = { expandedDns = if (isExpanded) null else entry.provider },
-                                            leading = {
-                                                PetalGroupIconBadge(
-                                                    icon = Icons.Rounded.Security,
-                                                    variant = if (activeChoice != null) PetalBadgeVariant.PRIMARY else PetalBadgeVariant.SURFACE_TONAL
-                                                )
-                                            },
-                                            content = {
-                                                Text(
-                                                    text = entry.provider,
-                                                    style = PetalText.rowTitle,
-                                                    color = MaterialTheme.colorScheme.onSurface
-                                                )
-                                                Text(
-                                                    text = activeChoice?.let { "Using ${it.label}" } ?: "${entry.choices.size} options",
-                                                    style = PetalText.rowSubtitle,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                )
-                                            },
-                                            trailing = {
-                                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                                    if (activeChoice != null) {
-                                                        Icon(
-                                                            Icons.Rounded.CheckCircle,
-                                                            contentDescription = null,
-                                                            tint = MaterialTheme.colorScheme.primary,
-                                                            modifier = Modifier.size(22.dp)
-                                                        )
-                                                        Spacer(Modifier.width(6.dp))
-                                                    }
-                                                    Icon(
-                                                        Icons.Rounded.ExpandMore,
-                                                        contentDescription = if (isExpanded) "Collapse" else "Expand",
-                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                        modifier = Modifier.rotate(chevronAngle)
-                                                    )
-                                                }
-                                            }
+                                    Text(
+                                        text = desc,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                },
+                                trailing = {
+                                    if (isSelected) {
+                                        Icon(
+                                            Icons.Rounded.CheckCircle,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(22.dp)
                                         )
-                                        AnimatedVisibility(visible = isExpanded, enter = androidx.compose.animation.fadeIn(PetalSpring.calm()) + androidx.compose.animation.expandIn(PetalSpring.calm()), exit = androidx.compose.animation.fadeOut(PetalSpring.calm()) + androidx.compose.animation.shrinkOut(PetalSpring.calm())) {
-                                            Column(
-                                                modifier = Modifier.padding(start = 20.dp),
-                                                verticalArrangement = Arrangement.spacedBy(3.dp)
-                                            ) {
-                                                entry.choices.forEachIndexed { i, choice ->
-                                                    val chosen = privateDnsMode == choice.mode
-                                                    PetalGroupListRow(
-                                                        position = petalGroupPositionFor(i, entry.choices.size),
-                                                        selected = chosen,
-                                                        onClick = {
-                                                            onPrivateDnsModeChange(choice.mode)
-                                                            expandedDns = null
-                                                        },
-                                                        minHeight = 56.dp,
-                                                        leading = {
-                                                            PetalGroupIconBadge(
-                                                                icon = Icons.Rounded.Dns,
-                                                                variant = if (chosen) PetalBadgeVariant.PRIMARY else PetalBadgeVariant.SURFACE_TONAL,
-                                                                size = 36.dp,
-                                                                iconSize = 18.dp
-                                                            )
-                                                        },
-                                                        content = {
-                                                            Text(
-                                                                text = choice.label,
-                                                                style = PetalText.rowTitle,
-                                                                color = MaterialTheme.colorScheme.onSurface
-                                                            )
-                                                            Text(
-                                                                text = choice.desc,
-                                                                style = PetalText.rowSubtitle,
-                                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                            )
-                                                        },
-                                                        trailing = {
-                                                            if (chosen) {
-                                                                Icon(
-                                                                    Icons.Rounded.CheckCircle,
-                                                                    contentDescription = null,
-                                                                    tint = MaterialTheme.colorScheme.primary,
-                                                                    modifier = Modifier.size(22.dp)
-                                                                )
-                                                            }
-                                                        }
-                                                    )
-                                                }
-                                            }
-                                        }
                                     }
                                 }
-                            }
+                            )
                         }
 
                         if (privateDnsMode == "NEXTDNS") {
@@ -1107,24 +625,159 @@ fun PrivacySettingsScreenContent(
                                 }
                             }
                         }
+
+                        PetalSettingsToggleRow(
+                            position = PetalGroupPosition.MIDDLE,
+                            title = "WebRTC IP Leak Protection",
+                            subtitle = "Prevents leaking local private IP address via WebRTC peer connections",
+                            icon = Icons.Rounded.WifiProtectedSetup,
+                            checked = webrtcProtection,
+                            onCheckedChange = onWebrtcProtectionChange
+                        )
+
+                        PetalSettingsToggleRow(
+                            position = PetalGroupPosition.MIDDLE,
+                            title = "Privacy Signals (GPC + DNT)",
+                            subtitle = "Broadcasts Global Privacy Control and Do Not Track signals with every HTTP request",
+                            icon = Icons.Rounded.Security,
+                            checked = dntGpc,
+                            onCheckedChange = onDntGpcChange
+                        )
+
+                        PetalSettingsToggleRow(
+                            position = PetalGroupPosition.BOTTOM,
+                            title = "Strict Referrer Trimming",
+                            subtitle = "Strips cross-origin URL paths and query parameters from HTTP Referer headers (default on)",
+                            icon = Icons.Rounded.LinkOff,
+                            checked = trimReferrers,
+                            onCheckedChange = onTrimReferrersChange
+                        )
                     }
 
-                    // 6. Reset Privacy to Recommended Action
+                    // ── 5. Site Permissions & Content (Popups, Cookie Banners, JavaScript) ──
                     PetalSettingsSection(
-                        title = "Reset",
-                        icon = Icons.Rounded.RestartAlt,
-                        cardId = "privacy_reset",
+                        title = "Site Permissions & Content",
+                        icon = Icons.Rounded.Code,
+                        cardId = "privacy_content",
                         targetHighlightId = targetHighlightItemId
                     ) {
+                        PetalSettingsToggleRow(
+                            position = PetalGroupPosition.TOP,
+                            title = "Block Pop-up Windows",
+                            subtitle = "Prevents unwanted new windows and intrusive redirects",
+                            icon = Icons.Rounded.OpenInNew,
+                            checked = blockPopups,
+                            onCheckedChange = onBlockPopupsChange
+                        )
+
+                        PetalSettingsToggleRow(
+                            position = PetalGroupPosition.MIDDLE,
+                            title = "Auto-Reject Cookie Banners (GDPR)",
+                            subtitle = "Automatically declines cookie consent popups and modals",
+                            icon = Icons.Rounded.VerifiedUser,
+                            checked = cookieBannerAutoReject,
+                            onCheckedChange = onCookieBannerAutoRejectChange
+                        )
+
+                        PetalSettingsToggleRow(
+                            position = PetalGroupPosition.MIDDLE,
+                            title = "JavaScript",
+                            subtitle = "Enable JavaScript execution for web pages",
+                            icon = Icons.Rounded.Code,
+                            checked = javaScriptEnabled,
+                            onCheckedChange = onJavaScriptEnabledChange
+                        )
+
+                        PetalSettingsToggleRow(
+                            position = PetalGroupPosition.BOTTOM,
+                            title = "DRM Content Playback",
+                            subtitle = "Allow playing DRM-protected digital media (Widevine)",
+                            icon = Icons.Rounded.PlayCircle,
+                            checked = drmEnabled,
+                            onCheckedChange = onDrmEnabledChange
+                        )
+                    }
+
+                    // ── 6. Private Browsing (Biometric Lock, Clear Browsing Data, Clear on Exit) ──
+                    PetalSettingsSection(
+                        title = "Private Browsing",
+                        icon = Icons.Rounded.VisibilityOff,
+                        cardId = "privacy_incognito",
+                        targetHighlightId = targetHighlightItemId
+                    ) {
+                        PetalSettingsToggleRow(
+                            position = PetalGroupPosition.TOP,
+                            title = "Biometric Tab Lock",
+                            subtitle = "Require biometric authentication (fingerprint/face) to view incognito tabs",
+                            icon = Icons.Rounded.Fingerprint,
+                            checked = biometricTabLock,
+                            onCheckedChange = onBiometricTabLockChange
+                        )
+
                         com.petal.browser.ui.containment.PetalGroupRow(
-                            position = PetalGroupPosition.SINGLE,
-                            icon = Icons.Rounded.RestartAlt,
-                            title = "Reset privacy to recommended",
-                            subtitle = "Restore default Hardened profile, tracking, fingerprinting, connection, and content protections",
-                            onClick = { showResetPrivacyDialog = true }
+                            position = PetalGroupPosition.MIDDLE,
+                            title = "Clear Browsing Data",
+                            subtitle = "Permanently remove history, cache, cookies, and local database storage",
+                            icon = Icons.Rounded.DeleteOutline,
+                            onClick = { showDeleteScreenDialog = true }
+                        )
+
+                        PetalSettingsToggleRow(
+                            position = PetalGroupPosition.BOTTOM,
+                            title = "Clear Data on Exit",
+                            subtitle = "Automatically purge cache, cookies, and browsing sessions when closing Petal",
+                            icon = Icons.Rounded.DeleteSweep,
+                            checked = clearOnExit,
+                            onCheckedChange = { newValue ->
+                                clearOnExit = newValue
+                                sp.edit()
+                                    .putBoolean("sp_clear_quit", newValue)
+                                    .putBoolean("sp_clear_on_exit", newValue)
+                                    .apply()
+                            }
+                        )
+                    }
+
+                    // ── 7. Passwords & Passkeys (Unified Manager & Vault) ──
+                    PetalSettingsSection(
+                        title = "Passwords & Passkeys",
+                        icon = Icons.Rounded.VpnKey,
+                        cardId = "privacy_passwords",
+                        targetHighlightId = targetHighlightItemId
+                    ) {
+                        PetalGroupNavigationRow(
+                            title = "Password Manager & Autofill Vault",
+                            subtitle = "Encrypted local credentials, passkeys, and breach alert monitoring",
+                            position = PetalGroupPosition.TOP,
+                            onClick = { showPasswordsScreen = true },
+                            leadingIcon = { Icon(Icons.Rounded.VpnKey, contentDescription = null) }
+                        )
+
+                        PetalSettingsToggleRow(
+                            position = PetalGroupPosition.BOTTOM,
+                            title = "Autofill Logins & Passwords",
+                            subtitle = "Automatically suggest and fill saved credentials on web forms",
+                            icon = Icons.Rounded.Password,
+                            checked = loginAutofillEnabled,
+                            onCheckedChange = onLoginAutofillEnabledChange
                         )
                     }
                 }
+            }
+        }
+
+        val passwordsActivity = context as? ComponentActivity
+        if (passwordsActivity != null) {
+            AnimatedVisibility(
+                visible = showPasswordsScreen,
+                enter = PetalMotion.forwardEnter(),
+                exit = PetalMotion.backExit(),
+                modifier = Modifier.fillMaxSize()
+            ) {
+                PetalPasswordsScreen(
+                    activity = passwordsActivity,
+                    onNavigateBack = { showPasswordsScreen = false }
+                )
             }
         }
 
@@ -1135,17 +788,5 @@ fun PrivacySettingsScreenContent(
                 )
             }
         }
-            }
-        )
     }
-}
-
-// Same badge colour cycle the Settings hub and Account rows use.
-private val privacyRowVariants = listOf(PetalBadgeVariant.PRIMARY, PetalBadgeVariant.SECONDARY, PetalBadgeVariant.TERTIARY)
-
-private data class DnsChoice(val mode: String, val label: String, val desc: String)
-
-private sealed interface DnsEntry {
-    data class Single(val mode: String, val title: String, val desc: String, val custom: Boolean) : DnsEntry
-    data class Group(val provider: String, val choices: List<DnsChoice>) : DnsEntry
 }

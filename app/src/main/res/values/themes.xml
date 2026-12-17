@@ -16,10 +16,6 @@
     </style>
 
     <style name="AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="windowActionBar">false</item>
-        <item name="windowNoTitle">true</item>
-        <item name="android:windowActionBar">false</item>
-        <item name="android:windowNoTitle">true</item>
         <item name="windowActionModeOverlay">true</item>
         <item name="android:windowActionModeOverlay">true</item>
         <item name="colorPrimary">@color/md_theme_primary</item>
@@ -92,18 +88,9 @@
 
     <!-- Pre-Android 12: static cookie + pinwheel. Android 12+ overrides this in values-v31/petal_splash_theme.xml. -->
     <style name="Theme.Petal.Splash" parent="Theme.SplashScreen">
-        <item name="windowActionBar">false</item>
-        <item name="windowNoTitle">true</item>
-        <item name="android:windowActionBar">false</item>
-        <item name="android:windowNoTitle">true</item>
         <item name="windowSplashScreenBackground">@color/petal_splash_bg</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_bloom</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_petal</item>
         <item name="postSplashScreenTheme">@style/AppTheme</item>
-    </style>
-
-    <!-- Lightweight instant window theme for Brave/Chrome-style Quick Search (no splash delay). -->
-    <style name="Theme.Petal.QuickSearch" parent="AppTheme">
-        <item name="android:windowSoftInputMode">adjustResize|stateVisible</item>
     </style>
 
     <style name="PetalContextMenuDialogTheme" parent="Theme.Material3.DayNight.Dialog">
@@ -115,6 +102,16 @@
         <item name="android:windowNoTitle">true</item>
     </style>
 
+    <!-- The APK installer sheet floats over whatever file manager, browser or app opened the APK -->
+    <style name="Theme.Petal.Installer" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
 
     <!-- Translucent theme for overlay activities (e.g. Autofill biometric authorization) -->
     <style name="Theme.AppCompat.Translucent" parent="Theme.Material3.DayNight.NoActionBar">

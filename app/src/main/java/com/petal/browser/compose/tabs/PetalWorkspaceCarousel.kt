@@ -1,8 +1,5 @@
 package com.petal.browser.compose.tabs
 
-import com.petal.browser.ui.components.PetalSpring
-import com.petal.browser.ui.theme.PetalText
-
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
@@ -40,6 +37,7 @@ import androidx.compose.material.icons.rounded.ShoppingCart
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Work
+import androidx.compose.material3.Icon
 import com.petal.browser.ui.kit.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -59,9 +57,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.petal.browser.ui.containment.isLiquidGlassEnabled
 import com.petal.browser.ui.containment.liquidGlassChrome
-import androidx.compose.material3.Icon
 
-// Returns the corresponding ImageVector for a curated Zen Workspace icon name.
+/**
+ * Returns the corresponding ImageVector for a curated Zen Workspace icon name.
+ */
 fun getWorkspaceIconVector(iconName: String): ImageVector {
     return when (iconName) {
         "Home" -> Icons.Rounded.Home
@@ -80,7 +79,10 @@ fun getWorkspaceIconVector(iconName: String): ImageVector {
     }
 }
 
-// Zen Browser-style Workspace Carousel. Provides fast horizontal context switching between tab workspaces with Liquid Glass styling.
+/**
+ * Zen Browser-style Workspace Carousel.
+ * Provides fast horizontal context switching between tab workspaces with Liquid Glass styling.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PetalWorkspaceCarousel(
@@ -121,23 +123,23 @@ fun PetalWorkspaceCarousel(
                 } else {
                     scheme.surfaceContainerHigh.copy(alpha = if (isGlass) 0.45f else 1f)
                 },
-                animationSpec = PetalSpring.calm(),
+                animationSpec = spring(),
                 label = "ws_container_color"
             )
             val contentColor by animateColorAsState(
                 targetValue = if (isActive) roleOnContainer else scheme.onSurfaceVariant,
-                animationSpec = PetalSpring.calm(),
+                animationSpec = spring(),
                 label = "ws_content_color"
             )
             val iconTint by animateColorAsState(
                 targetValue = if (isActive) roleOnContainer else roleAccent,
-                animationSpec = PetalSpring.calm(),
+                animationSpec = spring(),
                 label = "ws_icon_tint"
             )
             // Selected = full pill, unselected = squarer 14dp (expressive shape morph).
             val corner by animateDpAsState(
                 targetValue = if (isActive) 21.dp else 14.dp,
-                animationSpec = PetalSpring.quick(),
+                animationSpec = spring(),
                 label = "ws_corner"
             )
             val shape = RoundedCornerShape(corner)
@@ -179,8 +181,9 @@ fun PetalWorkspaceCarousel(
 
                     Text(
                         text = workspace.name,
-                        style = PetalText.chip.copy(
+                        style = MaterialTheme.typography.labelLarge.copy(
                             fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Medium,
+                            fontSize = 13.sp
                         ),
                         color = contentColor,
                         maxLines = 1,
@@ -202,7 +205,10 @@ fun PetalWorkspaceCarousel(
                         ) {
                             Text(
                                 text = tabCount.toString(),
-                                style = PetalText.badge,
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 10.sp
+                                ),
                                 color = if (isActive) roleOnContainer else roleAccent
                             )
                         }

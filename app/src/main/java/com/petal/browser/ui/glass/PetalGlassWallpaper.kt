@@ -49,22 +49,18 @@ import kotlin.math.ceil
  * The shared frost: a light 7 dp blur, as documented in docs/liquid-glass.md. Heavier blur
  * flattens the image before the lens bends it, which hides the refraction.
  */
-private const val DEFAULT_FROST_BLUR_DP = 7f
-private const val AMBIENT_LIVE_RECORD_MIN_INTERVAL_NS = 66_000_000L // ~15 fps for ambient shaders/Bloom
-private const val LIVE_RECORD_MIN_INTERVAL_NS = 32_000_000L // ~30 fps for live menus/dialogs
+private const val FROST_BLUR_DP = 7f
 
-private fun frostEffect(density: androidx.compose.ui.unit.Density, blurDp: Float): androidx.compose.ui.graphics.RenderEffect? {
+private fun frostEffect(density: androidx.compose.ui.unit.Density): androidx.compose.ui.graphics.RenderEffect? {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
-    val effectiveDp = blurDp.coerceIn(0f, 32f)
-    if (effectiveDp < 0.25f) return null
     return try {
-        val px = with(density) { effectiveDp.dp.toPx() }
+        val px = with(density) { FROST_BLUR_DP.dp.toPx() }
         android.graphics.RenderEffect.createBlurEffect(px, px, android.graphics.Shader.TileMode.CLAMP)
             .asComposeRenderEffect()
     } catch (_: Throwable) { null }
 }
 
-// Stride/Vyxel's shared wallpaper: frost once, then refract only each card's patch.
+/** Stride/Vyxel's shared wallpaper: frost once, then refract only each card's patch. */
 class PetalGlassWallpaper(val sharp: GraphicsLayer, val frosted: GraphicsLayer) {
     /**
      * Live layout coordinates of the node that records this wallpaper. Glass panels measure their
@@ -75,10 +71,7 @@ class PetalGlassWallpaper(val sharp: GraphicsLayer, val frosted: GraphicsLayer) 
     var origin by mutableStateOf(Offset.Zero)
     var ready by mutableStateOf(false)
     var frameVersion by mutableLongStateOf(0L)
-    var blurDp by mutableFloatStateOf(DEFAULT_FROST_BLUR_DP)
-    @Volatile var appliedBlurDp: Float = -1f
     @Volatile var hasRecorded: Boolean = false
-    @Volatile var isRecordingLive: Boolean = false
 }
 
 val LocalPetalGlassWallpaper = staticCompositionLocalOf<PetalGlassWallpaper?> { null }
@@ -93,20 +86,12 @@ val LocalPetalGlassSource = staticCompositionLocalOf<android.view.View?> { null 
 
 @Composable
 fun rememberPetalGlassWallpaper(): PetalGlassWallpaper {
-    LocalPetalGlassRevision.current
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val sp = remember(context) { androidx.preference.PreferenceManager.getDefaultSharedPreferences(context) }
-    val targetBlur = readGlassBlurDp(sp) ?: DEFAULT_FROST_BLUR_DP
     val sharp = rememberGraphicsLayer()
     val frosted = rememberGraphicsLayer()
-    val wp = remember(sharp, frosted) { PetalGlassWallpaper(sharp, frosted) }
-    if (wp.blurDp != targetBlur) {
-        wp.blurDp = targetBlur
-    }
-    return wp
+    return remember(sharp, frosted) { PetalGlassWallpaper(sharp, frosted) }
 }
 
-// Apply only to the background sibling, never to a container holding glass cards.
+/** Apply only to the background sibling, never to a container holding glass cards. */
 fun Modifier.captureGlassWallpaper(wallpaper: PetalGlassWallpaper): Modifier =
     onGloballyPositioned {
         try {
@@ -118,18 +103,13 @@ fun Modifier.captureGlassWallpaper(wallpaper: PetalGlassWallpaper): Modifier =
             // Keep the last good state; flipping ready off for a frame shows flat fill.
         }
     }.drawWithCache {
+        wallpaper.frosted.renderEffect = frostEffect(this)
         var lastRecordNs = 0L
         onDrawWithContent {
-            val activeBlur = wallpaper.blurDp
-            val blurChanged = wallpaper.appliedBlurDp != activeBlur
-            if (blurChanged) {
-                wallpaper.appliedBlurDp = activeBlur
-                wallpaper.frosted.renderEffect = frostEffect(this, activeBlur)
-            }
             try {
                 if (size.width > 0f && size.height > 0f) {
                     val nowNs = System.nanoTime()
-                    if (!wallpaper.hasRecorded || blurChanged || (nowNs - lastRecordNs >= LIVE_RECORD_MIN_INTERVAL_NS)) {
+                    if (!wallpaper.hasRecorded || (nowNs - lastRecordNs >= LIVE_RECORD_MIN_INTERVAL_NS)) {
                         lastRecordNs = nowNs
                         try {
                             wallpaper.sharp.record {
@@ -180,27 +160,20 @@ fun Modifier.captureGlassWallpaperLive(
             // Keep the last good state; flipping ready off for a frame shows flat fill.
         }
     }.drawWithCache {
-        var lastAmbientNs = 0L
+        wallpaper.frosted.renderEffect = frostEffect(this)
         onDrawWithContent {
-            tick() // reading per-frame state makes this block run when animated
-            val activeBlur = wallpaper.blurDp
-            val blurChanged = wallpaper.appliedBlurDp != activeBlur
-            if (blurChanged) {
-                wallpaper.appliedBlurDp = activeBlur
-                wallpaper.frosted.renderEffect = frostEffect(this, activeBlur)
-            }
-            val nowNs = System.nanoTime()
-            if (!wallpaper.hasRecorded || blurChanged || (nowNs - lastAmbientNs >= AMBIENT_LIVE_RECORD_MIN_INTERVAL_NS)) {
-                lastAmbientNs = nowNs
-                try {
-                    if (size.width > 0f && size.height > 0f) {
+            tick() // reading per-frame state makes this block run (and re-record) each frame
+            try {
+                if (size.width > 0f && size.height > 0f) {
+                    try {
                         wallpaper.sharp.record { this@onDrawWithContent.drawContent() }
                         wallpaper.frosted.record { drawLayer(wallpaper.sharp) }
                         wallpaper.hasRecorded = true
                         wallpaper.frameVersion++
+                    } catch (_: Throwable) {
                     }
-                } catch (_: Throwable) {}
-            }
+                }
+            } catch (_: Throwable) {}
             try {
                 this@onDrawWithContent.drawContent()
             } catch (_: Throwable) {}
@@ -223,12 +196,8 @@ fun Modifier.recordGlassWallpaper(wallpaper: PetalGlassWallpaper): Modifier =
             // Keep the last good state; flipping ready off for a frame shows flat fill.
         }
     }.drawWithCache {
+        wallpaper.frosted.renderEffect = frostEffect(this)
         onDrawWithContent {
-            val activeBlur = wallpaper.blurDp
-            if (wallpaper.appliedBlurDp != activeBlur) {
-                wallpaper.appliedBlurDp = activeBlur
-                wallpaper.frosted.renderEffect = frostEffect(this, activeBlur)
-            }
             try {
                 if (size.width > 0f && size.height > 0f) {
                     wallpaper.sharp.record { this@onDrawWithContent.drawContent() }
@@ -258,6 +227,9 @@ fun Modifier.liveGlassWallpaper(
     return liveGlassWallpaperImpl(wallpaper, source, tick, FloatArray(2), host)
 }
 
+private var isRecordingLiveWallpaper = false
+private const val LIVE_RECORD_MIN_INTERVAL_NS = 32_000_000L // ~30 fps
+
 private fun Modifier.liveGlassWallpaperImpl(
     wallpaper: PetalGlassWallpaper,
     source: android.view.View,
@@ -278,26 +250,21 @@ private fun Modifier.liveGlassWallpaperImpl(
             // Keep the last good state; flipping ready off for a frame shows flat fill.
         }
     }.drawWithCache {
+        wallpaper.frosted.renderEffect = frostEffect(this)
         val srcLoc = IntArray(2)
         var lastLiveRecordNs = 0L
-        var lastTick = Long.MIN_VALUE
         onDrawWithContent {
-            val currentTick = tick()
-            val tickChanged = currentTick != lastTick
-            val activeBlur = wallpaper.blurDp
-            val blurChanged = wallpaper.appliedBlurDp != activeBlur
-            if (blurChanged) {
-                wallpaper.appliedBlurDp = activeBlur
-                wallpaper.frosted.renderEffect = frostEffect(this, activeBlur)
-            }
+            tick() // reading per-frame state redraws (and re-records) every frame
+            // The ANR trace shows the UI thread stuck waiting on the render thread. Capturing the
+            // whole window and re-blurring it at 90/120 Hz is the heaviest thing this app draws, so:
+            //  - never faster than ~30 fps, and
+            //  - while a transition is moving, keep the last captured frame (glass stays on, no flat
+            //    flash) instead of re-capturing. The very first capture is always allowed.
             val nowNs = System.nanoTime()
-            if (wallpaper.hasRecorded && !blurChanged) {
-                if (!tickChanged || nowNs - lastLiveRecordNs < LIVE_RECORD_MIN_INTERVAL_NS) {
-                    return@onDrawWithContent
-                }
+            if (wallpaper.hasRecorded) {
+                if (nowNs - lastLiveRecordNs < LIVE_RECORD_MIN_INTERVAL_NS) return@onDrawWithContent
             }
-            lastTick = currentTick
-            if (wallpaper.isRecordingLive || (host != null && isAncestor(source, host))) {
+            if (isRecordingLiveWallpaper || (host != null && isAncestor(source, host))) {
                 // Prevent recursive re-entry if source hierarchy includes the calling view
                 return@onDrawWithContent
             }
@@ -307,7 +274,7 @@ private fun Modifier.liveGlassWallpaperImpl(
                     val dx = srcLoc[0] - boxOnScreen[0]
                     val dy = srcLoc[1] - boxOnScreen[1]
                     try {
-                        wallpaper.isRecordingLive = true
+                        isRecordingLiveWallpaper = true
                         wallpaper.sharp.record {
                             drawIntoCanvas { c ->
                                 val nc = c.nativeCanvas
@@ -323,13 +290,61 @@ private fun Modifier.liveGlassWallpaperImpl(
                         lastLiveRecordNs = nowNs
                     } catch (_: Throwable) {
                     } finally {
-                        wallpaper.isRecordingLive = false
+                        isRecordingLiveWallpaper = false
                     }
                 } catch (_: Throwable) {}
             }
         }
     }
 
+/** Fixed palette pools and contours, matching Stride's default glass wallpaper. */
+@Composable
+fun PetalGlassPattern(modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    val dark = scheme.background.luminance() < 0.5f
+    Canvas(modifier.fillMaxSize()) {
+        drawRect(if (dark) scheme.background else scheme.surface)
+        val colors = if (dark) listOf(
+            scheme.primary.copy(alpha = .85f),
+            scheme.tertiary.copy(alpha = .75f),
+            scheme.secondary.copy(alpha = .65f)
+        ) else listOf(
+            scheme.primary.copy(alpha = .22f),
+            scheme.tertiary.copy(alpha = .18f),
+            scheme.secondaryContainer.copy(alpha = .45f)
+        )
+        val centers = listOf(
+            Offset(size.width * .15f, size.height * .12f),
+            Offset(size.width * .95f, size.height * .48f),
+            Offset(size.width * .2f, size.height * .88f)
+        )
+        centers.forEachIndexed { i, center ->
+            val radius = size.width * (.85f + i * .05f)
+            drawCircle(
+                Brush.radialGradient(listOf(colors[i], Color.Transparent), center, radius),
+                radius,
+                center
+            )
+        }
+        repeat(12) { i ->
+            val y = size.height * (.04f + i * .085f)
+            val amp = size.height * .035f * if (i % 2 == 0) 1f else -1f
+            val path = Path().apply {
+                moveTo(-size.width * .1f, y)
+                cubicTo(
+                    size.width * .25f, y - amp * 2,
+                    size.width * .55f, y + amp * 2,
+                    size.width * 1.1f, y - amp
+                )
+            }
+            drawPath(
+                path,
+                (if (dark) Color.White else scheme.primary).copy(alpha = if (dark) .26f else .14f),
+                style = Stroke(2.dp.toPx(), cap = StrokeCap.Round)
+            )
+        }
+    }
+}
 
 @Composable
 fun Modifier.petalGlassPanel(
@@ -345,7 +360,6 @@ fun Modifier.petalGlassPanel(
     val glass = rememberGraphicsLayer()
     val dark = MaterialTheme.colorScheme.background.luminance() < .5f
     val primaryColor = MaterialTheme.colorScheme.primary
-    val surfaceTintColor = MaterialTheme.colorScheme.surfaceTint
     val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(androidx.compose.ui.platform.LocalContext.current)
     val glowPref = sp.getFloat("sp_liquid_glass_sheen", 0.60f).coerceIn(0f, 1f)
     return onGloballyPositioned { place.coords = it; place.origin = it.positionInRoot() }
@@ -357,11 +371,10 @@ fun Modifier.petalGlassPanel(
                     addRect(androidx.compose.ui.geometry.Rect(Offset.Zero, size))
                 }
             }
-            // Stride's panel lens (24 dp deep, 56 dp pull). The frost is already in the
-            // wallpaper and the lens only samples inward, so a sliver of margin is enough.
-            val lensHeight = 24.dp.toPx() * tuning.width
-            val lensAmount = 56.dp.toPx() * tuning.strength
-            val pad = 2.dp.toPx()
+            val lensHeight = 14.dp.toPx() * tuning.width
+            val lensAmount = 16.dp.toPx() * tuning.strength
+            // The pad must hold everything the lens can pull in, or the rim clamps.
+            val pad = lensAmount + 4.dp.toPx()
             val effect = try {
                 val radii = cornerRadii(shape, size, layoutDirection, this)
                 radii?.let { lensEffect(size, pad, it, lensHeight, lensAmount) }
@@ -375,12 +388,12 @@ fun Modifier.petalGlassPanel(
                 ceil(size.width + 2 * pad).toInt().coerceAtLeast(1),
                 ceil(size.height + 2 * pad).toInt().coerceAtLeast(1)
             )
-            // Chromatic dual-angle glowing rim reflecting surfaceTint, primary accent and specular highlight
+            // Chromatic dual-angle glowing rim reflecting theme primary accent and specular highlight
             val rim = Brush.linearGradient(
                 colors = listOf(
                     Color.White.copy(alpha = ((if (dark) 0.50f else 0.85f) * edge).coerceIn(0f, 1f)),
-                    surfaceTintColor.copy(alpha = ((if (dark) 0.35f else 0.45f) * edge * glowPref).coerceIn(0f, 1f)),
-                    primaryColor.copy(alpha = ((if (dark) 0.15f else 0.25f) * edge * glowPref).coerceIn(0f, 1f)),
+                    primaryColor.copy(alpha = ((if (dark) 0.35f else 0.45f) * edge * glowPref).coerceIn(0f, 1f)),
+                    Color.White.copy(alpha = ((if (dark) 0.08f else 0.20f) * edge).coerceIn(0f, 1f)),
                     Color.White.copy(alpha = ((if (dark) 0.25f else 0.45f) * edge).coerceIn(0f, 1f))
                 ),
                 start = Offset.Zero,
@@ -558,7 +571,7 @@ fun PetalGlassContainer(
                 }
             } else {
                 Box(modifier = Modifier.matchParentSize().recordGlassWallpaper(wallpaper)) {
-                    com.petal.browser.ui.components.PetalBloomBackground(pageSeed = "glass_container", modifier = Modifier.fillMaxSize())
+                    PetalGlassPattern(Modifier.fillMaxSize())
                 }
             }
             content()

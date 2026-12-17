@@ -22,26 +22,25 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-// Custom Application class for Petal Browser written in Kotlin. Initializes predictive junctions and Gecko runtime during early app process launch.
+/**
+ * Custom Application class for Petal Browser written in Kotlin.
+ * Initializes predictive junctions and Gecko runtime during early app process launch.
+ */
 @HiltAndroidApp
 class PetalApplication : Application(), androidx.work.Configuration.Provider {
 
-    override val workManagerConfiguration: androidx.work.Configuration
-        get() = androidx.work.Configuration.Builder()
+    override fun getWorkManagerConfiguration(): androidx.work.Configuration =
+        androidx.work.Configuration.Builder()
             .setMinimumLoggingLevel(android.util.Log.DEBUG)
             .build()
 
     private var lastNightModeBits: Int = 0
     private var startedActivityCount: Int = 0
-    private var liveMainActivityCount: Int = 0
-    private var lastActivityRef: java.lang.ref.WeakReference<Activity>? = null
 
     private val wallpaperChangeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action != Intent.ACTION_WALLPAPER_CHANGED) return
-            // Invalidate old clean captures before rebaking so stale launcher crops don't shadow the new wallpaper.
-            try { com.petal.browser.widget.liquidglass.PetalWallpaperBlurHelper.invalidateCaptures(this@PetalApplication) } catch (_: Throwable) {}
-            try { com.petal.browser.widget.liquidglass.PetalWallpaperBlurHelper.rebakeAllFromWallpaper(this@PetalApplication) } catch (_: Throwable) {}
+            // Not just a redraw: the cached wallpaper slice and glass tiles must be rebuilt from the new wallpaper.
+            com.petal.browser.widget.glance.PetalGlassWidgets.onSystemWallpaperChanged(this@PetalApplication)
         }
     }
 
@@ -60,8 +59,7 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
             glassWidgetHandler.postDelayed(glassWidgetRefresh, 250L)
             return@OnSharedPreferenceChangeListener
         }
-        if (key == null || com.petal.browser.ui.theme.PetalFontPrefs.isFontKey(key)) {
-            com.petal.browser.widget.glance.PetalWidgetShapes.clear()
+        if (key != null && (key.startsWith("sp_gs_") || key == "sp_gs_flex_preset" || key.startsWith("sp_custom_font"))) {
             PetalSearchWidgetProvider.updateAllWidgets(this@PetalApplication)
             return@OnSharedPreferenceChangeListener
         }
@@ -72,6 +70,8 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
             "sp_amoled",
             "sp_color_style",
             "sp_expressive_colors",
+            "sp_app_font",
+            "sp_custom_font_path",
             "sp_search_engine" -> {
                 PetalSearchWidgetProvider.updateAllWidgets(this@PetalApplication)
             }
@@ -80,45 +80,32 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
 
     override fun attachBaseContext(base: Context) {
         try {
-            if (isMainProcess(base)) {
-                com.petal.browser.logger.PetalAppLogger.init(base)
-            }
+            com.petal.browser.logger.PetalAppLogger.init(base)
         } catch (_: Throwable) {}
         super.attachBaseContext(PetalAndroidUtils.applyLanguage(base))
     }
 
     override fun onCreate() {
         super.onCreate()
+        instance = this
+        // Rewarded ads provider. Dispatched via PetalAdInit per build flavor (AdMob on github/play, PetalNoAds on fdroid).
+        com.petal.browser.account.progress.PetalAdInit.init()
+        // Applies feature locks (and the one-time grandfathering) before any screen reads them.
+        com.petal.browser.account.progress.PetalProgressStore.init(this)
         // GeckoView starts helper processes for GPU, content tabs and crash
-        // handling. Android creates our Application in each of them too. Only the
-        // main browser process should run app/logger/pref/GeckoRuntime initialization.
+        // handling. Android creates our Application in each of them too. A
+        // GeckoRuntime must only ever be created by the browser process: doing
+        // so in CrashHelper starts another Gecko instance there, after which
+        // Gecko terminates the browser process a few seconds after launch.
         if (!isMainProcess()) {
             Log.i(TAG, "Skipping browser initialization in helper process")
             return
         }
-        com.petal.browser.download.PetalDownloadResumer.install(this)
-        instance = this
-        com.petal.browser.ui.glass.GlassPrefs.init(this)
-        // Initializes default user preferences and settings.
-        com.petal.browser.account.progress.PetalProgressStore.init(this)
-
-        // One-time migration: purge stale Google Lens / snap photo provider preference
-        try {
-            val petalPrefs = getSharedPreferences("petal_settings", Context.MODE_PRIVATE)
-            if (petalPrefs.contains("sp_snap_photo_provider")) {
-                petalPrefs.edit().remove("sp_snap_photo_provider").apply()
-            }
-            val defaultSp = PreferenceManager.getDefaultSharedPreferences(this)
-            if (defaultSp.contains("sp_snap_photo_provider")) {
-                defaultSp.edit().remove("sp_snap_photo_provider").apply()
-            }
-        } catch (_: Throwable) {}
 
         try {
             com.petal.browser.logger.PetalAppLogger.init(this)
             com.petal.browser.logger.PetalLiveLogEngine.init(this)
             com.petal.browser.logger.PetalMainThreadWatchdog.start()
-            com.petal.browser.download.PetalNotificationChannelOptimizer.install()
 
             // Stage 4: Startup reflection self-check for GeckoSession extraction
             com.petal.browser.engine.gecko.PetalEngineBridge.selfCheckReflection(this)
@@ -152,24 +139,38 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
             }
             com.petal.browser.media.sniffer.PetalMediaGrabberInstaller.install(this)
             com.petal.browser.browser.PetalAdBlockEngine.ensureInitialized(this)
+            // Initialize yt-dlp through the same synchronized engine used by
+            // the Social Downloader. This prevents a first-use race between
+            // Application startup and the media sheet.
+            try {
+                // yt-dlp/ffmpeg/aria2c init unpacks native bundles; keep it off the main thread.
+                // PetalYtDlpEngine's init lock makes a concurrent first use simply wait for it.
+                // Silently auto-update the yt-dlp extractor in the background once per day.
+                // YouTube frequently pushes extractor changes that break downloads — keeping
+                // yt-dlp current eliminates the "couldn't fetch media" failure for most users.
+                CoroutineScope(Dispatchers.IO).launch {
+                    try {
+                        com.petal.browser.media.ytdlp.PetalYtDlpEngine.initialize(this@PetalApplication)
+                        com.petal.browser.media.ytdlp.PetalYtDlpEngine.checkAutoUpdate(
+                            this@PetalApplication
+                        )
+                    } catch (t: Throwable) {
+                        android.util.Log.w(TAG, "Background yt-dlp update check failed", t)
+                    }
+                }
+            } catch (t: Throwable) {
+                Log.w(TAG, "yt-dlp init failed; it will retry on first use", t)
+            }
             PetalPredictiveJunction.init(
                 PreferenceManager.getDefaultSharedPreferences(this)
             )
             TabThumbnailCache.initDiskCache(this)
             com.petal.browser.appleduo.AppleDuoManager.init(this)
-            CoroutineScope(Dispatchers.IO).launch {
-                try {
-                    com.petal.browser.compose.tabs.PetalWorkspaceManager.migrateWorkspaceChipsVisibility(this@PetalApplication)
-                } catch (t: Throwable) {
-                    Log.w(TAG, "Workspace chips migration failed", t)
-                }
-            }
             try {
                 com.petal.browser.profile.PetalProfileManager.init(this)
                 com.petal.browser.wallpaper.PetalWallpaperManager.init(this)
                 com.petal.browser.collections.PetalCollectionManager.init(this)
                 com.petal.browser.compose.downloads.PetalFetchDownloadBridge.ensureInitialized(this)
-                com.petal.browser.download.queue.DownloadQueueManager.start(this)
                 // Sweep ephemeral upload buffers & compact SQLite databases
                 com.petal.browser.engine.gecko.PetalStorageManager.cleanEphemeralStorage(this)
                 com.petal.browser.engine.gecko.PetalStorageManager.optimizeDatabases(this)
@@ -181,29 +182,11 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
             Log.e(TAG, "Failed early engine init", e)
         }
 
-        // If Liquid Glass widgets are enabled but the wallpaper copy is missing (fresh install, or the
-        // file was cleared), extract the current system wallpaper now so placed widgets can render
-        // their glass on first compose, without requiring the user to open the aligner first.
-        CoroutineScope(Dispatchers.IO).launch {
-            try {
-                com.petal.browser.widget.liquidglass.PetalWallpaperBlurHelper.rebakeAllFromWallpaper(this@PetalApplication)
-            } catch (t: Throwable) {
-                Log.w(TAG, "Liquid glass cold-start rebake skipped", t)
-            }
-        }
-
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
-            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
-                if (activity is com.petal.browser.activity.MainActivity) {
-                    liveMainActivityCount++
-                }
-            }
+            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
             override fun onActivityStarted(activity: Activity) {
-                if (startedActivityCount == 0) {
-                    PetalBrowserUtils.resetClearOnExitState()
-                }
                 startedActivityCount++
-                lastActivityRef = java.lang.ref.WeakReference(activity)
+                com.petal.browser.island.PetalForegroundTracker.onStartedCountChanged(startedActivityCount)
             }
             override fun onActivityResumed(activity: Activity) {
                 com.petal.browser.engine.gecko.PetalGeckoRuntime.setForegroundActivity(activity)
@@ -215,9 +198,8 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
             }
             override fun onActivityStopped(activity: Activity) {
                 startedActivityCount = maxOf(0, startedActivityCount - 1)
-                if (startedActivityCount == 0 && activity.isFinishing && liveMainActivityCount <= 1 &&
-                    (activity is com.petal.browser.activity.MainActivity || liveMainActivityCount == 0)
-                ) {
+                com.petal.browser.island.PetalForegroundTracker.onStartedCountChanged(startedActivityCount)
+                if (startedActivityCount == 0 && activity.isFinishing) {
                     com.petal.browser.logger.PetalAppLogger.markCleanExit(this@PetalApplication)
                     val sp = PreferenceManager.getDefaultSharedPreferences(this@PetalApplication)
                     if (sp.getBoolean("sp_clear_quit", false) || sp.getBoolean("sp_clear_on_exit", false)) {
@@ -227,10 +209,7 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
             }
             override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
             override fun onActivityDestroyed(activity: Activity) {
-                if (activity is com.petal.browser.activity.MainActivity) {
-                    liveMainActivityCount = maxOf(0, liveMainActivityCount - 1)
-                }
-                if (startedActivityCount == 0 && activity.isFinishing && liveMainActivityCount == 0) {
+                if (activity.isFinishing) {
                     com.petal.browser.logger.PetalAppLogger.markCleanExit(this@PetalApplication)
                     val sp = PreferenceManager.getDefaultSharedPreferences(this@PetalApplication)
                     if (sp.getBoolean("sp_clear_quit", false) || sp.getBoolean("sp_clear_on_exit", false)) {
@@ -239,29 +218,6 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
                 }
             }
         })
-
-        // One-time migration from sp_app_launch_animation -> sp_launch_style ("quantum" / "intro").
-        try {
-            com.petal.browser.compose.splash.PetalSplashState.migrateLaunchStyleIfNeeded(
-                PreferenceManager.getDefaultSharedPreferences(this)
-            )
-        } catch (_: Throwable) {}
-
-        // Apply any queued app icon alias switch cleanly once the whole app moves to background.
-        try {
-            androidx.lifecycle.ProcessLifecycleOwner.get().lifecycle.addObserver(
-                object : androidx.lifecycle.DefaultLifecycleObserver {
-                    override fun onStop(owner: androidx.lifecycle.LifecycleOwner) {
-                        com.petal.browser.appicon.PetalAppIcons.applyPendingIfNeeded(
-                            context = this@PetalApplication,
-                            activity = lastActivityRef?.get()
-                        )
-                    }
-                }
-            )
-        } catch (t: Throwable) {
-            Log.w(TAG, "Failed to register ProcessLifecycleOwner pending icon observer", t)
-        }
 
         lastNightModeBits = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
 
@@ -274,6 +230,13 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
             Log.w(TAG, "Theme prefs init failed", t)
         }
 
+        // Over-other-apps live island. Idle until the user turns it on in Settings > Downloads.
+        try {
+            com.petal.browser.island.PetalLiveOverlayController.init(this)
+        } catch (t: Throwable) {
+            Log.w(TAG, "Live island overlay init failed", t)
+        }
+
         try {
             PreferenceManager.getDefaultSharedPreferences(this)
                 .registerOnSharedPreferenceChangeListener(widgetThemePrefListener)
@@ -282,12 +245,7 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
         }
 
         try {
-            androidx.core.content.ContextCompat.registerReceiver(
-                this,
-                wallpaperChangeReceiver,
-                IntentFilter(Intent.ACTION_WALLPAPER_CHANGED),
-                androidx.core.content.ContextCompat.RECEIVER_EXPORTED
-            )
+            registerReceiver(wallpaperChangeReceiver, IntentFilter(Intent.ACTION_WALLPAPER_CHANGED))
         } catch (e: Exception) {
             Log.e(TAG, "Failed to register wallpaper change receiver", e)
         }
@@ -325,16 +283,16 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
         }
     }
 
-    private fun isMainProcess(context: Context = this): Boolean {
+    private fun isMainProcess(): Boolean {
         val processName = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
             Application.getProcessName()
         } else {
-            val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+            val activityManager = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
             activityManager?.runningAppProcesses
                 ?.firstOrNull { it.pid == Process.myPid() }
                 ?.processName
         }
-        return processName == context.packageName
+        return processName == packageName
     }
 
     companion object {

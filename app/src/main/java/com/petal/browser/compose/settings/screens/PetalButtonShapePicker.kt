@@ -32,7 +32,6 @@ import com.petal.browser.ui.theme.ExpressiveIconButton
 import com.petal.browser.ui.theme.ExpressiveShapeAmount
 import com.petal.browser.ui.theme.PetalShapePrefs
 import com.petal.browser.ui.theme.PetalShapeState
-import com.petal.browser.ui.theme.PetalText
 
 /**
  * Lets the user choose the expressive shape used for every button and how widely it is applied.
@@ -48,7 +47,7 @@ fun PetalButtonShapePicker() {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(
             "Button shape",
-            style = PetalText.sectionHeader,
+            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Row(
@@ -77,7 +76,7 @@ fun PetalButtonShapePicker() {
                     Spacer(Modifier.height(4.dp))
                     Text(
                         option.title,
-                        style = PetalText.caption,
+                        style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -86,7 +85,7 @@ fun PetalButtonShapePicker() {
 
         Text(
             "Where to use shapes",
-            style = PetalText.sectionHeader,
+            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         // Connected segmented group (same Expressive style as the Design System Presets row).

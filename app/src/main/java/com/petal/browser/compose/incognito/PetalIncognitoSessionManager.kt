@@ -45,19 +45,16 @@ object PetalIncognitoSessionManager {
 
     @JvmStatic
     fun getIncognitoCount(context: Context? = null): Int {
-        val ctx = context ?: try { com.petal.browser.PetalApplication.instance } catch (_: Throwable) { null }
-        if (ctx != null) {
-            val countFromStore = try {
+        val countFromStore = try {
+            val ctx = context ?: com.petal.browser.PetalApplication.instance
+            if (ctx != null) {
                 com.petal.browser.engine.gecko.PetalEngineStore.getStore(ctx).state.tabs.count { it.content.private }
-            } catch (_: Throwable) {
-                null
-            }
-            if (countFromStore != null) {
-                activeIncognitoTabCount = countFromStore
-                return countFromStore
-            }
+            } else 0
+        } catch (_: Throwable) {
+            0
         }
-        return activeIncognitoTabCount
+        val legacyCount = try { com.petal.browser.browser.BrowserContainer.getIncognitoCount() } catch (_: Throwable) { 0 }
+        return Math.max(countFromStore, Math.max(legacyCount, activeIncognitoTabCount))
     }
 
     @JvmStatic
@@ -68,7 +65,6 @@ object PetalIncognitoSessionManager {
         val incognitoCount = getIncognitoCount(activity)
         if (incognitoCount > 0) {
             hadIncognitoTabs = true
-            enableIncognitoSecurity(activity)
             showIncognitoNotification(activity)
         } else {
             disableIncognitoSecurity(activity)
@@ -83,14 +79,12 @@ object PetalIncognitoSessionManager {
     @JvmStatic
     fun syncIncognitoState(context: Context) {
         val incognitoCount = getIncognitoCount(context)
-        val fgAct = (context as? Activity) ?: com.petal.browser.engine.gecko.PetalGeckoRuntime.getForegroundActivity()
         if (incognitoCount > 0) {
             hadIncognitoTabs = true
-            if (fgAct != null) enableIncognitoSecurity(fgAct)
             showIncognitoNotification(context)
         } else {
-            if (fgAct != null) {
-                disableIncognitoSecurity(fgAct)
+            if (context is Activity) {
+                disableIncognitoSecurity(context)
             }
             dismissIncognitoNotification(context)
             if (hadIncognitoTabs) {
@@ -127,21 +121,22 @@ object PetalIncognitoSessionManager {
                 .remove("sp_incognito_search_history_list")
                 .apply()
 
-            // NOTE: never call StorageController.clearData() here. It targets the shared runtime
-            // (and the normal profile), so it would wipe the user's regular cookies, logins and
-            // site storage. Gecko discards private-session data itself when the private
-            // sessions close; only Petal-owned state is cleaned below.
+            // Purge GeckoView in-memory private session caches, cookies & auth sessions
+            try {
+                com.petal.browser.engine.gecko.PetalGeckoRuntime.getOrCreate(context).storageController.clearData(
+                    org.mozilla.geckoview.StorageController.ClearFlags.ALL_CACHES or
+                    org.mozilla.geckoview.StorageController.ClearFlags.AUTH_SESSIONS or
+                    org.mozilla.geckoview.StorageController.ClearFlags.COOKIES
+                )
+            } catch (t: Throwable) {
+                android.util.Log.w("PetalIncognito", "Failed to clear GeckoView private session data: ${t.message}")
+            }
 
             // Purge private cookie cache in PetalGeckoCookieBridge
             com.petal.browser.download.PetalGeckoCookieBridge.clearPrivateCookies()
 
             // Immediately purge any in-memory private tab thumbnails (Firefox parity)
             com.petal.browser.unit.TabThumbnailCache.clearPrivateCache()
-
-            // Clear session-scoped private adblock exceptions/stats, site permissions, and HTTPS-Only bypasses
-            com.petal.browser.browser.PetalAdBlockEngine.clearPrivateSessionData()
-            com.petal.browser.engine.gecko.PetalSitePermissionsBridge.clearSessionGrants(isPrivate = true)
-            com.petal.browser.privacy.PetalHttpsOnlyWhitelist.clearPrivateSessionData()
         } catch (e: Exception) {
             e.printStackTrace()
         }

@@ -34,7 +34,9 @@ import androidx.compose.ui.util.unpackFloat2
 internal value class CustomSliderRange(
     val packedValue: Long
 ) {
-    // start of the [CustomSliderRange]
+    /**
+     * start of the [CustomSliderRange]
+     */
     @Stable
     val start: Float
         get() {
@@ -45,7 +47,9 @@ internal value class CustomSliderRange(
             return unpackFloat1(packedValue)
         }
 
-    // End (inclusive) of the [CustomSliderRange]
+    /**
+     * End (inclusive) of the [CustomSliderRange]
+     */
     @Stable
     val endInclusive: Float
         get() {
@@ -57,12 +61,17 @@ internal value class CustomSliderRange(
         }
 
     companion object {
-        // Represents an unspecified [CustomSliderRange] value, usually a replacement for `null` when a primitive value is desired.
+        /**
+         * Represents an unspecified [CustomSliderRange] value, usually a replacement for `null`
+         * when a primitive value is desired.
+         */
         @Stable
         val Unspecified = CustomSliderRange(Float.NaN, Float.NaN)
     }
 
-    // String representation of the [CustomSliderRange]
+    /**
+     * String representation of the [CustomSliderRange]
+     */
     override fun toString() = if (isSpecified) {
         "$start..$endInclusive"
     } else {
@@ -107,7 +116,9 @@ internal fun CustomSliderRange(range: ClosedFloatingPointRange<Float>): CustomSl
     return CustomSliderRange(packFloats(start, endInclusive))
 }
 
-// Check for if a given [CustomSliderRange] is not [CustomSliderRange.Unspecified].
+/**
+ * Check for if a given [CustomSliderRange] is not [CustomSliderRange.Unspecified].
+ */
 @Stable
 internal val CustomSliderRange.isSpecified: Boolean
     get() =

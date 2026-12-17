@@ -1,8 +1,5 @@
 package com.petal.browser.split
 
-import com.petal.browser.ui.components.PetalSpring
-import com.petal.browser.ui.theme.PetalText
-
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import android.graphics.Bitmap
 import androidx.compose.animation.core.animateFloatAsState
@@ -34,6 +31,7 @@ import com.petal.browser.ui.containment.PetalContainmentShapes
 
 /**
  * SplitOrientation
+ * ─────────────────────────────────────────────────────────────────────────
  * Split Screen layout modes: Horizontal (Side-by-Side) or Vertical (Top-Bottom).
  */
 enum class SplitOrientation {
@@ -43,6 +41,7 @@ enum class SplitOrientation {
 
 /**
  * PetalSplitScreenContainer
+ * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive Dual-Tab Split Screen Controller:
  * Displays two interactive tabs concurrently with a smooth draggable divider,
  * orientation switcher, independent navigation headers, and link handoff.
@@ -66,7 +65,7 @@ fun PetalSplitScreenContainer(
     }
 
     var splitRatio by remember { mutableFloatStateOf(0.5f) }
-    val animatedSplitRatio by animateFloatAsState(targetValue = splitRatio, animationSpec = PetalSpring.calm(), label = "splitRatio")
+    val animatedSplitRatio by animateFloatAsState(targetValue = splitRatio, label = "splitRatio")
 
     BoxWithConstraints(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         val totalWidth = maxWidth
@@ -112,6 +111,7 @@ fun PetalSplitScreenContainer(
                         }
                     },
                     onReset = {
+                        PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.5f)
                         splitRatio = 0.5f
                     }
                 )
@@ -174,6 +174,7 @@ fun PetalSplitScreenContainer(
                         }
                     },
                     onReset = {
+                        PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.5f)
                         splitRatio = 0.5f
                     }
                 )
@@ -230,14 +231,15 @@ private fun SplitPaneHeader(
                 ) {
                     Text(
                         text = if (isPrimary) "Pane 1" else "Pane 2",
-                        style = PetalText.badge,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
                         color = if (isPrimary) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                     )
                 }
                 Text(
                     text = tab.title.ifBlank { tab.url },
-                    style = PetalText.tabLabel,
+                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

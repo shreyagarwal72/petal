@@ -1,7 +1,6 @@
 package com.petal.browser.passwords
 
 import com.petal.browser.ui.theme.ExpressiveButtonShape
-import com.petal.browser.ui.theme.PetalText
 import android.app.Dialog
 import androidx.activity.ComponentActivity
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -29,7 +28,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -39,8 +40,8 @@ import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.petal.browser.R
 import com.petal.browser.haptics.PetalHapticEngine
+import com.petal.browser.island.CutoutMetrics
 import com.petal.browser.live.PetalLiveActionBus
-import com.petal.browser.ui.components.rememberReduceMotion
 import com.petal.browser.ui.containment.liquidGlassChrome
 import com.petal.browser.ui.glass.*
 import kotlinx.coroutines.delay
@@ -49,7 +50,7 @@ import kotlinx.coroutines.delay
  * PetalUpdatePasswordSheet
  *
  * Material 3 Expressive bottom sheet shown when a user changes their password on a site,
- * featuring smooth morphing transitions directly into Petal NowBar with spring physics.
+ * featuring seamless morphing transitions directly into Petal NowBar with spring physics.
  */
 object PetalUpdatePasswordSheet {
 
@@ -130,35 +131,64 @@ private fun UpdatePasswordSheetContent(
             .substringBefore(':')
     }
 
+    var isMorphing by remember { mutableStateOf(false) }
     var isClosing by remember { mutableStateOf(false) }
 
+    val view = LocalView.current
     val density = LocalDensity.current
-    val reduceMotion = rememberReduceMotion()
+    val configuration = LocalConfiguration.current
+    val screenHeightDp = configuration.screenHeightDp.dp
+    val cutoutOffsetXDp = remember(view) {
+        CutoutMetrics.cutoutHorizontalOffsetDp(view)
+    }
 
     // Scrim fade animation
     val scrimAlpha by animateFloatAsState(
-        targetValue = if (isClosing) 0f else 0.52f,
-        animationSpec = PetalSpring.calm(),
+        targetValue = if (isMorphing || isClosing) 0f else 0.52f,
+        animationSpec = PetalSpring.fadeIn(),
         label = "scrimAlpha"
     )
 
+    // Morph animations towards Petal NowBar coordinates
     val scale by animateFloatAsState(
-        targetValue = if (isClosing && !reduceMotion) 0.92f else 1f,
-        animationSpec = PetalSpring.calm(),
+        targetValue = if (isMorphing) 0.16f else if (isClosing) 0.92f else 1f,
+        animationSpec = PetalSpring.containerMorph(),
         label = "scale"
     )
 
+    val targetTranslationY = with(density) { (-screenHeightDp + 52.dp).toPx() }
     val translationY by animateFloatAsState(
-        targetValue = if (isClosing && !reduceMotion) with(density) { 320.dp.toPx() } else 0f,
-        animationSpec = PetalSpring.calm(),
+        targetValue = if (isMorphing) targetTranslationY else if (isClosing) with(density) { 320.dp.toPx() } else 0f,
+        animationSpec = PetalSpring.containerMorph(),
         label = "transY"
     )
 
+    val targetTranslationX = with(density) { cutoutOffsetXDp.dp.toPx() }
+    val translationX by animateFloatAsState(
+        targetValue = if (isMorphing) targetTranslationX else 0f,
+        animationSpec = PetalSpring.containerMorph(),
+        label = "transX"
+    )
+
     val alpha by animateFloatAsState(
-        targetValue = if (isClosing) 0f else 1f,
-        animationSpec = PetalSpring.calm(),
+        targetValue = if (isMorphing) 0f else if (isClosing) 0f else 1f,
+        animationSpec = PetalSpring.fadeOut(),
         label = "alpha"
     )
+
+    val cornerRadius by animateDpAsState(
+        targetValue = if (isMorphing) 50.dp else 32.dp,
+        animationSpec = PetalSpring.containerMorph(),
+        label = "corner"
+    )
+
+    LaunchedEffect(isMorphing) {
+        if (isMorphing) {
+            delay(320L)
+            onUpdate()
+            onExitAnimationFinished()
+        }
+    }
 
     LaunchedEffect(isClosing) {
         if (isClosing) {
@@ -170,10 +200,10 @@ private fun UpdatePasswordSheetContent(
     val isGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
     val sheen = rememberGlassSheen(isGlass)
     val sheetShape = RoundedCornerShape(
-        topStart = 32.dp,
-        topEnd = 32.dp,
-        bottomStart = 0.dp,
-        bottomEnd = 0.dp
+        topStart = cornerRadius,
+        topEnd = cornerRadius,
+        bottomStart = if (isMorphing) cornerRadius else 0.dp,
+        bottomEnd = if (isMorphing) cornerRadius else 0.dp
     )
 
     Box(
@@ -189,20 +219,21 @@ private fun UpdatePasswordSheetContent(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null
                 ) {
-                    if (!isClosing) {
+                    if (!isMorphing && !isClosing) {
                         isClosing = true
                         onDismiss()
                     }
                 }
         )
 
-        // Sheet Container
+        // Morphing Sheet Container
         PetalGlassContainer(
             modifier = Modifier
                 .fillMaxWidth()
                 .graphicsLayer {
                     this.scaleX = scale
                     this.scaleY = scale
+                    this.translationX = translationX
                     this.translationY = translationY
                     this.alpha = alpha
                 },
@@ -261,12 +292,12 @@ private fun UpdatePasswordSheetContent(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "Update password?",
-                                style = PetalText.sheetTitle,
+                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = cleanDomain,
-                                style = PetalText.pageSubtitle,
+                                style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.primary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -275,7 +306,7 @@ private fun UpdatePasswordSheetContent(
 
                         IconButton(
                             onClick = {
-                                if (!isClosing) {
+                                if (!isMorphing && !isClosing) {
                                     isClosing = true
                                     onDismiss()
                                 }
@@ -313,14 +344,14 @@ private fun UpdatePasswordSheetContent(
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Text(
                                     text = username.ifBlank { "Saved Account" },
-                                    style = PetalText.rowTitle,
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
 
                             Text(
                                 text = "Petal detected a new password entered for this account. Update it in your encrypted vault?",
-                                style = PetalText.cardBody,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -335,12 +366,13 @@ private fun UpdatePasswordSheetContent(
                     ) {
                         com.petal.browser.ui.kit.FilledTonalButton(
                             onClick = {
-                                if (!isClosing) {
+                                if (!isMorphing && !isClosing) {
+                                    haptic.playClick(context)
                                     isClosing = true
                                     onDismiss()
                                 }
                             },
-                            enabled = !isClosing,
+                            enabled = !isMorphing && !isClosing,
                             shape = RoundedCornerShape(16.dp),
                             modifier = Modifier
                                 .weight(1f)
@@ -348,25 +380,26 @@ private fun UpdatePasswordSheetContent(
                         ) {
                             Text(
                                 text = "Keep Existing",
-                                style = PetalText.button,
+                                fontWeight = FontWeight.SemiBold,
                                 maxLines = 1
                             )
                         }
 
                         Button(
                             onClick = {
-                                if (!isClosing) {
+                                if (!isMorphing && !isClosing) {
+                                    haptic.playHeavyClick(context)
+                                    // Fluid spatial handoff: dispatch live event directly to Petal NowBar
                                     PetalLiveActionBus.postCredentialSaved(
                                         domain = cleanDomain,
                                         username = username,
                                         password = newPassword,
                                         isUpdate = true
                                     )
-                                    onUpdate()
-                                    isClosing = true
+                                    isMorphing = true
                                 }
                             },
-                            enabled = !isClosing,
+                            enabled = !isMorphing && !isClosing,
                             shape = RoundedCornerShape(16.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.primary,
@@ -384,7 +417,7 @@ private fun UpdatePasswordSheetContent(
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = "Update",
-                                style = PetalText.button,
+                                fontWeight = FontWeight.Bold,
                                 maxLines = 1
                             )
                         }

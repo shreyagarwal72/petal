@@ -9,7 +9,10 @@ import com.petal.browser.ui.theme.PetalExpressiveTheme
 import com.petal.browser.unit.PetalAndroidUtils
 import com.petal.browser.unit.PetalHighRefreshRateManager
 
-// Standalone activity for Petal Passwords & Autofill Control Center. Pointed to by [PetalAutofillService] settingsActivity in petal_autofill_service_config.xml.
+/**
+ * Standalone activity for Petal Passwords & Autofill Control Center.
+ * Pointed to by [PetalAutofillService] settingsActivity in petal_autofill_service_config.xml.
+ */
 class PetalPasswordsActivity : FragmentActivity() {
 
     override fun attachBaseContext(newBase: Context) {
@@ -26,8 +29,7 @@ class PetalPasswordsActivity : FragmentActivity() {
             PetalExpressiveTheme {
                 PetalPasswordsScreen(
                     activity = this,
-                    onNavigateBack = { finish() },
-                    isStandaloneActivity = true
+                    onNavigateBack = { finish() }
                 )
             }
         }

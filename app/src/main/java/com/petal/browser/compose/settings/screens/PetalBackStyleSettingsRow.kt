@@ -1,7 +1,5 @@
 package com.petal.browser.compose.settings.screens
 
-import com.petal.browser.ui.components.PetalSpring
-
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -50,7 +48,6 @@ import com.petal.browser.ui.containment.isLiquidGlassEnabled
 import com.petal.browser.ui.containment.liquidGlassChrome
 import com.petal.browser.ui.containment.petalGroupShape
 import com.petal.browser.ui.containment.petalGroupSurfaceColor
-import com.petal.browser.ui.theme.PetalText
 import kotlin.math.roundToInt
 
 @Composable
@@ -58,7 +55,7 @@ private fun PetalBackStyle.label(): String = stringResource(
     when (this) {
         PetalBackStyle.Petal -> R.string.ui_back_style_petal
         PetalBackStyle.Aosp -> R.string.ui_back_style_aosp
-        PetalBackStyle.Slide -> R.string.ui_back_style_slide
+        PetalBackStyle.Miuix -> R.string.ui_back_style_miuix
         PetalBackStyle.Scale -> R.string.ui_back_style_scale
         PetalBackStyle.Classic -> R.string.ui_back_style_classic
     }
@@ -93,6 +90,7 @@ fun PetalBackStyleSettingsRow(
     fun choose(target: PetalBackStyle) {
         if (target == shownStyle) return
         sliderValue = target.index.toFloat()
+        PetalHapticEngine.getInstance(context).playClick(context)
         onStyleChange(target)
     }
 
@@ -118,12 +116,13 @@ fun PetalBackStyleSettingsRow(
                 Column(Modifier.weight(1f)) {
                     Text(
                         stringResource(R.string.ui_back_style_title),
-                        style = PetalText.rowTitle,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
                         stringResource(R.string.ui_back_style_subtitle),
-                        style = PetalText.rowSubtitle,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -142,14 +141,15 @@ fun PetalBackStyleSettingsRow(
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
                         shownStyle.label(),
-                        style = PetalText.pageTitle,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
                     )
                     Text(
                         stringResource(
                             if (depthBlur) R.string.ui_back_style_blur_on else R.string.ui_back_style_blur_off
                         ),
-                        style = PetalText.cardBody,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -177,9 +177,8 @@ fun PetalBackStyleSettingsRow(
                             .padding(vertical = 4.dp),
                         textAlign = TextAlign.Center,
                         maxLines = 1,
-                        style = PetalText.tabLabel.copy(
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                         color = if (selected) MaterialTheme.colorScheme.primary
                         else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -188,13 +187,13 @@ fun PetalBackStyleSettingsRow(
 
             AnimatedVisibility(
                 visible = shownStyle == PetalBackStyle.Scale,
-                enter = expandVertically(animationSpec = PetalSpring.calm()) + fadeIn(animationSpec = PetalSpring.calm()),
-                exit = shrinkVertically(animationSpec = PetalSpring.calm()) + fadeOut(animationSpec = PetalSpring.calm()),
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut(),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
                         stringResource(R.string.ui_back_exit_direction),
-                        style = PetalText.sectionHeader,
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     com.petal.browser.ui.components.ExpressiveButtonGroup(

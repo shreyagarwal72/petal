@@ -3,9 +3,6 @@ package com.petal.browser.ui.components
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
-import com.petal.browser.R
 
 /**
  * Registry of user-customizable toolbar button actions for the Petal Merge Bar.
@@ -59,7 +56,7 @@ enum class BarAction(
         icon = Icons.Rounded.ArrowBack,
         isAvailable = true,
         supportsBadge = false,
-        supportsLongPress = true
+        supportsLongPress = false
     ),
     FORWARD(
         id = "FORWARD",
@@ -91,21 +88,13 @@ enum class BarAction(
         icon = Icons.Rounded.BookmarkBorder,
         isAvailable = true,
         supportsBadge = false,
-        supportsLongPress = true
-    ),
-    AI(
-        id = "AI",
-        label = "Petal AI",
-        icon = Icons.Rounded.AutoAwesome,
-        isAvailable = true,
-        supportsBadge = false,
         supportsLongPress = false
     ),
     AI_RESEARCH(
         id = "AI_RESEARCH",
         label = "AI Research",
         icon = Icons.Rounded.AutoAwesome,
-        isAvailable = false, // Legacy alias migrated to AI in fromId(); hidden from picker to prevent duplicate selection.
+        isAvailable = true,
         supportsBadge = false,
         supportsLongPress = false
     ),
@@ -133,14 +122,6 @@ enum class BarAction(
         supportsBadge = false,
         supportsLongPress = false
     ),
-    HISTORY(
-        id = "HISTORY",
-        label = "History",
-        icon = Icons.Rounded.History,
-        isAvailable = true,
-        supportsBadge = false,
-        supportsLongPress = false
-    ),
     MENU(
         id = "MENU",
         label = "Menu",
@@ -150,37 +131,17 @@ enum class BarAction(
         supportsLongPress = true
     );
 
-    // Localized label; the English [label] above is only the fallback for non-Compose callers.
-    @get:androidx.annotation.StringRes
-    val labelRes: Int
-        get() = when (this) {
-            AI -> R.string.bar_ai
-            TABS -> R.string.bar_tabs
-            NEW_TAB -> R.string.bar_new_tab
-            HOME -> R.string.bar_home
-            SEARCH -> R.string.bar_search
-            BACK -> R.string.bar_back
-            FORWARD -> R.string.bar_forward
-            RELOAD -> R.string.bar_reload
-            SHARE -> R.string.bar_share
-            BOOKMARK -> R.string.bar_bookmark
-            AI_RESEARCH -> R.string.bar_ai_research
-            READER -> R.string.bar_reader_view
-            DOWNLOADS -> R.string.bar_downloads
-            FIND_IN_PAGE -> R.string.bar_find_in_page
-            HISTORY -> R.string.bar_history
-            MENU -> R.string.bar_menu
-        }
-
     companion object {
         fun fromId(rawId: String?): BarAction? {
             if (rawId.isNullOrBlank()) return null
             val clean = rawId.trim().uppercase()
-            if (clean == "AI_RESEARCH") return AI
             return entries.firstOrNull { it.id.equals(clean, ignoreCase = true) }
         }
 
-        // Parses a comma-separated ID string into a list of [BarAction]. Drops unknown IDs, duplicate items (keeps first), and filters by [isAvailable].
+        /**
+         * Parses a comma-separated ID string into a list of [BarAction].
+         * Drops unknown IDs, duplicate items (keeps first), and filters by [isAvailable].
+         */
         fun parseActionList(csv: String?): List<BarAction> {
             if (csv.isNullOrBlank()) return emptyList()
             val seen = mutableSetOf<BarAction>()
@@ -194,12 +155,11 @@ enum class BarAction(
             return result
         }
 
-        // Serializes a list of [BarAction] into a comma-separated string.
+        /**
+         * Serializes a list of [BarAction] into a comma-separated string.
+         */
         fun serializeActionList(actions: List<BarAction>): String {
             return actions.joinToString(",") { it.id }
         }
     }
 }
-
-@Composable
-fun BarAction.localizedLabel(): String = stringResource(labelRes)

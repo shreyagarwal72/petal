@@ -7,6 +7,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * PetalGeckoCookieBridge
+ * ─────────────────────────────────────────────────────────────────────────────
  * Authoritative cookie provider for Petal downloads, media extractors, yt-dlp,
  * and external managers.
  *
@@ -21,23 +22,15 @@ import java.util.concurrent.ConcurrentHashMap
  */
 object PetalGeckoCookieBridge {
 
-    // Captured cookies are a snapshot of what the page could see; they go stale, so they expire.
-    private const val TTL_MS = 30 * 60 * 1000L
-
-    internal class Cached(val value: String, val at: Long)
-
-    private val standardCookieCache = ConcurrentHashMap<String, Cached>()
-    private val privateCookieCache = ConcurrentHashMap<String, Cached>()
-
-    // Test hook: swap the clock.
-    @Volatile internal var clock: () -> Long = System::currentTimeMillis
+    private val standardCookieCache = ConcurrentHashMap<String, String>()
+    private val privateCookieCache = ConcurrentHashMap<String, String>()
 
     @JvmStatic
     fun recordCookies(url: String, cookies: String, isPrivate: Boolean = false) {
         if (url.isBlank() || cookies.isBlank()) return
         val host = extractHost(url) ?: return
         val cache = if (isPrivate) privateCookieCache else standardCookieCache
-        cache[host] = Cached(cookies, clock())
+        cache[host] = cookies
         if (!isPrivate) {
             PetalMediaSniffer.recordCookiesForUrl(url, cookies)
         }
@@ -50,13 +43,10 @@ object PetalGeckoCookieBridge {
         val host = extractHost(url) ?: return null
         val cache = if (isPrivate) privateCookieCache else standardCookieCache
 
-        val now = clock()
-        cache.entries.removeAll { now - it.value.at > TTL_MS }
-
-        // 1. Direct or suffix domain match from the captured cache
-        val cached = (cache[host] ?: cache.entries.firstOrNull { (k, _) ->
+        // 1. Direct or suffix domain match from Gecko cookie cache
+        val cached = cache[host] ?: cache.entries.firstOrNull { (k, _) ->
             host == k || host.endsWith(".$k") || k.endsWith(".$host")
-        }?.value)?.value
+        }?.value
 
         if (!cached.isNullOrBlank()) {
             return cached
@@ -67,7 +57,7 @@ object PetalGeckoCookieBridge {
         if (!isPrivate) {
             val snifferCookies = PetalMediaSniffer.getCookiesForUrl(url)
             if (!snifferCookies.isNullOrBlank()) {
-                cache[host] = Cached(snifferCookies, now)
+                cache[host] = snifferCookies
                 return snifferCookies
             }
         }
@@ -97,7 +87,6 @@ object PetalGeckoCookieBridge {
     fun clearAllCookies() {
         standardCookieCache.clear()
         privateCookieCache.clear()
-        PetalMediaSniffer.clearCookies()
     }
 
     @JvmStatic
@@ -111,13 +100,15 @@ object PetalGeckoCookieBridge {
         privateCookieCache.keys.filter { it.endsWith(".$host") || host.endsWith(".$it") }.forEach {
             privateCookieCache.remove(it)
         }
-        PetalMediaSniffer.clearCookiesForHost(host)
     }
 
     private fun extractHost(url: String): String? {
         return try {
-            val normalized = if (url.contains("://")) url else "https://$url"
-            val host = java.net.URI(normalized).host ?: Uri.parse(normalized).host
+            val host = if (url.contains("://")) {
+                Uri.parse(url).host
+            } else {
+                Uri.parse("https://$url").host
+            }
             host?.lowercase()?.removePrefix("www.")
         } catch (_: Throwable) {
             null

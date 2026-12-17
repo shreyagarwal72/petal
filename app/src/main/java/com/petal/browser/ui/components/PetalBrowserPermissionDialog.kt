@@ -31,7 +31,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
-import com.petal.browser.ui.kit.FilledTonalButton
+import com.petal.browser.ui.kit.OutlinedButton
 import com.petal.browser.ui.kit.FilledTonalButton
 import com.petal.browser.ui.kit.Button
 import androidx.compose.runtime.*
@@ -43,10 +43,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
-import com.petal.browser.ui.theme.PetalText
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.setViewTreeLifecycleOwner
@@ -218,18 +219,27 @@ object PetalBrowserPermissionDialog {
                     ) {
                         PetalExpressiveTheme {
                             val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-                            com.petal.browser.ui.containment.PetalSheet(
+                            ModalBottomSheet(
                                 onDismissRequest = { cleanup() },
                                 sheetState = sheetState,
-                                dragHandle = { BottomSheetDefaults.DragHandle() }
+                                dragHandle = { BottomSheetDefaults.DragHandle() },
+                                shape = BottomSheetDefaults.ExpandedShape,
+                                containerColor = if (isLiquidGlass) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerLow,
+                                contentWindowInsets = { WindowInsets.navigationBars }
                             ) {
-                                BrowserPermissionSheet(
-                                    onDone = { cleanup() },
-                                    onNotNow = {
-                                        markShown(activity)
-                                        cleanup()
-                                    }
-                                )
+                                PetalGlassContainer(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    enabled = isLiquidGlass,
+                                    live = true
+                                ) {
+                                    BrowserPermissionSheet(
+                                        onDone = { cleanup() },
+                                        onNotNow = {
+                                            markShown(activity)
+                                            cleanup()
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
@@ -436,7 +446,9 @@ private fun BrowserPermissionSheet(
 
             Text(
                 text = stringResource(R.string.ui_permissions_required),
-                style = PetalText.sheetTitle,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.ExtraBold,
+                color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center
             )
 
@@ -444,7 +456,8 @@ private fun BrowserPermissionSheet(
 
             Text(
                 text = stringResource(R.string.ui_petal_needs_these_permissions_for),
-                style = PetalText.pageSubtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 8.dp)
             )
@@ -455,7 +468,7 @@ private fun BrowserPermissionSheet(
             val readyCount = permissionItems.count { it.isGranted }
             val animatedProgress by androidx.compose.animation.core.animateFloatAsState(
                 targetValue = if (permissionItems.isEmpty()) 0f else readyCount.toFloat() / permissionItems.size,
-                animationSpec = PetalSpring.calm(),
+                animationSpec = PetalSpring.progressFade(),
                 label = "perm_sheet_progress"
             )
             Column(
@@ -474,7 +487,8 @@ private fun BrowserPermissionSheet(
                 )
                 Text(
                     text = "$readyCount of ${permissionItems.size} ready",
-                    style = PetalText.value,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -500,7 +514,8 @@ private fun BrowserPermissionSheet(
             if (missing) {
                 Text(
                     text = stringResource(R.string.ui_you_can_change_or_grant),
-                    style = PetalText.caption,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(horizontal = 12.dp)
                 )
@@ -527,13 +542,13 @@ private fun BrowserPermissionSheet(
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = if (allGranted) "Everything is ready" else "Continue",
-                    style = PetalText.button
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 )
             }
 
             if (!allGranted) {
                 Spacer(Modifier.height(8.dp))
-                FilledTonalButton(
+                OutlinedButton(
                     onClick = onNotNow,
                     shape = RoundedCornerShape(50.dp),
                     modifier = Modifier
@@ -542,7 +557,7 @@ private fun BrowserPermissionSheet(
                 ) {
                     Text(
                         text = "Not now",
-                        style = PetalText.button
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                     )
                 }
             }
@@ -574,15 +589,15 @@ private fun ZenithPermissionItemRow(
             )
         },
         content = {
-            Text(title, style = PetalText.rowTitle)
-            Text(description, style = PetalText.rowSubtitle)
+            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         },
         trailing = {
             if (isGranted) {
                 Icon(Icons.Rounded.CheckCircle, contentDescription = stringResource(R.string.ui_granted), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
             } else {
                 FilledTonalButton(onClick = onGrant, shape = ExpressiveButtonShape, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)) {
-                    Text(actionText, style = PetalText.button)
+                    Text(actionText, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
                 }
             }
         },

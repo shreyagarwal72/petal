@@ -82,7 +82,9 @@ object YouTubeExtractor {
         )
     )
 
-    // Extracts the 11-character video ID from any valid YouTube URL (supporting www, mobile m., shorts, embeds, and redirects).
+    /**
+     * Extracts the 11-character video ID from any valid YouTube URL (supporting www, mobile m., shorts, embeds, and redirects).
+     */
     fun extractVideoId(url: String): String? {
         val cleanUrl = url.trim()
         

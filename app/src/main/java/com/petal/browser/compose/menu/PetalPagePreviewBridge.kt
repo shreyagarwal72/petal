@@ -1,7 +1,6 @@
 package com.petal.browser.compose.menu
 
 import android.view.ViewGroup
-import com.petal.browser.ui.theme.PetalText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +19,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import com.petal.browser.ui.kit.IconButton
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.MaterialTheme
@@ -56,7 +56,6 @@ import com.petal.browser.browser.PetalTabViewController
 import com.petal.browser.engine.gecko.PetalEngineStore
 import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
-import androidx.compose.material3.Icon
 
 /**
  * Shows a page preview in a constrained card without navigating the user's
@@ -92,14 +91,12 @@ object PetalPagePreviewBridge {
                         CompositionLocalProvider(LocalPetalGlassSource provides hostSource) {
                             PetalExpressiveTheme {
                                 androidx.compose.material3.ModalBottomSheet(
-                                    scrimColor = com.petal.browser.ui.blur.rememberPetalSheetScrim(com.petal.browser.ui.blur.PetalBlurSurface.SHEETS),
                                     onDismissRequest = dismissAction,
                                     sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
                                     shape = androidx.compose.material3.BottomSheetDefaults.ExpandedShape,
                                     containerColor = androidx.compose.ui.graphics.Color.Transparent,
                                     dragHandle = { androidx.compose.material3.BottomSheetDefaults.DragHandle() }
                                 ) {
-                                    com.petal.browser.ui.blur.PetalSheetBlur(com.petal.browser.ui.blur.PetalBlurSurface.SHEETS)
                                     PetalPagePreviewSheet(
                                         url = url,
                                         onOpenFullTab = {
@@ -195,7 +192,7 @@ private fun PetalPagePreviewSheet(
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = PetalAndroidUtils.domain(url) ?: url,
-                    style = PetalText.sheetTitle,
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

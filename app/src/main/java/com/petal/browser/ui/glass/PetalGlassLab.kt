@@ -1,7 +1,6 @@
 package com.petal.browser.ui.glass
 
 import com.petal.browser.ui.theme.ExpressiveButtonShape
-import com.petal.browser.ui.theme.PetalText
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.infiniteRepeatable
@@ -30,6 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -65,9 +65,8 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
-import androidx.compose.material3.Icon
 
-// The values the Appearance sliders are driving, passed in live (unsaved) from the sliders.
+/** The values the Appearance sliders are driving, passed in live (unsaved) from the sliders. */
 @Immutable
 data class GlassLabTuning(
     val opacity: Float,
@@ -123,7 +122,7 @@ fun PetalGlassLab(
                 .padding(horizontal = 18.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            Text("Liquid Glass", style = PetalText.cardTitle, color = Color.White)
+            Text("Liquid Glass", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
             Text(
                 "Slide a setting below and watch this panel, the lens and the tabs change.",
                 color = Color.White.copy(alpha = 0.82f),
@@ -302,7 +301,7 @@ private fun Modifier.labGlass(
         effects = {
             vibrancy()
             blur((3f + t.opacity * 9f).dp.toPx())
-            if (shape is androidx.compose.foundation.shape.CornerBasedShape && t.refraction > 0.001f && t.refractionWidth > 0.001f) {
+            if (t.refraction > 0.001f && t.refractionWidth > 0.001f) {
                 val boost = lensBoost()
                 val height = (22.dp.toPx() * t.refractionWidth * (1f + 0.5f * boost))
                     .coerceAtMost(size.minDimension / 2f)
@@ -315,7 +314,7 @@ private fun Modifier.labGlass(
     )
 }
 
-// Colour that moves, with fine lines that make bending obvious. This is the backdrop source.
+/** Colour that moves, with fine lines that make bending obvious. This is the backdrop source. */
 @Composable
 private fun LabScene(modifier: Modifier) {
     val animActive = com.petal.browser.ui.components.rememberAnimationActive()

@@ -24,7 +24,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -46,10 +45,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.material3.minimumInteractiveComponentSize
-import kotlinx.coroutines.launch
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -60,7 +55,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.preference.PreferenceManager
-import com.petal.browser.ui.theme.PetalText
 import com.petal.browser.compose.ai.PetalAiResearchEngine
 import com.petal.browser.database.HistoryBookmarkContract
 import com.petal.browser.database.HistoryBookmarkRepository
@@ -97,8 +91,6 @@ fun AddressPill(
     onMediaClick: () -> Unit = {},
     onSwipeNextTab: () -> Unit = {},
     onSwipePrevTab: () -> Unit = {},
-    // Swipe up on the bar opens the tab switcher.
-    onSwipeUp: () -> Unit = {},
     onPasteAndGo: (String) -> Unit = {},
     onHardRefresh: () -> Unit = {},
     isReaderEligible: Boolean = false,
@@ -109,69 +101,78 @@ fun AddressPill(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val settings = rememberBarSettings()
-    val isSwipeTabsEnabled = settings.swipeTabs
-    val isQuickActionsEnabled = settings.quickActions
-    val addressBarAction = settings.contextAction
+    val sp = remember { PreferenceManager.getDefaultSharedPreferences(context) }
+    var isSwipeTabsEnabled by remember { mutableStateOf(sp.getBoolean("sp_address_bar_swipe_tabs", true)) }
+    var isQuickActionsEnabled by remember { mutableStateOf(sp.getBoolean("sp_address_bar_quick_actions", true)) }
+    var addressBarHeight by remember { mutableStateOf(sp.getString("sp_address_bar_height", "COMPACT") ?: "COMPACT") }
+    var addressBarAction by remember { mutableStateOf(sp.getString("sp_address_bar_action", if (sp.getBoolean("sp_ai_search_address_bar", true)) "AI" else "NONE") ?: "AI") }
+
+    DisposableEffect(sp) {
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            when (key) {
+                "sp_address_bar_swipe_tabs" -> isSwipeTabsEnabled = sp.getBoolean("sp_address_bar_swipe_tabs", true)
+                "sp_address_bar_quick_actions" -> isQuickActionsEnabled = sp.getBoolean("sp_address_bar_quick_actions", true)
+                "sp_address_bar_height" -> addressBarHeight = sp.getString("sp_address_bar_height", "COMPACT") ?: "COMPACT"
+                "sp_address_bar_action" -> addressBarAction = sp.getString("sp_address_bar_action", if (sp.getBoolean("sp_ai_search_address_bar", true)) "AI" else "NONE") ?: "AI"
+            }
+        }
+        sp.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { sp.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
 
     var showQuickActionsMenu by remember { mutableStateOf(false) }
 
     // Media sniffer button pref & stream availability
-    val isMediaButtonPrefEnabled = settings.mediaButton
+    var isMediaButtonPrefEnabled by remember { mutableStateOf(sp.getBoolean("sp_media_button_address_bar", true)) }
+    DisposableEffect(sp) {
+        val l = android.content.SharedPreferences.OnSharedPreferenceChangeListener { prefs, k ->
+            if (k == "sp_media_button_address_bar") {
+                isMediaButtonPrefEnabled = prefs.getBoolean("sp_media_button_address_bar", true)
+            }
+        }
+        sp.registerOnSharedPreferenceChangeListener(l)
+        onDispose { sp.unregisterOnSharedPreferenceChangeListener(l) }
+    }
     val hasPlayableMedia by PetalMediaSniffer.interceptor.hasPlayableMedia.collectAsStateWithLifecycle()
     val nativeResources by PetalNativeSnifferEngine.currentTabResources.collectAsStateWithLifecycle()
     val capturedMedia by com.petal.browser.media.sniffer.PetalMediaCaptureStore.currentTabMedia.collectAsStateWithLifecycle()
 
     val totalMediaCount = maxOf(capturedMedia.size, nativeResources.size + (if (hasPlayableMedia) 1 else 0))
     val isBlankOrSearch = url.isEmpty() || url == "about:blank" || url.startsWith("file:///android_asset/")
-    val showMediaButton = isMediaButtonPrefEnabled && (totalMediaCount > 0 || hasPlayableMedia || com.petal.browser.media.ytdlp.YtDlpSites.isLikelySupported(url)) && !isBlankOrSearch
+    val showMediaButton = isMediaButtonPrefEnabled && (totalMediaCount > 0 || hasPlayableMedia) && !isBlankOrSearch
 
-    val urlParts = remember(url) { if (isBlankOrSearch) null else UrlDisplay.parse(url) }
-    val isHttps = urlParts?.isHttps == true
-    val isHttp = urlParts?.isHttp == true
-    val isPunycode = urlParts?.isPunycode == true
-    val resolvedFavicon by rememberSiteFavicon(
-        url = url,
-        tabIcon = favicon,
-        isPrivate = isIncognito
-    )
+    val isHttps = url.startsWith("https://")
+    val isHttp = url.startsWith("http://")
 
-    val searchHint = stringResource(R.string.bar_search_or_type_url)
-    val urlDisplayMode = settings.urlDisplayMode
-    val colors = MaterialTheme.colorScheme
-    val formattedUrl: AnnotatedString = if (urlParts == null) {
+    val formattedUrl: AnnotatedString = if (isBlankOrSearch) {
         buildAnnotatedString {
-            withStyle(SpanStyle(color = colors.onSurfaceVariant, fontWeight = FontWeight.Normal)) {
-                append(searchHint)
+            withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Normal)) {
+                append("Search or type URL")
             }
         }
     } else {
-        val muted = SpanStyle(color = colors.onSurfaceVariant.copy(alpha = 0.7f), fontWeight = FontWeight.Normal)
+        val cleanUrl = when {
+            isHttps -> url.substring(8)
+            isHttp -> url.substring(7)
+            else -> url
+        }
+        val slashIndex = cleanUrl.indexOf('/')
+        val domain = if (slashIndex != -1) cleanUrl.substring(0, slashIndex) else cleanUrl
+        val path = if (slashIndex != -1) cleanUrl.substring(slashIndex) else ""
+
         buildAnnotatedString {
-            // Text before an '@' is login info, never the domain: keep it muted (shown in FULL mode only).
-            if (urlDisplayMode == UrlDisplayMode.FULL && urlParts.userInfo.isNotEmpty()) {
-                withStyle(muted) { append(urlParts.userInfo) }
+            withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)) {
+                append(domain)
             }
-            // Only the real host is bold. Punycode hosts stay in their raw xn-- form and are tinted.
-            withStyle(
-                SpanStyle(
-                    color = if (isPunycode) colors.error else colors.onSurface,
-                    fontWeight = FontWeight.SemiBold
-                )
-            ) { append(urlParts.host) }
-            if (urlDisplayMode == UrlDisplayMode.FULL && urlParts.rest.isNotEmpty()) {
-                withStyle(muted) { append(urlParts.rest) }
+            if (path.isNotEmpty()) {
+                withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f), fontWeight = FontWeight.Normal)) {
+                    append(path)
+                }
             }
         }
     }
 
     var dragAccumulator by remember { mutableFloatStateOf(0f) }
-    // Gesture lambdas are read through updated state so pointerInput never captures a stale one.
-    val currentSwipePrev by rememberUpdatedState(onSwipePrevTab)
-    val currentSwipeNext by rememberUpdatedState(onSwipeNextTab)
-    val currentSwipeUp by rememberUpdatedState(onSwipeUp)
-    var verticalAccumulator by remember { mutableFloatStateOf(0f) }
-    val currentAddressClick by rememberUpdatedState(onAddressClick)
 
     // Where this pill is on screen, so the omnibox page can grow out of it / collapse back into it.
     // Plain array (not state) so layout changes while the bar collapses never trigger recomposition.
@@ -193,27 +194,24 @@ fun AddressPill(
     }
 
     val isDarkLuma = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val glassBorderBrush = if (isLiquidGlass && (inMergedBar || isBottom)) {
+        Brush.verticalGradient(
+            listOf(
+                Color.White.copy(alpha = if (isDarkLuma) 0.35f else 0.55f),
+                Color.White.copy(alpha = if (isDarkLuma) 0.08f else 0.15f)
+            )
+        )
+    } else null
 
     Box(
         modifier = modifier
             .onGloballyPositioned { pillBounds[0] = it.boundsInWindow() }
             .clip(urlBoxShape)
+            .then(
+                if (glassBorderBrush != null) Modifier.border(1.dp, glassBorderBrush, urlBoxShape)
+                else Modifier
+            )
             .background(urlBoxBackground)
-            .pointerInput(Unit) {
-                // Swipe up (at least 48dp, mostly vertical) opens the tab switcher.
-                detectVerticalDragGestures(
-                    onDragStart = { verticalAccumulator = 0f },
-                    onDragEnd = {
-                        if (verticalAccumulator < -48.dp.toPx()) {
-                            com.petal.browser.haptics.PetalHapticEngine.getInstance(context).thresholdCrossed(context)
-                            currentSwipeUp()
-                        }
-                        verticalAccumulator = 0f
-                    },
-                    onDragCancel = { verticalAccumulator = 0f },
-                    onVerticalDrag = { _, dragAmount -> verticalAccumulator += dragAmount }
-                )
-            }
             .pointerInput(isSwipeTabsEnabled) {
                 if (!isSwipeTabsEnabled) return@pointerInput
                 detectHorizontalDragGestures(
@@ -221,11 +219,11 @@ fun AddressPill(
                     onDragEnd = {
                         val threshold = 90.dp.toPx()
                         if (dragAccumulator > threshold) {
-                            com.petal.browser.haptics.PetalHapticEngine.getInstance(context).thresholdCrossed(context)
-                            currentSwipePrev()
+                            PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.75f)
+                            onSwipePrevTab()
                         } else if (dragAccumulator < -threshold) {
-                            com.petal.browser.haptics.PetalHapticEngine.getInstance(context).thresholdCrossed(context)
-                            currentSwipeNext()
+                            PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.75f)
+                            onSwipeNextTab()
                         }
                         dragAccumulator = 0f
                     },
@@ -236,387 +234,219 @@ fun AddressPill(
                 )
             }
             .combinedClickable(
-                onClick = { markOrigin(); currentAddressClick() },
+                onClick = { markOrigin(); onAddressClick() },
                 onLongClick = {
                     if (isQuickActionsEnabled && !isBlankOrSearch) {
-                        com.petal.browser.haptics.PetalHapticEngine.getInstance(context).thresholdCrossed(context)
+                        PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.HEAVY_CLICK, 0.8f)
                         showQuickActionsMenu = true
                     } else {
                         markOrigin()
-                        currentAddressClick()
+                        onAddressClick()
                     }
                 }
             )
-            .padding(horizontal = 6.dp, vertical = 6.dp),
+            .padding(horizontal = if (isBottom || inMergedBar) 8.dp else 6.dp, vertical = 6.dp),
         contentAlignment = Alignment.CenterStart
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            val translateController = rememberTranslateChipController()
-            val extensionActions = rememberExtensionChipActions(url)
-            val isProperSite = remember(url) { PetalAiResearchEngine.isProperWebSite(url) }
-            val isBookmarked by rememberIsBookmarked(url)
-            val bookmarkScope = rememberCoroutineScope()
-            var showPillOverflowMenu by remember { mutableStateOf(false) }
-
-            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                val isTightPill = maxWidth < 260.dp
-                val faviconSlotWidth = if (isTightPill) 40.dp else 48.dp
-                val chipSlotWidth = if (maxWidth < 300.dp) 40.dp else 44.dp
-                val moreSlotWidth = 40.dp
-
-                val hasActiveSensors = try {
-                    val host = Uri.parse(url).host ?: url
-                    PetalActiveMediaSensors.hasAnyActive("https://$host") || PetalActiveMediaSensors.hasAnyActive(url)
-                } catch (_: Exception) {
-                    false
-                }
-
-                val securityWidth = when {
-                    urlDisplayMode == UrlDisplayMode.DOMAIN_ONLY -> when {
-                        isHttp || isPunycode -> 20.dp
-                        else -> 0.dp
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                // Security / Privacy Shield Favicon Button
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(ExpressiveButtonShape)
+                        .clickable(
+                            indication = ripple(bounded = true),
+                            interactionSource = remember { MutableInteractionSource() }
+                        ) {
+                            val act = context as? ComponentActivity
+                            if (!isBlankOrSearch && act != null) {
+                                try {
+                                    PetalHapticEngine.getInstance(context).play(
+                                        PetalHapticEngine.Pattern.HEAVY_CLICK,
+                                        0.65f
+                                    )
+                                } catch (_: Throwable) {}
+                                PetalPrivacyShieldSheet.show(act, url) {}
+                            } else {
+                                markOrigin()
+                                onAddressClick()
+                            }
+                        }
+                ) {
+                AnimatedContent(
+                    targetState = (favicon != null && !isBlankOrSearch && !isIncognito) to favicon,
+                    transitionSpec = {
+                        fadeIn(PetalSpring.faviconFade()) togetherWith fadeOut(PetalSpring.faviconFade())
+                    },
+                    label = "FaviconCrossfade"
+                ) { (hasFavicon, fav) ->
+                    if (hasFavicon && fav != null) {
+                        Image(
+                            bitmap = fav.asImageBitmap(),
+                            contentDescription = "Favicon",
+                            modifier = Modifier.size(22.dp).clip(ExpressiveButtonShape)
+                        )
+                    } else {
+                        Icon(
+                            imageVector = if (isIncognito) {
+                                Icons.Rounded.VisibilityOff
+                            } else if (isHttps) {
+                                Icons.Rounded.Lock
+                            } else {
+                                Icons.Rounded.Language
+                            },
+                            contentDescription = "Privacy Shield",
+                            tint = if (isHttps && !isIncognito) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(19.dp)
+                        )
                     }
-                    isHttp -> if (isPunycode) 88.dp else 72.dp
-                    isHttps -> if (isPunycode) 34.dp else 18.dp
-                    else -> 0.dp
                 }
-                val sensorWidth = if (hasActiveSensors) 10.dp else 0.dp
-                val leftFixedWidth = faviconSlotWidth + securityWidth + sensorWidth + 8.dp
-                val minUrlWidth = minOf(120.dp, (maxWidth - leftFixedWidth).coerceAtLeast(48.dp))
-                val chipBudget = (maxWidth - leftFixedWidth - minUrlWidth).coerceAtLeast(0.dp)
+                }
 
-                // Classic right-side action is exclusively for Classic split mode; Merge Bar configures AI/Bookmark directly.
-                val showRightAction = !inMergedBar && !isBlankOrSearch && when (addressBarAction.uppercase()) {
+                val hasActiveSensors = remember(url) {
+                    try {
+                        val host = Uri.parse(url).host ?: url
+                        val origin = "https://$host"
+                        PetalActiveMediaSensors.hasAnyActive(origin) || PetalActiveMediaSensors.hasAnyActive(url)
+                    } catch (_: Exception) {
+                        false
+                    }
+                }
+
+                if (hasActiveSensors) {
+                    Spacer(modifier = Modifier.width(3.dp))
+                    Box(
+                        modifier = Modifier
+                            .size(7.dp)
+                            .clip(ExpressiveButtonShape)
+                            .background(Color(0xFF00E676))
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Text(
+                    text = formattedUrl,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f)
+                )
+
+                // Optional contextual action button
+                val isProperSite = remember(url) { PetalAiResearchEngine.isProperWebSite(url) }
+                val showRightAction = !isBlankOrSearch && when (addressBarAction.uppercase()) {
                     "AI" -> isProperSite
                     "BOOKMARK" -> true
                     else -> false
                 }
 
-                val aiLabel = stringResource(R.string.bar_petal_ai)
-                val bookmarkLabel = if (isBookmarked) stringResource(R.string.ui_remove_from_bookmarks) else stringResource(R.string.ui_bookmark_this_page)
-                val readerLabel = stringResource(R.string.bar_reader_view)
-                val mediaLabel = stringResource(R.string.bar_media_found, totalMediaCount)
-
-                // Priority order (highest first; lowest priority dropped first into More chip):
-                // 1. Contextual AI/Bookmark  2. Reader  3. Media  4. Translate  5. Extension chips
-                val pillItems = buildList<PillChipEntry> {
-                    if (showRightAction) {
-                        val isAi = addressBarAction.equals("AI", true)
-                        add(
-                            PillChipEntry(
-                                id = "right_action",
-                                label = if (isAi) aiLabel else bookmarkLabel,
-                                icon = if (isAi) Icons.Rounded.AutoAwesome else if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                                onClick = {
-                                    if (isAi) {
-                                        onAiResearchClick()
+                if (showRightAction) {
+                    var isBookmarked by remember(url) {
+                        mutableStateOf(
+                            try {
+                                val action = HistoryBookmarkRepository(context)
+                                action.open(false)
+                                val result = action.checkBookmark(url)
+                                action.close()
+                                result
+                            } catch (_: Exception) { false }
+                        )
+                    }
+                    IconButton(
+                        onClick = {
+                            if (addressBarAction.equals("AI", true)) {
+                                onAiResearchClick()
+                            } else {
+                                try {
+                                    val action = HistoryBookmarkRepository(context)
+                                    action.open(true)
+                                    if (isBookmarked) {
+                                        action.deleteURL(url, HistoryBookmarkContract.TABLE_BOOKMARK)
+                                        isBookmarked = false
+                                        PetalToast.show(context, context.getString(R.string.ui_bookmark_removed))
                                     } else {
-                                        bookmarkScope.launch {
-                                            val was = isBookmarked
-                                            val now = BookmarkChanges.toggle(context, url, title, was)
-                                            if (now != null) {
-                                                PetalToast.show(
-                                                    context,
-                                                    context.getString(if (now) R.string.ui_saved_to_bookmarks else R.string.ui_bookmark_removed)
-                                                )
-                                            }
-                                        }
+                                        action.addBookmark(Record(if (title.isNotBlank()) title else url, url, 0L, 0))
+                                        isBookmarked = true
+                                        PetalToast.show(context, context.getString(R.string.ui_saved_to_bookmarks))
                                     }
-                                },
-                                renderVisual = { slotW ->
-                                    IconButton(
-                                        onClick = {
-                                            if (isAi) {
-                                                onAiResearchClick()
-                                            } else {
-                                                bookmarkScope.launch {
-                                                    val was = isBookmarked
-                                                    val now = BookmarkChanges.toggle(context, url, title, was)
-                                                    if (now != null) {
-                                                        PetalToast.show(
-                                                            context,
-                                                            context.getString(if (now) R.string.ui_saved_to_bookmarks else R.string.ui_bookmark_removed)
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                        },
-                                        modifier = Modifier.width(slotW).heightIn(min = 48.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = if (isAi) Icons.Rounded.AutoAwesome else if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                                            contentDescription = if (isAi) aiLabel else bookmarkLabel,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                    }
+                                    action.close()
+                                } catch (e: Exception) {
+                                    e.printStackTrace()
                                 }
-                            )
+                            }
+                        },
+                        modifier = Modifier.size(48.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (addressBarAction.equals("AI", true)) Icons.Rounded.AutoAwesome else if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                            contentDescription = if (addressBarAction.equals("AI", true)) "Petal AI" else if (isBookmarked) stringResource(R.string.ui_remove_from_bookmarks) else stringResource(R.string.ui_bookmark_this_page),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
                         )
                     }
-                    if (isReaderEligible) {
-                        add(
-                            PillChipEntry(
-                                id = "reader",
-                                label = readerLabel,
-                                icon = Icons.Rounded.MenuBook,
-                                onClick = onReaderClick,
-                                renderVisual = { slotW ->
-                                    IconButton(
-                                        onClick = onReaderClick,
-                                        modifier = Modifier.width(slotW).heightIn(min = 48.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.MenuBook,
-                                            contentDescription = readerLabel,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                    }
-                                }
-                            )
+                }
+
+                // Dynamic Reader Mode Button
+                if (isReaderEligible) {
+                    IconButton(
+                        onClick = onReaderClick,
+                        modifier = Modifier.size(48.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.MenuBook,
+                            contentDescription = "Reader View",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
                         )
                     }
-                    if (showMediaButton) {
+                }
+
+                // Media sniffer badge
+                if (showMediaButton) {
+                    AnimatedVisibility(
+                        visible = true,
+                        enter = fadeIn() + scaleIn(initialScale = 0.8f),
+                        exit = fadeOut() + scaleOut(targetScale = 0.8f)
+                    ) {
                         val hasVideo = capturedMedia.any { it.kind == com.petal.browser.media.sniffer.capture.MediaKind.VIDEO } || hasPlayableMedia
                         val hasAudio = capturedMedia.any { it.kind == com.petal.browser.media.sniffer.capture.MediaKind.AUDIO }
-                        val mediaIcon = when {
+                        val icon = when {
                             hasVideo -> Icons.Rounded.VideoLibrary
                             hasAudio -> Icons.Rounded.Audiotrack
                             else -> Icons.Rounded.TravelExplore
                         }
-                        add(
-                            PillChipEntry(
-                                id = "media",
-                                label = mediaLabel,
-                                icon = mediaIcon,
-                                onClick = onMediaClick,
-                                renderVisual = { _ ->
-                                    Surface(
-                                        shape = ExpressiveButtonShape,
-                                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
-                                        modifier = Modifier
-                                            .padding(end = 4.dp)
-                                            .minimumInteractiveComponentSize()
-                                            .clickable { onMediaClick() }
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.5.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Icon(
-                                                imageVector = mediaIcon,
-                                                contentDescription = mediaLabel,
-                                                tint = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.size(16.dp)
-                                            )
-                                            if (totalMediaCount > 0) {
-                                                Spacer(Modifier.width(3.5.dp))
-                                                Text(
-                                                    text = if (totalMediaCount > 99) "99+" else totalMediaCount.toString(),
-                                                    style = PetalText.badge,
-                                                    color = MaterialTheme.colorScheme.primary
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            )
-                        )
-                    }
-                    if (translateController.isTranslatable) {
-                        add(
-                            PillChipEntry(
-                                id = "translate",
-                                label = "Translate page",
-                                icon = Icons.Rounded.Translate,
-                                onClick = translateController.openSheet,
-                                renderVisual = { slotW ->
-                                    TranslateChipButton(
-                                        isTranslated = translateController.isTranslated,
-                                        onClick = translateController.openSheet,
-                                        slotWidth = slotW
-                                    )
-                                }
-                            )
-                        )
-                    }
-                    extensionActions.forEach { ext ->
-                        add(
-                            PillChipEntry(
-                                id = "ext_${ext.id}",
-                                label = ext.label,
-                                icon = Icons.Rounded.Extension,
-                                onClick = ext.onClick,
-                                renderVisual = { slotW ->
-                                    ExtensionChipItem(action = ext, slotWidth = slotW)
-                                }
-                            )
-                        )
-                    }
-                }
-
-                // Cap visible pill chips at 1 primary chip + 1 More chip (or More only if tight).
-                val primaryChip: PillChipEntry?
-                val overflowChips: List<PillChipEntry>
-                when {
-                    pillItems.isEmpty() -> {
-                        primaryChip = null
-                        overflowChips = emptyList()
-                    }
-                    pillItems.size == 1 -> {
-                        val needed = if (pillItems[0].id == "media") 56.dp else chipSlotWidth
-                        if (chipBudget >= needed) {
-                            primaryChip = pillItems[0]
-                            overflowChips = emptyList()
-                        } else if (chipBudget >= moreSlotWidth) {
-                            primaryChip = null
-                            overflowChips = pillItems
-                        } else {
-                            primaryChip = null
-                            overflowChips = emptyList()
-                        }
-                    }
-                    else -> {
-                        val neededWithPrimary = (if (pillItems[0].id == "media") 56.dp else chipSlotWidth) + moreSlotWidth
-                        if (chipBudget >= neededWithPrimary) {
-                            primaryChip = pillItems[0]
-                            overflowChips = pillItems.drop(1)
-                        } else if (chipBudget >= moreSlotWidth) {
-                            primaryChip = null
-                            overflowChips = pillItems
-                        } else {
-                            primaryChip = null
-                            overflowChips = emptyList()
-                        }
-                    }
-                }
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    // Favicon button: tap opens the privacy shield.
-                    val faviconDesc = stringResource(R.string.bar_privacy_shield)
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .width(faviconSlotWidth)
-                            .heightIn(min = 48.dp)
-                            .clip(ExpressiveButtonShape)
-                            .clickable(
-                                indication = ripple(bounded = true),
-                                interactionSource = remember { MutableInteractionSource() },
-                                onClickLabel = faviconDesc
-                            ) {
-                                val act = context as? ComponentActivity
-                                if (!isBlankOrSearch && act != null) {
-                                    PetalPrivacyShieldSheet.show(act, url) {}
-                                } else {
-                                    markOrigin()
-                                    currentAddressClick()
-                                }
-                            }
-                    ) {
-                        AnimatedContent(
-                            targetState = (resolvedFavicon != null && !isBlankOrSearch && !isIncognito) to resolvedFavicon,
-                            transitionSpec = {
-                                fadeIn(PetalSpring.calm()) togetherWith fadeOut(PetalSpring.calm())
-                            },
-                            label = "FaviconCrossfade"
-                        ) { (hasFavicon, fav) ->
-                            if (hasFavicon && fav != null) {
-                                Image(
-                                    bitmap = fav.asImageBitmap(),
-                                    contentDescription = stringResource(R.string.bar_site_icon),
-                                    modifier = Modifier.size(22.dp).clip(ExpressiveButtonShape)
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = if (isIncognito) Icons.Rounded.VisibilityOff else Icons.Rounded.Language,
-                                    contentDescription = faviconDesc,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(19.dp)
-                                )
-                            }
-                        }
-                    }
-
-                    // Security indicator: hidden on clean HTTPS when Domain-Only mode is selected, always warns on HTTP or punycode.
-                    if ((isHttp || isPunycode) || (isHttps && urlDisplayMode != UrlDisplayMode.DOMAIN_ONLY)) {
-                        Spacer(modifier = Modifier.width(2.dp))
-                        SecurityIndicator(
-                            isHttps = isHttps,
-                            isPunycode = isPunycode,
-                            compact = urlDisplayMode == UrlDisplayMode.DOMAIN_ONLY
-                        )
-                    }
-
-                    if (hasActiveSensors) {
-                        Spacer(modifier = Modifier.width(3.dp))
-                        val sensorDesc = stringResource(R.string.bar_sensor_active)
-                        Box(
+                        Surface(
+                            shape = ExpressiveButtonShape,
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
                             modifier = Modifier
-                                .size(7.dp)
-                                .clip(ExpressiveButtonShape)
-                                .background(MaterialTheme.colorScheme.tertiary)
-                                .semantics { contentDescription = sensorDesc }
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    Text(
-                        text = formattedUrl,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier
-                            .weight(1f)
-                            .widthIn(min = minUrlWidth)
-                    )
-
-                    primaryChip?.renderVisual?.invoke(chipSlotWidth)
-
-                    if (overflowChips.isNotEmpty()) {
-                        Box {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier
-                                    .width(moreSlotWidth)
-                                    .heightIn(min = 48.dp)
-                                    .clip(CircleShape)
-                                    .clickable { showPillOverflowMenu = true }
-                            ) {
-                                Surface(
-                                    shape = CircleShape,
-                                    color = MaterialTheme.colorScheme.secondaryContainer,
-                                    modifier = Modifier.size(30.dp)
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.MoreHoriz,
-                                            contentDescription = "More page actions",
-                                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                    }
+                                .padding(end = 4.dp)
+                                .clickable {
+                                    PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.6f)
+                                    onMediaClick()
                                 }
-                            }
-                            com.petal.browser.ui.containment.PetalPopupMenu(
-                                expanded = showPillOverflowMenu,
-                                onDismissRequest = { showPillOverflowMenu = false }
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.5.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                overflowChips.forEach { entry ->
-                                    com.petal.browser.ui.containment.PetalPopupMenuItem(
-                                        text = { Text(entry.label) },
-                                        leadingIcon = {
-                                            Icon(entry.icon, contentDescription = null)
-                                        },
-                                        onClick = {
-                                            showPillOverflowMenu = false
-                                            entry.onClick()
-                                        }
+                                Icon(
+                                    imageVector = icon,
+                                    contentDescription = "Media Grabber — $totalMediaCount found",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                if (totalMediaCount > 0) {
+                                    Spacer(Modifier.width(3.5.dp))
+                                    Text(
+                                        text = if (totalMediaCount > 99) "99+" else totalMediaCount.toString(),
+                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                        color = MaterialTheme.colorScheme.primary
                                     )
                                 }
                             }
@@ -626,8 +456,10 @@ fun AddressPill(
             }
 
             // Material 3 Expressive integrated loading progress line
-            val isStackedMerged = inMergedBar && (settings.mergeLayout == MergeLayout.STACKED)
-            if (settings.progressStyle == BarProgressStyle.LINE && !isStackedMerged && isLoading && progress > 0f && progress < 1f) {
+            val isStackedMerged = inMergedBar && BarPrefs.isStackedLayout(
+                androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+            )
+            if (!isStackedMerged && isLoading && progress > 0f && progress < 1f) {
                 Material3ExpressiveProgressIndicator(
                     progress = progress,
                     visible = isLoading,
@@ -670,10 +502,9 @@ fun AddressPill(
                             modifier = Modifier.size(44.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                val quickIcon = resolvedFavicon
-                                if (quickIcon != null && !isIncognito) {
+                                if (favicon != null && !isIncognito) {
                                     Image(
-                                        bitmap = quickIcon.asImageBitmap(),
+                                        bitmap = favicon.asImageBitmap(),
                                         contentDescription = null,
                                         modifier = Modifier.size(26.dp).clip(ExpressiveButtonShape)
                                     )
@@ -689,12 +520,14 @@ fun AddressPill(
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = if (title.isNotBlank()) title else stringResource(R.string.bar_quick_actions_title),
-                                style = PetalText.sheetTitle
+                                text = if (title.isNotBlank()) title else "Address Bar Quick Actions",
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 text = url.ifBlank { "about:blank" },
-                                style = PetalText.listItemMeta,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -703,8 +536,17 @@ fun AddressPill(
                     }
                 }
 
-                val isBookmarked by rememberIsBookmarked(url)
-                val sheetScope = rememberCoroutineScope()
+                var isBookmarked by remember {
+                    mutableStateOf(
+                        try {
+                            val action = HistoryBookmarkRepository(context)
+                            action.open(false)
+                            val res = action.checkBookmark(url)
+                            action.close()
+                            res
+                        } catch (e: Exception) { false }
+                    )
+                }
 
                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 val clipText = clipboard.primaryClip?.let {
@@ -732,7 +574,7 @@ fun AddressPill(
                         onClick = {
                             showQuickActionsMenu = false
                             val cleanUrl = sanitizeTrackingParameters(url)
-                            clipboard.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.bar_search_hint_clean_url), cleanUrl))
+                            clipboard.setPrimaryClip(ClipData.newPlainText("Clean URL", cleanUrl))
                             PetalToast.show(context, context.getString(R.string.ui_clean_url_copied))
                         }
                     )
@@ -762,14 +604,22 @@ fun AddressPill(
                         iconContainerColor = if (isBookmarked) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.tertiaryContainer,
                         iconTint = if (isBookmarked) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onTertiaryContainer,
                         onClick = {
-                            sheetScope.launch {
-                                val now = BookmarkChanges.toggle(context, url, title, isBookmarked)
-                                if (now != null) {
-                                    PetalToast.show(
-                                        context,
-                                        context.getString(if (now) R.string.ui_saved_to_bookmarks else R.string.ui_bookmark_removed)
-                                    )
+                            try {
+                                val action = HistoryBookmarkRepository(context)
+                                action.open(true)
+                                if (isBookmarked) {
+                                    action.deleteURL(url, HistoryBookmarkContract.TABLE_BOOKMARK)
+                                    isBookmarked = false
+                                    PetalToast.show(context, context.getString(R.string.ui_bookmark_removed))
+                                } else {
+                                    val r = Record(if (title.isNotBlank()) title else url, url, 0L, 0)
+                                    action.addBookmark(r)
+                                    isBookmarked = true
+                                    PetalToast.show(context, context.getString(R.string.ui_saved_to_bookmarks))
                                 }
+                                action.close()
+                            } catch (e: Exception) {
+                                e.printStackTrace()
                             }
                         }
                     )
@@ -778,8 +628,8 @@ fun AddressPill(
                 actions.add(
                     QuickActionItem(
                         icon = Icons.Rounded.Refresh,
-                        title = context.getString(R.string.bar_hard_refresh),
-                        subtitle = context.getString(R.string.bar_hard_refresh_desc),
+                        title = "Hard Refresh",
+                        subtitle = "Reload page completely bypassing cached resources",
                         iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
                         iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
                         onClick = {
@@ -792,8 +642,8 @@ fun AddressPill(
                 actions.add(
                     QuickActionItem(
                         icon = Icons.Rounded.Shield,
-                        title = context.getString(R.string.bar_shield_hud),
-                        subtitle = context.getString(R.string.bar_shield_hud_desc),
+                        title = "Shield HUD & Whitelist",
+                        subtitle = "Inspect blocked trackers, ads, and connection certificate",
                         iconContainerColor = MaterialTheme.colorScheme.secondaryContainer,
                         iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
                         onClick = {
@@ -809,8 +659,8 @@ fun AddressPill(
                 actions.add(
                     QuickActionItem(
                         icon = Icons.Rounded.AutoAwesome,
-                        title = context.getString(R.string.bar_ai_assist),
-                        subtitle = context.getString(R.string.bar_ai_assist_desc),
+                        title = "Petal AI Assist",
+                        subtitle = "Summarize page, deep analysis, or ask questions with AI",
                         iconContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
                         iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
                         onClick = {
@@ -838,6 +688,7 @@ fun AddressPill(
                                 .clip(shape)
                                 .clickable {
                                     try {
+                                        haptics.playIfEnabled(context, PetalHapticEngine.Pattern.CLICK, 0.75f)
                                     } catch (_: Exception) {}
                                     item.onClick()
                                 }
@@ -866,15 +717,15 @@ fun AddressPill(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = item.title,
-                                        style = PetalText.rowTitle,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        maxLines = 2,
-                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
                                         text = item.subtitle,
-                                        style = PetalText.rowSubtitle,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
                             }
@@ -888,58 +739,9 @@ fun AddressPill(
     }
 }
 
-private class PillChipEntry(
-    val id: String,
-    val label: String,
-    val icon: ImageVector,
-    val onClick: () -> Unit,
-    val renderVisual: @Composable (androidx.compose.ui.unit.Dp) -> Unit
-)
-
-// Small lock (HTTPS) or "Not secure" label (HTTP). Punycode lookalike hosts add a warning glyph.
-@Composable
-private fun SecurityIndicator(isHttps: Boolean, isPunycode: Boolean, compact: Boolean = false) {
-    val secureDesc = stringResource(R.string.bar_secure_connection)
-    val notSecure = stringResource(R.string.bar_not_secure)
-    val lookalike = stringResource(R.string.bar_lookalike_warning)
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        if (isHttps) {
-            Icon(
-                imageVector = Icons.Rounded.Lock,
-                contentDescription = secureDesc,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(14.dp)
-            )
-        } else {
-            Icon(
-                imageVector = Icons.Rounded.LockOpen,
-                contentDescription = if (compact) notSecure else null,
-                tint = MaterialTheme.colorScheme.error,
-                modifier = Modifier.size(14.dp)
-            )
-            if (!compact) {
-                Spacer(Modifier.width(3.dp))
-                Text(
-                    text = notSecure,
-                    style = PetalText.badge,
-                    color = MaterialTheme.colorScheme.error,
-                    maxLines = 1
-                )
-            }
-        }
-        if (isPunycode) {
-            Spacer(Modifier.width(3.dp))
-            Icon(
-                imageVector = Icons.Rounded.Warning,
-                contentDescription = lookalike,
-                tint = MaterialTheme.colorScheme.error,
-                modifier = Modifier.size(14.dp)
-            )
-        }
-    }
-}
-
-// Strips common tracking / telemetry parameters from query string.
+/**
+ * Strips common tracking / telemetry parameters from query string.
+ */
 private fun sanitizeTrackingParameters(rawUrl: String): String {
     try {
         val uri = Uri.parse(rawUrl)

@@ -1,5 +1,6 @@
 /*
  * PetalNewsCard.kt
+ * ──────────────────────────────────────────────────────────────────────────
  * Brave News-style privacy RSS cards for the Petal home screen.
  * Displays high-quality article images, category tags, source branding,
  * and a customizable popup button to configure feeds.
@@ -8,7 +9,6 @@
 package com.petal.browser.home.news
 
 import androidx.compose.foundation.background
-import com.petal.browser.ui.theme.PetalText
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
@@ -36,7 +36,9 @@ import com.petal.browser.ui.containment.liquidGlassChrome
 import com.petal.browser.ui.containment.petalGroupSurfaceColor
 import kotlinx.coroutines.launch
 
-// Drop-in composable for the home screen with Liquid Glass + M3 Expressive styling.
+/**
+ * Drop-in composable for the home screen with Liquid Glass + M3 Expressive styling.
+ */
 @Composable
 fun PetalNewsSection(
     onArticleClick: (String) -> Unit,
@@ -82,7 +84,7 @@ fun PetalNewsSection(
             Spacer(Modifier.width(8.dp))
             Text(
                 text = "Top Stories",
-                style = PetalText.sectionHeader,
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                 modifier = Modifier.weight(1f)
             )
 
@@ -185,7 +187,7 @@ private fun PetalNewsArticleCard(
                 ) {
                     Text(
                         text = article.source.uppercase(),
-                        style = PetalText.badge,
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.primary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -193,16 +195,18 @@ private fun PetalNewsArticleCard(
                 }
                 Text(
                     text = article.title,
-                    style = PetalText.cardTitle,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                     maxLines = 2,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 if (article.description.isNotBlank()) {
                     Text(
                         text = article.description,
-                        style = PetalText.cardBody,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }

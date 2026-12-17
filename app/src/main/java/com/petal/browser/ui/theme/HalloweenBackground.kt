@@ -5,8 +5,6 @@
 
 package com.petal.browser.ui.theme
 
-import com.petal.browser.ui.components.PetalSpring
-
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -51,7 +49,7 @@ import kotlin.math.min
 import kotlin.math.sin
 import kotlin.random.Random
 
-// Every motion repeats a whole number of times per cycle, so the wrap of the clock is smooth
+// Every motion repeats a whole number of times per cycle, so the wrap of the clock is seamless
 private const val HALLOWEEN_CYCLE_MS = 120000f
 private const val ANIMATED_TIME_WRAP_MS = 3_600_000f
 private const val TILT_TARGET_THRESHOLD = 0.02f
@@ -187,7 +185,10 @@ fun HalloweenBackground(
     }
 }
 
-// A bat silhouette centered on [center], [s] wide from wingtip to wingtip. [flap] runs from -1 to 1 and swings the wingtips down and up around the body.
+/**
+ * A bat silhouette centered on [center], [s] wide from wingtip to wingtip. [flap] runs from -1
+ * to 1 and swings the wingtips down and up around the body.
+ */
 private fun DrawScope.drawBat(path: Path, center: Offset, s: Float, flap: Float, color: Color) {
     val tipY = -flap * s * 0.3f
     path.rewind()
@@ -217,7 +218,10 @@ private fun DrawScope.drawBat(path: Path, center: Offset, s: Float, flap: Float,
     drawPath(path, color)
 }
 
-// A jack-o'-lantern of radius [r] centered on [center]. [glow] scales the light behind the carved face, which flickers around 1 and flares above it.
+/**
+ * A jack-o'-lantern of radius [r] centered on [center]. [glow] scales the light behind the carved
+ * face, which flickers around 1 and flares above it.
+ */
 private fun DrawScope.drawLantern(face: Path, center: Offset, r: Float, alpha: Float, glow: Float) {
     val faceAlpha = (alpha * glow).coerceIn(0f, 1f)
 
@@ -280,7 +284,7 @@ private fun DrawScope.drawLantern(face: Path, center: Offset, r: Float, alpha: F
     drawPath(face, LanternGlow.copy(alpha = faceAlpha))
 }
 
-// How far above the screen's bottom the lanterns stand, clear of the navigation floating there.
+/** How far above the screen's bottom the lanterns stand, clear of the navigation floating there. */
 private val LanternGround = 110.dp
 
 private val Pumpkin = Color(0xFFF57C00)
@@ -337,13 +341,19 @@ fun rememberHalloweenParallaxState(
                 launch {
                     smoothTiltX.animateTo(
                         targetValue = target.x,
-                        animationSpec = PetalSpring.calm()
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessLow
+                        )
                     )
                 }
                 launch {
                     smoothTiltY.animateTo(
                         targetValue = target.y,
-                        animationSpec = PetalSpring.calm()
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessLow
+                        )
                     )
                 }
             }

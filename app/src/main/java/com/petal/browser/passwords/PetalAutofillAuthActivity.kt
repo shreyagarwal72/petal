@@ -124,8 +124,7 @@ class PetalAutofillAuthActivity : FragmentActivity() {
         val presentation = PetalAutofillService.buildPresentation(
             packageName,
             cred.username.ifBlank { friendlyTarget },
-            friendlyTarget,
-            applicationContext
+            friendlyTarget
         )
         val dataset = Dataset.Builder(presentation)
         var fieldCount = 0

@@ -1,5 +1,6 @@
 /*
  * PetalLyricsSheet.kt
+ * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive Synchronized Karaoke Lyrics Sheet.
  * Faithfully redesigned with UI/UX, physics, and animations from PixelPlayer:
  *   - Synchronized line auto-scrolling with user drag hold-off (3.5s delay)
@@ -12,9 +13,6 @@
  */
 
 package com.petal.browser.media.lyrics
-
-import com.petal.browser.ui.components.PetalSpring
-import com.petal.browser.ui.theme.PetalText
 
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import android.graphics.Bitmap
@@ -69,9 +67,11 @@ import com.petal.browser.ui.containment.petalSheenIntensity
 import com.petal.browser.ui.kit.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import com.petal.browser.ui.kit.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -103,8 +103,6 @@ import com.petal.browser.haptics.PetalHapticEngine
 import com.petal.browser.media.PetalAudioPalette
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Icon
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -188,22 +186,33 @@ fun PetalLyricsSheet(
     val sheen = petalSheenIntensity("sp_liquid_glass_sheen", default = 0.35f)
     val sheetShape = BottomSheetDefaults.ExpandedShape
 
-    com.petal.browser.ui.containment.PetalSheet(
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = if (isGlass) null else audioPalette.surfaceContainerHighest,
-        blurSurface = com.petal.browser.ui.blur.PetalBlurSurface.MEDIA,
-        fillMaxContentHeight = true,
-        modifier = modifier.fillMaxHeight(0.92f),
+        shape = sheetShape,
+        containerColor = if (isGlass) Color.Transparent else audioPalette.surfaceContainerHighest,
+        contentColor = audioPalette.onSurface,
+        dragHandle = { BottomSheetDefaults.DragHandle() },
+        modifier = modifier.fillMaxHeight(0.92f)
     ) {
-androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides audioPalette.onSurface) {
-
+        PetalGlassContainer(
+            modifier = Modifier.fillMaxSize(),
+            enabled = isGlass,
+            live = true
+        ) {
+            Surface(
+                shape = sheetShape,
+                color = if (isGlass) petalGroupSurfaceColor() else audioPalette.surfaceContainerHighest,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .liquidGlassChrome(sheetShape, enabled = isGlass, sheenIntensity = sheen)
+            ) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(top = 8.dp)
                 ) {
-            // Top Header: Title, Artist, "Synced Lyrics" Badge, Dismiss Button
+            // ── Top Header: Title, Artist, "Synced Lyrics" Badge, Dismiss Button ──
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -218,7 +227,8 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                     ) {
                         Text(
                             text = "Lyrics",
-                            style = PetalText.sheetTitle,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
                             color = audioPalette.onSurface
                         )
                         if (lyrics.isSynced) {
@@ -229,7 +239,8 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                             ) {
                                 Text(
                                     text = "SYNCED",
-                                    style = PetalText.badge,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.ExtraBold,
                                     color = audioPalette.seed,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                 )
@@ -238,7 +249,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                     }
                     Text(
                         text = "$title • $artist",
-                        style = PetalText.pageSubtitle,
+                        style = MaterialTheme.typography.bodySmall,
                         color = audioPalette.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -285,7 +296,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                 color = audioPalette.onSurface.copy(alpha = 0.08f)
             )
 
-            // Lyrics Body: Synced LazyColumn or Plain Text
+            // ── Lyrics Body: Synced LazyColumn or Plain Text ──
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -309,19 +320,19 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                             }
                             val animatedColor by animateColorAsState(
                                 targetValue = targetColor,
-                                animationSpec = PetalSpring.calm(),
+                                animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
                                 label = "lyricColor"
                             )
 
                             val scale by animateFloatAsState(
                                 targetValue = if (isActive) 1.05f else 1.0f,
-                                animationSpec = PetalSpring.calm(),
+                                animationSpec = tween(durationMillis = 240),
                                 label = "lyricScale"
                             )
 
                             Text(
                                 text = line.text.ifBlank { "♪" },
-                                style = if (isActive) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
+                                fontSize = if (isActive) 23.sp else 18.sp,
                                 fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium,
                                 color = animatedColor,
                                 lineHeight = if (isActive) 30.sp else 24.sp,
@@ -334,6 +345,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                                     }
                                     .clip(RoundedCornerShape(12.dp))
                                     .clickable {
+                                        PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.4f)
                                         onSeekTo(line.timeMs)
                                     }
                                     .padding(vertical = 4.dp, horizontal = 6.dp)
@@ -349,7 +361,8 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                         itemsIndexed(lyrics.plain, key = { index, line -> "${index}_${line.hashCode()}" }) { _, line ->
                             Text(
                                 text = line.ifBlank { "♪" },
-                                style = PetalText.cardBody,
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.Normal,
                                 color = audioPalette.onSurface.copy(alpha = 0.85f),
                                 lineHeight = 26.sp,
                                 modifier = Modifier.fillMaxWidth()
@@ -374,12 +387,13 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                         Spacer(Modifier.height(12.dp))
                         Text(
                             text = "No lyrics found for this track",
-                            style = PetalText.emptyState,
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.SemiBold,
                             color = audioPalette.onSurface
                         )
                         Text(
                             text = "Import a companion .lrc file to view synchronized karaoke lines",
-                            style = PetalText.pageSubtitle,
+                            style = MaterialTheme.typography.bodySmall,
                             color = audioPalette.onSurfaceVariant,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(top = 4.dp, bottom = 16.dp)
@@ -395,7 +409,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                 }
             }
 
-            // Bottom Integrated Mini-Player Strip
+            // ── Bottom Integrated Mini-Player Strip ──
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -450,14 +464,15 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                     ) {
                         Text(
                             text = title,
-                            style = PetalText.listItemTitle,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Bold,
                             color = audioPalette.onSurface,
                             maxLines = 1,
                             modifier = Modifier.basicMarquee()
                         )
                         Text(
                             text = artist,
-                            style = PetalText.listItemMeta,
+                            style = MaterialTheme.typography.bodySmall,
                             color = audioPalette.onSurfaceVariant,
                             maxLines = 1
                         )
@@ -470,6 +485,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                     ) {
                         IconButton(
                             onClick = {
+                                PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.3f)
                                 onPrevious()
                             },
                             modifier = Modifier.size(36.dp)
@@ -480,6 +496,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                         FilledTonalIconButton(
                             shape = com.petal.browser.ui.theme.ExpressiveButtonShape,
                             onClick = {
+                                PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.5f)
                                 onPlayPauseToggle()
                             },
                             colors = IconButtonDefaults.filledTonalIconButtonColors(
@@ -497,6 +514,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
 
                         IconButton(
                             onClick = {
+                                PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.3f)
                                 onNext()
                             },
                             modifier = Modifier.size(36.dp)
@@ -507,7 +525,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                 }
             }
         }
-    
-}
     }
+}
+}
 }

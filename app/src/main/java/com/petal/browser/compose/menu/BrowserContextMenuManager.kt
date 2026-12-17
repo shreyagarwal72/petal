@@ -47,7 +47,9 @@ object BrowserContextMenuManager {
         }
     }
 
-    // Resolves external app handler for [targetUrl] or opens the system intent chooser.
+    /**
+     * Resolves external app handler for [targetUrl] or opens the system intent chooser.
+     */
     private fun openInExternalApp(activity: MainActivity, targetUrl: String) {
         try {
             val uri = Uri.parse(targetUrl)
@@ -67,7 +69,9 @@ object BrowserContextMenuManager {
         }
     }
 
-    // Forwards audio/video to an external player application via ACTION_VIEW.
+    /**
+     * Forwards audio/video to an external player application via ACTION_VIEW.
+     */
     private fun openInExternalPlayer(activity: MainActivity, mediaUrl: String, mimeType: String) {
         try {
             val intent = Intent(Intent.ACTION_VIEW).apply {
@@ -93,30 +97,26 @@ object BrowserContextMenuManager {
             isImage = true,
             isVideo = false,
             handler = object : PetalLinkContextMenuHandler {
-                private val isPrivateTab: Boolean
-                    get() = activity.currentAlbumController?.isIncognito
-                        ?: (activity.viewModel.activeTab.value?.content?.private == true)
-
                 override fun onOpenInNewTab() {
-                    activity.addAlbum(displayTitle, imageURL, true, isPrivateTab)
+                    activity.addAlbum(displayTitle, imageURL, true)
                 }
 
                 override fun onOpenInBackgroundTab() {
-                    activity.addAlbum(displayTitle, imageURL, false, isPrivateTab)
+                    activity.addAlbum(displayTitle, imageURL, false)
                     PetalToast.show(activity, "Opened in background tab")
                 }
 
                 override fun onOpenImageInNewTab() {
-                    activity.addAlbum(displayTitle, imageURL, true, isPrivateTab)
+                    activity.addAlbum(displayTitle, imageURL, true)
                 }
 
                 override fun onOpenImageInBackgroundTab() {
-                    activity.addAlbum(displayTitle, imageURL, false, isPrivateTab)
+                    activity.addAlbum(displayTitle, imageURL, false)
                     PetalToast.show(activity, "Opened in background tab")
                 }
 
                 override fun onOpenInNewTabInGroup() {
-                    activity.addAlbum(displayTitle, imageURL, true, isPrivateTab)
+                    activity.addAlbum(displayTitle, imageURL, true)
                 }
 
                 override fun onOpenInIncognitoTab() {
@@ -159,7 +159,7 @@ object BrowserContextMenuManager {
                         val controller = activity.currentAlbumController
                         val referrerUrl = controller?.url
                         val isPrivate = controller?.isIncognito ?: false
-                        DownloadFileNameResolver.resolve(activity.lifecycleScope, imageURL, isPrivate = isPrivate) { fileName, mimeType ->
+                        DownloadFileNameResolver.resolve(activity.lifecycleScope, imageURL) { fileName, mimeType ->
                             com.petal.browser.download.PetalDownloadRouter.download(
                                 context = activity,
                                 url = imageURL,
@@ -223,6 +223,14 @@ object BrowserContextMenuManager {
                     }
                 }
 
+                override fun onSearchWithGoogleLens() {
+                    if (imageURL.isNotBlank()) {
+                        com.petal.browser.lens.PetalLensManager.searchImageWithGoogleLens(activity, imageURL)
+                    } else {
+                        PetalToast.show(activity, "No valid image URL found")
+                    }
+                }
+
                 override fun onShareImage() {
                     if (imageURL.isNotBlank()) {
                         ImageActionHelper.shareImage(activity, imageURL)
@@ -271,46 +279,40 @@ object BrowserContextMenuManager {
             isImage = false,
             isVideo = false,
             handler = object : PetalLinkContextMenuHandler {
-                private val isPrivateTab: Boolean
-                    get() = activity.currentAlbumController?.isIncognito
-                        ?: (activity.viewModel.activeTab.value?.content?.private == true)
-
                 override fun onOpenInNewTab() {
-                    activity.addAlbum(displayTitle, urlResult, true, isPrivateTab)
+                    activity.addAlbum(displayTitle, urlResult, true)
                 }
 
                 override fun onOpenInBackgroundTab() {
-                    activity.addAlbum(displayTitle, urlResult, false, isPrivateTab)
+                    activity.addAlbum(displayTitle, urlResult, false)
                     PetalToast.show(activity, "Opened in background tab")
                 }
 
                 override fun onOpenInNewTabInGroup() {
-                    val isPriv = isPrivateTab
                     val currentAlbum = activity.currentAlbumController
                     val currentTabSurface = currentAlbum as? com.petal.browser.browser.PetalTabSurface
-                    val activeStoreTab = activity.viewModel.activeTab.value
-                    val currentTabId = currentTabSurface?.tabId ?: activeStoreTab?.id
+                    val currentTabId = currentTabSurface?.tabId
+                        ?: currentAlbum?.hashCode()?.toString()
                     val existingGroup = if (currentTabId != null) {
                         com.petal.browser.compose.tabs.PetalTabGroupManager.findGroupByTabId(activity, currentTabId)
                     } else null
 
                     if (existingGroup != null) {
-                        activity.addAlbumInGroup(displayTitle, urlResult, true, existingGroup.id, existingGroup.title, isPriv)
+                        activity.addAlbumInGroup(displayTitle, urlResult, true, existingGroup.id, existingGroup.title)
                     } else {
                         if (currentTabId != null) {
                             val currentTab = com.petal.browser.compose.tabs.PetalTabItem(
                                 id = currentTabId,
-                                title = currentAlbum?.title ?: activeStoreTab?.content?.title ?: "Tab",
-                                url = currentAlbum?.url ?: activeStoreTab?.content?.url ?: "about:blank",
-                                isIncognito = isPriv
+                                title = currentAlbum?.title ?: "Tab",
+                                url = currentAlbum?.url ?: "about:blank"
                             )
-                            val newGroup = com.petal.browser.compose.tabs.PetalTabGroupManager.createGroupWithTab(activity, currentTab)
+                            val newGroup = com.petal.browser.compose.tabs.PetalTabGroupManager.createGroupWithTabs(activity, currentTab, currentTab)
                             val tabVc = currentTabSurface as? com.petal.browser.browser.PetalTabViewController
                             tabVc?.setTabGroupId(newGroup.id)
                             tabVc?.setTabGroupTitle(newGroup.title)
-                            activity.addAlbumInGroup(displayTitle, urlResult, true, newGroup.id, newGroup.title, isPriv)
+                            activity.addAlbumInGroup(displayTitle, urlResult, true, newGroup.id, newGroup.title)
                         } else {
-                            activity.addAlbum(displayTitle, urlResult, true, isPriv)
+                            activity.addAlbum(displayTitle, urlResult, true)
                         }
                     }
                 }
@@ -351,7 +353,7 @@ object BrowserContextMenuManager {
                         val controller = activity.currentAlbumController
                         val referrerUrl = controller?.url
                         val isPrivate = controller?.isIncognito ?: false
-                        DownloadFileNameResolver.resolve(activity.lifecycleScope, urlResult, isPrivate = isPrivate) { fileName, mimeType ->
+                        DownloadFileNameResolver.resolve(activity.lifecycleScope, urlResult) { fileName, mimeType ->
                             com.petal.browser.download.PetalDownloadRouter.download(
                                 context = activity,
                                 url = urlResult,
@@ -403,6 +405,12 @@ object BrowserContextMenuManager {
                 override fun onScanImage() {
                     if (urlResult.isNotBlank()) {
                         PetalImageScannerBridge.show(activity, urlResult)
+                    }
+                }
+
+                override fun onSearchWithGoogleLens() {
+                    if (urlResult.isNotBlank()) {
+                        com.petal.browser.lens.PetalLensManager.searchImageWithGoogleLens(activity, urlResult)
                     }
                 }
 
@@ -495,7 +503,7 @@ object BrowserContextMenuManager {
                         val controller = activity.currentAlbumController
                         val referrerUrl = controller?.url
                         val isPrivate = controller?.isIncognito ?: false
-                        DownloadFileNameResolver.resolve(activity.lifecycleScope, cleanVideoUrl, isPrivate = isPrivate, fallbackMimeType = "video/mp4") { fileName, mimeType ->
+                        DownloadFileNameResolver.resolve(activity.lifecycleScope, cleanVideoUrl, fallbackMimeType = "video/mp4") { fileName, mimeType ->
                             com.petal.browser.download.PetalDownloadRouter.download(
                                 context = activity,
                                 url = cleanVideoUrl,
@@ -571,7 +579,7 @@ object BrowserContextMenuManager {
                         val controller = activity.currentAlbumController
                         val referrerUrl = controller?.url
                         val isPrivate = controller?.isIncognito ?: false
-                        DownloadFileNameResolver.resolve(activity.lifecycleScope, audioUrl, isPrivate = isPrivate, fallbackMimeType = "audio/mpeg") { fileName, mimeType ->
+                        DownloadFileNameResolver.resolve(activity.lifecycleScope, audioUrl, fallbackMimeType = "audio/mpeg") { fileName, mimeType ->
                             com.petal.browser.download.PetalDownloadRouter.download(
                                 context = activity,
                                 url = audioUrl,
@@ -633,7 +641,14 @@ object BrowserContextMenuManager {
                 }
 
                 override fun onResearchWithPetalAi(text: String) {
-                    activity.viewModel.openAiSheet(query = "", selectedQuote = text)
+                    PetalAiResearchBridge.showAiResearchSheet(
+                        activity = activity,
+                        pageTitle = "Selected Text Research",
+                        pageUrl = "",
+                        pageContent = text,
+                        initialMode = ResearchMode.DEEP_RESEARCH,
+                        autoStart = true
+                    )
                 }
 
                 override fun onTranslateText(text: String) {
@@ -726,7 +741,7 @@ object BrowserContextMenuManager {
                 }
 
                 override fun onSendToDevice() {
-                    activity.showSendToDevice(title, pageUrl)
+                    activity.showSendToDevice()
                 }
 
                 override fun onPrintPagePdf() {
@@ -773,7 +788,7 @@ object BrowserContextMenuManager {
                     try {
                         val controller = activity.currentAlbumController
                         val isPrivate = controller?.isIncognito ?: false
-                        DownloadFileNameResolver.resolve(activity.lifecycleScope, pageUrl, isPrivate = isPrivate) { fileName, mimeType ->
+                        DownloadFileNameResolver.resolve(activity.lifecycleScope, pageUrl) { fileName, mimeType ->
                             val resolvedName = if (fileName.endsWith(".html", true) || fileName.endsWith(".htm", true)) fileName else "$fileName.html"
                             com.petal.browser.download.PetalDownloadRouter.download(
                                 context = activity,
@@ -850,46 +865,40 @@ object BrowserContextMenuManager {
             isAudio = false,
             selectedText = null,
             handler = object : PetalLinkContextMenuHandler {
-                private val isPrivateTab: Boolean
-                    get() = activity.currentAlbumController?.isIncognito
-                        ?: (activity.viewModel.activeTab.value?.content?.private == true)
-
                 override fun onOpenInNewTab() {
-                    activity.addAlbum(displayTitle, linkUrl, true, isPrivateTab)
+                    activity.addAlbum(displayTitle, linkUrl, true)
                 }
 
                 override fun onOpenInBackgroundTab() {
-                    activity.addAlbum(displayTitle, linkUrl, false, isPrivateTab)
+                    activity.addAlbum(displayTitle, linkUrl, false)
                     PetalToast.show(activity, "Opened in background tab")
                 }
 
                 override fun onOpenInNewTabInGroup() {
-                    val isPriv = isPrivateTab
                     val currentAlbum = activity.currentAlbumController
                     val currentTabSurface = currentAlbum as? com.petal.browser.browser.PetalTabSurface
-                    val activeStoreTab = activity.viewModel.activeTab.value
-                    val currentTabId = currentTabSurface?.tabId ?: activeStoreTab?.id
+                    val currentTabId = currentTabSurface?.tabId
+                        ?: currentAlbum?.hashCode()?.toString()
                     val existingGroup = if (currentTabId != null) {
                         com.petal.browser.compose.tabs.PetalTabGroupManager.findGroupByTabId(activity, currentTabId)
                     } else null
 
                     if (existingGroup != null) {
-                        activity.addAlbumInGroup(displayTitle, linkUrl, true, existingGroup.id, existingGroup.title, isPriv)
+                        activity.addAlbumInGroup(displayTitle, linkUrl, true, existingGroup.id, existingGroup.title)
                     } else {
                         if (currentTabId != null) {
                             val currentTab = com.petal.browser.compose.tabs.PetalTabItem(
                                 id = currentTabId,
-                                title = currentAlbum?.title ?: activeStoreTab?.content?.title ?: "Tab",
-                                url = currentAlbum?.url ?: activeStoreTab?.content?.url ?: "about:blank",
-                                isIncognito = isPriv
+                                title = currentAlbum?.title ?: "Tab",
+                                url = currentAlbum?.url ?: "about:blank"
                             )
-                            val newGroup = com.petal.browser.compose.tabs.PetalTabGroupManager.createGroupWithTab(activity, currentTab)
+                            val newGroup = com.petal.browser.compose.tabs.PetalTabGroupManager.createGroupWithTabs(activity, currentTab, currentTab)
                             val tabVc = currentTabSurface as? com.petal.browser.browser.PetalTabViewController
                             tabVc?.setTabGroupId(newGroup.id)
                             tabVc?.setTabGroupTitle(newGroup.title)
-                            activity.addAlbumInGroup(displayTitle, linkUrl, true, newGroup.id, newGroup.title, isPriv)
+                            activity.addAlbumInGroup(displayTitle, linkUrl, true, newGroup.id, newGroup.title)
                         } else {
-                            activity.addAlbum(displayTitle, linkUrl, true, isPriv)
+                            activity.addAlbum(displayTitle, linkUrl, true)
                         }
                     }
                 }
@@ -930,7 +939,7 @@ object BrowserContextMenuManager {
                         val controller = activity.currentAlbumController
                         val referrerUrl = controller?.url
                         val isPrivate = controller?.isIncognito ?: false
-                        DownloadFileNameResolver.resolve(activity.lifecycleScope, linkUrl, isPrivate = isPrivate) { fileName, mimeType ->
+                        DownloadFileNameResolver.resolve(activity.lifecycleScope, linkUrl) { fileName, mimeType ->
                             com.petal.browser.download.PetalDownloadRouter.download(
                                 context = activity,
                                 url = linkUrl,
@@ -1016,6 +1025,14 @@ object BrowserContextMenuManager {
                             initialMode = ResearchMode.DEEP_RESEARCH,
                             autoStart = true
                         )
+                    } else {
+                        PetalToast.show(activity, "No valid image URL found")
+                    }
+                }
+
+                override fun onSearchWithGoogleLens() {
+                    if (imageUrl.isNotBlank()) {
+                        com.petal.browser.lens.PetalLensManager.searchImageWithGoogleLens(activity, imageUrl)
                     } else {
                         PetalToast.show(activity, "No valid image URL found")
                     }

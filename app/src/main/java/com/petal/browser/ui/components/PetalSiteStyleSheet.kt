@@ -1,5 +1,6 @@
 /*
  * PetalSiteStyleSheet.kt
+ * ─────────────────────────────────────────────────────────────────────────
  * Custom Site Style Injector for Petal Browser.
  * Injects custom CSS styling (Sepia, High-Contrast Dark, Invert, Dyslexic font)
  * directly into GeckoView.
@@ -25,9 +26,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
-import com.petal.browser.ui.theme.PetalText
 import com.petal.browser.R
 import com.petal.browser.ui.containment.isLiquidGlassEnabled
 import com.petal.browser.ui.containment.liquidGlassChrome
@@ -98,7 +100,7 @@ fun PetalSiteStyleSheet(
         ) {
             Text(
                 text = stringResource(R.string.ui_site_style),
-                style = PetalText.sheetTitle,
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(bottom = 16.dp)
             )
@@ -149,14 +151,12 @@ fun PetalSiteStyleSheet(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = preset.title,
-                                    style = PetalText.rowTitle,
-                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 2,
-                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
                                     text = preset.description,
-                                    style = PetalText.rowSubtitle,
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }

@@ -1,5 +1,6 @@
 /*
  * PetalImageGrabberSheet.kt
+ * ─────────────────────────────────────────────────────────────────────────
  * Image Grabber Bottom Sheet: inspects, previews, and batch-downloads all
  * images on the active webpage.
  *
@@ -29,9 +30,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.petal.browser.ui.theme.PetalText
 import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
 import com.petal.browser.ui.containment.isLiquidGlassEnabled
@@ -72,12 +74,12 @@ fun PetalImageGrabberSheet(
                 Column {
                     Text(
                         text = stringResource(R.string.ui_image_grabber),
-                        style = PetalText.sheetTitle,
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = stringResource(R.string.ui_images_found_on_page, images.size),
-                        style = PetalText.caption,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -91,7 +93,7 @@ fun PetalImageGrabberSheet(
                         ) {
                             Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text(stringResource(R.string.ui_download_all), style = PetalText.button)
+                            Text(stringResource(R.string.ui_download_all), fontSize = 12.sp)
                         }
                     }
                     IconButton(onClick = onDismissRequest) {
@@ -111,7 +113,7 @@ fun PetalImageGrabberSheet(
                 ) {
                     Text(
                         text = stringResource(R.string.ui_no_images_found_on_this),
-                        style = PetalText.emptyState,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }

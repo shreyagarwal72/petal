@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Refresh
 import com.petal.browser.ui.kit.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import com.petal.browser.ui.kit.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,6 +34,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.petal.browser.ui.containment.PetalGroupIconBadge
 import com.petal.browser.ui.containment.PetalGroupPosition
@@ -41,10 +44,11 @@ import com.petal.browser.ui.containment.liquidGlassChrome
 import com.petal.browser.ui.containment.petalGroupShape
 import com.petal.browser.ui.containment.petalGroupSurfaceColor
 import com.petal.browser.ui.glass.rememberGlassSheen
-import com.petal.browser.ui.theme.PetalText
-import androidx.compose.material3.Icon
 
-// ImageToolbox-style EnhancedSliderItem. Container card with title, icon, value chip pill, reset action, and the expressive PetalSlider.
+/**
+ * ImageToolbox-style EnhancedSliderItem.
+ * Container card with title, icon, value chip pill, reset action, and the expressive PetalSlider.
+ */
 @Composable
 fun EnhancedSliderItem(
     value: Float,
@@ -100,7 +104,9 @@ fun EnhancedSliderItem(
                     }
                     Text(
                         text = title,
-                        style = PetalText.rowTitle
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
 
@@ -135,7 +141,8 @@ fun EnhancedSliderItem(
                         ) {
                             Text(
                                 text = valueText,
-                                style = PetalText.value
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.primary
                             )
                         }
                     }

@@ -1,8 +1,5 @@
 package com.petal.browser.media
 
-import com.petal.browser.ui.components.PetalSpring
-import com.petal.browser.ui.theme.PetalText
-
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import com.petal.browser.view.PetalToast;
 import com.petal.browser.ui.containment.liquidGlassChrome
@@ -55,6 +52,7 @@ import com.petal.browser.ui.kit.Button
 import androidx.compose.material3.ButtonDefaults
 import com.petal.browser.ui.kit.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
 import com.petal.browser.ui.kit.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.petal.browser.ui.kit.FilledTonalButton
@@ -89,7 +87,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
-import androidx.compose.material3.Icon
 
 @Composable
 fun PetalMediaPickerBottomSheet(
@@ -125,7 +122,7 @@ fun PetalMediaPickerBottomSheet(
 
     var cameraCaptureUriString by rememberSaveable { mutableStateOf<String?>(null) }
 
-    // System Photo Picker (Requires 0 permissions on Android 11+ and is guaranteed to work for photo search)
+    // System Photo Picker (Requires 0 permissions on Android 11+ and is guaranteed to work for Google Lens / photo search)
     val systemPhotoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
@@ -240,18 +237,19 @@ fun PetalMediaPickerBottomSheet(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = if (initialFilter == MediaFilterType.VIDEOS) "Select Video" else if (initialFilter == MediaFilterType.PHOTOS) "Select Photo" else "Select Photos & Videos",
-                        style = PetalText.sheetTitle,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = if (allowMultiple) "Select one or more items to upload" else "Tap a photo or video to select",
-                        style = PetalText.pageSubtitle,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
                 IconButton(
                     onClick = {
+                        PetalHapticEngine.getInstance(context).playClick(context)
                         onDismissRequest()
                     },
                     modifier = Modifier.size(36.dp)
@@ -274,6 +272,7 @@ fun PetalMediaPickerBottomSheet(
                 // Snap Photo Button
                 Surface(
                     onClick = {
+                        PetalHapticEngine.getInstance(context).playClick(context)
                         val hasCam = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
                         if (hasCam) {
                             val uri = PetalMediaPickerManager.createTempCaptureUri(context, false)
@@ -307,7 +306,7 @@ fun PetalMediaPickerBottomSheet(
                         Spacer(Modifier.width(6.dp))
                         Text(
                             text = stringResource(R.string.ui_camera),
-                            style = PetalText.button,
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1
                         )
@@ -317,6 +316,7 @@ fun PetalMediaPickerBottomSheet(
                 // System Photo Picker Button
                 Surface(
                     onClick = {
+                        PetalHapticEngine.getInstance(context).playClick(context)
                         val mediaType = when (selectedFilter) {
                             MediaFilterType.PHOTOS -> ActivityResultContracts.PickVisualMedia.ImageOnly
                             MediaFilterType.VIDEOS -> ActivityResultContracts.PickVisualMedia.VideoOnly
@@ -347,7 +347,7 @@ fun PetalMediaPickerBottomSheet(
                         Spacer(Modifier.width(6.dp))
                         Text(
                             text = stringResource(R.string.ui_photo_picker),
-                            style = PetalText.button,
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1
                         )
@@ -357,6 +357,7 @@ fun PetalMediaPickerBottomSheet(
                 // Browse System Files Button
                 Surface(
                     onClick = {
+                        PetalHapticEngine.getInstance(context).playClick(context)
                         onBrowseSystemFiles()
                     },
                     shape = RoundedCornerShape(14.dp),
@@ -377,7 +378,7 @@ fun PetalMediaPickerBottomSheet(
                         Spacer(Modifier.width(6.dp))
                         Text(
                             text = stringResource(R.string.ui_files_2),
-                            style = PetalText.button,
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1
                         )
@@ -385,19 +386,33 @@ fun PetalMediaPickerBottomSheet(
                 }
             }
 
-            // Filter segmented buttons (All, Photos, Videos) if not constrained
+            // Filter Chips (All, Photos, Videos) if not constrained
             if (initialFilter == MediaFilterType.ALL) {
-                com.petal.browser.ui.components.PetalChoiceButtonGroup(
-                    options = MediaFilterType.values().map {
-                        com.petal.browser.ui.components.PetalButtonGroupItem(value = it, label = it.label)
-                    },
-                    selected = selectedFilter,
-                    onSelect = { filter ->
-                        com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
-                        selectedFilter = filter
-                    },
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    MediaFilterType.values().forEach { filter ->
+                        FilterChip(
+                            selected = selectedFilter == filter,
+                            onClick = {
+                                PetalHapticEngine.getInstance(context).playClick(context)
+                                selectedFilter = filter
+                            },
+                            label = { Text(filter.label) },
+                            shape = RoundedCornerShape(12.dp),
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                labelColor = MaterialTheme.colorScheme.onSurface,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            ),
+                            border = null
+                        )
+                    }
+                }
             }
 
             // Main Media Content / Permission Card
@@ -433,19 +448,20 @@ fun PetalMediaPickerBottomSheet(
 
                         Text(
                             text = stringResource(R.string.ui_media_access_required),
-                            style = PetalText.cardTitle,
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface
                         )
 
                         Text(
                             text = stringResource(R.string.ui_grant_storage_permission_so_you),
-                            style = PetalText.cardBody,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
 
                         Button(
                             onClick = {
+                                PetalHapticEngine.getInstance(context).playClick(context)
                                 permissionLauncher.launch(PetalMediaPickerManager.getRequiredMediaPermissions(selectedFilter))
                             },
                             shape = RoundedCornerShape(12.dp),
@@ -458,6 +474,7 @@ fun PetalMediaPickerBottomSheet(
 
                         FilledTonalButton(
                             onClick = {
+                                PetalHapticEngine.getInstance(context).playClick(context)
                                 val mediaType = when (selectedFilter) {
                                     MediaFilterType.PHOTOS -> ActivityResultContracts.PickVisualMedia.ImageOnly
                                     MediaFilterType.VIDEOS -> ActivityResultContracts.PickVisualMedia.VideoOnly
@@ -488,7 +505,7 @@ fun PetalMediaPickerBottomSheet(
                 ) {
                     Text(
                         text = stringResource(R.string.ui_loading_media_gallery),
-                        style = PetalText.cardBody,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -524,19 +541,20 @@ fun PetalMediaPickerBottomSheet(
 
                         Text(
                             text = stringResource(R.string.ui_no_indexed_media_found),
-                            style = PetalText.emptyState,
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface
                         )
 
                         Text(
                             text = stringResource(R.string.ui_mediastore_has_not_indexed_recent),
-                            style = PetalText.cardBody,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
 
                         Button(
                             onClick = {
+                                PetalHapticEngine.getInstance(context).playClick(context)
                                 val mediaType = when (selectedFilter) {
                                     MediaFilterType.PHOTOS -> ActivityResultContracts.PickVisualMedia.ImageOnly
                                     MediaFilterType.VIDEOS -> ActivityResultContracts.PickVisualMedia.VideoOnly
@@ -580,6 +598,7 @@ fun PetalMediaPickerBottomSheet(
                                 .aspectRatio(1f)
                                 .clip(RoundedCornerShape(12.dp))
                                 .clickable {
+                                    PetalHapticEngine.getInstance(context).playClick(context)
                                     if (allowMultiple) {
                                         if (isSelected) {
                                             selectedUris.remove(item.uri)
@@ -622,7 +641,7 @@ fun PetalMediaPickerBottomSheet(
                                             )
                                             Text(
                                                 text = PetalMediaPickerManager.formatDuration(item.durationMs),
-                                                style = PetalText.badge,
+                                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                                                 color = Color.White,
                                                 fontWeight = FontWeight.Bold
                                             )
@@ -664,8 +683,8 @@ fun PetalMediaPickerBottomSheet(
             // Multi-selection Confirmation Bar
             AnimatedVisibility(
                 visible = allowMultiple && selectedUris.isNotEmpty(),
-                enter = slideInVertically { it } + fadeIn(animationSpec = PetalSpring.calm()),
-                exit = slideOutVertically { it } + fadeOut(animationSpec = PetalSpring.calm())
+                enter = slideInVertically { it } + fadeIn(),
+                exit = slideOutVertically { it } + fadeOut()
             ) {
                 Surface(
                     shape = RoundedCornerShape(18.dp),
@@ -683,12 +702,13 @@ fun PetalMediaPickerBottomSheet(
                     ) {
                         Text(
                             text = stringResource(R.string.ui_item_selected, selectedUris.size, if (selectedUris.size > 1) "s" else ""),
-                            style = PetalText.badge,
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface
                         )
 
                         Button(
                             onClick = {
+                                PetalHapticEngine.getInstance(context).playClick(context)
                                 onMediaSelected(selectedUris.toList())
                                 onDismissRequest()
                             },

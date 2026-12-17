@@ -41,12 +41,13 @@ object PetalSiteInfoBridge {
                             }
                         }
                         val sp = PreferenceManager.getDefaultSharedPreferences(activity)
-                        val fontState = com.petal.browser.ui.theme.rememberFontState()
+                        val fontName = sp.getString("sp_app_font", "GS_FLEX") ?: "GS_FLEX"
                         val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                         val paletteId = sp.getString("sp_palette_id", com.petal.browser.ui.theme.defaultPaletteId) ?: com.petal.browser.ui.theme.defaultPaletteId
                         val dynamicColor = sp.getBoolean("useDynamicColor", com.petal.browser.ui.theme.isDynamicColorSupported)
                         val isAmoled = sp.getBoolean("sp_amoled", false)
 
+                        val appFont = AppFont.fromName(fontName)
                         val colorStyle = try { ColorStyle.valueOf(styleName) } catch (e: Exception) { ColorStyle.TONAL_SPOT }
 
                         val hostSource = activity.findViewById<android.view.View>(com.petal.browser.R.id.main)
@@ -55,7 +56,7 @@ object PetalSiteInfoBridge {
                             PetalExpressiveTheme(
                                 dynamicColor = dynamicColor,
                                 useAmoled = isAmoled,
-                                fontState = fontState,
+                                appFont = appFont,
                                 colorStyle = colorStyle,
                                 paletteId = paletteId
                             ) {

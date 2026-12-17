@@ -58,7 +58,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import com.petal.browser.ui.theme.PetalText
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -105,23 +104,44 @@ fun PetalColorPickerDialog(
         sat = hsv[1]; value = hsv[2]
     }
 
-    val animatedColor by animateColorAsState(color, animationSpec = PetalSpring.calm(), label = "pickerPreview")
+    val animatedColor by animateColorAsState(color, label = "pickerPreview")
     val onPreview = if (animatedColor.luminance() > 0.5f) Color.Black else Color.White
     val isGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
     val sheen = com.petal.browser.ui.glass.rememberGlassSheen(isGlass)
     val dialogShape = MaterialTheme.shapes.extraLarge
 
-    com.petal.browser.ui.containment.PetalDialogFrame(
+    BasicAlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.padding(16.dp).fillMaxWidth(),
+        properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-
+        val dialogWindow = (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
+        androidx.compose.runtime.SideEffect {
+            if (isGlass) {
+                dialogWindow?.setDimAmount(0.12f)
+            }
+        }
+        com.petal.browser.ui.glass.PetalGlassContainer(
+            modifier = Modifier.fillMaxWidth(),
+            enabled = isGlass,
+            live = true
+        ) {
+            Surface(
+                shape = dialogShape,
+                color = if (isGlass) com.petal.browser.ui.containment.petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHigh,
+                tonalElevation = if (isGlass) 0.dp else 6.dp,
+                border = null,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(if (isGlass) Modifier.liquidGlassChrome(dialogShape, enabled = true, sheenIntensity = sheen) else Modifier)
+            ) {
             Column {
                 Box(
                     modifier = Modifier.fillMaxWidth().height(132.dp).background(animatedColor),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(title, style = PetalText.badge, color = onPreview.copy(alpha = 0.75f))
+                        Text(title, style = MaterialTheme.typography.labelLarge, color = onPreview.copy(alpha = 0.75f))
                         Text(
                             "#%06X".format(animatedColor.toArgb() and 0xFFFFFF),
                             style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Medium),
@@ -174,7 +194,7 @@ fun PetalColorPickerDialog(
                             .weight(1f)
                             .heightIn(min = 48.dp)
                     ) {
-                        Text("Cancel", style = PetalText.button)
+                        Text("Cancel", fontWeight = FontWeight.SemiBold)
                     }
 
                     Button(
@@ -188,11 +208,12 @@ fun PetalColorPickerDialog(
                             .weight(1f)
                             .heightIn(min = 48.dp)
                     ) {
-                        Text("OK", style = PetalText.button)
+                        Text("OK", fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
-        
+        }
+        }
     }
 }
 
@@ -206,15 +227,15 @@ private fun TabPills(selected: Int, onSelect: (Int) -> Unit, modifier: Modifier 
     ) {
         PickerTab.entries.forEachIndexed { i, t ->
             val bg by animateColorAsState(
-                if (i == selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent, animationSpec = PetalSpring.quick(), label = "tabBg"
+                if (i == selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent, label = "tabBg"
             )
             val fg by animateColorAsState(
-                if (i == selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant, animationSpec = PetalSpring.quick(), label = "tabFg"
+                if (i == selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant, label = "tabFg"
             )
             Box(
                 Modifier.weight(1f).height(44.dp).clip(ExpressiveButtonShape).background(bg).clickable { onSelect(i) },
                 contentAlignment = Alignment.Center
-            ) { Text(t.label, color = fg, style = PetalText.tabLabel) }
+            ) { Text(t.label, color = fg, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)) }
         }
     }
 }
@@ -273,7 +294,7 @@ private fun LabeledColorSlider(
         Text(
             text = label,
             modifier = Modifier.size(28.dp),
-            style = PetalText.rowTitle,
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onSurface
         )
         PetalSlider(
@@ -286,7 +307,7 @@ private fun LabeledColorSlider(
             text = valueText,
             modifier = Modifier.padding(start = 8.dp).size(width = 44.dp, height = 24.dp),
             textAlign = TextAlign.End,
-            style = PetalText.value,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
@@ -343,7 +364,7 @@ private fun ImagePickPage(onPicked: (Color) -> Unit) {
     if (bmp == null) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Pick a photo, then tap any spot to use its colour.", textAlign = TextAlign.Center,
-                style = PetalText.emptyState, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Button(
                 onClick = { launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                 shape = ExpressiveButtonShape

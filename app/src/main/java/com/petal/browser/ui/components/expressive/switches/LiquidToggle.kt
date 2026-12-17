@@ -17,8 +17,6 @@
 
 package com.petal.browser.ui.components.expressive.switches
 
-import com.petal.browser.ui.components.PetalSpring
-
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 import androidx.compose.animation.core.Animatable
@@ -299,15 +297,15 @@ private class DampedDragAnimation(
 ) {
 
     private val valueAnimationSpec =
-        PetalSpring.calm<Float>()
+        spring(1f, 1000f, visibilityThreshold)
     private val velocityAnimationSpec =
-        PetalSpring.quick<Float>()
+        spring(0.5f, 300f, visibilityThreshold * 10f)
     private val pressProgressAnimationSpec =
-        PetalSpring.quick<Float>()
+        spring(1f, 1000f, 0.001f)
     private val scaleXAnimationSpec =
-        PetalSpring.quick<Float>()
+        spring(0.6f, 250f, 0.001f)
     private val scaleYAnimationSpec =
-        PetalSpring.quick<Float>()
+        spring(0.7f, 250f, 0.001f)
 
     private val valueAnimation =
         Animatable(initialValue, visibilityThreshold)

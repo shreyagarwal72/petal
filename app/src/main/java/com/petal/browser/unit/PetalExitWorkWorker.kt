@@ -13,6 +13,7 @@ import com.petal.browser.logger.PetalAppLogger
 
 /**
  * PetalExitWorkWorker
+ * ─────────────────────────────────────────────────────────────────────────
  * Background worker to guarantee execution of heavy exit cleanup and backup
  * tasks even if the activity or application process terminates unexpectedly.
  */

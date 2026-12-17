@@ -1,8 +1,5 @@
 package com.petal.browser.compose.tabs
 
-import com.petal.browser.ui.components.PetalSpring
-import com.petal.browser.ui.theme.PetalText
-
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
@@ -33,6 +30,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,6 +58,7 @@ import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.preference.PreferenceManager
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.petal.browser.browser.AlbumController
+import com.petal.browser.browser.BrowserContainer
 import com.petal.browser.haptics.PetalHapticEngine
 import com.petal.browser.ui.theme.AppFont
 import com.petal.browser.ui.theme.ColorStyle
@@ -67,30 +66,30 @@ import com.petal.browser.ui.theme.PetalExpressiveTheme
 import com.petal.browser.ui.theme.defaultPaletteId
 import com.petal.browser.ui.theme.isDynamicColorSupported
 import kotlinx.coroutines.delay
-import androidx.compose.material3.Icon
 
-// Callbacks from the desktop tab strip into the host activity.
+/** Callbacks from the desktop tab strip into the host activity. */
 interface PetalDesktopTabBarHandler {
-    fun onTabSelect(tabId: String)
-    fun onTabClose(tabId: String)
+    fun onTabSelect(controller: AlbumController)
+    fun onTabClose(controller: AlbumController)
     fun onNewTab(incognito: Boolean)
+    fun currentController(): AlbumController?
 }
 
-// Lightweight snapshot of one tab for the strip. Equality drives recomposition.
+/** Lightweight snapshot of one tab for the strip. Equality drives recomposition. */
 private data class PetalDesktopTabEntry(
-    val key: String,
+    val key: Int,
     val title: String,
     val favicon: Bitmap?,
     val incognito: Boolean,
     val selected: Boolean,
-    val tabId: String
+    val controller: AlbumController
 ) {
     // Controller identity is covered by [key]; keep equality cheap and stable.
     override fun equals(other: Any?): Boolean =
         other is PetalDesktopTabEntry && key == other.key && title == other.title &&
             favicon === other.favicon && incognito == other.incognito && selected == other.selected
 
-    override fun hashCode(): Int = key.hashCode() * 31 + title.hashCode() + (if (selected) 1 else 0)
+    override fun hashCode(): Int = key * 31 + title.hashCode() + (if (selected) 1 else 0)
 }
 
 object PetalDesktopTabBarBridge {
@@ -99,7 +98,7 @@ object PetalDesktopTabBarBridge {
     const val MODE_ALWAYS = "ALWAYS"
     const val MODE_NEVER = "NEVER"
 
-    // Width (dp) from which Auto mode shows the strip: Material "Medium" window width class and up.
+    /** Width (dp) from which Auto mode shows the strip: Material "Medium" window width class and up. */
     private const val AUTO_MIN_WIDTH_DP = 600
     const val BAR_HEIGHT_DP = 44f
 
@@ -112,7 +111,7 @@ object PetalDesktopTabBarBridge {
         PreferenceManager.getDefaultSharedPreferences(context).edit().putString(PREF_KEY, mode).apply()
     }
 
-    // True when the strip should be on screen for the current mode and window width.
+    /** True when the strip should be on screen for the current mode and window width. */
     @JvmStatic
     fun shouldShow(context: Context): Boolean = when (getMode(context)) {
         MODE_ALWAYS -> true
@@ -136,6 +135,7 @@ object PetalDesktopTabBarBridge {
             setContent {
                 val sp = remember { PreferenceManager.getDefaultSharedPreferences(activity) }
                 var themeCfg by remember { mutableStateOf(sp.getString("sp_theme_config", "FOLLOW_SYSTEM") ?: "FOLLOW_SYSTEM") }
+                var fontName by remember { mutableStateOf(sp.getString("sp_app_font", "PETAL") ?: "PETAL") }
                 var styleName by remember { mutableStateOf(sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT") }
                 var paletteId by remember { mutableStateOf(sp.getString("sp_palette_id", defaultPaletteId) ?: defaultPaletteId) }
                 var dynamicColor by remember { mutableStateOf(sp.getBoolean("useDynamicColor", isDynamicColorSupported)) }
@@ -146,6 +146,7 @@ object PetalDesktopTabBarBridge {
                     val l = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
                         when (key) {
                             "sp_theme_config" -> themeCfg = sp.getString(key, "FOLLOW_SYSTEM") ?: "FOLLOW_SYSTEM"
+                            "sp_app_font" -> fontName = sp.getString(key, "PETAL") ?: "PETAL"
                             "sp_color_style" -> styleName = sp.getString(key, "TONAL_SPOT") ?: "TONAL_SPOT"
                             "sp_palette_id" -> paletteId = sp.getString(key, defaultPaletteId) ?: defaultPaletteId
                             "useDynamicColor" -> dynamicColor = sp.getBoolean(key, isDynamicColorSupported)
@@ -169,7 +170,7 @@ object PetalDesktopTabBarBridge {
                     darkTheme = darkTheme,
                     dynamicColor = dynamicColor,
                     useAmoled = isAmoled,
-                    fontState = com.petal.browser.ui.theme.rememberFontState(),
+                    appFont = remember(fontName) { AppFont.fromName(fontName) },
                     colorStyle = colorStyle,
                     paletteId = paletteId
                 ) {
@@ -180,56 +181,55 @@ object PetalDesktopTabBarBridge {
     }
 }
 
-private fun resolveEntries(context: android.content.Context): Pair<Boolean, List<PetalDesktopTabEntry>> {
-    // BrowserStore is the single source of truth for the tab list.
-    val state = try { com.petal.browser.engine.gecko.PetalEngineStore.getStore(context).state } catch (_: Exception) { return false to emptyList() }
-    val nonEphemeral = state.tabs.filterNot { com.petal.browser.engine.gecko.PetalEngineStore.isEphemeralTabId(it.id) }
-    val activeTab = state.selectedTabId?.let { id -> nonEphemeral.firstOrNull { it.id == id } } ?: nonEphemeral.firstOrNull()
-    val activeIncognito = activeTab?.content?.private == true
-    val filtered = nonEphemeral.filter { it.content.private == activeIncognito }
-    val entries = filtered.map { tab ->
-        val rawTitle = tab.content.title
-        val rawUrl = tab.content.url
+private fun resolveEntries(handler: PetalDesktopTabBarHandler): List<PetalDesktopTabEntry> {
+    val list = try { BrowserContainer.list() } catch (_: Exception) { return emptyList() }
+    val selected = try { handler.currentController() } catch (_: Exception) { null }
+    return list.map { album ->
+        val rawTitle = try { album.title } catch (_: Exception) { null }
+        val rawUrl = try { album.url } catch (_: Exception) { null }
         val title = when {
-            rawTitle.isNotBlank() && !rawTitle.equals("about:blank", true) &&
+            !rawTitle.isNullOrBlank() && !rawTitle.equals("about:blank", true) &&
                 !rawTitle.equals("Petal Start", true) && !rawTitle.equals("Petal Home", true) -> rawTitle
-            rawUrl.isNotBlank() && !rawUrl.equals("about:blank", true) &&
+            !rawUrl.isNullOrBlank() && !rawUrl.equals("about:blank", true) &&
                 !rawUrl.startsWith("file:///android_asset/") && !rawUrl.equals("petal://home", true) -> rawUrl
             else -> "Petal Home"
         }
+        val tabSurface = album as? com.petal.browser.browser.PetalTabSurface
+        val favicon = tabSurface?.favicon
         PetalDesktopTabEntry(
-            key = tab.id,
+            key = System.identityHashCode(album),
             title = title,
-            favicon = tab.content.icon,
-            incognito = tab.content.private,
-            selected = tab.id == state.selectedTabId,
-            tabId = tab.id
+            favicon = favicon,
+            incognito = tabSurface?.isIncognito ?: false,
+            selected = album === selected,
+            controller = album
         )
     }
-    return activeIncognito to entries
 }
 
 @Composable
 fun PetalDesktopTabBar(handler: PetalDesktopTabBarHandler, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    var snapshot by remember { mutableStateOf(resolveEntries(context)) }
-    val activeIncognito = snapshot.first
-    val entries = snapshot.second
+    var entries by remember { mutableStateOf(resolveEntries(handler)) }
 
-    // Observe BrowserStore reactively instead of polling.
-    DisposableEffect(context) {
-        val store = try { com.petal.browser.engine.gecko.PetalEngineStore.getStore(context) } catch (_: Exception) { null }
-        val sub = store?.observeManually {
-            val fresh = resolveEntries(context)
-            if (fresh != snapshot) snapshot = fresh
-        }?.also { it.resume() }
-        onDispose { sub?.unsubscribe() }
+    // Poll the tab registry: titles, favicons and selection change from many places in the app.
+    // Only a changed snapshot triggers recomposition (see PetalDesktopTabEntry.equals).
+    LaunchedEffect(Unit) {
+        while (true) {
+            val fresh = resolveEntries(handler)
+            if (fresh != entries) entries = fresh
+            delay(350)
+        }
     }
 
     val listState: LazyListState = rememberLazyListState()
     val selectedIndex = entries.indexOfFirst { it.selected }
     LaunchedEffect(selectedIndex, entries.size) {
         if (selectedIndex >= 0) listState.animateScrollToItem(selectedIndex)
+    }
+
+    val haptic: () -> Unit = {
+        try { PetalHapticEngine.getInstance(context).playIfEnabled(context, PetalHapticEngine.Pattern.CLICK, 0.85f) } catch (_: Exception) {}
     }
 
     Row(
@@ -250,12 +250,12 @@ fun PetalDesktopTabBar(handler: PetalDesktopTabBarHandler, modifier: Modifier = 
                 PetalDesktopTabChip(
                     entry = entry,
                     modifier = Modifier.animateItem(
-                        fadeInSpec = PetalSpring.calm(),
-                        placementSpec = PetalSpring.calm(),
-                        fadeOutSpec = PetalSpring.calm()
+                        fadeInSpec = tween(220, easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1.0f)),
+                        placementSpec = spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow),
+                        fadeOutSpec = tween(150)
                     ),
-                    onSelect = { handler.onTabSelect(entry.tabId) },
-                    onClose = { handler.onTabClose(entry.tabId) }
+                    onSelect = { haptic(); handler.onTabSelect(entry.controller) },
+                    onClose = { haptic(); handler.onTabClose(entry.controller) }
                 )
             }
         }
@@ -267,7 +267,7 @@ fun PetalDesktopTabBar(handler: PetalDesktopTabBarHandler, modifier: Modifier = 
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = androidx.compose.material3.ripple()
-                ) { handler.onNewTab(activeIncognito) }
+                ) { haptic(); handler.onNewTab(false) }
                 .semantics { contentDescription = "New tab" },
             contentAlignment = Alignment.Center
         ) {
@@ -288,13 +288,13 @@ private fun PetalDesktopTabChip(
         if (entry.selected) {
             if (entry.incognito) scheme.tertiaryContainer else scheme.secondaryContainer
         } else scheme.surfaceContainerHigh.copy(alpha = 0.0f),
-        animationSpec = PetalSpring.quick(), label = "tabChipColor"
+        animationSpec = spring(stiffness = Spring.StiffnessMedium), label = "tabChipColor"
     )
     val content = if (entry.selected) {
         if (entry.incognito) scheme.onTertiaryContainer else scheme.onSecondaryContainer
     } else scheme.onSurfaceVariant
-    val corner by animateDpAsState(if (entry.selected) 16.dp else 10.dp, PetalSpring.calm(), label = "tabChipCorner")
-    val widthDp by animateDpAsState(if (entry.selected) 200.dp else 150.dp, PetalSpring.calm(), label = "tabChipWidth")
+    val corner by animateDpAsState(if (entry.selected) 16.dp else 10.dp, spring(dampingRatio = 0.7f), label = "tabChipCorner")
+    val widthDp by animateDpAsState(if (entry.selected) 200.dp else 150.dp, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow), label = "tabChipWidth")
 
     Row(
         modifier = modifier
@@ -320,8 +320,8 @@ private fun PetalDesktopTabChip(
         }
         Text(
             text = entry.title,
-            style = PetalText.tabLabel,
             color = content,
+            fontSize = 13.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).padding(horizontal = 8.dp)

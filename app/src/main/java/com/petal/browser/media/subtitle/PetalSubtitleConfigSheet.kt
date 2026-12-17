@@ -1,10 +1,5 @@
 package com.petal.browser.media.subtitle
 
-import com.petal.browser.ui.containment.PetalSheetPill
-import com.petal.browser.ui.theme.PetalText
-import com.petal.browser.ui.containment.PetalSheetActionRow
-import com.petal.browser.ui.containment.PetalSheetTone
-import com.petal.browser.ui.containment.petalSheetSurface
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import android.content.Context
 import android.net.Uri
@@ -76,7 +71,6 @@ fun PetalSubtitleConfigSheet(
 
     PetalSheet(
         onDismissRequest = onDismissRequest,
-        blurSurface = com.petal.browser.ui.blur.PetalBlurSurface.MEDIA,
         modifier = modifier
     ) {
         Column(
@@ -103,7 +97,8 @@ fun PetalSubtitleConfigSheet(
                     )
                     Text(
                         text = "Subtitles & Sync",
-                        style = PetalText.sheetTitle,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
                         color = Color.White
                     )
                 }
@@ -111,6 +106,7 @@ fun PetalSubtitleConfigSheet(
                 if (hasActiveSubtitles) {
                     TextButton(onClick = {
                         onClearSubtitles()
+                        PetalHapticEngine.getInstance(context).playClick(context)
                     }) {
                         Text("Remove", color = MaterialTheme.colorScheme.error)
                     }
@@ -133,27 +129,30 @@ fun PetalSubtitleConfigSheet(
                         Text(
                             text = if (hasActiveSubtitles) (activeSubtitleName ?: "Active Subtitles") else "No Subtitle Loaded",
                             color = Color.White,
-                            style = PetalText.rowTitle,
-                            maxLines = 2,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 15.sp
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = if (hasActiveSubtitles) "Synchronized with playback" else "Select .srt or .vtt file to load",
-                            style = PetalText.rowSubtitle,
-                            color = Color.White.copy(alpha = 0.6f)
+                            color = Color.White.copy(alpha = 0.6f),
+                            fontSize = 13.sp
                         )
                     }
 
-                    PetalSheetPill(
-                        text = "Import",
-                        icon = Icons.Rounded.FileUpload,
-                        tone = PetalSheetTone.Primary,
-                        minHeight = 48.dp,
+                    Button(
                         onClick = {
                             filePickerLauncher.launch(arrayOf("text/*", "application/x-subrip", "*/*"))
-                        }
-                    )
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary
+                        ),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.Rounded.FileUpload, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Import")
+                    }
                 }
             }
 
@@ -167,12 +166,14 @@ fun PetalSubtitleConfigSheet(
                     Text(
                         text = stringResource(R.string.ui_subtitle_delay),
                         color = Color.White,
-                        style = PetalText.rowTitle
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 14.sp
                     )
                     Text(
                         text = "${String.format(java.util.Locale.US, "%.1f", subtitleDelayMs / 1000f)}s",
                         color = MaterialTheme.colorScheme.primary,
-                        style = PetalText.value
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp
                     )
                 }
 
@@ -195,12 +196,14 @@ fun PetalSubtitleConfigSheet(
                     Text(
                         text = "Subtitle Font Size",
                         color = Color.White,
-                        style = PetalText.rowTitle
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 14.sp
                     )
                     Text(
                         text = "${subtitleFontSizeSp.toInt()} sp",
                         color = MaterialTheme.colorScheme.primary,
-                        style = PetalText.value
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp
                     )
                 }
 
@@ -218,7 +221,8 @@ fun PetalSubtitleConfigSheet(
                 Text(
                     text = "Text Color",
                     color = Color.White,
-                    style = PetalText.rowTitle
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 14.sp
                 )
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),

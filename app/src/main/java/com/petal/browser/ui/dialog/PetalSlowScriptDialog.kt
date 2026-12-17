@@ -5,6 +5,7 @@ import com.petal.browser.ui.components.PetalAlertDialogBuilder
 
 /**
  * PetalSlowScriptDialog
+ * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive dialog prompting user when a JavaScript script is hung
  * or taking too long (GeckoSession.ContentDelegate.onSlowScript).
  */

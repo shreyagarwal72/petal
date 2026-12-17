@@ -9,17 +9,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,16 +41,13 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.res.stringResource
-import com.petal.browser.R
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.petal.browser.ui.glass.SLAB_MAGNIFY
+import com.petal.browser.ui.glass.StrideGlassPrefs
 import com.petal.browser.ui.glass.TabWeights
 import com.petal.browser.ui.glass.bouncyClickable
 import com.petal.browser.ui.glass.glassTile
@@ -62,15 +57,10 @@ import com.petal.browser.ui.glass.glassPressScale
 import com.petal.browser.ui.glass.navIconMotion
 import com.petal.browser.ui.glass.rememberGlassBar
 import kotlin.math.roundToInt
-import androidx.compose.material3.Icon
-import com.petal.browser.ui.theme.PetalText
 
-private val NavOrder4 = listOf(PetalNavTab.HOME, PetalNavTab.AI, PetalNavTab.NEW_TAB, PetalNavTab.TABS, PetalNavTab.MENU)
-// Off the home page: no AI tab.
-private val NavOrder4NoAi = listOf(PetalNavTab.HOME, PetalNavTab.NEW_TAB, PetalNavTab.TABS, PetalNavTab.MENU)
-private val NavOrder5NoAi = listOf(PetalNavTab.HOME, PetalNavTab.NEW_TAB, PetalNavTab.SEARCH, PetalNavTab.TABS, PetalNavTab.MENU)
-// With search in the centre.
-private val NavOrder5 = listOf(PetalNavTab.HOME, PetalNavTab.AI, PetalNavTab.NEW_TAB, PetalNavTab.SEARCH, PetalNavTab.TABS, PetalNavTab.MENU)
+private val NavOrder4 = listOf(PetalNavTab.HOME, PetalNavTab.NEW_TAB, PetalNavTab.TABS, PetalNavTab.MENU)
+/** With search in the centre. */
+private val NavOrder5 = listOf(PetalNavTab.HOME, PetalNavTab.NEW_TAB, PetalNavTab.SEARCH, PetalNavTab.TABS, PetalNavTab.MENU)
 
 /**
  * What the bar needs besides the selected label: four icon slots (24 dp icon + 14 dp
@@ -78,14 +68,14 @@ private val NavOrder5 = listOf(PetalNavTab.HOME, PetalNavTab.AI, PetalNavTab.NEW
  */
 private val NAV_FIXED_WIDTH = (4 * 52 + 3 * 4 + 20 + 8).dp
 
-// Same, when the bar shares the row with the separate search button: tighter item padding.
+/** Same, when the bar shares the row with the separate search button: tighter item padding. */
 private val NAV_FIXED_WIDTH_COMPACT = (3 * 38 + 24 + 16 + 3 * 2 + 12 + 6).dp
 private val NAV_FIXED_WIDTH_COMPACT5 = (4 * 38 + 24 + 16 + 4 * 2 + 12 + 6).dp
 
 /**
  * Stride's floating nav bar, in Petal: a glass pill whose selected item opens its label
  * while a clear glass slab slides under it and magnifies it. The labels, the bar's width
- * and the slab are all driven by one PetalSpring.calm(), so they move as one.
+ * and the slab are all driven by one spring ([TabWeights]), so they move as one.
  *
  * [glassSource] is the View the bar floats over; its picture is what the glass bends.
  */
@@ -96,39 +86,17 @@ internal fun PetalStrideNavBar(
     badgeScale: Float,
     glassSource: View?,
     onHomeClick: () -> Unit,
-    onAiClick: () -> Unit = {},
     onNewTabClick: () -> Unit,
     onTabsClick: () -> Unit,
     onMenuClick: () -> Unit,
     onSwipeTabLeft: () -> Unit,
     onSwipeTabRight: () -> Unit,
     modifier: Modifier = Modifier,
-    onHistoryClick: () -> Unit = {},
-    onBookmarksClick: () -> Unit = {},
-    onDownloadsClick: () -> Unit = {},
     compact: Boolean = false,
     includeSearch: Boolean = false,
-    includeAi: Boolean = true,
-    swipeTabsEnabled: Boolean = true,
-    midSlot: NavMidSlot = NavMidSlot.NEW_TAB,
-    enabled: Boolean = true,
-    showLabels: Boolean = true,
-    collapseAlphaProvider: () -> Float = { 1f },
     onSearchClick: () -> Unit = {}
 ) {
-    val midSlotSpec = resolveNavMidSlot(
-        slot = midSlot,
-        onNewTabClick = onNewTabClick,
-        onBookmarksClick = onBookmarksClick,
-        onHistoryClick = onHistoryClick,
-        onDownloadsClick = onDownloadsClick
-    )
-    val NavOrder = when {
-        includeAi && includeSearch -> NavOrder5
-        includeAi -> NavOrder4
-        includeSearch -> NavOrder5NoAi
-        else -> NavOrder4NoAi
-    }
+    val NavOrder = if (includeSearch) NavOrder5 else NavOrder4
     val scheme = MaterialTheme.colorScheme
     val pill = CircleShape
     val compactAll = compact || includeSearch
@@ -138,12 +106,9 @@ internal fun PetalStrideNavBar(
     val fixedWidth = if (includeSearch) NAV_FIXED_WIDTH_COMPACT5 else if (compact) NAV_FIXED_WIDTH_COMPACT else NAV_FIXED_WIDTH
     val context = androidx.compose.ui.platform.LocalContext.current
     com.petal.browser.ui.glass.LocalPetalGlassRevision.current
-    val glassSupported = remember(context) {
-        android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S &&
-            !com.petal.browser.motion.MotionGate.isLowEndDevice(context)
-    }
-    val themeGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_bottom_nav") && glassSupported
-    val glassOn = themeGlass
+    val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+    val themeGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_bottom_nav")
+    val glassOn = themeGlass || (StrideGlassPrefs.isEnabled(context) && !prefs.contains("sp_liquid_glass_enabled"))
     val glassBar = rememberGlassBar(if (glassOn) glassSource else null)
 
     // Swiping along the bar switches tabs; the bar follows the finger with resistance.
@@ -152,52 +117,35 @@ internal fun PetalStrideNavBar(
     val maxDragPx = with(LocalDensity.current) { 28.dp.toPx() }
     val dragOffsetPx by animateFloatAsState(
         targetValue = if (isDragging) (dragAccumulator * 0.35f).coerceIn(-maxDragPx, maxDragPx) else 0f,
-        animationSpec = if (isDragging) snap() else PetalSpring.calm(),
+        animationSpec = if (isDragging) snap() else PetalSpring.sheetDragSettle(),
         label = "swipe_rubber_band"
     )
 
-    // Read through updated state so the long-lived pointerInput never calls a stale lambda.
-    val currentSwipeLeft by androidx.compose.runtime.rememberUpdatedState(onSwipeTabLeft)
-    val currentSwipeRight by androidx.compose.runtime.rememberUpdatedState(onSwipeTabRight)
-    val currentEnabled by androidx.compose.runtime.rememberUpdatedState(enabled && swipeTabsEnabled)
-
-    val isLiquidGlassActive = glassSupported && (glassBar != null || themeGlass)
+    val isLiquidGlassActive = glassBar != null || themeGlass
     // Kyant's interaction effects: the bar swells under the finger, a light follows it, and
     // the selection slab deepens its lens and stretches with its motion.
     val glassPress = com.petal.browser.ui.glass.rememberGlassPress()
     BoxWithConstraints(
         modifier = modifier
             .graphicsLayer { translationX = dragOffsetPx }
-            .then(if (!isLiquidGlassActive) Modifier.shadow(1.dp, pill, clip = false) else Modifier)
+            .then(if (!isLiquidGlassActive) Modifier.shadow(12.dp, pill, clip = false) else Modifier)
             .then(if (isLiquidGlassActive) Modifier.glassPressScale(glassPress, 16f) else Modifier)
-            .liquidGlass(
-                shape = pill,
-                tint = scheme.surfaceContainerHigh,
-                bar = glassBar,
-                pressFx = false,
-                scrollSolidFallback = true,
-                alphaProvider = collapseAlphaProvider
-            )
+            .liquidGlass(pill, scheme.surfaceContainerHigh, glassBar, pressFx = false)
             .then(if (isLiquidGlassActive) Modifier.glassPressOverlay(glassPress, pill) else Modifier)
-            .pointerInput(swipeTabsEnabled) {
-                if (!swipeTabsEnabled) return@pointerInput
+            .pointerInput(Unit) {
                 detectHorizontalDragGestures(
-                    onDragStart = { if (currentEnabled) isDragging = true },
+                    onDragStart = { isDragging = true },
                     onDragEnd = {
-                        if (currentEnabled && isDragging) {
-                            // 90dp like AddressPill, so the threshold is the same distance on every density.
-                            val threshold = 90.dp.toPx()
-                            if (dragAccumulator > threshold) currentSwipeLeft()
-                            else if (dragAccumulator < -threshold) currentSwipeRight()
-                        }
                         isDragging = false
+                        if (dragAccumulator > 70f) onSwipeTabLeft()
+                        else if (dragAccumulator < -70f) onSwipeTabRight()
                         dragAccumulator = 0f
                     },
                     onDragCancel = {
                         isDragging = false
                         dragAccumulator = 0f
                     },
-                    onHorizontalDrag = { _, dragAmount -> if (currentEnabled) dragAccumulator += dragAmount }
+                    onHorizontalDrag = { _, dragAmount -> dragAccumulator += dragAmount }
                 )
             }
     ) {
@@ -209,7 +157,7 @@ internal fun PetalStrideNavBar(
         }
         // Where each item sits, so the glass slab can slide to the selected one.
         val itemBounds = remember { mutableStateMapOf<PetalNavTab, Rect>() }
-        val weights = remember(NavOrder) { TabWeights(NavOrder, selectedTab) }
+        val weights = remember { TabWeights(NavOrder, selectedTab) }
         LaunchedEffect(selectedTab) { weights.animateTo(selectedTab) }
         // The slab sits at the weights' blend of the item positions.
         val slab: () -> Rect? = {
@@ -227,14 +175,7 @@ internal fun PetalStrideNavBar(
         }
         Row(
             modifier = Modifier
-                .glassTile(
-                    target = slab,
-                    shape = pill,
-                    tint = scheme.primary,
-                    bar = glassBar,
-                    press = if (isLiquidGlassActive) glassPress else null,
-                    alphaProvider = collapseAlphaProvider
-                )
+                .glassTile(slab, pill, scheme.primary, glassBar, if (isLiquidGlassActive) glassPress else null)
                 .padding(horizontal = rowPadH, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(itemGap)
@@ -243,53 +184,30 @@ internal fun PetalStrideNavBar(
                 val selected = selectedTab == tab
                 val weight = { weights[tab].coerceIn(0f, 1f) }
                 val label = when (tab) {
-                    PetalNavTab.HOME -> stringResource(R.string.bar_home)
-                    PetalNavTab.AI -> stringResource(R.string.bar_ai)
-                    PetalNavTab.NEW_TAB -> stringResource(midSlotSpec.labelRes)
-                    PetalNavTab.TABS -> stringResource(R.string.bar_tabs)
-                    PetalNavTab.MENU -> stringResource(R.string.bar_menu)
-                    PetalNavTab.SEARCH -> stringResource(R.string.bar_search)
-                }
-                val contentLabel = if (tab == PetalNavTab.TABS) stringResource(R.string.bar_tabs_count, tabCount) else label
-                val onLongClick: (() -> Unit)? = when (tab) {
-                    PetalNavTab.HOME -> onHistoryClick
-                    PetalNavTab.NEW_TAB -> midSlotSpec.onLongClick
-                    PetalNavTab.TABS -> onNewTabClick
-                    PetalNavTab.MENU -> onBookmarksClick
-                    else -> null
+                    PetalNavTab.HOME -> "Home"
+                    PetalNavTab.NEW_TAB -> "New"
+                    PetalNavTab.TABS -> "Tabs"
+                    PetalNavTab.MENU -> "Menu"
+                    PetalNavTab.SEARCH -> "Search"
                 }
                 val onClick = when (tab) {
                     PetalNavTab.HOME -> onHomeClick
-                    PetalNavTab.AI -> onAiClick
-                    PetalNavTab.NEW_TAB -> midSlotSpec.onClick
+                    PetalNavTab.NEW_TAB -> onNewTabClick
                     PetalNavTab.TABS -> onTabsClick
                     PetalNavTab.MENU -> onMenuClick
                     PetalNavTab.SEARCH -> onSearchClick
                 }
                 val tint = if (selected) scheme.primary else scheme.onSurfaceVariant
-                val labelStyle = PetalText.tabLabel.copy(color = scheme.primary)
+                val labelStyle = MaterialTheme.typography.labelLarge.copy(color = scheme.primary)
                 Box(
                     modifier = Modifier
                         .onGloballyPositioned { itemBounds[tab] = it.boundsInRoot() }
-                        .bouncyClickable(
-                            scaleDown = 0.88f,
-                            enabled = enabled,
-                            role = androidx.compose.ui.semantics.Role.Tab,
-                            onLongClick = onLongClick,
-                            onClick = onClick
-                        )
+                        .bouncyClickable(scaleDown = 0.88f, onClick = onClick)
                         .clip(pill)
-                        // One announcement per item (label / tab count, selected, Tab role); icons are silent.
-                        .semantics(mergeDescendants = true) {
-                            contentDescription = contentLabel
-                            this.selected = selected
-                            if (tab == PetalNavTab.TABS) liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite
-                        }
+                        .semantics { contentDescription = label }
                 ) {
                     Row(
                         modifier = Modifier
-                            .widthIn(min = 48.dp) // 48dp touch target; the visual stays the same
-                            .heightIn(min = 48.dp)
                             .padding(horizontal = itemPadH, vertical = 12.dp)
                             // Magnified under the glass slab, by as much of the slab as is
                             // over this item — so it grows as the slab arrives.
@@ -298,41 +216,38 @@ internal fun PetalStrideNavBar(
                                 scaleX = s
                                 scaleY = s
                             },
-                        horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
                             modifier = Modifier.size(24.dp).navIconMotion(selected),
                             contentAlignment = Alignment.Center
                         ) {
-                            NavIcon(tab, selected, tint, tabCount, badgeScale, midSlotIcon = midSlotSpec.icon)
+                            NavIcon(tab, selected, tint, tabCount, badgeScale)
                         }
-                        if (showLabels) {
-                            // Opens by its item's weight: measured at full width, laid out at
-                            // that fraction of it, and clipped. Read in layout and draw only,
-                            // so the animation never recomposes.
-                            BasicText(
-                                label,
-                                style = labelStyle,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis,
-                                autoSize = TextAutoSize.StepBased(
-                                    minFontSize = 9.sp, maxFontSize = 13.sp, stepSize = 0.5.sp
-                                ),
-                                modifier = Modifier
-                                    .graphicsLayer {
-                                        alpha = weight()
-                                        clip = true
-                                    }
-                                    .layout { measurable, _ ->
-                                        val text = measurable.measure(Constraints(maxWidth = labelMax))
-                                        val gap = 6.dp.roundToPx()
-                                        val width = ((text.width + gap) * weight()).roundToInt()
-                                        layout(width, text.height) { text.placeRelative(gap, 0) }
-                                    }
-                            )
-                        }
+                        // Opens by its item's weight: measured at full width, laid out at
+                        // that fraction of it, and clipped. Read in layout and draw only,
+                        // so the animation never recomposes.
+                        BasicText(
+                            label,
+                            style = labelStyle,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                            autoSize = TextAutoSize.StepBased(
+                                minFontSize = 9.sp, maxFontSize = 13.sp, stepSize = 0.5.sp
+                            ),
+                            modifier = Modifier
+                                .graphicsLayer {
+                                    alpha = weight()
+                                    clip = true
+                                }
+                                .layout { measurable, _ ->
+                                    val text = measurable.measure(Constraints(maxWidth = labelMax))
+                                    val gap = 6.dp.roundToPx()
+                                    val width = ((text.width + gap) * weight()).roundToInt()
+                                    layout(width, text.height) { text.placeRelative(gap, 0) }
+                                }
+                        )
                     }
                 }
             }
@@ -341,14 +256,7 @@ internal fun PetalStrideNavBar(
 }
 
 @Composable
-private fun NavIcon(
-    tab: PetalNavTab,
-    selected: Boolean,
-    tint: Color,
-    tabCount: Int,
-    badgeScale: Float,
-    midSlotIcon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Rounded.Add
-) {
+private fun NavIcon(tab: PetalNavTab, selected: Boolean, tint: Color, tabCount: Int, badgeScale: Float) {
     when (tab) {
         PetalNavTab.HOME -> Icon(
             painter = painterResource(
@@ -358,8 +266,7 @@ private fun NavIcon(
             tint = tint,
             modifier = Modifier.size(24.dp)
         )
-        PetalNavTab.AI -> Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
-        PetalNavTab.NEW_TAB -> Icon(midSlotIcon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+        PetalNavTab.NEW_TAB -> Icon(Icons.Rounded.Add, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
         PetalNavTab.TABS -> TabCountBadge(color = tint, count = tabCount, scale = badgeScale)
         PetalNavTab.MENU -> Icon(Icons.Rounded.MoreVert, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
         PetalNavTab.SEARCH -> Icon(painterResource(com.petal.browser.R.drawable.ic_petal_search), contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))

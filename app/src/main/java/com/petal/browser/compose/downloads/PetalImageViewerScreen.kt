@@ -1,5 +1,6 @@
 /*
  * PetalImageViewerScreen.kt
+ * ─────────────────────────────────────────────────────────────────────────
  * Built-in native image viewer for Petal Browser.
  * Material 3 Expressive & Liquid Glass — offline-first, works on all image sources:
  *   • Local downloaded files (Downloads page preview strip + row items)
@@ -22,9 +23,6 @@
  */
 
 package com.petal.browser.compose.downloads
-
-import com.petal.browser.ui.components.PetalSpring
-import com.petal.browser.ui.theme.PetalText
 
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import android.content.Context
@@ -96,7 +94,9 @@ import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.petal.browser.ui.glass.PetalGlassContainer
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -160,28 +160,29 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 
-// Unified image entry  covers local files AND remote/network URLs
+// ─── Unified image entry — covers local files AND remote/network URLs ─────────
 
-// Represents a single image that the viewer can display. Either backed by a [DownloadItem] (local file) or a raw remote URL.
+/**
+ * Represents a single image that the viewer can display.
+ * Either backed by a [DownloadItem] (local file) or a raw remote URL.
+ */
 data class PetalViewerImageEntry(
-    // Human-readable label shown in the title bar
+    /** Human-readable label shown in the title bar */
     val label: String,
-    // Source URL — http/https for remote images, file:// or content:// for local
+    /** Source URL — http/https for remote images, file:// or content:// for local */
     val sourceUrl: String,
-    // Non-null when this entry maps to a downloaded file (enables Delete, Wallpaper, disk Info)
+    /** Non-null when this entry maps to a downloaded file (enables Delete, Wallpaper, disk Info) */
     val downloadItem: DownloadItem? = null,
-    // Whether this entry is a remote/network image that must be fetched
+    /** Whether this entry is a remote/network image that must be fetched */
     val isRemote: Boolean = sourceUrl.startsWith("http://") || sourceUrl.startsWith("https://"),
 )
 
-// Bridge (Java-callable entry point)
+// ─── Bridge (Java-callable entry point) ───────────────────────────────────────
 
 object PetalImageViewerBridge {
 
-    // Common internal factory
+    // ── Common internal factory ────────────────────────────────────────────────
 
     private fun buildComposeView(
         activity: ComponentActivity,
@@ -196,13 +197,16 @@ object PetalImageViewerBridge {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
                 val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(activity)
+                val fontName  = sp.getString("sp_app_font",    "GS_FLEX")       ?: "GS_FLEX"
                 val styleName = sp.getString("sp_color_style", "TONAL_SPOT")    ?: "TONAL_SPOT"
                 val paletteId = sp.getString("sp_palette_id",  com.petal.browser.ui.theme.defaultPaletteId)
                     ?: com.petal.browser.ui.theme.defaultPaletteId
                 val dynamicColor = sp.getBoolean("useDynamicColor", com.petal.browser.ui.theme.isDynamicColorSupported)
                 val isAmoled     = sp.getBoolean("sp_amoled", false)
 
-                val fontState = com.petal.browser.ui.theme.rememberFontState()
+                val appFont = remember(fontName) {
+                    com.petal.browser.ui.theme.AppFont.fromName(fontName)
+                }
                 val colorStyle = remember(styleName) {
                     try { com.petal.browser.ui.theme.ColorStyle.valueOf(styleName) }
                     catch (_: Exception) { com.petal.browser.ui.theme.ColorStyle.TONAL_SPOT }
@@ -211,7 +215,7 @@ object PetalImageViewerBridge {
                 PetalExpressiveTheme(
                     dynamicColor = dynamicColor,
                     useAmoled    = isAmoled,
-                    fontState    = fontState,
+                    appFont      = appFont,
                     colorStyle   = colorStyle,
                     paletteId    = paletteId,
                 ) {
@@ -227,7 +231,7 @@ object PetalImageViewerBridge {
         }
     }
 
-    // 1. Local downloaded images (Downloads page)
+    // ── 1. Local downloaded images (Downloads page) ────────────────────────────
 
     @JvmStatic
     fun createViewerView(
@@ -248,7 +252,7 @@ object PetalImageViewerBridge {
         return buildComposeView(activity, initialIndex, entries, onBackPress)
     }
 
-    // 2. Remote / web images (website long-press)
+    // ── 2. Remote / web images (website long-press) ────────────────────────────
 
     @JvmStatic
     @JvmOverloads
@@ -269,7 +273,7 @@ object PetalImageViewerBridge {
         return buildComposeView(activity, 0, listOf(entry), onBackPress)
     }
 
-    // 3. External intent sources (ACTION_VIEW image/*, ACTION_SEND image/*)
+    // ── 3. External intent sources (ACTION_VIEW image/*, ACTION_SEND image/*) ──
 
     @JvmStatic
     @JvmOverloads
@@ -289,7 +293,7 @@ object PetalImageViewerBridge {
     }
 }
 
-// Root Screen
+// ─── Root Screen ─────────────────────────────────────────────────────────────
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -359,7 +363,6 @@ fun PetalImageViewerScreen(
     val performDeleteCurrent: () -> Unit = {
         val item = currentEntry?.downloadItem
         if (item != null) {
-            com.petal.browser.haptics.PetalHapticEngine.getInstance(context).thresholdCrossed(context)
             coroutineScope.launch {
                 val result = snackbarHostState.showSnackbar(
                     message     = "Deleted ${item.fileName}",
@@ -399,7 +402,7 @@ fun PetalImageViewerScreen(
                 .fillMaxSize()
                 .background(Color.Black)
         ) {
-                    // Sibling 1: Image Gallery Viewport (Wallpaper Producer)
+                    // ── Sibling 1: Image Gallery Viewport (Wallpaper Producer) ──
                     // IMPORTANT: captureGlassWallpaperLive is placed ONLY on this viewport sibling,
                     // completely avoiding recursive GraphicsLayer recording cycles with the overlay bars!
                     Box(
@@ -446,7 +449,7 @@ fun PetalImageViewerScreen(
                         }
                     }
 
-                    // Sibling 2: Top Bar (Wallpaper Consumer - Floats over viewport)
+                    // ── Sibling 2: Top Bar (Wallpaper Consumer - Floats over viewport) ──
                     AnimatedVisibility(
                         visible = controlsVisible,
                         modifier = Modifier.align(Alignment.TopCenter),
@@ -501,7 +504,7 @@ fun PetalImageViewerScreen(
                         )
                     }
 
-                    // Sibling 3: Page Indicator Dots (Gallery mode only)
+                    // ── Sibling 3: Page Indicator Dots (Gallery mode only) ──
                     if (entries.size > 1 && !isComicMode) {
                         AnimatedVisibility(
                             visible = controlsVisible,
@@ -518,7 +521,7 @@ fun PetalImageViewerScreen(
                         }
                     }
 
-                    // Sibling 4: Bottom Action Bar (Wallpaper Consumer - Floats over viewport)
+                    // ── Sibling 4: Bottom Action Bar (Wallpaper Consumer - Floats over viewport) ──
                     AnimatedVisibility(
                         visible = controlsVisible,
                         modifier = Modifier.align(Alignment.BottomCenter),
@@ -532,10 +535,11 @@ fun PetalImageViewerScreen(
                             isComicMode   = isComicMode,
                             onToggleComic = {
                                 isComicMode = !isComicMode
-                                com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
+                                PetalHapticEngine.getInstance(context).playClick(context)
                             },
                             onCrop        = {
                                 showCropDialog = true
+                                PetalHapticEngine.getInstance(context).playClick(context)
                             },
                             onRotate      = { rotateCurrentEntry() },
                             onDelete      = { performDeleteCurrent() },
@@ -551,7 +555,7 @@ fun PetalImageViewerScreen(
                         )
                     }
 
-                    // Sibling 5: Snackbar Host
+                    // ── Sibling 5: Snackbar Host ──
                     com.petal.browser.ui.containment.PetalSnackbarHost(
                         hostState = snackbarHostState,
                         modifier = Modifier
@@ -561,7 +565,7 @@ fun PetalImageViewerScreen(
                     )
         }
 
-        // Image Crop Dialog
+        // ── Image Crop Dialog ──
         if (showCropDialog && currentEntry != null) {
             PetalImageCropDialog(
                 imageUri = currentEntry.downloadItem?.localUri?.let { Uri.parse(it) } ?: runCatching { Uri.parse(currentEntry.sourceUrl) }.getOrNull(),
@@ -574,7 +578,7 @@ fun PetalImageViewerScreen(
             )
         }
 
-        // Image Info Bottom Sheet
+        // ── Image Info Bottom Sheet ──
         if (showInfoSheet && currentEntry != null) {
             ImageInfoBottomSheet(
                 entry     = currentEntry,
@@ -584,7 +588,7 @@ fun PetalImageViewerScreen(
     }
 }
 
-// Zoomable Image Page
+// ─── Zoomable Image Page ─────────────────────────────────────────────────────
 
 @Composable
 private fun ZoomableImagePage(
@@ -603,7 +607,7 @@ private fun ZoomableImagePage(
     // Rotation animation
     val animatedRotation by animateFloatAsState(
         targetValue   = rotationDeg,
-        animationSpec = PetalSpring.bouncy(),
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioMediumBouncy),
         label = "rotation",
     )
 
@@ -617,9 +621,9 @@ private fun ZoomableImagePage(
     val isZoomed = scaleAnim.value > 1.05f
     androidx.activity.compose.BackHandler(enabled = isZoomed) {
         scope.launch {
-            scaleAnim.animateTo(1f, PetalSpring.bouncy())
-            offsetXAnim.animateTo(0f, PetalSpring.bouncy())
-            offsetYAnim.animateTo(0f, PetalSpring.bouncy())
+            scaleAnim.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium))
+            offsetXAnim.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium))
+            offsetYAnim.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium))
         }
     }
 
@@ -633,16 +637,16 @@ private fun ZoomableImagePage(
                 onDoubleTap = { tapOffset ->
                     scope.launch {
                         if (scaleAnim.value > 1.2f) {
-                            scaleAnim.animateTo(1f, PetalSpring.bouncy())
-                            offsetXAnim.animateTo(0f, PetalSpring.bouncy())
-                            offsetYAnim.animateTo(0f, PetalSpring.bouncy())
+                            scaleAnim.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium))
+                            offsetXAnim.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium))
+                            offsetYAnim.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium))
                         } else {
                             val targetScale = 2.5f
                             val centreX = size.width / 2f
                             val centreY = size.height / 2f
-                            scaleAnim.animateTo(targetScale, PetalSpring.bouncy())
-                            offsetXAnim.animateTo(((centreX - tapOffset.x) * (targetScale - 1f)).coerceIn(-centreX, centreX), PetalSpring.bouncy())
-                            offsetYAnim.animateTo(((centreY - tapOffset.y) * (targetScale - 1f)).coerceIn(-centreY, centreY), PetalSpring.bouncy())
+                            scaleAnim.animateTo(targetScale, spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMedium))
+                            offsetXAnim.animateTo(((centreX - tapOffset.x) * (targetScale - 1f)).coerceIn(-centreX, centreX), spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMedium))
+                            offsetYAnim.animateTo(((centreY - tapOffset.y) * (targetScale - 1f)).coerceIn(-centreY, centreY), spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMedium))
                         }
                     }
                 },
@@ -665,9 +669,9 @@ private fun ZoomableImagePage(
                         offsetYAnim.snapTo(0f)
                     }
                     if (newScale < 1f) {
-                        scaleAnim.animateTo(1f, PetalSpring.bouncy())
-                        offsetXAnim.animateTo(0f, PetalSpring.bouncy())
-                        offsetYAnim.animateTo(0f, PetalSpring.bouncy())
+                        scaleAnim.animateTo(1f, spring(Spring.DampingRatioMediumBouncy))
+                        offsetXAnim.animateTo(0f, spring(Spring.DampingRatioMediumBouncy))
+                        offsetYAnim.animateTo(0f, spring(Spring.DampingRatioMediumBouncy))
                     }
                 }
             }
@@ -712,7 +716,9 @@ private fun ZoomableImagePage(
                         Text(
                             text     = entry.label,
                             color    = Color.White.copy(alpha = 0.5f),
-                            style    = PetalText.caption,
+                            style    = MaterialTheme.typography.bodySmall,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(horizontal = 32.dp),
                         )
                     }
@@ -731,7 +737,7 @@ private fun ZoomableImagePage(
                             Icon(Icons.Rounded.BrokenImage, contentDescription = null)
                         }
                         Spacer(Modifier.height(8.dp))
-                        Text(stringResource(R.string.ui_failed_to_load_image), color = Color.White.copy(alpha = 0.5f), style = PetalText.caption)
+                        Text(stringResource(R.string.ui_failed_to_load_image), color = Color.White.copy(alpha = 0.5f), style = MaterialTheme.typography.bodySmall)
                     }
                 }
             },
@@ -739,7 +745,7 @@ private fun ZoomableImagePage(
     }
 }
 
-// Material 3 Expressive Floating Top Bar
+// ─── Material 3 Expressive Floating Top Bar ───────────────────────────────────
 
 @Composable
 private fun ImageViewerTopBar(
@@ -799,6 +805,7 @@ private fun ImageViewerTopBar(
                         .clip(ExpressiveButtonShape)
                         .background(buttonBg)
                         .clickable {
+                            PetalHapticEngine.getInstance(context).playClick(context)
                             onBack()
                         },
                     contentAlignment = Alignment.Center
@@ -822,7 +829,7 @@ private fun ImageViewerTopBar(
                     Text(
                         text = fileName,
                         color = MaterialTheme.colorScheme.onSurface,
-                        style = PetalText.sheetTitle,
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
@@ -838,7 +845,7 @@ private fun ImageViewerTopBar(
                             Text(
                                 text = "${currentIndex + 1} / $total",
                                 color = MaterialTheme.colorScheme.primary,
-                                style = PetalText.badge,
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 11.sp),
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                             )
                         }
@@ -859,6 +866,7 @@ private fun ImageViewerTopBar(
                             .clip(ExpressiveButtonShape)
                             .background(buttonBg)
                             .clickable {
+                                PetalHapticEngine.getInstance(context).playClick(context)
                                 onScanOcr()
                             },
                         contentAlignment = Alignment.Center
@@ -878,6 +886,7 @@ private fun ImageViewerTopBar(
                             .clip(ExpressiveButtonShape)
                             .background(buttonBg)
                             .clickable {
+                                PetalHapticEngine.getInstance(context).playClick(context)
                                 onShare()
                             },
                         contentAlignment = Alignment.Center
@@ -893,7 +902,7 @@ private fun ImageViewerTopBar(
                     // More Menu
                     val menuRotation by animateFloatAsState(
                         targetValue = if (moreMenuExpanded) 180f else 0f,
-                        animationSpec = PetalSpring.bouncy(),
+                        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
                         label = "img_menu_rot"
                     )
                     Box {
@@ -904,6 +913,7 @@ private fun ImageViewerTopBar(
                                 .background(buttonBg)
                                 .graphicsLayer { rotationZ = menuRotation }
                                 .clickable {
+                                    PetalHapticEngine.getInstance(context).playClick(context)
                                     moreMenuExpanded = true
                                 },
                             contentAlignment = Alignment.Center
@@ -945,7 +955,7 @@ private fun ImageViewerTopBar(
     }
 }
 
-// Material 3 Expressive Floating Bottom Action Bar
+// ─── Material 3 Expressive Floating Bottom Action Bar ─────────────────────────
 
 @Composable
 private fun ImageViewerBottomBar(
@@ -1073,6 +1083,7 @@ private fun ExpressivePillActionChip(
             .clip(shape)
             .background(containerColor)
             .clickable {
+                PetalHapticEngine.getInstance(context).playClick(context)
                 onClick()
             }
             .padding(horizontal = 12.dp),
@@ -1091,13 +1102,13 @@ private fun ExpressivePillActionChip(
             Text(
                 text = label,
                 color = contentColor,
-                style = PetalText.chip
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
             )
         }
     }
 }
 
-// Page Indicator Dots
+// ─── Page Indicator Dots ─────────────────────────────────────────────────────
 
 @Composable
 private fun PageIndicatorDots(count: Int, current: Int) {
@@ -1112,12 +1123,12 @@ private fun PageIndicatorDots(count: Int, current: Int) {
             val isActive = index == current
             val size by animateFloatAsState(
                 targetValue   = if (isActive) 8f else 5f,
-                animationSpec = PetalSpring.quick(),
+                animationSpec = spring(stiffness = Spring.StiffnessMedium),
                 label = "dotSize",
             )
             val alpha by animateFloatAsState(
                 targetValue   = if (isActive) 1f else 0.45f,
-                animationSpec = PetalSpring.calm(),
+                animationSpec = tween(180),
                 label = "dotAlpha",
             )
             Box(
@@ -1130,7 +1141,7 @@ private fun PageIndicatorDots(count: Int, current: Int) {
     }
 }
 
-// Material 3 Expressive Image Info Bottom Sheet
+// ─── Material 3 Expressive Image Info Bottom Sheet ────────────────────────────
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -1177,13 +1188,25 @@ private fun ImageInfoBottomSheet(
     val sheetShape = BottomSheetDefaults.ExpandedShape
     val sheen = com.petal.browser.ui.glass.rememberGlassSheen(isGlass)
 
-    com.petal.browser.ui.containment.PetalSheet(
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = if (isGlass) null else MaterialTheme.colorScheme.surfaceContainerHigh,
-        blurSurface = com.petal.browser.ui.blur.PetalBlurSurface.SHEETS,
+        shape = sheetShape,
+        containerColor = if (isGlass) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
+        dragHandle = { BottomSheetDefaults.DragHandle() }
     ) {
-
+        PetalGlassContainer(
+            modifier = Modifier.fillMaxWidth(),
+            enabled = isGlass,
+            live = true
+        ) {
+            Surface(
+                shape = sheetShape,
+                color = if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHigh,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .liquidGlassChrome(sheetShape, enabled = isGlass, sheenIntensity = sheen)
+            ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1204,7 +1227,7 @@ private fun ImageInfoBottomSheet(
                 )
                 Text(
                     text = stringResource(R.string.ui_image_info),
-                    style = PetalText.sheetTitle,
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             }
@@ -1230,7 +1253,8 @@ private fun ImageInfoBottomSheet(
                 }
             }
                 }
-            
+            }
+        }
     }
 }
 
@@ -1245,20 +1269,22 @@ private fun InfoCardRow(label: String, value: String) {
     ) {
         Text(
             text  = label,
-            style = PetalText.caption,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold,
         )
         Spacer(Modifier.height(3.dp))
         Text(
             text     = value,
-            style    = PetalText.listItemTitle,
+            style    = MaterialTheme.typography.bodyMedium,
             color    = MaterialTheme.colorScheme.onSurface,
+            maxLines = 4,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
 
-// Wallpaper helper
+// ─── Wallpaper helper ─────────────────────────────────────────────────────────
 
 private fun setAsWallpaper(context: Context, item: DownloadItem) {
     try {

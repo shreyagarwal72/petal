@@ -16,6 +16,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * DownloadFileNameResolver
+ * ─────────────────────────────────────────────────────────────────────────
  * Context-menu download actions (save image / save link / save video / save
  * audio) only ever have a raw URL in hand - unlike [org.mozilla.geckoview.WebResponse]
  * from GeckoView's onExternalResponse, there is no live HTTP response object
@@ -58,14 +59,10 @@ object DownloadFileNameResolver {
         scope: CoroutineScope,
         url: String,
         fallbackMimeType: String? = null,
-        isPrivate: Boolean = false,
         onResolved: (fileName: String, mimeType: String?) -> Unit
     ) {
         val fallbackName = com.petal.browser.unit.PetalAndroidUtils.resolveFileName(url, null, fallbackMimeType)
-        // Private tabs: no out-of-Gecko request at all. A plain OkHttp HEAD would bypass the
-        // private session's proxy/DoH and leak the URL, so use the URL-only guess.
-        if (isPrivate ||
-            (!url.startsWith("http://", ignoreCase = true) && !url.startsWith("https://", ignoreCase = true))) {
+        if (!url.startsWith("http://", ignoreCase = true) && !url.startsWith("https://", ignoreCase = true)) {
             // data:/blob:/file: URIs etc. - no network request possible, use the guess as-is.
             onResolved(fallbackName, fallbackMimeType)
             return

@@ -1,7 +1,5 @@
 package com.petal.browser.ui.selection
 
-import com.petal.browser.ui.components.PetalSpring
-
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.animation.core.Animatable
@@ -14,9 +12,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.material.icons.rounded.MoreVert
-import com.petal.browser.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -38,6 +33,7 @@ import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.SelectAll
 import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -89,10 +85,8 @@ import com.petal.browser.ui.containment.isLiquidGlassEnabled
 import com.petal.browser.ui.glass.LocalPetalGlassWallpaper
 import com.petal.browser.ui.glass.PetalGlassContainer
 import com.petal.browser.ui.glass.petalGlassPanel
-import com.petal.browser.ui.theme.PetalText
 import kotlin.math.max
 import kotlin.math.roundToInt
-import androidx.compose.material3.Icon
 
 /**
  * Petal's own text-selection toolbar, used by every Compose text field in the app (through
@@ -145,7 +139,7 @@ internal fun rememberSelectionToolbarEnabled(): Boolean =
         it.getBoolean(PetalSelectionToolbarPrefs.KEY_ENABLED, true)
     }
 
-// AUTO follows the app: liquid glass when Liquid Glass UI is on, Material 3 Expressive otherwise.
+/** AUTO follows the app: liquid glass when Liquid Glass UI is on, Material 3 Expressive otherwise. */
 @Composable
 internal fun rememberSelectionToolbarStyle(): PetalSelectionToolbarStyle {
     val pref = rememberPref(PetalSelectionToolbarPrefs.KEY_STYLE) {
@@ -199,7 +193,10 @@ class PetalTextToolbar : TextToolbar {
     }
 }
 
-// Installs [PetalTextToolbar] for everything inside [content]. Called once from `PetalExpressiveTheme`, so every screen, sheet and dialog gets it.
+/**
+ * Installs [PetalTextToolbar] for everything inside [content]. Called once from
+ * `PetalExpressiveTheme`, so every screen, sheet and dialog gets it.
+ */
 @Composable
 fun PetalTextToolbarProvider(content: @Composable () -> Unit) {
     val enabled = rememberSelectionToolbarEnabled()
@@ -284,7 +281,7 @@ private fun PetalTextToolbarHost(toolbar: PetalTextToolbar) {
     }
 }
 
-// Above the selection when there is room, otherwise below it (clear of the selection handles).
+/** Above the selection when there is room, otherwise below it (clear of the selection handles). */
 internal fun placeSelectionToolbar(
     left: Float,
     top: Float,
@@ -320,7 +317,7 @@ fun PetalSelectionToolbar(
     if (actions.isEmpty()) return
     val enter = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        enter.animateTo(1f, PetalSpring.bouncy())
+        enter.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = 420f))
     }
     val shape = RoundedCornerShape(28.dp)
     val animated = modifier.graphicsLayer {
@@ -399,55 +396,21 @@ private fun ActionsRow(
     pressedContainer: Color,
     pressedContent: Color
 ) {
-    // Show as many labelled actions as fit; the rest go behind a trailing "more" button.
-    androidx.compose.foundation.layout.BoxWithConstraints {
-        val slot = 82.dp
-        val moreSlot = 56.dp
-        val available = if (constraints.hasBoundedWidth) maxWidth - 12.dp else 10000.dp
-        val fitAll = ((available + 2.dp) / (slot + 2.dp)).toInt()
-        val visibleCount = if (actions.size <= fitAll) actions.size
-            else ((available - moreSlot) / (slot + 2.dp)).toInt().coerceIn(1, actions.size - 1)
-        val overflow = actions.drop(visibleCount)
-        var menuOpen by remember { mutableStateOf(false) }
-        Row(
-            modifier = Modifier.padding(6.dp),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            actions.take(visibleCount).forEach { action ->
-                ActionButton(action, contentColor, pressedContainer, pressedContent)
-            }
-            if (overflow.isNotEmpty()) {
-                Box {
-                    ActionButton(
-                        PetalSelectionAction(
-                            id = "overflow",
-                            label = stringResource(R.string.ui_overflow_more_short),
-                            icon = Icons.Rounded.MoreVert,
-                            onClick = { menuOpen = true }
-                        ),
-                        contentColor, pressedContainer, pressedContent
-                    )
-                    com.petal.browser.ui.containment.PetalPopupMenu(
-                        expanded = menuOpen,
-                        onDismissRequest = { menuOpen = false }
-                    ) {
-                        overflow.forEach { item ->
-                            com.petal.browser.ui.containment.PetalPopupMenuItem(
-                                text = item.label,
-                                onClick = { menuOpen = false; item.onClick() },
-                                leadingIcon = { Icon(item.icon, contentDescription = null) }
-                            )
-                        }
-                    }
-                }
-            }
+    Row(
+        modifier = Modifier
+            .horizontalScroll(rememberScrollState())
+            .padding(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        actions.forEach { action ->
+            ActionButton(action, contentColor, pressedContainer, pressedContent)
         }
     }
 }
 
 @Composable
-private fun ActionButton(
+private fun RowScope.ActionButton(
     action: PetalSelectionAction,
     contentColor: Color,
     pressedContainer: Color,
@@ -459,12 +422,12 @@ private fun ActionButton(
     // Expressive shape morph: a pressed button squares off, then springs back to a pill.
     val corner: Dp by animateDpAsState(
         targetValue = if (pressed) 10.dp else 22.dp,
-        animationSpec = PetalSpring.quick(),
+        animationSpec = spring(dampingRatio = 0.55f, stiffness = 520f),
         label = "selActionCorner"
     )
     val scale by animateFloatAsState(
         targetValue = if (pressed) 0.94f else 1f,
-        animationSpec = PetalSpring.quick(),
+        animationSpec = spring(dampingRatio = 0.6f, stiffness = 600f),
         label = "selActionScale"
     )
     val tint = if (pressed) pressedContent else contentColor
@@ -477,6 +440,7 @@ private fun ActionButton(
             .clip(RoundedCornerShape(corner))
             .background(if (pressed) pressedContainer else Color.Transparent)
             .clickable(interactionSource = interaction, indication = null) {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 action.onClick()
             }
             .defaultMinSize(minWidth = 60.dp)
@@ -488,7 +452,7 @@ private fun ActionButton(
         Text(
             text = action.label,
             color = tint,
-            style = PetalText.badge,
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -499,7 +463,7 @@ private fun ActionButton(
 // Settings
 // ---------------------------------------------------------------------------------------------
 
-// Appearance → "Text selection toolbar". Reads and writes SharedPreferences directly.
+/** Appearance → "Text selection toolbar". Reads and writes SharedPreferences directly. */
 @Composable
 fun PetalSelectionToolbarSettingsSection(targetHighlightId: String? = null) {
     val context = LocalContext.current
@@ -519,7 +483,7 @@ fun PetalSelectionToolbarSettingsSection(targetHighlightId: String? = null) {
     ) {
         Text(
             text = "The Cut / Copy / Paste row that appears when you select text, in address bar, settings, dialogs and on web pages.",
-            style = PetalText.caption,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         PetalSettingsToggleRow(
@@ -536,7 +500,7 @@ fun PetalSelectionToolbarSettingsSection(targetHighlightId: String? = null) {
         if (enabled) {
             Text(
                 text = "Style",
-                style = PetalText.sectionHeader,
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onSurface
             )
             ExpressiveButtonGroup(
@@ -554,7 +518,7 @@ fun PetalSelectionToolbarSettingsSection(targetHighlightId: String? = null) {
             )
             Text(
                 text = "Auto uses liquid glass when Liquid Glass UI is on, Material 3 Expressive otherwise.",
-                style = PetalText.caption,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

@@ -2,7 +2,6 @@ package com.petal.browser.widget.glance
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
-import android.graphics.Bitmap
 import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -43,7 +42,7 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import androidx.preference.PreferenceManager
 import com.petal.browser.R
-import com.petal.browser.widget.PetalWidgetIntentRouter
+import com.petal.browser.activity.MainActivity
 
 /*
  * Petal's three home-screen widgets, in Material 3 Expressive.
@@ -67,7 +66,10 @@ import com.petal.browser.widget.PetalWidgetIntentRouter
  */
 
 private fun widgetActionIntent(context: Context, action: String): Intent =
-    PetalWidgetIntentRouter.intentForAction(context, action)
+    Intent(context, MainActivity::class.java).apply {
+        this.action = action
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+    }
 
 private fun actionFor(context: Context, action: PetalWidgetAction): Action =
     actionStartActivity(widgetActionIntent(context, action.intentAction ?: PetalWidgetAction.SEARCH.intentAction!!))
@@ -76,7 +78,7 @@ private fun tint(color: Int): ColorFilter = ColorFilter.tint(ColorProvider(Color
 
 private fun provider(color: Int): ColorProvider = ColorProvider(Color(color))
 
-// widgets
+// ───────────────────────────── widgets ─────────────────────────────
 
 abstract class PetalBaseWidget(private val kind: PetalWidgetKind) : GlanceAppWidget() {
 
@@ -103,7 +105,18 @@ class PetalSearchPetal1Widget : PetalBaseWidget(PetalWidgetKind.PETAL1)
 class PetalSearchPetal2Widget : PetalBaseWidget(PetalWidgetKind.PETAL2)
 class PetalSearchPetal3Widget : PetalBaseWidget(PetalWidgetKind.PETAL3)
 
-abstract class PetalBaseWidgetReceiver : GlanceAppWidgetReceiver()
+/** Shared receiver base: forgets a widget's glass alignment and tiles when it is removed from the home screen. */
+abstract class PetalBaseWidgetReceiver : GlanceAppWidgetReceiver() {
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        super.onDeleted(context, appWidgetIds)
+        appWidgetIds.forEach { id ->
+            try {
+                PetalGlassWidgets.purge(context.applicationContext, id)
+            } catch (_: Throwable) {
+            }
+        }
+    }
+}
 
 class PetalSearchPetal1WidgetReceiver : PetalBaseWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = PetalSearchPetal1Widget()
@@ -118,11 +131,7 @@ class PetalSearchPetal3WidgetReceiver : PetalBaseWidgetReceiver() {
 }
 
 @Composable
-private fun PetalWidgetRoot(
-    appWidgetId: Int,
-    cfg: PetalWidgetConfig,
-    pal: PetalWidgetPalette
-) {
+private fun PetalWidgetRoot(appWidgetId: Int, cfg: PetalWidgetConfig, pal: PetalWidgetPalette) {
     val size = LocalSize.current
     val plan = planLayout(cfg, size.width.value, size.height.value)
     PetalWidgetCard(appWidgetId, cfg, pal, plan) {
@@ -134,9 +143,9 @@ private fun PetalWidgetRoot(
     }
 }
 
-// surfaces
+// ───────────────────────────── surfaces ─────────────────────────────
 
-// A tinted shape-drawable surface with [content] stacked on top. Works on every API level.
+/** A tinted shape-drawable surface with [content] stacked on top. Works on every API level. */
 @Composable
 private fun Surface(
     @androidx.annotation.DrawableRes res: Int,
@@ -156,7 +165,11 @@ private fun Surface(
     }
 }
 
-// The widget outer card: a tinted rounded fill plus an optional outline ring.
+/**
+ * The widget's outer card. Normally a tinted rounded fill plus an optional outline ring. With Liquid Glass on it
+ * is the blurred wallpaper slice instead (a FileProvider URI, because raw bitmaps blow the RemoteViews limit),
+ * or an opaque fallback until the glass is aligned, because a transparent fallback looks broken.
+ */
 @Composable
 private fun PetalWidgetCard(
     appWidgetId: Int,
@@ -165,16 +178,76 @@ private fun PetalWidgetCard(
     plan: PetalLayoutPlan,
     content: @Composable () -> Unit
 ) {
-    Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Image(
-            provider = ImageProvider(PetalWidgetDrawables.fill(cfg.cornerRadius)),
-            contentDescription = null,
-            modifier = GlanceModifier.fillMaxSize(),
-            contentScale = ContentScale.FillBounds,
-            colorFilter = tint(pal.bar)
-        )
+    val context = LocalContext.current
+    val size = LocalSize.current
+    val density = context.resources.displayMetrics.density
 
-        if (cfg.outline > 0) {
+    val widthPx = (size.width.value * density).toInt()
+    val heightPx = (size.height.value * density).toInt()
+    val validId = appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID
+    if (widthPx > 0 && heightPx > 0 && validId) {
+        PetalGlassWidgets.noteSize(context, appWidgetId, widthPx, heightPx)
+    }
+
+    val isLiquidGlass = PetalGlassWidgets.isLiquidGlassEnabled(context)
+    val storedRect = if (isLiquidGlass && validId) PetalGlassWidgets.getRect(context, appWidgetId) else null
+    // If the widget was resized after it was aligned, keep the aligned top-left and take the live size so the
+    // glass slice is never stretched or squashed.
+    val rect = storedRect?.let { r ->
+        if (widthPx > 0 && heightPx > 0 &&
+            (kotlin.math.abs(r.width() - widthPx) > 2 || kotlin.math.abs(r.height() - heightPx) > 2)
+        ) android.graphics.Rect(r.left, r.top, r.left + widthPx, r.top + heightPx) else r
+    }
+    val sp = PreferenceManager.getDefaultSharedPreferences(context)
+    val sheen = sp.getFloat("sp_liquid_glass_sheen", 0.60f).coerceIn(0f, 1f)
+    val refraction = sp.getFloat("sp_liquid_glass_refraction", 1.0f).coerceIn(0f, 2f)
+    val refractionWidth = sp.getFloat("sp_liquid_glass_refraction_width", 1.0f).coerceIn(0f, 2f)
+
+    // The glass renderer needs a number; "full" is half the widget's shorter side.
+    val cornerDp = if (cfg.cornerRadius >= PETAL_RADIUS_FULL) minOf(size.width.value, size.height.value) / 2f else cfg.cornerRadius.toFloat()
+
+    val glassUri = if (isLiquidGlass && rect != null) {
+        PetalGlassWidgetRenderer.renderUri(
+            context,
+            PetalGlassWidgetRenderer.Spec(
+                rect = rect,
+                blurDp = 24f,
+                cornerDp = cornerDp,
+                dark = pal.isDark,
+                edge = sheen,
+                refraction = refraction,
+                refractionWidth = refractionWidth
+            ),
+            appWidgetId
+        )
+    } else null
+
+    Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        when {
+            glassUri != null -> Image(
+                provider = GlanceUriImageProvider(glassUri),
+                contentDescription = null,
+                modifier = GlanceModifier.fillMaxSize(),
+                contentScale = ContentScale.FillBounds
+            )
+            isLiquidGlass -> Image(
+                provider = ImageProvider(PetalWidgetDrawables.fill(cfg.cornerRadius)),
+                contentDescription = null,
+                modifier = GlanceModifier.fillMaxSize(),
+                contentScale = ContentScale.FillBounds,
+                // Frosted stand-in until the glass is aligned: translucent so it still reads as glass, not a dark slab.
+                colorFilter = tint(if (pal.isDark) 0xB3262A36.toInt() else 0xB3F4F6FC.toInt())
+            )
+            else -> Image(
+                provider = ImageProvider(PetalWidgetDrawables.fill(cfg.cornerRadius)),
+                contentDescription = null,
+                modifier = GlanceModifier.fillMaxSize(),
+                contentScale = ContentScale.FillBounds,
+                colorFilter = tint(pal.bar)
+            )
+        }
+
+        if (cfg.outline > 0 && !isLiquidGlass) {
             Image(
                 provider = ImageProvider(PetalWidgetDrawables.ring(cfg.cornerRadius, cfg.outline)),
                 contentDescription = null,
@@ -184,47 +257,72 @@ private fun PetalWidgetCard(
             )
         }
 
-        content()
-    }
-}
-
-// building blocks
-
-@Composable
-private fun Hint(cfg: PetalWidgetConfig, plan: PetalLayoutPlan, color: Int, modifier: GlanceModifier) {
-    val context = LocalContext.current
-    val text = cfg.hint.trim().ifEmpty { context.getString(cfg.hintRes()) }
-    val bmp = com.petal.browser.ui.theme.PetalFontHelper.renderTextBitmap(
-        context = context,
-        text = text,
-        textSizeSp = 15f,
-        colorInt = color,
-        weight = 500,
-        maxWidthDp = plan.hintWidthDp
-    )
-    if (bmp != null) {
-        val density = context.resources.displayMetrics.density.coerceAtLeast(1f)
-        Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+        if (isLiquidGlass && glassUri == null && cfg.cornerRadius >= 16) {
             Image(
-                provider = ImageProvider(bmp),
-                contentDescription = text,
-                modifier = GlanceModifier.size((bmp.width / density).dp, (bmp.height / density).dp)
+                provider = ImageProvider(
+                    if (cfg.cornerRadius >= 24) R.drawable.widget_glass_sheen_pill else R.drawable.widget_glass_sheen_card
+                ),
+                contentDescription = null,
+                modifier = GlanceModifier.fillMaxSize(),
+                contentScale = ContentScale.FillBounds
             )
         }
-    } else {
-        Text(
-            text = text,
-            maxLines = 1,
-            modifier = modifier,
-            style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Medium, color = provider(color))
-        )
+
+        content()
+
+        // Also offered when the glass could not be drawn (no wallpaper access yet), so the user can fix it from here.
+        if (isLiquidGlass && glassUri == null && validId) {
+            Box(
+                modifier = GlanceModifier.fillMaxSize().padding(top = 4.dp, end = 8.dp),
+                contentAlignment = Alignment.TopEnd
+            ) {
+                Surface(
+                    res = PetalWidgetDrawables.fill(12),
+                    color = 0x99000000.toInt(),
+                    modifier = GlanceModifier.clickable(actionStartActivity(PetalWidgetGlassActivity.intent(context, appWidgetId)))
+                ) {
+                    Row(
+                        modifier = GlanceModifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.Vertical.CenterVertically
+                    ) {
+                        Image(
+                            provider = ImageProvider(R.drawable.widget_ic_lens_camera),
+                            contentDescription = context.getString(R.string.widget_glass_align_badge),
+                            modifier = GlanceModifier.size(12.dp),
+                            colorFilter = tint(0xFFFFFFFF.toInt())
+                        )
+                        Spacer(modifier = GlanceModifier.width(4.dp))
+                        Text(
+                            text = context.getString(R.string.widget_glass_align_badge),
+                            style = TextStyle(fontSize = 10.sp, fontWeight = FontWeight.Medium, color = provider(0xFFFFFFFF.toInt()))
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
-// The cookie "P" badge. The whole [PetalLayoutPlan.badgeSize] box is the touch target.
+// ───────────────────────────── building blocks ─────────────────────────────
+
+@Composable
+private fun Hint(cfg: PetalWidgetConfig, color: Int, modifier: GlanceModifier) {
+    val context = LocalContext.current
+    val text = cfg.hint.trim().ifEmpty { context.getString(cfg.hintRes()) }
+    Text(
+        text = text,
+        maxLines = 1,
+        modifier = modifier,
+        style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Medium, color = provider(color))
+    )
+}
+
+/** The cookie "P" badge. The whole [PetalLayoutPlan.badgeSize] box is the touch target. */
 @Composable
 private fun Badge(cfg: PetalWidgetConfig, pal: PetalWidgetPalette, plan: PetalLayoutPlan, action: Action) {
     val context = LocalContext.current
+    val glass = PetalGlassWidgets.isLiquidGlassEnabled(context)
+    val sp = PreferenceManager.getDefaultSharedPreferences(context)
     val bmp = PetalWidgetShapes.bitmap(
         context = context,
         shape = cfg.badgeShape,
@@ -232,7 +330,7 @@ private fun Badge(cfg: PetalWidgetConfig, pal: PetalWidgetPalette, plan: PetalLa
         color = pal.badge.bg,
         glyph = cfg.badgeText.ifBlank { "P" },
         glyphColor = pal.badge.fg,
-        rim = 0f
+        rim = if (glass) sp.getFloat("sp_liquid_glass_sheen", 0.60f).coerceIn(0f, 1f) else 0f
     )
     Box(
         modifier = GlanceModifier.size(plan.badgeSize.dp).clickable(action),
@@ -246,7 +344,7 @@ private fun Badge(cfg: PetalWidgetConfig, pal: PetalWidgetPalette, plan: PetalLa
     }
 }
 
-// A cookie-shaped icon button; the touch target is [PetalLayoutPlan.buttonTouch], at least 36dp.
+/** A cookie-shaped icon button; the touch target is [PetalLayoutPlan.buttonTouch], at least 36dp. */
 @Composable
 private fun CookieButton(
     cfg: PetalWidgetConfig,
@@ -275,7 +373,7 @@ private fun CookieButton(
     }
 }
 
-// A shortcut tile: a big cookie with the icon, and the label underneath when there's room.
+/** A shortcut tile: a big cookie with the icon, and the label underneath when there's room. */
 @Composable
 private fun CookieTile(
     cfg: PetalWidgetConfig,
@@ -308,34 +406,16 @@ private fun CookieTile(
         }
         if (plan.showTileLabels) {
             Spacer(modifier = GlanceModifier.height(2.dp))
-            val labelBmp = com.petal.browser.ui.theme.PetalFontHelper.renderTextBitmap(
-                context = context,
+            Text(
                 text = label,
-                textSizeSp = 11f,
-                colorInt = labelColor,
-                weight = 500,
-                align = android.graphics.Paint.Align.CENTER,
-                maxWidthDp = plan.tileWidthDp
+                maxLines = 1,
+                style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Medium, color = provider(labelColor))
             )
-            if (labelBmp != null) {
-                val density = context.resources.displayMetrics.density.coerceAtLeast(1f)
-                Image(
-                    provider = ImageProvider(labelBmp),
-                    contentDescription = label,
-                    modifier = GlanceModifier.size((labelBmp.width / density).dp, (labelBmp.height / density).dp)
-                )
-            } else {
-                Text(
-                    text = label,
-                    maxLines = 1,
-                    style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Medium, color = provider(labelColor))
-                )
-            }
         }
     }
 }
 
-// Petal #1
+// ───────────────────────────── Petal #1 ─────────────────────────────
 
 @Composable
 private fun Petal1Content(cfg: PetalWidgetConfig, pal: PetalWidgetPalette, plan: PetalLayoutPlan) {
@@ -383,7 +463,7 @@ private fun Petal1Content(cfg: PetalWidgetConfig, pal: PetalWidgetPalette, plan:
     }
 }
 
-// Badge, hint and the cookie buttons that fit: the content of Petal #1's bar and of its nested field.
+/** Badge, hint and the cookie buttons that fit: the content of Petal #1's bar and of its nested field. */
 @Composable
 private fun SearchRow(
     cfg: PetalWidgetConfig,
@@ -405,7 +485,7 @@ private fun SearchRow(
                 .padding(start = if (plan.showBadge) 10.dp else 14.dp),
             contentAlignment = Alignment.CenterStart
         ) {
-            Hint(cfg, plan, hintColor, GlanceModifier)
+            Hint(cfg, hintColor, GlanceModifier)
         }
         plan.buttons.forEach { slot ->
             CookieButton(cfg, slot, pal.barTones[slot.index.coerceIn(0, 3)], plan)
@@ -413,7 +493,7 @@ private fun SearchRow(
     }
 }
 
-// Petal #2
+// ───────────────────────────── Petal #2 ─────────────────────────────
 
 @Composable
 private fun Petal2Content(cfg: PetalWidgetConfig, pal: PetalWidgetPalette, plan: PetalLayoutPlan) {
@@ -441,7 +521,7 @@ private fun Petal2Content(cfg: PetalWidgetConfig, pal: PetalWidgetPalette, plan:
                     colorFilter = tint(pal.primary)
                 )
                 Spacer(modifier = GlanceModifier.width(10.dp))
-                Hint(cfg, plan, pal.onFieldMuted, GlanceModifier)
+                Hint(cfg, pal.onFieldMuted, GlanceModifier)
             }
         }
 
@@ -453,7 +533,7 @@ private fun Petal2Content(cfg: PetalWidgetConfig, pal: PetalWidgetPalette, plan:
     }
 }
 
-// Petal #3
+// ───────────────────────────── Petal #3 ─────────────────────────────
 
 @Composable
 private fun Petal3Content(cfg: PetalWidgetConfig, pal: PetalWidgetPalette, plan: PetalLayoutPlan) {
@@ -475,7 +555,7 @@ private fun Petal3Content(cfg: PetalWidgetConfig, pal: PetalWidgetPalette, plan:
                 .padding(start = if (plan.showBadge) 14.dp else 16.dp),
             contentAlignment = Alignment.CenterStart
         ) {
-            Hint(cfg, plan, pal.onBarMuted, GlanceModifier)
+            Hint(cfg, pal.onBarMuted, GlanceModifier)
         }
         plan.buttons.forEach { slot ->
             CookieButton(cfg, slot, pal.barTones[slot.index.coerceIn(0, 3)], plan)

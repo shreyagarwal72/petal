@@ -6,7 +6,8 @@ import org.mozilla.geckoview.GeckoSession
 
 /**
  * PetalPermissionDelegateWrapper
- * Thin re-bindable wrapper around [com.petal.browser.engine.gecko.PetalSitePermissionsBridge].
+ * ──────────────────────────────────────────────────────────────────────────────
+ * Thin re-bindable wrapper around [com.petal.browser.ui.components.PetalGeckoPermissionDelegate].
  *
  * Like [PetalPromptDelegateWrapper], GeckoEngineSession (android-components) does NOT install
  * a permissionDelegate — the slot is null until the app fills it. Petal takes sole ownership.
@@ -25,7 +26,7 @@ internal class PetalPermissionDelegateWrapper(
     @Volatile private var isPrivateProvider: () -> Boolean = { false }
 ) : GeckoSession.PermissionDelegate, PetalOwnedDelegate {
 
-    // Update the live-context supplier when the host Activity is recreated.
+    /** Update the live-context supplier when the host Activity is recreated. */
     fun rebind(
         newActivitySupplier: () -> android.app.Activity?,
         newIsPrivateProvider: () -> Boolean = isPrivateProvider
@@ -34,18 +35,24 @@ internal class PetalPermissionDelegateWrapper(
         this.isPrivateProvider = newIsPrivateProvider
     }
 
+    private fun inner() = com.petal.browser.ui.components.PetalGeckoPermissionDelegate(
+        context, activitySupplier
+    )
+
     override fun onAndroidPermissionsRequest(
         session: GeckoSession,
         permissions: Array<out String>?,
         callback: GeckoSession.PermissionDelegate.Callback
     ) {
+        if (com.petal.browser.flags.PetalFlagsRegistry.isAcPhase2Enabled()) {
+            com.petal.browser.engine.gecko.PetalSitePermissionsBridge.handleAndroidPermissionsRequest(
+                activitySupplier, permissions, callback
+            )
+            return
+        }
         val act = activitySupplier()
         if (act != null) {
-            com.petal.browser.engine.gecko.PetalSitePermissionsBridge.handleAndroidPermissionsRequest(
-                activitySupplier = activitySupplier,
-                permissions = permissions,
-                callback = callback
-            )
+            inner().onAndroidPermissionsRequest(session, permissions, callback)
         } else if (engine != null) {
             engine.onAndroidPermissionsRequest(session, permissions, callback)
         } else {
@@ -60,29 +67,15 @@ internal class PetalPermissionDelegateWrapper(
         audio: Array<out GeckoSession.PermissionDelegate.MediaSource>?,
         callback: GeckoSession.PermissionDelegate.MediaCallback
     ) {
-        val act = activitySupplier()
-        try {
-            val what = when {
-                video != null && video.isNotEmpty() && audio != null && audio.isNotEmpty() -> "Camera & microphone"
-                video != null && video.isNotEmpty() -> "Camera"
-                audio != null && audio.isNotEmpty() -> "Microphone"
-                else -> null
-            }
-            if (what != null) {
-                val host = try { android.net.Uri.parse(uri).host ?: uri } catch (_: Throwable) { uri }
-                com.petal.browser.live.PetalLiveActionBus.postSimple(com.petal.browser.live.LiveEventKind.PERMISSION_IN_USE, "perm_media", "$what requested", host.take(60))
-            }
-        } catch (_: Throwable) {}
-        if (act != null) {
+        if (com.petal.browser.flags.PetalFlagsRegistry.isAcPhase2Enabled()) {
             com.petal.browser.engine.gecko.PetalSitePermissionsBridge.handleMediaPermissionRequest(
-                context = context,
-                activitySupplier = activitySupplier,
-                isPrivate = isPrivateProvider(),
-                uri = uri,
-                video = video,
-                audio = audio,
-                callback = callback
+                context, activitySupplier, isPrivateProvider(), uri, video, audio, callback
             )
+            return
+        }
+        val act = activitySupplier()
+        if (act != null) {
+            inner().onMediaPermissionRequest(session, uri, video, audio, callback)
         } else if (engine != null) {
             engine.onMediaPermissionRequest(session, uri, video, audio, callback)
         } else {
@@ -94,14 +87,14 @@ internal class PetalPermissionDelegateWrapper(
         session: GeckoSession,
         perm: GeckoSession.PermissionDelegate.ContentPermission
     ): GeckoResult<Int>? {
+        if (com.petal.browser.flags.PetalFlagsRegistry.isAcPhase2Enabled()) {
+            return com.petal.browser.engine.gecko.PetalSitePermissionsBridge.handleContentPermissionRequest(
+                context, activitySupplier, isPrivateProvider(), perm
+            )
+        }
         val act = activitySupplier()
         if (act != null) {
-            return com.petal.browser.engine.gecko.PetalSitePermissionsBridge.handleContentPermissionRequest(
-                activitySupplier = activitySupplier,
-                perm = perm,
-                context = context,
-                isPrivate = isPrivateProvider()
-            )
+            return inner().onContentPermissionRequest(session, perm)
         }
         return engine?.onContentPermissionRequest(session, perm)
             ?: GeckoResult.fromValue(GeckoSession.PermissionDelegate.ContentPermission.VALUE_DENY)

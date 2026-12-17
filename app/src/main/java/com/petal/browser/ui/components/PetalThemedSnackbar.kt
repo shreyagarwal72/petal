@@ -15,9 +15,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.petal.browser.R
-import com.petal.browser.ui.theme.PetalText
 import com.petal.browser.ui.theme.PetalBrowserShapes
 import androidx.compose.ui.res.stringResource
 
@@ -84,7 +85,10 @@ fun PetalThemedSnackbar(
             Text(
                 text = message,
                 modifier = Modifier.weight(1f),
-                style = PetalText.cardBody,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontWeight = FontWeight.Medium,
+                    lineHeight = 18.sp
+                ),
                 color = contentColor,
                 maxLines = 2
             )
@@ -95,7 +99,7 @@ fun PetalThemedSnackbar(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                     colors = ButtonDefaults.textButtonColors(contentColor = actionColor)
                 ) {
-                    Text(label, style = PetalText.button)
+                    Text(label, fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -116,7 +120,10 @@ fun PetalThemedSnackbar(
     }
 }
 
-// Shared Material 3 Expressive themed [SnackbarHost] wrapper component. Features full slide-to-hide support via horizontal swipe and downward drag gestures.
+/**
+ * Shared Material 3 Expressive themed [SnackbarHost] wrapper component.
+ * Features full slide-to-hide support via horizontal swipe and downward drag gestures.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PetalThemedSnackbarHost(

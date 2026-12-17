@@ -1,5 +1,6 @@
 /*
  * PetalExtensionsScreen.kt
+ * ─────────────────────────────────────────────────────────────────────────
  * Official Firefox/Fenix-grade Extensions Manager for Petal Browser.
  *
  * Features:
@@ -15,7 +16,6 @@
 package com.petal.browser.compose.extensions
 
 import android.content.Context
-import com.petal.browser.ui.theme.PetalText
 import android.graphics.Bitmap
 import android.net.Uri
 import android.view.ViewGroup
@@ -58,9 +58,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import com.petal.browser.ui.theme.PetalIconAccent
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -105,12 +103,13 @@ object PetalExtensionsBridge {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
                 val sp = PreferenceManager.getDefaultSharedPreferences(activity)
+                val fontName = sp.getString("sp_app_font", "GS_FLEX") ?: "GS_FLEX"
                 val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                 val paletteId = sp.getString("sp_palette_id", com.petal.browser.ui.theme.defaultPaletteId) ?: com.petal.browser.ui.theme.defaultPaletteId
                 val dynamicColor = sp.getBoolean("useDynamicColor", com.petal.browser.ui.theme.isDynamicColorSupported)
                 val isAmoled = sp.getBoolean("sp_amoled", false)
 
-                val fontState = com.petal.browser.ui.theme.rememberFontState()
+                val appFont = remember(fontName) { com.petal.browser.ui.theme.AppFont.fromName(fontName) }
                 val colorStyle = remember(styleName) {
                     try { com.petal.browser.ui.theme.ColorStyle.valueOf(styleName) } catch (_: Exception) { com.petal.browser.ui.theme.ColorStyle.TONAL_SPOT }
                 }
@@ -118,14 +117,13 @@ object PetalExtensionsBridge {
                 PetalExpressiveTheme(
                     dynamicColor = dynamicColor,
                     useAmoled = isAmoled,
-                    fontState = fontState,
+                    appFont = appFont,
                     colorStyle = colorStyle,
                     paletteId = paletteId
                 ) {
                     PetalExtensionPopupScreen(
                         popup = popup,
-                        onDismiss = onDismiss,
-                        handleBackInternally = true
+                        onDismiss = onDismiss
                     )
                 }
             }
@@ -152,12 +150,13 @@ object PetalExtensionsBridge {
                     onDispose { com.petal.browser.predictive.PetalContentSnapshot.clear() }
                 }
                 val sp = PreferenceManager.getDefaultSharedPreferences(activity)
+                val fontName = sp.getString("sp_app_font", "GS_FLEX") ?: "GS_FLEX"
                 val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                 val paletteId = sp.getString("sp_palette_id", com.petal.browser.ui.theme.defaultPaletteId) ?: com.petal.browser.ui.theme.defaultPaletteId
                 val dynamicColor = sp.getBoolean("useDynamicColor", com.petal.browser.ui.theme.isDynamicColorSupported)
                 val isAmoled = sp.getBoolean("sp_amoled", false)
 
-                val fontState = com.petal.browser.ui.theme.rememberFontState()
+                val appFont = remember(fontName) { com.petal.browser.ui.theme.AppFont.fromName(fontName) }
                 val colorStyle = remember(styleName) {
                     try { com.petal.browser.ui.theme.ColorStyle.valueOf(styleName) } catch (_: Exception) { com.petal.browser.ui.theme.ColorStyle.TONAL_SPOT }
                 }
@@ -165,7 +164,7 @@ object PetalExtensionsBridge {
                 PetalExpressiveTheme(
                     dynamicColor = dynamicColor,
                     useAmoled = isAmoled,
-                    fontState = fontState,
+                    appFont = appFont,
                     colorStyle = colorStyle,
                     paletteId = paletteId
                 ) {
@@ -183,8 +182,6 @@ object PetalExtensionsBridge {
 @Composable
 fun PetalExtensionsScreen(
     backgroundSnapshot: androidx.compose.ui.graphics.ImageBitmap? = null,
-    // False when hosted inside Settings, whose container owns the single predictive-back surface.
-    wrapPredictive: Boolean = true,
     onDismiss: () -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -196,6 +193,7 @@ fun PetalExtensionsScreen(
         extensions.filter { !PetalBuiltInExtensionManager.isBuiltIn(it.id) }
     }
     val pendingPrompt by PetalExtensionManager.pendingPrompt.collectAsStateWithLifecycle()
+    val pendingPopup by PetalExtensionManager.pendingPopup.collectAsStateWithLifecycle()
     val busy by PetalExtensionManager.busy.collectAsStateWithLifecycle()
     val lastError by PetalExtensionManager.lastError.collectAsStateWithLifecycle()
 
@@ -247,14 +245,16 @@ fun PetalExtensionsScreen(
         }
     }
 
-    com.petal.browser.predictive.PetalPredictiveShell(
-        wrap = wrapPredictive,
+    com.petal.browser.predictive.PetalPredictiveBackSurface(
         enabled = !hasSubOverlay,
-        onBack = onDismiss,
-        backgroundSnapshot = backgroundSnapshot
+        onBack = onDismiss
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            Box(modifier = Modifier.fillMaxSize()) {
+            com.petal.browser.predictive.PetalScreenWrapper(
+                isBehind = false,
+                backgroundSnapshot = backgroundSnapshot,
+                modifier = Modifier.fillMaxSize()
+            ) {
                 Scaffold(
                     containerColor = MaterialTheme.colorScheme.background,
                     contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -280,9 +280,39 @@ fun PetalExtensionsScreen(
                     }
                 ) { innerPadding ->
                     Box(modifier = Modifier.fillMaxSize()) {
-                        val headerGlassPaneE = com.petal.browser.ui.components.rememberHeaderGlassActive()
-                        // 3-Tab Firefox Parity Bar
-                        val headerExtrasE: @Composable () -> Unit = {
+                        M3ExpressiveVariableBackground(modifier = Modifier.fillMaxSize(), pageSeed = "extensions_page")
+
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            ExpressiveHeader(
+                                title = stringResource(R.string.ui_extensions),
+                                subtitle = when (selectedTabIndex) {
+                                    0 -> "${firefoxExtensions.size} Firefox add-on${if (firefoxExtensions.size == 1) "" else "s"} installed"
+                                    1 -> "Explore curated add-ons from Mozilla AMO"
+                                    else -> "Developer tools, local XPI & custom collections"
+                                },
+                                onBack = { if (hasSubOverlay) handleDismiss() else onDismiss() },
+                                actions = {
+                                    FilledTonalIconButton(
+                                        shape = ExpressiveButtonShape,
+                                        onClick = {
+                                            haptic.playIfEnabled(context, PetalHapticEngine.Pattern.CLICK, 0.7f)
+                                            (context as? com.petal.browser.activity.MainActivity)?.addAlbum(
+                                                "Firefox Add-ons",
+                                                PetalExtensionManager.amoAndroidBrowseUrl,
+                                                true
+                                            )
+                                        },
+                                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                        )
+                                    ) {
+                                        Icon(Icons.Rounded.Storefront, contentDescription = stringResource(R.string.ui_find_firefox_extensions))
+                                    }
+                                }
+                            )
+
+                            // 3-Tab Firefox Parity Bar
                             PrimaryTabRow(
                                 selectedTabIndex = selectedTabIndex,
                                 containerColor = Color.Transparent,
@@ -306,7 +336,7 @@ fun PetalExtensionsScreen(
                                         selectedTabIndex = 1
                                     },
                                     text = { Text("Explore", fontWeight = FontWeight.SemiBold) },
-                                    icon = { Icon(painterResource(R.drawable.ic_petal_store), contentDescription = null, modifier = Modifier.size(18.dp)) }
+                                    icon = { Icon(Icons.Rounded.Storefront, contentDescription = null, modifier = Modifier.size(18.dp)) }
                                 )
                                 Tab(
                                     selected = selectedTabIndex == 2,
@@ -318,47 +348,6 @@ fun PetalExtensionsScreen(
                                     icon = { Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(18.dp)) }
                                 )
                             }
-                        }
-                        com.petal.browser.ui.components.PetalGlassHeaderLayout(
-                            modifier = Modifier.fillMaxSize(),
-                            pageBackground = { com.petal.browser.ui.components.PetalPageBackground(pageKey = "extensions_page", modifier = Modifier.fillMaxSize()) },
-                            header = { headerModifier, headerBackdrop ->
-                                ExpressiveHeader(
-                                    modifier = headerModifier,
-                                    backdrop = headerBackdrop,
-
-                                title = stringResource(R.string.ui_extensions),
-                                subtitle = when (selectedTabIndex) {
-                                    0 -> "${firefoxExtensions.size} Firefox add-on${if (firefoxExtensions.size == 1) "" else "s"} installed"
-                                    1 -> "Explore curated add-ons from Mozilla AMO"
-                                    else -> "Developer tools, local XPI & custom collections"
-                                },
-                                onBack = { if (hasSubOverlay) handleDismiss() else onDismiss() },
-                                actions = {
-                                    FilledTonalIconButton(
-                                        shape = petalBadgeShape("header_action_store"),
-                                        onClick = {
-                                            haptic.playIfEnabled(context, PetalHapticEngine.Pattern.CLICK, 0.7f)
-                                            (context as? com.petal.browser.activity.MainActivity)?.addAlbum(
-                                                "Firefox Add-ons",
-                                                PetalExtensionManager.amoAndroidBrowseUrl,
-                                                true
-                                            )
-                                        },
-                                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                                        )
-                                    ) {
-                                        Icon(painterResource(R.drawable.ic_petal_store), contentDescription = stringResource(R.string.ui_find_firefox_extensions))
-                                    }
-                                },
-                                    bottomContent = if (headerGlassPaneE) { { headerExtrasE() } } else null
-                                )
-                            }
-                        ) { topInset ->
-                            Column(Modifier.fillMaxSize()) {
-                                if (!headerGlassPaneE) headerExtrasE()
 
                             if (busy) {
                                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -366,7 +355,7 @@ fun PetalExtensionsScreen(
 
                             when (selectedTabIndex) {
                                 0 -> InstalledExtensionsTab(
-                                    innerPadding = PaddingValues(top = topInset, bottom = innerPadding.calculateBottomPadding()),
+                                    innerPadding = innerPadding,
                                     extensions = firefoxExtensions,
                                     activeTabActions = activeTabActions,
                                     onToggleEnabled = { ext, enabled ->
@@ -399,15 +388,14 @@ fun PetalExtensionsScreen(
                                     onExploreClick = { selectedTabIndex = 1 }
                                 )
                                 1 -> ExploreExtensionsTab(
-                                    innerPadding = PaddingValues(top = topInset, bottom = innerPadding.calculateBottomPadding()),
+                                    innerPadding = innerPadding,
                                     installedExtensions = firefoxExtensions
                                 )
                                 2 -> TweaksExtensionsTab(
-                                    innerPadding = PaddingValues(top = topInset, bottom = innerPadding.calculateBottomPadding()),
+                                    innerPadding = innerPadding,
                                     installedExtensions = firefoxExtensions,
                                     onRequestFileImport = { showXpiPicker = true }
                                 )
-                            }
                             }
                         }
                     }
@@ -508,14 +496,19 @@ fun PetalExtensionsScreen(
         InstallPermissionDialog(prompt = prompt)
     }
 
-    // The extension popup is hosted exactly once, by PetalRootApp (zIndex 12f). It used to be
-    // composed here as well, which attached two GeckoViews to the same popup GeckoSession whenever
-    // the Extensions screen was open.
+    pendingPopup?.let { popup ->
+        PetalExtensionPopupScreen(
+            popup = popup,
+            onDismiss = {
+                PetalExtensionManager.dismissPopup()
+            }
+        )
+    }
 }
 
-
+// ─────────────────────────────────────────────────────────────────────────────
 // TAB 0: Installed Extensions Page
-
+// ─────────────────────────────────────────────────────────────────────────────
 
 @Composable
 private fun InstalledExtensionsTab(
@@ -535,7 +528,7 @@ private fun InstalledExtensionsTab(
         LazyColumn(
             state = addonsListState,
             contentPadding = PaddingValues(
-                start = 16.dp, end = 16.dp, top = 16.dp + innerPadding.calculateTopPadding(),
+                start = 16.dp, end = 16.dp, top = 16.dp,
                 bottom = innerPadding.calculateBottomPadding() + 96.dp
             ),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -570,12 +563,12 @@ private fun InstalledExtensionsTab(
                             }
                             Text(
                                 text = stringResource(R.string.ui_no_firefox_add_ons_installed),
-                                style = PetalText.emptyState,
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = "Install extensions to block ads, protect privacy, customize webpages, and sync credentials just like on desktop Firefox.",
-                                style = PetalText.cardBody,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                 modifier = Modifier.padding(horizontal = 8.dp)
@@ -585,7 +578,7 @@ private fun InstalledExtensionsTab(
                                 onClick = onExploreClick,
                                 shape = RoundedCornerShape(14.dp)
                             ) {
-                                Icon(painterResource(R.drawable.ic_petal_store), contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Rounded.Storefront, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
                                 Text("Explore Recommended Add-ons")
                             }
@@ -693,10 +686,11 @@ private fun ExtensionRow(
             ) {
                 Text(
                     extension.name,
-                    style = PetalText.rowTitle,
-                    modifier = Modifier.weight(1f, fill = false),
-                    maxLines = 2,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
                 )
                 actionState?.badgeText?.takeIf { it.isNotBlank() }?.let { badge ->
                     val bg = actionState.badgeBackgroundColor?.takeIf { it != 0 }?.let { Color(it) } ?: MaterialTheme.colorScheme.primary
@@ -707,14 +701,16 @@ private fun ExtensionRow(
                             .background(bg)
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) {
-                        Text(badge, style = PetalText.badge, color = fg)
+                        Text(badge, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = fg)
                     }
                 }
             }
             Text(
                 "v${extension.version}" + if (!extension.enabled) " · Disabled" else if (extension.allowedInPrivateBrowsing) " · Private allowed" else "",
-                style = PetalText.rowSubtitle,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         },
         trailing = {
@@ -778,9 +774,9 @@ private fun ExtensionRow(
     )
 }
 
-
+// ─────────────────────────────────────────────────────────────────────────────
 // TAB 1: Explore / Recommended Catalog Page
-
+// ─────────────────────────────────────────────────────────────────────────────
 
 @Composable
 private fun ExploreExtensionsTab(
@@ -805,7 +801,7 @@ private fun ExploreExtensionsTab(
         LazyColumn(
             state = listState,
             contentPadding = PaddingValues(
-                start = 16.dp, end = 16.dp, top = 16.dp + innerPadding.calculateTopPadding(),
+                start = 16.dp, end = 16.dp, top = 16.dp,
                 bottom = innerPadding.calculateBottomPadding() + 96.dp
             ),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -870,8 +866,8 @@ private fun ExploreExtensionsTab(
                             Icon(Icons.Rounded.Public, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                         }
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Browse Mozilla Add-ons (AMO)", style = PetalText.rowTitle)
-                            Text("Explore thousands of extensions on addons.mozilla.org", style = PetalText.rowSubtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Browse Mozilla Add-ons (AMO)", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                            Text("Explore thousands of extensions on addons.mozilla.org", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Icon(Icons.Rounded.OpenInNew, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                     }
@@ -938,10 +934,8 @@ private fun ExploreExtensionsTab(
                         ) {
                             Text(
                                 entry.name,
-                                style = PetalText.rowTitle,
-                                modifier = Modifier.weight(1f, fill = false),
-                                maxLines = 2,
-                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                modifier = Modifier.weight(1f, fill = false)
                             )
                             if (isInstalled) {
                                 Surface(
@@ -951,7 +945,8 @@ private fun ExploreExtensionsTab(
                                 ) {
                                     Text(
                                         text = stringResource(R.string.ui_installed),
-                                        style = PetalText.badge,
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                     )
@@ -960,8 +955,10 @@ private fun ExploreExtensionsTab(
                         }
                         Text(
                             entry.description,
-                            style = PetalText.rowSubtitle,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     },
                     trailing = {
@@ -994,9 +991,9 @@ private fun ExploreExtensionsTab(
     }
 }
 
-
+// ─────────────────────────────────────────────────────────────────────────────
 // TAB 2: Tweaks, Local XPI & Developer Tools Page
-
+// ─────────────────────────────────────────────────────────────────────────────
 
 @Composable
 private fun TweaksExtensionsTab(
@@ -1016,7 +1013,7 @@ private fun TweaksExtensionsTab(
 
     LazyColumn(
         contentPadding = PaddingValues(
-            start = 16.dp, end = 16.dp, top = 16.dp + innerPadding.calculateTopPadding(),
+            start = 16.dp, end = 16.dp, top = 16.dp,
             bottom = innerPadding.calculateBottomPadding() + 96.dp
         ),
         verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -1032,11 +1029,11 @@ private fun TweaksExtensionsTab(
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
                         text = "Install from Local File (.XPI)",
-                        style = PetalText.cardTitle
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
                     )
                     Text(
                         text = "Import unlisted, developer, or self-hosted Firefox add-ons (.xpi) directly from device storage or downloads.",
-                        style = PetalText.cardBody,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     FilledTonalButton(
@@ -1056,7 +1053,7 @@ private fun TweaksExtensionsTab(
 
                     Text(
                         text = "Install from Direct URL",
-                        style = PetalText.cardTitle
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
                     )
                     TextField(
                         value = directUrlInput,
@@ -1100,11 +1097,11 @@ private fun TweaksExtensionsTab(
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
                         text = "Mozilla Firefox Add-on Collection",
-                        style = PetalText.cardTitle
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
                     )
                     Text(
                         text = "Configure your Mozilla Account User ID and custom collection slug to browse and install any add-on from your personal collection.",
-                        style = PetalText.cardBody,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     FilledTonalButton(
@@ -1139,11 +1136,11 @@ private fun TweaksExtensionsTab(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "WebExtension Developer Mode",
-                                style = PetalText.rowTitle
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold)
                             )
                             Text(
                                 text = "Enable manifest inspector and advanced diagnostic tools",
-                                style = PetalText.rowSubtitle,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -1162,7 +1159,7 @@ private fun TweaksExtensionsTab(
 
                         Text(
                             text = "Inspect Extension Manifest",
-                            style = PetalText.sectionHeader,
+                            style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary
                         )
                         installedExtensions.forEach { ext ->
@@ -1178,7 +1175,7 @@ private fun TweaksExtensionsTab(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text(ext.name, style = PetalText.listItemTitle, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                    Text(ext.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                                     Icon(Icons.Rounded.Code, contentDescription = null, modifier = Modifier.size(18.dp))
                                 }
                             }
@@ -1204,18 +1201,19 @@ private fun TweaksExtensionsTab(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.CollectionsBookmark, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(8.dp))
-                    Text("AMO Add-on Collection", style = PetalText.dialogTitle)
+                    Text("AMO Add-on Collection", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 }
             },
             text = {
-                // PetalMaterialAlertDialog already scrolls its content; a nested verticalScroll crashes.
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
                         "Enter your Mozilla Add-ons (AMO) account User ID and collection slug to install your favorite extensions in 1 tap.",
-                        style = PetalText.dialogBody,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
@@ -1238,7 +1236,7 @@ private fun TweaksExtensionsTab(
                     )
 
                     if (collectionError != null) {
-                        Text(collectionError!!, color = MaterialTheme.colorScheme.error, style = PetalText.caption)
+                        Text(collectionError!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     }
 
                     if (isLoadingCollection) {
@@ -1248,7 +1246,7 @@ private fun TweaksExtensionsTab(
                     }
 
                     fetchedAddons?.let { list ->
-                        Text("Found ${list.size} add-ons in collection:", style = PetalText.sectionHeader, color = MaterialTheme.colorScheme.primary)
+                        Text("Found ${list.size} add-ons in collection:", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                         list.forEach { addon ->
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
@@ -1261,9 +1259,9 @@ private fun TweaksExtensionsTab(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                                        Text(addon.name, style = PetalText.rowTitle, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                        Text(addon.name, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
                                         if (addon.description.isNotBlank()) {
-                                            Text(addon.description, style = PetalText.rowSubtitle)
+                                            Text(addon.description, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
                                         }
                                     }
                                     FilledTonalButton(
@@ -1271,7 +1269,7 @@ private fun TweaksExtensionsTab(
                                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
                                         shape = RoundedCornerShape(8.dp)
                                     ) {
-                                        Text("Install", style = PetalText.button)
+                                        Text("Install", style = MaterialTheme.typography.labelSmall)
                                     }
                                 }
                             }
@@ -1324,7 +1322,7 @@ private fun TweaksExtensionsTab(
         PetalMaterialAlertDialog(
             onDismissRequest = { manifestInspectExt = null },
             title = {
-                Text("${ext.name} manifest.json", style = PetalText.dialogTitle, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                Text("${ext.name} manifest.json", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             },
             text = {
                 Box(
@@ -1352,9 +1350,9 @@ private fun TweaksExtensionsTab(
     }
 }
 
-
+// ─────────────────────────────────────────────────────────────────────────────
 // EXTENSION DETAIL SHEET: Firefox-grade permissions, options & private browsing
-
+// ─────────────────────────────────────────────────────────────────────────────
 
 data class PermissionItem(
     val title: String,
@@ -1494,13 +1492,13 @@ private fun ExtensionDetailSheet(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = extension.name,
-                        style = PetalText.sheetTitle,
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                         maxLines = 2,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = "Version ${extension.version}",
-                        style = PetalText.pageSubtitle,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -1516,7 +1514,7 @@ private fun ExtensionDetailSheet(
             if (extension.description.isNotBlank()) {
                 Text(
                     text = extension.description,
-                    style = PetalText.cardBody,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -1582,11 +1580,11 @@ private fun ExtensionDetailSheet(
                         Column {
                             Text(
                                 text = "Run in private windows",
-                                style = PetalText.rowTitle
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold)
                             )
                             Text(
                                 text = "Allow this add-on to execute in private/incognito tabs",
-                                style = PetalText.rowSubtitle,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -1609,14 +1607,14 @@ private fun ExtensionDetailSheet(
                         Icon(Icons.Rounded.Security, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                         Text(
                             text = "Granted Permissions (${permissions.size})",
-                            style = PetalText.sectionHeader
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
                         )
                     }
 
                     if (permissions.isEmpty()) {
                         Text(
                             text = "This add-on does not require any special host or API permissions.",
-                            style = PetalText.cardBody,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     } else {
@@ -1638,8 +1636,8 @@ private fun ExtensionDetailSheet(
                                     Icon(perm.icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(perm.title, style = PetalText.rowTitle, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                                    Text(perm.description, style = PetalText.rowSubtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(perm.title, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
+                                    Text(perm.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
@@ -1662,7 +1660,7 @@ private fun ExtensionDetailSheet(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text("View on addons.mozilla.org", style = PetalText.button, color = MaterialTheme.colorScheme.primary)
+                            Text("View on addons.mozilla.org", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium), color = MaterialTheme.colorScheme.primary)
                             Icon(Icons.Rounded.OpenInNew, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                         }
                     }
@@ -1680,7 +1678,7 @@ private fun ExtensionDetailSheet(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text("Visit Official Homepage", style = PetalText.button, color = MaterialTheme.colorScheme.onSurface)
+                            Text("Visit Official Homepage", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium), color = MaterialTheme.colorScheme.onSurface)
                             Icon(Icons.Rounded.Language, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                         }
                     }
@@ -1726,9 +1724,9 @@ private fun ExtensionDetailSheet(
     }
 }
 
-
+// ─────────────────────────────────────────────────────────────────────────────
 // DIALOGS: Add Extension Sheet & Permission Confirmation
-
+// ─────────────────────────────────────────────────────────────────────────────
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -1755,11 +1753,12 @@ private fun AddExtensionSheet(
         ) {
             Text(
                 stringResource(R.string.ui_add_firefox_extension),
-                style = PetalText.sheetTitle
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
             )
             Text(
                 stringResource(R.string.ui_installs_compatible_firefox_webextensi),
-                style = PetalText.pageSubtitle,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
@@ -1769,7 +1768,7 @@ private fun AddExtensionSheet(
                 shape = btnShape,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Icon(painterResource(R.drawable.ic_petal_store), contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.Storefront, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text("Explore Recommended Catalog", fontWeight = FontWeight.Bold)
             }
@@ -1793,7 +1792,7 @@ private fun AddExtensionSheet(
 
             Text(
                 stringResource(R.string.ui_install_directly_from_url),
-                style = PetalText.sectionHeader,
+                style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary
             )
             TextField(
@@ -1828,7 +1827,8 @@ private fun AddExtensionSheet(
 
 @Composable
 internal fun InstallPermissionDialog(prompt: PetalExtensionManager.PendingPrompt) {
-    val displayName = prompt.displayName
+    val meta = prompt.extension.metaData
+    val displayName = meta?.name ?: prompt.extension.id
     PetalMaterialAlertDialog(
         onDismissRequest = { prompt.respond(false) },
         icon = { Icon(Icons.Rounded.Extension, contentDescription = null) },
@@ -1837,15 +1837,15 @@ internal fun InstallPermissionDialog(prompt: PetalExtensionManager.PendingPrompt
             Column {
                 Text(
                     if (prompt.isUpdate) "This extension needs new permissions:" else "This extension needs permission to:",
-                    style = PetalText.dialogBody
+                    style = MaterialTheme.typography.bodyMedium
                 )
                 Spacer(Modifier.height(8.dp))
                 val shown = (prompt.permissions + prompt.origins).distinct().take(8)
                 if (shown.isEmpty()) {
-                    Text(stringResource(R.string.ui_no_special_permissions), style = PetalText.caption)
+                    Text(stringResource(R.string.ui_no_special_permissions), style = MaterialTheme.typography.bodySmall)
                 } else {
                     shown.forEach { p ->
-                        Text("• $p", style = PetalText.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("• $p", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -1859,9 +1859,9 @@ internal fun InstallPermissionDialog(prompt: PetalExtensionManager.PendingPrompt
     )
 }
 
-
+// ─────────────────────────────────────────────────────────────────────────────
 // EXTENSION POPUP SCREEN
-
+// ─────────────────────────────────────────────────────────────────────────────
 
 private class PopupDialogRequest(
     val title: String?,
@@ -1874,54 +1874,15 @@ private class PopupDialogRequest(
 @Composable
 fun PetalExtensionPopupScreen(
     popup: PetalExtensionManager.PendingPopup,
-    onDismiss: () -> Unit,
-    handleBackInternally: Boolean = false
+    onDismiss: () -> Unit
 ) {
-    if (handleBackInternally) {
-        androidx.activity.compose.BackHandler(onBack = onDismiss)
-    }
+    androidx.activity.compose.BackHandler(onBack = onDismiss)
     val context = LocalContext.current
     val hostActivity = context as? ComponentActivity
-    // Live glass over a GeckoView makes the UI thread redraw every frame. When effects are being
-    // simplified (animation in flight, low-end device) the sheet is a plain solid surface.
-    val simplifyFx = com.petal.browser.motion.MotionGate.shouldSimplifyEffects()
-    val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments") && !simplifyFx
+    val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
     val sheen = com.petal.browser.ui.glass.rememberGlassSheen(isGlass)
 
-    // Back-to-front lifecycle: leaving the app tears the popup down instead of leaving a live
-    // GeckoSession and a window-sized scrim behind.
-    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
-    val latestOnDismiss by rememberUpdatedState(onDismiss)
-    DisposableEffect(popup.session, lifecycleOwner) {
-        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-            if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) latestOnDismiss()
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-
     key(popup.session) {
-        // 0 = loading, 1 = loaded, 2 = failed or timed out. Never an endless spinner.
-        var loadState by remember { mutableIntStateOf(0) }
-        var retryNonce by remember { mutableIntStateOf(0) }
-        LaunchedEffect(popup.session, retryNonce) {
-            kotlinx.coroutines.delay(6_000L)
-            if (loadState == 0) loadState = 2
-        }
-        val geckoRef = remember(popup.session) { arrayOfNulls<GeckoView>(1) }
-        DisposableEffect(popup.session) {
-            onDispose {
-                try { geckoRef[0]?.releaseSession() } catch (_: Throwable) {}
-                geckoRef[0] = null
-                try {
-                    popup.session.contentDelegate = null
-                    popup.session.promptDelegate = null
-                    popup.session.navigationDelegate = null
-                    popup.session.progressDelegate = null
-                } catch (_: Throwable) {}
-            }
-        }
-
         var pendingTextPrompt by remember { mutableStateOf<GeckoSession.PromptDelegate.TextPrompt?>(null) }
         var textPromptInput by remember { mutableStateOf("") }
         var textPromptIsPassword by remember { mutableStateOf(false) }
@@ -1976,14 +1937,15 @@ fun PetalExtensionPopupScreen(
                         Column(Modifier.weight(1f)) {
                             Text(
                                 text = popup.extensionName,
-                                style = PetalText.sheetTitle,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 text = stringResource(R.string.ui_extension_popup),
-                                style = PetalText.caption,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -2008,7 +1970,6 @@ fun PetalExtensionPopupScreen(
                             icon = Icons.Rounded.Close,
                             description = stringResource(R.string.ui_close),
                             shapeKey = "popup_close",
-                            accent = PetalIconAccent.ERROR,
                             onClick = onDismiss
                         )
                     }
@@ -2026,14 +1987,8 @@ fun PetalExtensionPopupScreen(
                         AndroidView(
                             factory = { ctx ->
                                 GeckoView(ctx).apply {
-                                    geckoRef[0] = this
-                                    // The page behind is a GeckoView SurfaceView. A second SurfaceView in the
-                                    // same window is z-ordered by the window compositor, not by Compose, and on
-                                    // some GPUs/Android versions the popup draws behind the page while still
-                                    // eating touches. A TextureView is composited in the view tree, so it always
-                                    // sits where Compose put it. Must be set before setSession().
                                     try {
-                                        com.petal.browser.ui.glass.GeckoGlassBackend.useTextureView(this)
+                                        com.petal.browser.ui.glass.GeckoGlassBackend.applyBackend(this, ctx)
                                     } catch (_: Throwable) {}
                                     layoutParams = ViewGroup.LayoutParams(
                                         ViewGroup.LayoutParams.MATCH_PARENT,
@@ -2147,53 +2102,11 @@ fun PetalExtensionPopupScreen(
                                         }
                                     }
 
-                                    // Keep the manager's responsive-fix delegate and add load tracking on top.
-                                    val managerProgress = popup.session.progressDelegate
-                                    popup.session.progressDelegate = object : GeckoSession.ProgressDelegate {
-                                        override fun onPageStart(session: GeckoSession, url: String) {
-                                            managerProgress?.onPageStart(session, url)
-                                        }
-                                        override fun onPageStop(session: GeckoSession, success: Boolean) {
-                                            managerProgress?.onPageStop(session, success)
-                                            loadState = if (success) 1 else 2
-                                        }
-                                    }
-
                                     setSession(popup.session)
                                 }
                             },
                             modifier = Modifier.fillMaxSize()
                         )
-
-                        if (loadState == 0) {
-                            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center).size(36.dp))
-                        }
-                        if (loadState == 2) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                                    .padding(24.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                Text(
-                                    text = "This popup didn't load",
-                                    style = PetalText.emptyState,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Spacer(Modifier.height(16.dp))
-                                Button(onClick = {
-                                    val url = PetalExtensionManager.findInstalledExtension(popup.extensionId)
-                                        ?.raw?.let { PetalExtensionManager.resolveExtensionPopupUrl(it) }
-                                    try {
-                                        if (url != null) popup.session.loadUri(url) else popup.session.reload()
-                                    } catch (_: Throwable) {}
-                                    loadState = 0
-                                    retryNonce++
-                                }) { Text("Retry") }
-                            }
-                        }
                     }
                 }
             }
@@ -2206,7 +2119,7 @@ fun PetalExtensionPopupScreen(
                     pendingDialog = null
                 },
                 title = { Text(req.title?.takeIf { it.isNotBlank() } ?: popup.extensionName) },
-                text = { if (!req.message.isNullOrBlank()) Text(req.message, style = PetalText.dialogBody) },
+                text = { if (!req.message.isNullOrBlank()) Text(req.message, style = MaterialTheme.typography.bodyMedium) },
                 confirmButton = {
                     Button(onClick = {
                         req.onResult(true)
@@ -2235,7 +2148,7 @@ fun PetalExtensionPopupScreen(
                 text = {
                     Column {
                         if (!prompt.message.isNullOrBlank()) {
-                            Text(prompt.message!!, style = PetalText.dialogBody)
+                            Text(prompt.message!!, style = MaterialTheme.typography.bodyMedium)
                             Spacer(Modifier.height(8.dp))
                         }
                         TextField(
@@ -2276,21 +2189,19 @@ private fun PopupHeaderButton(
     icon: ImageVector,
     description: String,
     shapeKey: String,
-    accent: PetalIconAccent = PetalIconAccent.NEUTRAL,
     onClick: () -> Unit
 ) {
-    val (container, tint) = accent.resolveColors(MaterialTheme.colorScheme)
     Surface(
         onClick = onClick,
         shape = petalBadgeShape(shapeKey),
-        color = container,
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
         modifier = Modifier.size(40.dp)
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
                 icon,
                 contentDescription = description,
-                tint = tint,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp)
             )
         }

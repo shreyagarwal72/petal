@@ -47,6 +47,15 @@
 -dontwarn org.yaml.snakeyaml.**
 -dontwarn java.beans.**
 
+# ---- yt-dlp (youtubedl-android) -------------------------------------------------------------
+# Maps yt-dlp's JSON output onto its model classes with Jackson.
+-keep class com.yausername.** { *; }
+-keepclassmembers class com.yausername.** { *; }
+-keepclassmembers enum com.yausername.** { *; }
+-keep class com.fasterxml.jackson.** { *; }
+-dontwarn com.fasterxml.jackson.databind.**
+-dontwarn com.yausername.**
+
 # ---- Media3 ---------------------------------------------------------------------------------
 # The animated wallpaper switches PlayerView's surface type by reflection.
 -keep class androidx.media3.ui.PlayerView {
@@ -58,7 +67,20 @@
 # JPEG 2000 support is an optional dependency that is not bundled.
 -dontwarn com.gemalto.jp2.**
 
+# ---- Shizuku --------------------------------------------------------------------------------
+-keep class rikka.shizuku.** { *; }
+-keep interface rikka.shizuku.** { *; }
+-keep class moe.shizuku.** { *; }
+-dontwarn rikka.shizuku.**
 
+# ---- Google AdMob --------------------------------------------------------------------------
+-keep public class com.google.android.gms.ads.** {
+    public *;
+}
+-keep public class com.google.ads.** {
+    public *;
+}
+-dontwarn com.google.android.gms.ads.**
 
 # Keep WorkManager components instantiated via reflection (WorkDatabase and workers used by Unity Ads)
 -keep class androidx.work.impl.WorkDatabase_Impl { *; }
@@ -71,6 +93,16 @@
 -dontwarn org.mozilla.experiments.nimbus.**
 -dontwarn mozilla.components.service.nimbus.**
 
+# ---- youtubedl-android, aria2c, ffmpeg & Python JNI -------------------------
+-keep class com.yausername.** { *; }
+-keepclassmembers class com.yausername.** { *; }
+-keep interface com.yausername.** { *; }
+-dontwarn com.yausername.**
+
+-keep class com.chaquo.python.** { *; }
+-keepclassmembers class com.chaquo.python.** { *; }
+-dontwarn com.chaquo.python.**
+
 # ---- Play Hardening & Log Stripping (Stage 9) ------------------------------
 -assumenosideeffects class android.util.Log {
     public static boolean isLoggable(java.lang.String, int);
@@ -81,9 +113,3 @@
 
 
 
-
-# yt-dlp (youtubedl-android): reflection/Jackson-bound models and native bridge
--keep class com.yausername.youtubedl_android.** { *; }
--keep class com.yausername.ffmpeg.** { *; }
--keepclassmembers class com.yausername.youtubedl_android.mapper.** { *; }
--dontwarn com.yausername.**

@@ -1,5 +1,6 @@
 /*
  * PetalFetchDownloadBridge.kt
+ * ─────────────────────────────────────────────────────────────────────────
  * Single entry point and state bridge for Petal downloads.
  *
  * HTTP downloads (browser, media sniffer, in-app updater) run on Mozilla's official download
@@ -44,7 +45,7 @@ import mozilla.components.browser.state.state.content.DownloadState
 import mozilla.components.feature.downloads.manager.FetchDownloadManager
 import mozilla.components.support.base.android.NotificationsDelegate
 
-// Why a download could not be started. Each case has a message that is shown to the user.
+/** Why a download could not be started. Each case has a message that is shown to the user. */
 enum class DownloadFailure(val userMessage: String) {
     INVALID_URL("This link can't be downloaded (blocked or unsupported URL)."),
     NO_NETWORK("No network connection. Check your connection and try again."),
@@ -94,7 +95,6 @@ object PetalFetchDownloadBridge {
     private const val TAG = "PetalDownloadBridge"
     private const val MIN_FREE_BYTES = 20L * 1024 * 1024
     private const val START_GRACE_MS = 8_000L
-    private const val PUBLISH_MIN_INTERVAL_MS = 250L
 
     // Rows derived from Mozilla's BrowserStore, keyed by Mozilla's download id (UUID).
     private val downloadRepository = LinkedHashMap<String, DownloadItem>()
@@ -106,14 +106,7 @@ object PetalFetchDownloadBridge {
 
     // Throughput for Mozilla downloads (the store exposes bytes, not speed/ETA). One sliding-window
     // meter per download gives a steady readout that also decays when the transfer stalls.
-    private val mozillaMeters = ConcurrentHashMap<String, com.petal.browser.download.PetalSpeedMeter>()
-    private val releasedHeaderIds: MutableSet<String> = ConcurrentHashMap.newKeySet()
-    private val completedHandledIds: MutableSet<String> = ConcurrentHashMap.newKeySet()
-    private val resolvedUriById = ConcurrentHashMap<String, String>()
-    private const val PREF_BRIDGE = "petal_download_bridge"
-    private const val KEY_COMPLETED_HANDLED = "completed_handled_ids"
-    @Volatile
-    private var completedPrefsInitialized = false
+    private val mozillaMeters = HashMap<String, com.petal.browser.download.PetalSpeedMeter>()
     private val tickerScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     private var tickerJob: Job? = null
     @Volatile
@@ -147,7 +140,6 @@ object PetalFetchDownloadBridge {
             applicationContext = appContext
 
             try {
-                loadCompletedHandled(appContext)
                 // BrowserStore emits on every tab/title/progress change; only react to downloads.
                 var lastDownloads: Any? = null
                 com.petal.browser.engine.gecko.PetalEngineStore.getStore(appContext).observeManually { state ->
@@ -174,19 +166,12 @@ object PetalFetchDownloadBridge {
             } catch (_: Throwable) {
             }
 
-            try {
-                com.petal.browser.download.PetalDownloadHeaderRegistry.retainDownloads(
-                    com.petal.browser.engine.gecko.PetalEngineStore.getStore(appContext).state.downloads.keys.toSet()
-                )
-            } catch (_: Throwable) {
-            }
-
             startTicker()
             initialized = true
         }
     }
 
-    // Starting downloads
+    // ── Starting downloads ────────────────────────────────────────────────
 
     private class StartResult(val id: String?, val failure: DownloadFailure?)
 
@@ -209,7 +194,7 @@ object PetalFetchDownloadBridge {
         true // never block a download because the connectivity probe itself failed
     }
 
-    // Shows [failure] to the user (toast on the main thread).
+    /** Shows [failure] to the user (toast on the main thread). */
     @JvmStatic
     fun notifyFailure(context: Context, failure: DownloadFailure) = notifyMessage(context, failure.userMessage)
 
@@ -348,7 +333,7 @@ object PetalFetchDownloadBridge {
         }
     }
 
-    // True when [id] belongs to a download owned by Mozilla's service (and its notifications).
+    /** True when [id] belongs to a download owned by Mozilla's service (and its notifications). */
     @JvmStatic
     fun isMozillaOwned(id: Long): Boolean = synchronized(downloadRepository) {
         downloadRepository.values.any { it.id == id && it.source.isMozillaOwned }
@@ -382,16 +367,6 @@ object PetalFetchDownloadBridge {
                 android.util.Log.e(TAG, "Insufficient storage space ($freeSpace bytes free) to start download")
                 return StartResult(null, DownloadFailure.INSUFFICIENT_STORAGE)
             }
-            // The fetch client resolves headers by URL, so two live downloads of one URL would share
-            // (and overwrite) each other's headers. Reuse the one already running.
-            val existing = com.petal.browser.engine.gecko.PetalEngineStore.getStore(appContext)
-                .state.downloads.values.firstOrNull {
-                    it.url == url && it.private == isPrivate && (
-                        it.status == DownloadState.Status.DOWNLOADING ||
-                            it.status == DownloadState.Status.INITIATED ||
-                            it.status == DownloadState.Status.PAUSED)
-                }
-            if (existing != null) return StartResult(existing.id, null)
             PetalDownloadFailureLog.clear(url)
             com.petal.browser.download.PetalDownloadHeaderRegistry.put(
                 url = url,
@@ -409,10 +384,7 @@ object PetalFetchDownloadBridge {
                     private = isPrivate
                 )
             )
-            if (id.isNullOrBlank()) {
-                com.petal.browser.download.PetalDownloadHeaderRegistry.release(null, url)
-                return StartResult(null, DownloadFailure.START_FAILED)
-            }
+            if (id.isNullOrBlank()) return StartResult(null, DownloadFailure.START_FAILED)
             sourceById[id] = source
             com.petal.browser.download.PetalDownloadHeaderRegistry.put(
                 url = url,
@@ -420,7 +392,7 @@ object PetalFetchDownloadBridge {
                 downloadId = id,
                 isPrivate = isPrivate
             )
-            publishNow()
+            publish()
             StartResult(id, null)
         } catch (t: Throwable) {
             android.util.Log.e(TAG, "Mozilla download start failed: ${t.message}", t)
@@ -454,9 +426,9 @@ object PetalFetchDownloadBridge {
         val isS3OrCdn = url.contains(".s3.amazonaws.com", ignoreCase = true) ||
             url.contains(".githubusercontent.com", ignoreCase = true) ||
             url.contains("github-production-release-asset", ignoreCase = true)
-        // Never set Cookie here: GeckoViewFetchClient uses Gecko's own cookie jar, and a stale cached
-        // header would override the fresh cookie (403s). The `cookie` parameter is kept for call-site
-        // compatibility; only external managers and yt-dlp consume bridge cookies.
+        if (!isS3OrCdn) {
+            SafeDownloadValues.header(cookie, 16384)?.let { extra["Cookie"] = it }
+        }
         var referrer = referrerUrl
         headers.forEach { (name, value) ->
             if (name.isBlank() || value.isBlank()) return@forEach
@@ -485,7 +457,6 @@ object PetalFetchDownloadBridge {
     }
 
     @JvmStatic
-    @JvmOverloads
     fun enqueueMediaDownload(
         context: Context,
         url: String,
@@ -494,7 +465,6 @@ object PetalFetchDownloadBridge {
         userAgent: String? = null,
         cookie: String? = null,
         headers: Map<String, String> = emptyMap(),
-        isPrivate: Boolean = false,
         onEnqueued: ((Long) -> Unit)? = null,
         onFailed: (() -> Unit)? = null
     ) {
@@ -504,7 +474,7 @@ object PetalFetchDownloadBridge {
             fileName = fileName,
             mimeType = mimeType,
             referrerUrl = headers["Referer"],
-            isPrivate = isPrivate,
+            isPrivate = false,
             userAgent = userAgent,
             cookie = cookie,
             headers = headers,
@@ -513,9 +483,9 @@ object PetalFetchDownloadBridge {
         )
     }
 
-    // Local rows (yt-dlp, blob:/data:)
+    // ── Local rows (yt-dlp, blob:/data:) ──────────────────────────────────
 
-    // Creates or updates a Petal-owned row. [key] is the caller's stable task key.
+    /** Creates or updates a Petal-owned row. [key] is the caller's stable task key. */
     @JvmStatic
     @JvmOverloads
     fun updateLocalRow(
@@ -557,7 +527,7 @@ object PetalFetchDownloadBridge {
         publish()
     }
 
-    // Registers what the Cancel/Retry buttons of a local row do. Either may be null.
+    /** Registers what the Cancel/Retry buttons of a local row do. Either may be null. */
     @JvmStatic
     fun setLocalHandlers(key: String, onCancel: (() -> Unit)?, onRetry: (() -> Unit)?) {
         if (onCancel != null) localCancel[key] = onCancel else localCancel.remove(key)
@@ -578,20 +548,12 @@ object PetalFetchDownloadBridge {
         return synchronized(localRows) { localRows.values.firstOrNull { it.id == id } }
     }
 
-    // Controls
+    // ── Controls ──────────────────────────────────────────────────────────
 
     @JvmStatic
     fun refresh(context: Context) {
         ensureInitialized(context)
         publish()
-    }
-
-    // Returns an up-to-date snapshot of all download items (bypasses the 250ms UI debounce).
-    @JvmStatic
-    fun currentItemsSnapshot(context: Context): List<DownloadItem> {
-        ensureInitialized(context)
-        publishNow()
-        return _downloadItems.value
     }
 
     @JvmStatic
@@ -600,7 +562,6 @@ object PetalFetchDownloadBridge {
         val item = findItem(id) ?: return
         if (!item.source.isMozillaOwned) return // yt-dlp / page-data rows cannot be paused
         val appContext = context.applicationContext
-        com.petal.browser.download.queue.DownloadQueueManager.clearAutoPaused(item.downloadId)
         if (com.petal.browser.download.PetalDownloadServiceState.isRunning(appContext)) {
             sendMozillaDownloadAction(appContext, item.downloadId, mozilla.components.feature.downloads.AbstractFetchDownloadService.ACTION_PAUSE)
         } else {
@@ -650,63 +611,6 @@ object PetalFetchDownloadBridge {
         } else {
             restartDownload(appContext, uuid)
         }
-        publish()
-    }
-
-    // Store ids of Mozilla downloads that are moving bytes right now.
-    @JvmStatic
-    fun runningMozillaIds(): List<String> = synchronized(downloadRepository) {
-        downloadRepository.values.filter { it.status == DownloadStatus.STATUS_RUNNING }.map { it.downloadId }
-    }
-
-    // Store ids of Mozilla downloads that failed due to transport/network errors (never user cancellations).
-    @JvmStatic
-    fun failedNetworkMozillaIds(): List<String> = synchronized(downloadRepository) {
-        downloadRepository.values.filter {
-            it.status == DownloadStatus.STATUS_FAILED &&
-                it.source.isMozillaOwned &&
-                it.failureReason != "Cancelled"
-        }.map { it.downloadId }
-    }
-
-    @JvmStatic
-    fun storeIdForStableId(id: Long): String? = synchronized(downloadRepository) {
-        downloadRepository.keys.firstOrNull { stableId(it) == id }
-    }
-
-    @JvmStatic
-    fun pauseByUuid(context: Context, uuid: String) {
-        ensureInitialized(context)
-        val appContext = context.applicationContext
-        if (uuid.isBlank()) return
-        if (com.petal.browser.download.PetalDownloadServiceState.isRunning(appContext)) {
-            sendMozillaDownloadAction(appContext, uuid, mozilla.components.feature.downloads.AbstractFetchDownloadService.ACTION_PAUSE)
-        } else {
-            try {
-                val store = com.petal.browser.engine.gecko.PetalEngineStore.getStore(appContext)
-                store.state.downloads[uuid]?.let { store.dispatch(DownloadAction.UpdateDownloadAction(it.copy(status = DownloadState.Status.PAUSED))) }
-            } catch (_: Throwable) {
-            }
-        }
-    }
-
-    @JvmStatic
-    fun pauseAllRunning(context: Context) = runningMozillaIds().forEach { pauseByUuid(context, it) }
-
-    @JvmStatic
-    fun resumeAllPaused(context: Context) {
-        val ids = synchronized(downloadRepository) {
-            downloadRepository.values.filter { it.status == DownloadStatus.STATUS_PAUSED && it.source.isMozillaOwned }.map { it.downloadId }
-        }
-        ids.forEach { resumeByUuid(context, it) }
-    }
-
-    // Restarts one interrupted download by its store id (used by the deferred resume path).
-    @JvmStatic
-    fun resumeByUuid(context: Context, uuid: String) {
-        ensureInitialized(context)
-        if (uuid.isBlank()) return
-        restartDownload(context.applicationContext, uuid)
         publish()
     }
 
@@ -766,10 +670,6 @@ object PetalFetchDownloadBridge {
     @JvmStatic
     fun cancel(context: Context, id: Long) {
         ensureInitialized(context)
-        _downloadItems.value.firstOrNull { it.id == id && it.queued }?.let {
-            com.petal.browser.download.queue.DownloadQueueManager.remove(context.applicationContext, it.queueId)
-            return
-        }
         val item = findItem(id) ?: return
         if (!item.source.isMozillaOwned) {
             localCancel[item.downloadId]?.invoke()
@@ -780,23 +680,8 @@ object PetalFetchDownloadBridge {
         publish()
     }
 
-    @JvmStatic
-    fun cancelAndRemoveByUuid(context: Context, uuid: String) {
-        ensureInitialized(context)
-        val appContext = context.applicationContext
-        val uriString = findItem(stableId(uuid))?.localUri ?: resolvedUriById[uuid]
-        removeMozillaDownload(appContext, uuid, uriString, deleteFile = true, inFlight = true)
-        publish()
-    }
-
-    // Cancels the service job, dismisses Mozilla's notification, drops the store row, and removes files only after stopping.
-    private fun removeMozillaDownload(
-        appContext: Context,
-        uuid: String,
-        uriString: String? = null,
-        deleteFile: Boolean = false,
-        inFlight: Boolean = false
-    ) {
+    /** Cancels the service job, dismisses Mozilla's notification and drops the download from the store. */
+    private fun removeMozillaDownload(appContext: Context, uuid: String) {
         if (uuid.isBlank()) return
         // Read Mozilla's real notification id while the download still exists in the store.
         cancelMozillaNotification(appContext, uuid)
@@ -810,18 +695,13 @@ object PetalFetchDownloadBridge {
                     .dispatch(DownloadAction.RemoveDownloadAction(uuid))
             } catch (_: Throwable) {
             }
-            if (deleteFile || inFlight) {
-                deletePhysicalTargets(appContext, uriString, deleteFile, inFlight)
-            }
             synchronized(downloadRepository) { downloadRepository.remove(uuid) }
             mozillaMeters.remove(uuid)
-            resolvedUriById.remove(uuid)
-            com.petal.browser.download.PetalDownloadHeaderRegistry.release(uuid)
             sourceById.remove(uuid)
             publish()
         }
         if (alive) {
-            // Give the service a moment to close its output stream before unlinking the file and store row.
+            // Give the service a moment to process the cancel so it cannot write the row back.
             tickerScope.launch {
                 delay(400L)
                 removeFromStore()
@@ -859,15 +739,11 @@ object PetalFetchDownloadBridge {
         }
     }
 
-    // Cancels (if active) and permanently deletes the download + its partial/complete file.
+    /** Cancels (if active) and permanently deletes the download + its partial/complete file. */
     @JvmStatic
     fun deleteDownload(context: Context, item: DownloadItem, deleteFile: Boolean = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getBoolean("sp_delete_download_file", false)) {
         ensureInitialized(context)
         val appContext = context.applicationContext
-        if (item.queued) {
-            com.petal.browser.download.queue.DownloadQueueManager.remove(appContext, item.queueId)
-            return
-        }
         val row = findItem(item.id) ?: item
 
         // 1. Stop live-alert tracking for this row.
@@ -875,11 +751,9 @@ object PetalFetchDownloadBridge {
             PetalLiveAlertManager.stopTracking(appContext, row.id)
         } catch (_: Throwable) {}
 
-        val inFlight = row.status == DownloadStatus.STATUS_RUNNING || row.status == DownloadStatus.STATUS_PENDING
-
         // 2. Cancel the transfer and remove the row from whichever owner holds it.
         if (row.source.isMozillaOwned) {
-            removeMozillaDownload(appContext, row.downloadId, row.localUri, deleteFile, inFlight)
+            removeMozillaDownload(appContext, row.downloadId)
             PetalDownloadFailureLog.clear(row.fileUrl)
         } else {
             try { localCancel.remove(row.downloadId)?.invoke() } catch (_: Throwable) {}
@@ -888,111 +762,33 @@ object PetalFetchDownloadBridge {
             try {
                 NotificationManagerCompat.from(appContext).cancel(row.id.toInt())
             } catch (_: Throwable) {}
-            deletePhysicalTargets(appContext, row.localUri, deleteFile, inFlight)
         }
-        publish()
-    }
 
-    private fun deletePhysicalTargets(appContext: Context, uriString: String?, deleteFile: Boolean, inFlight: Boolean) {
-        if (uriString.isNullOrEmpty()) return
+        // 3. Delete local file and any temporary/partial download file
+        val inFlight = row.status == DownloadStatus.STATUS_RUNNING || row.status == DownloadStatus.STATUS_PENDING
         try {
-            if (uriString.startsWith("content://")) {
-                if (deleteFile || inFlight) {
-                    appContext.contentResolver.delete(android.net.Uri.parse(uriString), null, null)
-                }
-            } else {
-                val path = uriString.removePrefix("file://")
-                val file = File(path)
-                val deletedDirect = if (file.exists() && (deleteFile || inFlight)) file.delete() else false
-                if (!deletedDirect && (deleteFile || inFlight) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    resolveMediaStoreDownloadUri(appContext, file.name, path)?.let { msUri ->
-                        runCatching { appContext.contentResolver.delete(msUri, null, null) }
+            val uriString = row.localUri
+            if (!uriString.isNullOrEmpty()) {
+                if (uriString.startsWith("content://")) {
+                    if (deleteFile || inFlight) {
+                        appContext.contentResolver.delete(android.net.Uri.parse(uriString), null, null)
                     }
+                } else {
+                    val path = uriString.removePrefix("file://")
+                    val file = File(path)
+                    if (file.exists() && (deleteFile || inFlight)) {
+                        file.delete()
+                    }
+                    val partFile = File("$path.part")
+                    if (partFile.exists()) partFile.delete()
+                    val tempFile = File("$path.download")
+                    if (tempFile.exists()) tempFile.delete()
                 }
-                val partFile = File("$path.part")
-                if (partFile.exists()) partFile.delete()
-                val tempFile = File("$path.download")
-                if (tempFile.exists()) tempFile.delete()
             }
         } catch (e: Exception) {
             e.printStackTrace()
         }
-    }
-
-    // Renames both the underlying file/MediaStore entry and the tracked download row.
-    @JvmStatic
-    fun renameDownload(context: Context, item: DownloadItem, rawNewName: String): Boolean {
-        ensureInitialized(context)
-        val appContext = context.applicationContext
-        val cleanName = rawNewName.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "_").trim()
-        if (cleanName.isBlank()) return false
-
-        var updatedUriString: String? = item.localUri
-        var renamed = false
-
-        val localUriStr = item.localUri
-        if (!localUriStr.isNullOrBlank()) {
-            val uri = android.net.Uri.parse(localUriStr)
-            if (uri.scheme == "content") {
-                try {
-                    val values = android.content.ContentValues().apply {
-                        put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, cleanName)
-                    }
-                    if (appContext.contentResolver.update(uri, values, null, null) > 0) {
-                        renamed = true
-                        updatedUriString = uri.toString()
-                    }
-                } catch (_: Throwable) {
-                }
-            } else {
-                val oldPath = uri.path ?: localUriStr.removePrefix("file://")
-                val oldFile = File(oldPath)
-                if (oldFile.exists()) {
-                    val newFile = File(oldFile.parent, cleanName)
-                    if (!newFile.exists() && oldFile.renameTo(newFile)) {
-                        renamed = true
-                        updatedUriString = "file://${newFile.absolutePath}"
-                        android.media.MediaScannerConnection.scanFile(
-                            appContext, arrayOf(newFile.absolutePath), null, null
-                        )
-                    }
-                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    resolveMediaStoreDownloadUri(appContext, item.fileName, oldPath)?.let { msUri ->
-                        runCatching {
-                            val values = android.content.ContentValues().apply {
-                                put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, cleanName)
-                            }
-                            if (appContext.contentResolver.update(msUri, values, null, null) > 0) {
-                                renamed = true
-                                updatedUriString = msUri.toString()
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        if (!renamed) return false
-
-        if (item.downloadId.isNotBlank()) {
-            updatedUriString?.let { resolvedUriById[item.downloadId] = it }
-            if (item.source.isMozillaOwned) {
-                try {
-                    val store = com.petal.browser.engine.gecko.PetalEngineStore.getStore(appContext)
-                    store.state.downloads[item.downloadId]?.let { dl ->
-                        store.dispatch(DownloadAction.UpdateDownloadAction(dl.copy(fileName = cleanName)))
-                    }
-                } catch (_: Throwable) {
-                }
-            } else {
-                synchronized(localRows) {
-                    localRows[item.downloadId]?.let { prev ->
-                        localRows[item.downloadId] = prev.copy(fileName = cleanName, localUri = updatedUriString)
-                    }
-                }
-            }
-            publishNow()
-        }
-        return true
+        publish()
     }
 
     @JvmStatic
@@ -1004,7 +800,7 @@ object PetalFetchDownloadBridge {
         items.forEach { deleteDownload(context, it, deleteFile) }
     }
 
-    // Removes every finished row from the list (files stay on disk unless [deleteFile]).
+    /** Removes every finished row from the list (files stay on disk unless [deleteFile]). */
     @JvmStatic
     fun clearCompleted(context: Context, deleteFile: Boolean = false) {
         ensureInitialized(context)
@@ -1012,55 +808,15 @@ object PetalFetchDownloadBridge {
         deleteDownloads(context, done, deleteFile)
     }
 
-    // Publishing
+    // ── Publishing ────────────────────────────────────────────────────────
 
     private val seenActiveIds = java.util.Collections.synchronizedSet(HashSet<Long>())
     private val announcedDoneIds = java.util.Collections.synchronizedSet(HashSet<Long>())
 
-    private val publishLock = Any()
-    @Volatile private var lastPublishAt = 0L
-    private val publishScheduled = java.util.concurrent.atomic.AtomicBoolean(false)
-
-    /**
-     * Coalesced publish: the store emits on every byte tick, the ticker adds one per second and the
-     * UI adds more. Anything inside the 250 ms window (about 4 Hz) is folded into one trailing run.
-     */
     private fun publish() {
-        val now = SystemClock.elapsedRealtime()
-        val wait = PUBLISH_MIN_INTERVAL_MS - (now - lastPublishAt)
-        if (wait <= 0L) {
-            publishNow()
-        } else if (publishScheduled.compareAndSet(false, true)) {
-            tickerScope.launch {
-                delay(wait)
-                publishScheduled.set(false)
-                publishNow()
-            }
-        }
-    }
-
-    private fun publishNow() = synchronized(publishLock) {
-        lastPublishAt = SystemClock.elapsedRealtime()
-        publishLocked()
-    }
-
-    private fun publishLocked() {
         refreshMozillaDownloads()
-        val queuedRows = com.petal.browser.download.queue.DownloadQueueManager.entries.value
-            .filter { it.storeId == null && it.state != com.petal.browser.download.queue.QueuedDownload.STATE_RUNNING }
-            .map { q ->
-                DownloadItem(
-                    id = (1L shl 62) or (q.id and 0xFFFFFFFFL),
-                    fileName = q.fileName, fileUrl = q.url, progress = null,
-                    status = if (q.state == com.petal.browser.download.queue.QueuedDownload.STATE_FAILED) DownloadStatus.STATUS_FAILED
-                    else if (q.state == com.petal.browser.download.queue.QueuedDownload.STATE_PAUSED) DownloadStatus.STATUS_PAUSED
-                    else DownloadStatus.STATUS_PENDING,
-                    bytesDownloaded = 0L, totalSize = 0L, localUri = null, timestampMs = q.createdAt,
-                    failureReason = q.lastError, queued = true, queueId = q.id
-                )
-            }
         val items = (synchronized(downloadRepository) { downloadRepository.values.toList() } +
-            synchronized(localRows) { localRows.values.toList() } + queuedRows)
+            synchronized(localRows) { localRows.values.toList() })
             .sortedWith(
                 compareByDescending<DownloadItem> { item ->
                     item.status == DownloadStatus.STATUS_RUNNING ||
@@ -1085,8 +841,7 @@ object PetalFetchDownloadBridge {
                 if (it.status == DownloadStatus.STATUS_SUCCESSFUL && announcedDoneIds.add(it.id)) {
                     bus.updateDownload(it) // shows the "complete" card, auto-dismisses itself
                 } else if (it.status == DownloadStatus.STATUS_FAILED) {
-                    // First time: dismiss the progress card AND show a "Download failed" card.
-                    if (announcedDoneIds.add(it.id)) bus.updateDownload(it) else bus.dismiss("dl_${it.id}")
+                    bus.dismiss("dl_${it.id}")
                 }
             }
         } catch (ignored: Throwable) {}
@@ -1126,139 +881,7 @@ object PetalFetchDownloadBridge {
         return DownloadSource.HTTP_MOZILLA
     }
 
-    private fun loadCompletedHandled(context: Context) {
-        if (completedPrefsInitialized) return
-        completedPrefsInitialized = true
-        try {
-            val prefs = context.getSharedPreferences(PREF_BRIDGE, Context.MODE_PRIVATE)
-            if (prefs.contains(KEY_COMPLETED_HANDLED)) {
-                prefs.getStringSet(KEY_COMPLETED_HANDLED, emptySet())?.let {
-                    completedHandledIds.addAll(it)
-                }
-            } else {
-                // First migration: seed existing already-completed store entries so upgrade doesn't re-run actions.
-                val store = com.petal.browser.engine.gecko.PetalEngineStore.getStore(context)
-                val existingDone = store.state.downloads.values
-                    .filter { it.status == DownloadState.Status.COMPLETED }
-                    .map { it.id }
-                if (existingDone.isNotEmpty()) {
-                    completedHandledIds.addAll(existingDone)
-                    prefs.edit().putStringSet(KEY_COMPLETED_HANDLED, existingDone.takeLast(256).toSet()).apply()
-                }
-            }
-        } catch (_: Throwable) {
-        }
-    }
-
-    private fun markCompletedHandledIfNew(context: Context, downloadId: String): Boolean {
-        loadCompletedHandled(context)
-        if (!completedHandledIds.add(downloadId)) return false
-        try {
-            val prefs = context.getSharedPreferences(PREF_BRIDGE, Context.MODE_PRIVATE)
-            val snapshot = completedHandledIds.toList().takeLast(256).toSet()
-            prefs.edit().putStringSet(KEY_COMPLETED_HANDLED, snapshot).apply()
-        } catch (_: Throwable) {
-        }
-        return true
-    }
-
-    private fun resolveMediaStoreDownloadUri(context: Context, fileName: String, filePath: String?): android.net.Uri? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
-        return try {
-            val resolver = context.contentResolver
-            val collection = android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI
-            val selection = if (!filePath.isNullOrBlank()) {
-                "${android.provider.MediaStore.MediaColumns.DATA} = ? OR ${android.provider.MediaStore.MediaColumns.DISPLAY_NAME} = ?"
-            } else {
-                "${android.provider.MediaStore.MediaColumns.DISPLAY_NAME} = ?"
-            }
-            val args = if (!filePath.isNullOrBlank()) arrayOf(filePath, fileName) else arrayOf(fileName)
-            resolver.query(
-                collection,
-                arrayOf(android.provider.MediaStore.MediaColumns._ID),
-                selection,
-                args,
-                "${android.provider.MediaStore.MediaColumns._ID} DESC"
-            )?.use { c ->
-                if (c.moveToFirst()) {
-                    android.content.ContentUris.withAppendedId(collection, c.getLong(0))
-                } else null
-            }
-        } catch (_: Throwable) {
-            null
-        }
-    }
-
-    /**
-     * Runs once per finished Mozilla download, off the main thread: checksum check first (the file
-     * is still where Mozilla wrote it), then the user's post-download rules, then smart routing.
-     */
-    private fun onMozillaCompleted(context: Context, download: DownloadState) {
-        tickerScope.launch(Dispatchers.IO) {
-            val name = download.fileName ?: return@launch
-            val path = download.filePath
-            val file = path?.let { File(it) }?.takeIf { it.exists() && it.canRead() }
-            var resolvedUri = resolvedUriById[download.id]?.let { android.net.Uri.parse(it) }
-                ?: file?.let { android.net.Uri.fromFile(it) }
-                ?: resolveMediaStoreDownloadUri(context, name, path)
-            val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
-
-            try {
-                if (sp.getBoolean(com.petal.browser.download.DownloadPrefs.KEY_VERIFY_CHECKSUM, true)) {
-                    com.petal.browser.download.PetalChecksumStore.expectedFor(download.url, download.id)?.let { expected ->
-                        val result = when {
-                            file != null -> file.inputStream().use { com.petal.browser.download.PetalChecksum.verify(it, expected) }
-                            resolvedUri != null -> context.contentResolver.openInputStream(resolvedUri)?.use {
-                                com.petal.browser.download.PetalChecksum.verify(it, expected)
-                            }
-                            else -> null
-                        }
-                        if (result != null) {
-                            com.petal.browser.download.PetalChecksumStore.setResult(download.id, result)
-                            publish()
-                        }
-                    }
-                }
-            } catch (t: Throwable) {
-                android.util.Log.w(TAG, "Checksum check failed: ${t.message}")
-            }
-
-            try {
-                val rules = com.petal.browser.download.PetalPostDownload.parseRules(
-                    sp.getString(com.petal.browser.download.DownloadPrefs.KEY_POST_ACTIONS, "")
-                )
-                com.petal.browser.download.PetalPostDownload.run(
-                    context, file, resolvedUri, name, download.contentType, rules, path
-                )
-            } catch (t: Throwable) {
-                android.util.Log.w(TAG, "Post-download actions failed: ${t.message}")
-            }
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !download.private) {
-                val newDir = com.petal.browser.download.PetalDownloadStorage.relocateCompleted(
-                    context, name, download.contentType, path
-                )
-                if (newDir != null) {
-                    val newPath = "$newDir/$name"
-                    resolvedUri = resolveMediaStoreDownloadUri(context, name, newPath)
-                        ?: android.net.Uri.fromFile(File(newPath))
-                    resolvedUriById[download.id] = resolvedUri.toString()
-                    try {
-                        val store = com.petal.browser.engine.gecko.PetalEngineStore.getStore(context)
-                        store.state.downloads[download.id]?.let {
-                            store.dispatch(DownloadAction.UpdateDownloadAction(it.copy(directoryPath = newDir)))
-                        }
-                    } catch (_: Throwable) {
-                    }
-                    publish()
-                } else if (resolvedUri != null) {
-                    resolvedUriById[download.id] = resolvedUri.toString()
-                }
-            }
-        }
-    }
-
-    // Mirrors Android Components' global BrowserStore download map into Petal's existing UI model.
+    /** Mirrors Android Components' global BrowserStore download map into Petal's existing UI model. */
     private fun refreshMozillaDownloads() {
         val context = applicationContext ?: return
         try {
@@ -1272,15 +895,6 @@ object PetalFetchDownloadBridge {
             synchronized(downloadRepository) {
                 downloads.forEach { download ->
                     currentMozillaIds.add(download.id)
-                    if ((download.status == DownloadState.Status.COMPLETED || download.status == DownloadState.Status.CANCELLED) &&
-                        releasedHeaderIds.add(download.id)
-                    ) {
-                        // Header lifetime == download lifetime: nothing left to resume.
-                        com.petal.browser.download.PetalDownloadHeaderRegistry.release(download.id, download.url)
-                    }
-                    if (download.status == DownloadState.Status.COMPLETED && markCompletedHandledIfNew(context, download.id)) {
-                        onMozillaCompleted(context, download)
-                    }
                     val id = stableId(download.id)
                     val status = PetalDownloadStatusMapper.toStatus(download.status, serviceAlive, graceActive)
                     val total = download.contentLength ?: 0L
@@ -1322,24 +936,17 @@ object PetalFetchDownloadBridge {
                         totalSize = total,
                         speedBytesPerSec = speed,
                         etaSeconds = etaSec,
-                        localUri = resolvedUriById[download.id]
-                            ?: download.filePath?.let { path -> if (path.startsWith("/")) "file://$path" else path },
+                        localUri = download.filePath?.let { path -> if (path.startsWith("/")) "file://$path" else path },
                         timestampMs = download.createdTime,
                         connections = connections,
                         downloadId = download.id,
                         source = sourceFor(context, download.id),
-                        failureReason = reason,
-                        checksumLabel = com.petal.browser.download.PetalChecksumStore.label(download.id)
+                        failureReason = reason
                     )
                 }
                 // Drop meters and repository rows for Mozilla downloads that no longer exist
                 val toRemove = downloadRepository.keys.filter { key -> !currentMozillaIds.contains(key) }
-                toRemove.forEach {
-                    downloadRepository.remove(it)
-                    resolvedUriById.remove(it)
-                    com.petal.browser.download.PetalDownloadHeaderRegistry.release(it)
-                }
-                releasedHeaderIds.retainAll(currentMozillaIds)
+                toRemove.forEach { downloadRepository.remove(it) }
                 mozillaMeters.keys.retainAll(currentMozillaIds)
                 sourceById.keys.retainAll(currentMozillaIds)
             }

@@ -1,9 +1,5 @@
 package com.petal.browser.compose.find
 
-import com.petal.browser.ui.kit.FilterChip
-import com.petal.browser.ui.components.PetalSpring
-import com.petal.browser.ui.theme.PetalText
-
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -65,13 +61,7 @@ fun PetalFindInPageBar(
     onFindNext: () -> Unit,
     onFindPrevious: () -> Unit,
     onClose: () -> Unit,
-    modifier: Modifier = Modifier,
-    searched: Boolean = false,
-    matchCase: Boolean = false,
-    wholeWord: Boolean = false,
-    onMatchCaseChange: (Boolean) -> Unit = {},
-    onWholeWordChange: (Boolean) -> Unit = {},
-    onClear: () -> Unit = {}
+    modifier: Modifier = Modifier
 ) {
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -89,13 +79,12 @@ fun PetalFindInPageBar(
     // height, shape, insets and glass (same live glass that samples the page).
     val context = LocalContext.current
     val sp = remember(context) { PreferenceManager.getDefaultSharedPreferences(context) }
-    val isBottom = com.petal.browser.ui.components.AddressBarPosition.fromPref(sp.getString("sp_address_bar_position", null)) == com.petal.browser.ui.components.AddressBarPosition.BOTTOM
-    val isCompact = com.petal.browser.ui.components.AddressBarHeight.fromPref(sp.getString("sp_address_bar_height", null)) == com.petal.browser.ui.components.AddressBarHeight.COMPACT
+    val isBottom = "BOTTOM".equals(sp.getString("sp_address_bar_position", "TOP"), ignoreCase = true)
+    val isCompact = "COMPACT".equals(sp.getString("sp_address_bar_height", "COMPACT"), ignoreCase = true)
 
     LocalPetalGlassRevision.current
     val isGlass = isLiquidGlassEnabled("sp_liquid_glass_address_bar")
-    val ambientGlassSource = com.petal.browser.ui.glass.LocalPetalGlassSource.current
-    val glassSource = ambientGlassSource ?: LocalView.current.rootView.findViewById<android.view.View>(R.id.gecko_engine_content)
+    val glassSource = LocalView.current.rootView.findViewById<android.view.View>(R.id.main_content)
     val glassBar = rememberGlassBar(if (isGlass) glassSource else null)
     val baseGlassColor = MaterialTheme.colorScheme.surfaceContainerHigh
 
@@ -112,8 +101,8 @@ fun PetalFindInPageBar(
 
     AnimatedVisibility(
         visible = visible,
-        enter = slideInVertically(initialOffsetY = { if (isBottom) it else -it }) + fadeIn(animationSpec = PetalSpring.calm()),
-        exit = slideOutVertically(targetOffsetY = { if (isBottom) it else -it }) + fadeOut(animationSpec = PetalSpring.calm()),
+        enter = slideInVertically(initialOffsetY = { if (isBottom) it else -it }) + fadeIn(),
+        exit = slideOutVertically(targetOffsetY = { if (isBottom) it else -it }) + fadeOut(),
         modifier = modifier
     ) {
         Surface(
@@ -123,13 +112,12 @@ fun PetalFindInPageBar(
                     if (isBottom) Modifier
                     else Modifier.padding(start = 12.dp, end = 12.dp, top = statusBarTopInset + vGap, bottom = vGap)
                 )
-                .then(if (isGlass) Modifier.liquidGlass(barShape, baseGlassColor, glassBar, progressiveEdge = if (isBottom) 1 else 0) else Modifier),
+                .then(if (isGlass) Modifier.liquidGlass(barShape, baseGlassColor, glassBar) else Modifier),
             shape = barShape,
             color = if (isGlass) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
             tonalElevation = if (isGlass) 0.dp else if (isBottom) 2.dp else 4.dp,
             shadowElevation = if (isGlass) 0.dp else if (isBottom) 2.dp else 4.dp
         ) {
-            Column {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -165,7 +153,7 @@ fun PetalFindInPageBar(
                         if (query.isEmpty()) {
                             Text(
                                 text = stringResource(R.string.ui_find_in_page_2),
-                                style = PetalText.caption,
+                                style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                             )
                         }
@@ -188,34 +176,16 @@ fun PetalFindInPageBar(
                     }
 
                     if (query.isNotEmpty()) {
-                        val hasMatches = totalMatches > 0
-                        val noResults = !hasMatches && searched
                         Spacer(Modifier.width(6.dp))
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = if (noResults) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f) else MaterialTheme.colorScheme.secondaryContainer,
-                            contentColor = if (noResults) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer
+                            color = if (totalMatches > 0) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f),
+                            contentColor = if (totalMatches > 0) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onErrorContainer
                         ) {
                             Text(
-                                text = when {
-                                    hasMatches -> "$currentMatch of $totalMatches"
-                                    noResults -> "No results"
-                                    else -> "…"
-                                },
-                                style = PetalText.badge,
+                                text = "$currentMatch/$totalMatches",
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                                 modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
-                            )
-                        }
-                        // Clear the query (keeps the bar open)
-                        IconButton(
-                            onClick = onClear,
-                            modifier = Modifier.size(36.dp).clip(CircleShape)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Close,
-                                contentDescription = "Clear search",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp)
                             )
                         }
                     }
@@ -264,29 +234,13 @@ fun PetalFindInPageBar(
                     )
                 }
             }
-            Row(
-                modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                FilterChip(
-                    selected = matchCase,
-                    onClick = { onMatchCaseChange(!matchCase) },
-                    label = { Text("Match case") },
-                    border = null
-                )
-                FilterChip(
-                    selected = wholeWord,
-                    onClick = { onWholeWordChange(!wholeWord) },
-                    label = { Text("Whole word") },
-                    border = null
-                )
-            }
-            }
         }
     }
 }
 
-// Java interop bridge to set up the Find in Page ComposeView from MainActivity.
+/**
+ * Java interop bridge to set up the Find in Page ComposeView from MainActivity.
+ */
 object PetalFindInPageBridge {
     @JvmStatic
     @JvmOverloads

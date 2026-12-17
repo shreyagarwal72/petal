@@ -32,7 +32,9 @@ class PetalUpdateInstallerReceiver : BroadcastReceiver() {
         const val KEY_UPDATE_FILE_PATH = "sp_active_update_file_path"
         const val KEY_UPDATE_VERSION = "sp_active_update_version"
 
-        // Downloads update APK using Petal Download Manager engine with live progress callbacks.
+        /**
+         * Downloads update APK using Petal Download Manager engine with live progress callbacks.
+         */
         @JvmStatic
         suspend fun downloadAndInstallApk(
             context: Context,
@@ -54,7 +56,9 @@ class PetalUpdateInstallerReceiver : BroadcastReceiver() {
             return PetalUpdateManager.startUpdateDownload(context, downloadUrl, version)
         }
 
-        // Backward compatibility stub delegating to Petal Download Manager.
+        /**
+         * Backward compatibility stub delegating to Petal Download Manager.
+         */
         @JvmStatic
         fun enqueueSystemUpdateDownload(context: Context, downloadUrl: String, version: String): Long {
             return enqueuePetalUpdateDownload(context, downloadUrl, version)
@@ -87,12 +91,20 @@ class PetalUpdateInstallerReceiver : BroadcastReceiver() {
                     apkFile
                 )
 
-                // Launch system APK Installer
-                val installIntent = Intent(Intent.ACTION_VIEW).apply {
-                    setDataAndType(apkUri, "application/vnd.android.package-archive")
+                // Launch Petal's native Material 3 Expressive APK Installer
+                val installIntent = Intent(context, com.petal.browser.apk.PetalApkInstallActivity::class.java).apply {
+                    data = apkUri
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
-                context.startActivity(installIntent)
+                try {
+                    context.startActivity(installIntent)
+                } catch (_: Exception) {
+                    val fallbackIntent = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(apkUri, "application/vnd.android.package-archive")
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    context.startActivity(fallbackIntent)
+                }
             } catch (e: Exception) {
                 Log.e(TAG, "Error installing APK", e)
                 PetalToast.show(context, "Failed to launch installer: ${e.message}")

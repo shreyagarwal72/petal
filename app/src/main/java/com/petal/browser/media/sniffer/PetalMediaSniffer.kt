@@ -34,23 +34,19 @@ object PetalMediaSniffer {
 
     val interceptor = MediaInterceptor()
 
-    private var prefListener: android.content.SharedPreferences.OnSharedPreferenceChangeListener? = null
-
     @JvmStatic
     fun initPreferences(context: Context) {
         val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
         interceptor.isMediaDetectionEnabled = sp.getBoolean("sp_media_detect_background", true)
         interceptor.isMediaValidationEnabled = sp.getBoolean("sp_media_validate_streams", true)
         interceptor.isMediaButtonEnabled = sp.getBoolean("sp_media_button_address_bar", true)
-        val l = android.content.SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
+        sp.registerOnSharedPreferenceChangeListener { prefs, key ->
             when (key) {
                 "sp_media_detect_background" -> interceptor.isMediaDetectionEnabled = prefs.getBoolean("sp_media_detect_background", true)
                 "sp_media_validate_streams" -> interceptor.isMediaValidationEnabled = prefs.getBoolean("sp_media_validate_streams", true)
                 "sp_media_button_address_bar" -> interceptor.isMediaButtonEnabled = prefs.getBoolean("sp_media_button_address_bar", true)
             }
         }
-        prefListener = l
-        sp.registerOnSharedPreferenceChangeListener(l)
     }
 
     @JvmStatic
@@ -83,19 +79,10 @@ object PetalMediaSniffer {
         } catch (_: Exception) {}
     }
 
-    fun clearCookies() = pageCookiesMap.clear()
-
-    fun clearCookiesForHost(host: String) {
-        pageCookiesMap.keys.filter { it == host || it.endsWith(".$host") || host.endsWith(".$it") }
-            .forEach { pageCookiesMap.remove(it) }
-    }
-
     fun getCookiesForUrl(url: String): String? {
         try {
             val host = android.net.Uri.parse(url).host?.lowercase()?.removePrefix("www.") ?: return null
-            return pageCookiesMap[host] ?: pageCookiesMap.entries.firstOrNull { (k, _) ->
-                host == k || host.endsWith(".$k") || k.endsWith(".$host")
-            }?.value
+            return pageCookiesMap[host] ?: pageCookiesMap.entries.firstOrNull { (k, _) -> host.endsWith(k) || k.endsWith(host) }?.value
         } catch (_: Exception) {
             return null
         }

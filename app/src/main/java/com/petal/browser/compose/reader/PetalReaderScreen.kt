@@ -1,5 +1,6 @@
 /*
  * PetalReaderScreen.kt
+ * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive Distraction-Free Reader Mode Screen for Petal Browser.
  * Features:
  * 1. Clean extracted article title, byline, reading time estimate, and body
@@ -9,9 +10,6 @@
  */
 
 package com.petal.browser.compose.reader
-
-import com.petal.browser.ui.components.PetalSpring
-import com.petal.browser.ui.theme.PetalText
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -86,7 +84,6 @@ fun PetalReaderScreen(
 ) {
     val context = LocalContext.current
     val sp = remember { PreferenceManager.getDefaultSharedPreferences(context) }
-    val appFontState = com.petal.browser.ui.theme.rememberFontState()
 
     var selectedTheme by remember {
         val themeName = sp.getString("sp_reader_theme", "SYSTEM") ?: "SYSTEM"
@@ -146,7 +143,7 @@ fun PetalReaderScreen(
     ) {
         PetalScreenWrapper(backgroundSnapshot = backgroundSnapshot, isolateGlassWallpaper = false) {
             Scaffold(
-                containerColor = if (selectedTheme == ReaderTheme.SYSTEM) Color.Transparent else containerBg,
+                containerColor = containerBg,
                 contentWindowInsets = WindowInsets(0, 0, 0, 0)
             ) { innerPadding ->
                 Box(
@@ -154,85 +151,51 @@ fun PetalReaderScreen(
                         .fillMaxSize()
                         .padding(innerPadding)
                 ) {
-                    com.petal.browser.ui.components.PetalGlassHeaderLayout(
-                        modifier = Modifier.fillMaxSize(),
-                        pageBackground = {
-                            if (selectedTheme == ReaderTheme.SYSTEM) {
-                                com.petal.browser.ui.components.PetalPageBackground(
-                                    pageKey = "reader_page",
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                            } else {
-                                Box(Modifier.fillMaxSize().background(containerBg))
-                            }
-                        },
-                        header = { headerModifier, headerBackdrop ->
-                        ExpressiveHeader(
-                            modifier = headerModifier,
-                            backdrop = headerBackdrop,
-                            title = "Reading Mode",
-                            subtitle = "${(article.wordCount / 200).coerceAtLeast(1)} min read • ${article.domain}",
-                            onBack = onBack,
-                            actions = {
-                                com.petal.browser.ui.components.PetalOverflowActionRow(
-                                    actions = listOf(
-                                        com.petal.browser.ui.components.PetalOverflowAction(
-                                            id = "listen",
-                                            label = "Listen Aloud",
-                                            icon = if (isTtsActive && ttsEngine.isSpeaking) Icons.Rounded.VolumeUp else Icons.Rounded.Headphones,
-                                            onClick = {
-                                                if (!isTtsActive) {
-                                                    ttsEngine.loadText("${article.title}. ${article.contentText}")
-                                                    isTtsActive = true
-                                                    ttsEngine.play()
-                                                } else {
-                                                    if (ttsEngine.isSpeaking) ttsEngine.pause() else ttsEngine.play()
-                                                }
-                                            }
-                                        ),
-                                        com.petal.browser.ui.components.PetalOverflowAction(
-                                            id = "appearance",
-                                            label = "Format Appearance",
-                                            icon = Icons.Rounded.FormatSize,
-                                            onClick = { showAppearanceSheet = true }
-                                        ),
-                                    )
-                                )
-                            }
-                        )
-                        }
-                    ) { topInset ->
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
                     ) {
-                        Spacer(Modifier.height(topInset))
+                        ExpressiveHeader(
+                            title = "Reading Mode",
+                            subtitle = "${(article.wordCount / 200).coerceAtLeast(1)} min read • ${article.domain}",
+                            onBack = onBack,
+                            actions = {
+                                HeaderActionIcon(
+                                    icon = if (isTtsActive && ttsEngine.isSpeaking) Icons.Rounded.VolumeUp else Icons.Rounded.Headphones,
+                                    contentDescription = "Listen Aloud",
+                                    onClick = {
+                                        if (!isTtsActive) {
+                                            ttsEngine.loadText("${article.title}. ${article.contentText}")
+                                            isTtsActive = true
+                                            ttsEngine.play()
+                                        } else {
+                                            if (ttsEngine.isSpeaking) ttsEngine.pause() else ttsEngine.play()
+                                        }
+                                    }
+                                )
+                                HeaderActionIcon(
+                                    icon = Icons.Rounded.FormatSize,
+                                    contentDescription = "Format Appearance",
+                                    onClick = { showAppearanceSheet = true }
+                                )
+                            }
+                        )
 
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 24.dp, vertical = 12.dp)
                         ) {
-                            val readerFontFamily = if (selectedFont == ReaderFont.SYSTEM && appFontState.readerFollowsAppFont) {
-                                remember(appFontState) {
-                                    com.petal.browser.ui.theme.VariableFontFactory
-                                        .createTypography(appFontState).bodyLarge.fontFamily ?: FontFamily.Default
-                                }
-                            } else {
-                                selectedFont.family
-                            }
-
                             // Article Title
                             Text(
                                 text = article.title,
                                 style = MaterialTheme.typography.headlineMedium.copy(
                                     fontWeight = FontWeight.Bold,
-                                    fontFamily = readerFontFamily,
+                                    fontFamily = selectedFont.family,
                                     fontSize = (fontSizeSp + 8).sp,
                                     lineHeight = ((fontSizeSp + 8) * 1.3f).sp
                                 ),
-                                // text-overflow-ok: reader headline/byline shown in full
                                 color = contentTextColor
                             )
 
@@ -254,10 +217,9 @@ fun PetalReaderScreen(
                                         text = listOf(article.author, article.domain)
                                             .filter { it.isNotBlank() }
                                             .joinToString(" • "),
-                                        style = PetalText.caption.copy(
+                                        style = MaterialTheme.typography.labelMedium.copy(
                                             fontStyle = FontStyle.Italic
                                         ),
-                                        // text-overflow-ok: reader byline shown in full
                                         color = subtitleTextColor
                                     )
                                 }
@@ -297,7 +259,7 @@ fun PetalReaderScreen(
                                 Text(
                                     text = paragraph,
                                     style = MaterialTheme.typography.bodyLarge.copy(
-                                        fontFamily = readerFontFamily,
+                                        fontFamily = selectedFont.family,
                                         fontSize = fontSizeSp.sp,
                                         lineHeight = (fontSizeSp * lineHeightMult).sp
                                     ),
@@ -309,13 +271,12 @@ fun PetalReaderScreen(
                             Spacer(Modifier.height(96.dp))
                         }
                     }
-                    }
 
                     // Floating TTS Text-to-Speech Player Bar
                     AnimatedVisibility(
                         visible = isTtsActive,
-                        enter = slideInVertically { it } + fadeIn(animationSpec = PetalSpring.calm()),
-                        exit = slideOutVertically { it } + fadeOut(animationSpec = PetalSpring.calm()),
+                        enter = slideInVertically { it } + fadeIn(),
+                        exit = slideOutVertically { it } + fadeOut(),
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .navigationBarsPadding()
@@ -337,13 +298,13 @@ fun PetalReaderScreen(
                             ) {
                                 Text(
                                     text = stringResource(R.string.ui_reader_appearance),
-                                    style = PetalText.sheetTitle,
+                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
 
                                 // Theme Selector
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Text(stringResource(R.string.ui_theme), style = PetalText.sectionHeader)
+                                    Text(stringResource(R.string.ui_theme), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold))
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -387,7 +348,7 @@ fun PetalReaderScreen(
                                                         }
                                                         Text(
                                                             text = theme.title,
-                                                            style = PetalText.chip,
+                                                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                                             color = contentColor
                                                         )
                                                     }
@@ -399,33 +360,28 @@ fun PetalReaderScreen(
 
                                 // Font Family Selector
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Text(stringResource(R.string.ui_font_family), style = PetalText.sectionHeader)
-                                    com.petal.browser.ui.components.PetalChoiceButtonGroup(
-                                        options = ReaderFont.values().map {
-                                            com.petal.browser.ui.components.PetalButtonGroupItem(value = it, label = it.title)
-                                        },
-                                        selected = selectedFont,
-                                        onSelect = { font ->
-                                            selectedFont = font
-                                            sp.edit().putString("sp_reader_font", font.name).apply()
-                                        }
-                                    )
-                                    if (selectedFont == ReaderFont.SYSTEM) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.SpaceBetween
-                                        ) {
-                                            Text(
-                                                text = "Follow Petal app font",
-                                                style = PetalText.rowSubtitle,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                            com.petal.browser.ui.components.PetalSwitch(
-                                                checked = appFontState.readerFollowsAppFont,
-                                                onCheckedChange = {
-                                                    com.petal.browser.ui.theme.PetalFontPrefs.setReaderFollowsAppFont(sp, it)
-                                                }
+                                    Text(stringResource(R.string.ui_font_family), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold))
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        ReaderFont.values().forEach { font ->
+                                            FilterChip(
+                                                selected = selectedFont == font,
+                                                onClick = {
+                                                    selectedFont = font
+                                                    sp.edit().putString("sp_reader_font", font.name).apply()
+                                                },
+                                                label = { Text(font.title, fontFamily = font.family) },
+                                                shape = RoundedCornerShape(12.dp),
+                                                colors = FilterChipDefaults.filterChipColors(
+                                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                                    labelColor = MaterialTheme.colorScheme.onSurface,
+                                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                                ),
+                                                border = null,
+                                                modifier = Modifier.weight(1f)
                                             )
                                         }
                                     }
@@ -437,8 +393,8 @@ fun PetalReaderScreen(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
-                                        Text(stringResource(R.string.ui_font_size), style = PetalText.sectionHeader)
-                                        Text(stringResource(R.string.ui_sp, fontSizeSp.toInt()), style = PetalText.value, color = MaterialTheme.colorScheme.primary)
+                                        Text(stringResource(R.string.ui_font_size), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold))
+                                        Text(stringResource(R.string.ui_sp, fontSizeSp.toInt()), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
                                     }
                                     PetalSlider(
                                         value = fontSizeSp,
@@ -457,8 +413,8 @@ fun PetalReaderScreen(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
-                                        Text(stringResource(R.string.ui_line_spacing), style = PetalText.sectionHeader)
-                                        Text(String.format("%.1fx", lineHeightMult), style = PetalText.value, color = MaterialTheme.colorScheme.primary)
+                                        Text(stringResource(R.string.ui_line_spacing), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold))
+                                        Text(String.format("%.1fx", lineHeightMult), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
                                     }
                                     PetalSlider(
                                         value = lineHeightMult,
@@ -477,8 +433,8 @@ fun PetalReaderScreen(
                     // Floating Listen / Read Aloud Player Bar
                     AnimatedVisibility(
                         visible = isTtsActive,
-                        enter = fadeIn(animationSpec = PetalSpring.calm()) + slideInVertically { it },
-                        exit = fadeOut(animationSpec = PetalSpring.calm()) + slideOutVertically { it },
+                        enter = fadeIn() + slideInVertically { it },
+                        exit = fadeOut() + slideOutVertically { it },
                         modifier = Modifier.align(Alignment.BottomCenter)
                     ) {
                         PetalFloatingTtsPlayerBar(

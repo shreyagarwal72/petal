@@ -17,8 +17,6 @@
 
 package com.petal.browser.ui.components.expressive.switches
 
-import com.petal.browser.ui.components.PetalSpring
-
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -82,7 +80,7 @@ fun OneUISwitch(
 
     val actualColors = colors.forConfig(enabled, checked)
 
-    val spec = PetalSpring.calm<Color>()
+    val spec = tween<Color>(animDuration)
     val thumbColor by animateColorAsState(
         targetValue = actualColors.thumb,
         label = "Switch thumb color",
@@ -101,12 +99,12 @@ fun OneUISwitch(
     val rippleAlphaFactor by animateFloatAsState(
         targetValue = if (isAnimating) 1F else 0F,
         label = "Switch ripple alpha",
-        animationSpec = PetalSpring.calm()
+        animationSpec = tween(animDuration)
     )
     val rippleRadius by animateDpAsState(
         targetValue = if (isAnimating) rippleRadius else 0.dp,
         label = "Switch ripple radius",
-        animationSpec = PetalSpring.calm()
+        animationSpec = tween(animDuration)
     )
 
     val ripple = MaterialTheme.colorScheme.outline.copy(0.1f)
@@ -115,7 +113,7 @@ fun OneUISwitch(
     val progress by animateFloatAsState(
         targetValue = dragProgress ?: if (checked) 1f else 0f,
         label = "Switch progress",
-        animationSpec = PetalSpring.calm()
+        animationSpec = tween(animDuration)
     )
 
     val shape = ShapeDefaults.circle

@@ -30,7 +30,9 @@ data class MediaItem(
 
 object PetalMediaPickerManager {
 
-    // Returns required runtime permissions based on Android SDK level and requested filter.
+    /**
+     * Returns required runtime permissions based on Android SDK level and requested filter.
+     */
     fun getRequiredMediaPermissions(filterType: MediaFilterType = MediaFilterType.ALL): Array<String> {
         return when {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE -> {
@@ -66,7 +68,9 @@ object PetalMediaPickerManager {
         }
     }
 
-    // Checks if media read permissions are granted for the specified filter type.
+    /**
+     * Checks if media read permissions are granted for the specified filter type.
+     */
     fun hasMediaPermissions(context: Context, filterType: MediaFilterType = MediaFilterType.ALL): Boolean {
         return when {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE -> {
@@ -95,7 +99,9 @@ object PetalMediaPickerManager {
         }
     }
 
-    // Query MediaStore for photos and/or videos.
+    /**
+     * Query MediaStore for photos and/or videos.
+     */
     fun queryMedia(context: Context, filterType: MediaFilterType = MediaFilterType.ALL): List<MediaItem> {
         val mediaList = mutableListOf<MediaItem>()
 
@@ -224,7 +230,9 @@ object PetalMediaPickerManager {
         return mediaList.sortedByDescending { it.dateAdded }
     }
 
-    // Formats duration in milliseconds into a readable MM:SS or HH:MM:SS format.
+    /**
+     * Formats duration in milliseconds into a readable MM:SS or HH:MM:SS format.
+     */
     fun formatDuration(durationMs: Long): String {
         if (durationMs <= 0) return "0:00"
         val totalSecs = durationMs / 1000
@@ -238,7 +246,9 @@ object PetalMediaPickerManager {
         }
     }
 
-    // Creates a temporary photo file for camera capture.
+    /**
+     * Creates a temporary photo file for camera capture.
+     */
     fun createTempCaptureUri(context: Context, isVideo: Boolean = false): Uri? {
         return try {
             val timeStamp = System.currentTimeMillis()

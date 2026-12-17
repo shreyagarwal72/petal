@@ -21,8 +21,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
-import com.petal.browser.ui.theme.PetalText
 import com.petal.browser.R
 import com.petal.browser.ui.containment.isLiquidGlassEnabled
 import com.petal.browser.ui.containment.liquidGlassChrome
@@ -64,7 +64,8 @@ fun PetalClearBrowsingDataDialog(
         title = {
             Text(
                 text = stringResource(R.string.ui_clear_browsing_data),
-                style = PetalText.dialogTitle
+                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurface
             )
         },
         text = {
@@ -76,7 +77,8 @@ fun PetalClearBrowsingDataDialog(
             ) {
                 Text(
                     text = stringResource(R.string.ui_select_browsing_data_and_storage),
-                    style = PetalText.dialogBody,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 6.dp)
                 )
 
@@ -204,7 +206,7 @@ fun PetalClearBrowsingDataDialog(
             ) {
                 Text(
                     text = stringResource(R.string.ui_cancel),
-                    style = PetalText.button
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
                 )
             }
         }
@@ -222,7 +224,7 @@ private fun ExpressiveClearOptionRow(
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (isPressed) 0.98f else 1f,
-        animationSpec = PetalSpring.quick(),
+        animationSpec = PetalSpring.press(),
         label = "ClearOptionRowScale"
     )
 
@@ -257,9 +259,11 @@ private fun ExpressiveClearOptionRow(
             )
             Text(
                 text = label,
-                style = PetalText.rowTitle.copy(
-                    fontWeight = if (checked) FontWeight.Bold else FontWeight.Medium
-                )
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontSize = 14.sp,
+                    fontWeight = if (checked) FontWeight.SemiBold else FontWeight.Normal
+                ),
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
         Checkbox(

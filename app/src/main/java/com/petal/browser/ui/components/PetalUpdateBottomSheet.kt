@@ -47,7 +47,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.setViewTreeLifecycleOwner
-import com.petal.browser.ui.theme.PetalText
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.google.gson.Gson
@@ -192,7 +191,7 @@ object PetalUpdateSheetBridge {
 * **🖼️ Profile Picture & Interactive Cropper Overhaul**: Circular crop viewport with real-time pinch-to-zoom (1.0x - 4.0x), pan gesture alignment, 90° rotation, and immediate Coil cache updates.
 * **🗂️ Clean Settings Categorization & Miscellaneous Hub**: Intuitive reorganization into Appearance & Theme, Accessibility, Privacy & Security, Experimental, and Miscellaneous.
 * **⚡ Complete Kotlin & Jetpack Compose Modernization (100% Kotlin)**: Pure Material 3 Expressive UI, predictive back navigation with 24dp background depth blur, and adaptive dynamic theming.
-* **🌐 Visual Search & QR Scanner**: Full QR & Barcode scanner integration across Omnibox search bar, context menus, and home widgets.
+* **🌐 Google Lens & In-App Multi-Volume Media Picker**: Full Google Lens search integration across Omnibox search bar, context menus, and home widgets.
 * **🔒 Advanced Privacy, Passkeys & High-Performance Web Engine**: Full WebAuthn & biometric passkey support, AdBlock Trie filtering engine, and 120Hz/144Hz high refresh rate hardware pacing.
                 """.trimIndent(),
                 downloadUrl = "https://github.com/shreyagarwal72/petal/releases",
@@ -212,7 +211,7 @@ object PetalUpdateSheetBridge {
             ),
             PetalUpdateInfo(
                 versionName = "v1.9.4",
-                releaseNotes = "* **Visual Search & QR Scanner**: In-app camera capture, photo picker, and context menu search.\n* **Multi-Engine Torrent & Magnet Downloader**: 1DM integration, in-app native streamer, and system downloader.\n* **Dynamic Morphing Background Timer**: Periodic ambient background shape rotation with customizable interval.",
+                releaseNotes = "* **Google Lens Integration**: In-app camera capture, photo picker, and context menu search.\n* **Multi-Engine Torrent & Magnet Downloader**: 1DM integration, in-app native streamer, and system downloader.\n* **Dynamic Morphing Background Timer**: Periodic ambient background shape rotation with customizable interval.",
                 downloadUrl = "https://github.com/shreyagarwal72/petal/releases",
                 releaseUrl = "https://github.com/shreyagarwal72/petal/releases/tag/v1.9.4"
             )
@@ -463,6 +462,7 @@ fun PetalUpdateSheetContent(
 
                 IconButton(
                     onClick = {
+                        PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.4f)
                         onDismiss()
                     },
                     modifier = Modifier
@@ -478,7 +478,7 @@ fun PetalUpdateSheetContent(
                 }
             }
 
-            // Status-driven Hero styling (Petal Expressive style)
+            // Status-driven Hero styling (Orion-Store Expressive look)
             val (heroTint, heroIcon, eyebrowText) = when (val state = liveUpdateState) {
                 is PetalUpdateManager.UpdateDownloadState.Downloading -> {
                     Triple(MaterialTheme.colorScheme.primary, Icons.Rounded.Downloading, "Update Downloading")
@@ -487,7 +487,7 @@ fun PetalUpdateSheetContent(
                     Triple(MaterialTheme.colorScheme.tertiary, Icons.Rounded.PauseCircle, "Download Paused")
                 }
                 is PetalUpdateManager.UpdateDownloadState.Completed -> {
-                    Triple(MaterialTheme.colorScheme.primary, Icons.Rounded.CheckCircle, "Ready to Install")
+                    Triple(Color(0xFF2E7D32), Icons.Rounded.CheckCircle, "Ready to Install")
                 }
                 is PetalUpdateManager.UpdateDownloadState.Failed -> {
                     Triple(MaterialTheme.colorScheme.error, Icons.Rounded.ErrorOutline, "Download Failed")
@@ -526,7 +526,7 @@ fun PetalUpdateSheetContent(
             ) {
                 Text(
                     text = eyebrowText.uppercase(),
-                    style = PetalText.badge.copy(
+                    style = MaterialTheme.typography.labelMedium.copy(
                         fontWeight = FontWeight.Black,
                         letterSpacing = 1.2.sp
                     ),
@@ -539,11 +539,12 @@ fun PetalUpdateSheetContent(
                     } else {
                         "Petal Browser is Up to Date"
                     },
-                    style = PetalText.sheetTitle,
+                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center
                 )
 
-                // Version Transition Pill (Petal Expressive style)
+                // Version Transition Pill (Orion-Store style)
                 if (updateInfo.isUpdateAvailable) {
                     Surface(
                         shape = ExpressiveButtonShape,
@@ -558,7 +559,7 @@ fun PetalUpdateSheetContent(
                         ) {
                             Text(
                                 text = "v$currentVersion",
-                                style = PetalText.badge,
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Icon(
@@ -569,7 +570,7 @@ fun PetalUpdateSheetContent(
                             )
                             Text(
                                 text = "v${updateInfo.versionName.replace(Regex("^[vV]"), "")}",
-                                style = PetalText.badge,
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -582,7 +583,7 @@ fun PetalUpdateSheetContent(
                     ) {
                         Text(
                             text = "v$currentVersion (Current)",
-                            style = PetalText.badge,
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.secondary,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
                         )
@@ -595,7 +596,8 @@ fun PetalUpdateSheetContent(
                     } else {
                         "Running the latest release with all the newest features."
                     },
-                    style = PetalText.pageSubtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 2.dp)
                 )
@@ -633,13 +635,13 @@ fun PetalUpdateSheetContent(
                                     )
                                     Text(
                                         text = "Downloading update...",
-                                        style = PetalText.cardTitle,
+                                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
                                 }
                                 Text(
                                     text = "${state.progress}%",
-                                    style = PetalText.value,
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
                                     color = MaterialTheme.colorScheme.primary
                                 )
                             }
@@ -662,12 +664,12 @@ fun PetalUpdateSheetContent(
                                 val totalStr = if (state.totalBytes > 0) formatBytes(state.totalBytes) else "..."
                                 Text(
                                     text = "$downloadedStr / $totalStr",
-                                    style = PetalText.listItemMeta,
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
                                     text = if (state.bytesPerSecond > 0) formatSpeed(state.bytesPerSecond) else "Connecting...",
-                                    style = PetalText.listItemMeta,
+                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                                     color = MaterialTheme.colorScheme.primary
                                 )
                             }
@@ -679,6 +681,7 @@ fun PetalUpdateSheetContent(
                             ) {
                                 Button(
                                     onClick = {
+                                        PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.5f)
                                         PetalUpdateManager.pauseUpdateDownload(context)
                                     },
                                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
@@ -690,10 +693,11 @@ fun PetalUpdateSheetContent(
                                 ) {
                                     Icon(Icons.Rounded.PauseCircle, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(6.dp))
-                                    Text("Pause", style = PetalText.button)
+                                    Text("Pause", fontWeight = FontWeight.SemiBold)
                                 }
                                 Button(
                                     onClick = {
+                                        PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.4f)
                                         onDismiss()
                                         PetalToast.show(context, "Update downloading in background. You can keep browsing.")
                                     },
@@ -704,7 +708,7 @@ fun PetalUpdateSheetContent(
                                         contentColor = MaterialTheme.colorScheme.onPrimary
                                     )
                                 ) {
-                                    Text("Keep Browsing", style = PetalText.button)
+                                    Text("Keep Browsing", fontWeight = FontWeight.SemiBold)
                                 }
                             }
                         }
@@ -740,13 +744,13 @@ fun PetalUpdateSheetContent(
                                     )
                                     Text(
                                         text = "Download paused",
-                                        style = PetalText.cardTitle,
+                                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
                                 }
                                 Text(
                                     text = "${state.progress}%",
-                                    style = PetalText.value,
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -763,10 +767,12 @@ fun PetalUpdateSheetContent(
                             com.petal.browser.ui.containment.PetalActionRow(
                                 confirmText = "Resume",
                                 onConfirm = {
+                                    PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.6f)
                                     PetalUpdateManager.resumeUpdateDownload(context)
                                 },
                                 dismissText = "Cancel",
                                 onDismiss = {
+                                    PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.4f)
                                     PetalUpdateManager.cancelUpdateDownload(context)
                                 }
                             )
@@ -795,40 +801,43 @@ fun PetalUpdateSheetContent(
                                 Box(
                                     modifier = Modifier
                                         .size(36.dp)
-                                        .background(MaterialTheme.colorScheme.primaryContainer, ExpressiveButtonShape),
+                                        .background(Color(0xFF2E7D32).copy(alpha = 0.15f), ExpressiveButtonShape),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
                                         Icons.Rounded.CheckCircle,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        tint = Color(0xFF2E7D32),
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = "Download Complete",
-                                        style = PetalText.cardTitle
+                                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
                                         text = "Petal v${state.version} is ready to be inspected & installed.",
-                                        style = PetalText.cardBody
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
 
                             Button(
                                 onClick = {
+                                    PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.HEAVY_CLICK, 0.9f)
                                     PetalUpdateManager.installActiveUpdate(context)
                                 },
                                 shape = RoundedCornerShape(18.dp),
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .heightIn(min = 52.dp)
+                                    .height(52.dp)
                             ) {
                                 Icon(Icons.Rounded.DownloadDone, contentDescription = null, modifier = Modifier.size(20.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text("Install Update", style = PetalText.button)
+                                Text("Install Update", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
                             }
                         }
                     }
@@ -837,6 +846,7 @@ fun PetalUpdateSheetContent(
                     if (updateInfo.isUpdateAvailable && updateInfo.downloadUrl.isNotBlank()) {
                         Button(
                             onClick = {
+                                PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.HEAVY_CLICK, 0.9f)
                                 PetalUpdateManager.startUpdateDownload(
                                     context = context,
                                     downloadUrl = updateInfo.downloadUrl,
@@ -852,7 +862,7 @@ fun PetalUpdateSheetContent(
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 text = "Download & Install Update",
-                                style = PetalText.button
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
                             )
                         }
                     }
@@ -878,7 +888,7 @@ fun PetalUpdateSheetContent(
                         Spacer(Modifier.width(12.dp))
                         Text(
                             text = stringResource(R.string.ui_prerelease_warning),
-                            style = PetalText.cardBody,
+                            style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onErrorContainer
                         )
                     }
@@ -911,7 +921,7 @@ fun PetalUpdateSheetContent(
                 ) {
                     Text(
                         text = stringResource(R.string.ui_what_s_new),
-                        style = PetalText.sectionHeader,
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(bottom = 6.dp)
                     )
@@ -940,6 +950,7 @@ fun PetalUpdateSheetContent(
             if (updateInfo.releaseUrl.isNotBlank()) {
                 FilledTonalButton(
                     onClick = {
+                        PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.6f)
                         try {
                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(updateInfo.releaseUrl))
                             context.startActivity(intent)
@@ -958,7 +969,7 @@ fun PetalUpdateSheetContent(
                 ) {
                     Icon(Icons.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.ui_view_release_notes_on_github), style = PetalText.button)
+                    Text(stringResource(R.string.ui_view_release_notes_on_github), fontWeight = FontWeight.SemiBold)
                 }
             }
 
@@ -1005,6 +1016,7 @@ private fun fetchMarkdownFromUrl(urlStr: String): String {
 }
 
 
+
 @Composable
 fun PetalChangelogHistorySheetContent(
     releases: List<PetalUpdateInfo>,
@@ -1045,14 +1057,16 @@ fun PetalChangelogHistorySheetContent(
 
             Text(
                 text = stringResource(R.string.ui_changelog_history),
-                style = PetalText.sheetTitle
+                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
                 text = stringResource(R.string.ui_previous_browser_releases_release_note),
-                style = PetalText.pageSubtitle
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(18.dp))
@@ -1073,7 +1087,7 @@ fun PetalChangelogHistorySheetContent(
                     ) {
                         Text(
                             text = stringResource(R.string.ui_no_changelog_releases_found),
-                            style = PetalText.emptyState,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -1135,7 +1149,7 @@ fun PetalChangelogHistorySheetContent(
                                             )
                                             Text(
                                                 text = rel.versionName,
-                                                style = PetalText.badge,
+                                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                                                 color = if (index == 0) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer
                                             )
                                         }
@@ -1146,6 +1160,7 @@ fun PetalChangelogHistorySheetContent(
                                         FilledTonalIconButton(
                                             shape = com.petal.browser.ui.theme.ExpressiveButtonShape,
                                             onClick = {
+                                                PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.5f)
                                                 try {
                                                     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(rel.releaseUrl))
                                                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

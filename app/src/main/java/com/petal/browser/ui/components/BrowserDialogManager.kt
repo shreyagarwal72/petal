@@ -24,7 +24,9 @@ import org.json.JSONException
 import java.util.LinkedList
 import java.util.Objects
 
-// Kotlin manager handling legacy filter and custom searches dialogs for MainActivity.
+/**
+ * Kotlin manager handling legacy filter and custom searches dialogs for MainActivity.
+ */
 object BrowserDialogManager {
 
     private const val TAG = "BrowserDialogManager"
@@ -82,7 +84,6 @@ object BrowserDialogManager {
             overview.cancel()
         }
         val currentCtrl = activity.currentAlbumController
-        activity.viewModel.stopLoading()
         if (currentCtrl is com.petal.browser.browser.PetalTabViewController) {
             currentCtrl.stopLoading()
         }

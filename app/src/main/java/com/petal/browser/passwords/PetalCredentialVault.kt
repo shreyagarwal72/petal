@@ -25,7 +25,9 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
 
-// Result data class for batch credential imports.
+/**
+ * Result data class for batch credential imports.
+ */
 data class BatchImportResult(
     val imported: Int,
     val duplicates: Int,
@@ -88,15 +90,6 @@ object PetalCredentialVault {
         }
         isInitialized = true
         Log.i(TAG, "Vault initialized with ${credentials.size} credentials from SyncableLoginsStorage.")
-    }
-
-    // Re-reads the stored logins after something outside the vault (folder sync) changed them.
-    @Synchronized
-    fun reloadFromStorage(context: Context) {
-        if (!isInitialized) return
-        val loaded = PetalLoginsProvider.getAll(context.applicationContext)
-        credentials.clear()
-        credentials.addAll(loaded)
     }
 
     private fun ensureKeyExists() {
@@ -238,7 +231,9 @@ object PetalCredentialVault {
         }
     }
 
-    // Debounces vault disk writes for frequent events like markUsed / onLoginUsed.
+    /**
+     * Debounces vault disk writes for frequent events like markUsed / onLoginUsed.
+     */
     fun scheduleDebouncedPersist() {
         if (debouncedPersistScheduled.compareAndSet(false, true)) {
             mainHandler.postDelayed({
@@ -254,7 +249,9 @@ object PetalCredentialVault {
     // CENTRALIZED eTLD+1 & DOMAIN MATCHER
     // ---------------------------------------------------------------------------------
 
-    // Common two-part public suffixes (e.g. co.uk, com.au, co.jp) to prevent taking only the last part.
+    /**
+     * Common two-part public suffixes (e.g. co.uk, com.au, co.jp) to prevent taking only the last part.
+     */
     private val MULTI_PART_TLDS = setOf(
         "co.uk", "org.uk", "gov.uk", "ac.uk", "me.uk",
         "co.jp", "ne.jp", "ac.jp", "go.jp",
@@ -389,40 +386,30 @@ object PetalCredentialVault {
     @Synchronized
     fun save(credential: PetalCredential) {
         val sanitized = sanitizeCredential(credential)
-        val targetId = synchronized(this) {
-            val idx = credentials.indexOfFirst { it.id == sanitized.id }
-            if (idx >= 0) {
-                credentials[idx] = sanitized
-                sanitized.id
-            } else {
-                val existingIndex = credentials.indexOfFirst {
-                    cleanDomain(it.domain).equals(cleanDomain(sanitized.domain), ignoreCase = true) &&
-                    it.username.equals(sanitized.username, ignoreCase = true)
-                }
-                if (existingIndex >= 0) {
-                    val existing = credentials[existingIndex]
-                    credentials[existingIndex] = sanitized.copy(
-                        id = existing.id,
-                        createdAt = existing.createdAt,
-                        isFavorite = existing.isFavorite,
-                        notes = if (sanitized.notes.isNotBlank()) sanitized.notes else existing.notes,
-                        updatedAt = System.currentTimeMillis()
-                    )
-                    existing.id
-                } else {
-                    credentials.add(0, sanitized)
-                    sanitized.id
-                }
+        val index = credentials.indexOfFirst { it.id == sanitized.id }
+        if (index >= 0) {
+            credentials[index] = sanitized
+        } else {
+            // Check if exact same domain and username already exists, update without losing metadata
+            val existingIndex = credentials.indexOfFirst {
+                cleanDomain(it.domain).equals(cleanDomain(sanitized.domain), ignoreCase = true) &&
+                it.username.equals(sanitized.username, ignoreCase = true)
             }
-        }
-        val persistedGuid = appContext?.let { PetalLoginsProvider.save(it, sanitized.copy(id = targetId)) }
-        if (!persistedGuid.isNullOrBlank() && persistedGuid != targetId) {
-            val idx = credentials.indexOfFirst { it.id == targetId }
-            if (idx >= 0) {
-                credentials[idx] = credentials[idx].copy(id = persistedGuid)
+            if (existingIndex >= 0) {
+                val existing = credentials[existingIndex]
+                credentials[existingIndex] = sanitized.copy(
+                    id = existing.id,
+                    createdAt = existing.createdAt,
+                    isFavorite = existing.isFavorite,
+                    notes = if (sanitized.notes.isNotBlank()) sanitized.notes else existing.notes,
+                    updatedAt = System.currentTimeMillis()
+                )
+            } else {
+                credentials.add(0, sanitized)
             }
         }
         persistVault()
+        appContext?.let { PetalLoginsProvider.save(it, sanitized) }
     }
 
     @Synchronized

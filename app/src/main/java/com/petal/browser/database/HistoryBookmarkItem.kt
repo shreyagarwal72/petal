@@ -2,7 +2,10 @@ package com.petal.browser.database
 
 import com.petal.browser.unit.PetalAndroidUtils
 
-// Modern data model representing a browser history entry or bookmark item. Refactored from legacy Petal Browser Record POJO.
+/**
+ * Modern data model representing a browser history entry or bookmark item.
+ * Refactored from legacy Petal Browser Record POJO.
+ */
 open class HistoryBookmarkItem(
     var title: String = "",
     var url: String = "",

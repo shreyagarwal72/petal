@@ -47,8 +47,6 @@ object PetalBrowserUtils {
     const val MIME_TYPE_TEXT_PLAIN: String = "text/plain"
     const val URL_ENCODING: String = "UTF-8"
     const val PREF_PENDING_EXIT_CLEANUP: String = "sp_pending_exit_cleanup"
-    const val PREF_CLEAR_EXIT_DIRTY: String = "sp_clear_exit_dirty"
-    const val PREF_CLEAR_TABS_ON_EXIT: String = "sp_clear_tabs_on_exit"
 
     private val isLiveSessionActive = AtomicBoolean(false)
     private val isPerformingClear = AtomicBoolean(false)
@@ -62,11 +60,6 @@ object PetalBrowserUtils {
 
     @Volatile
     private var exitWorkFuture: Future<*>? = null
-
-    private val DOMAIN_OR_IP_PATTERN = Pattern.compile(
-        "^(?:(?:[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,})|(?:\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3})|(?:localhost))(?::\\d+)?(?:/.*)?$",
-        Pattern.CASE_INSENSITIVE
-    )
 
     @JvmStatic
     fun isURL(urlString: String?): Boolean {
@@ -84,13 +77,16 @@ object PetalBrowserUtils {
                 val scheme = uri.scheme.lowercase(Locale.ROOT)
                 return scheme == "http" || scheme == "https" || scheme == "file" ||
                         scheme == "content" || scheme == "about" || scheme == "chrome" ||
-                        scheme == "moz-extension" || scheme == "petal" || scheme == "javascript" ||
-                        scheme == "view-source" || scheme == "mailto" || scheme == "data" ||
-                        scheme == "blob" || scheme == "ftp" || scheme == "tel" ||
-                        scheme == "sms" || scheme == "geo" || scheme == "intent"
+                        scheme == "moz-extension" || scheme == "petal"
             }
 
-            DOMAIN_OR_IP_PATTERN.matcher(trimmed).matches()
+            val domainPattern = Pattern.compile("^[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}(/.*)?$")
+            if (domainPattern.matcher(trimmed).matches()) {
+                val fallbackUri = URI("https://$trimmed")
+                fallbackUri.host != null && fallbackUri.host.contains(".")
+            } else {
+                false
+            }
         } catch (e: URISyntaxException) {
             false
         }
@@ -109,31 +105,15 @@ object PetalBrowserUtils {
         }
 
         if (isURL(processed)) {
-            if (processed.startsWith("about:", ignoreCase = true) ||
-                processed.startsWith("mailto:", ignoreCase = true) ||
-                processed.startsWith("file:", ignoreCase = true) ||
-                processed.startsWith("content:", ignoreCase = true) ||
-                processed.startsWith("chrome://", ignoreCase = true) ||
-                processed.startsWith("moz-extension://", ignoreCase = true) ||
-                processed.startsWith("petal://", ignoreCase = true) ||
-                processed.startsWith("view-source:", ignoreCase = true) ||
-                processed.startsWith("data:", ignoreCase = true) ||
-                processed.startsWith("blob:", ignoreCase = true) ||
-                processed.startsWith("javascript:", ignoreCase = true) ||
-                processed.startsWith("tel:", ignoreCase = true) ||
-                processed.startsWith("sms:", ignoreCase = true) ||
-                processed.startsWith("geo:", ignoreCase = true) ||
-                processed.startsWith("intent:", ignoreCase = true) ||
-                processed.startsWith("ftp:", ignoreCase = true)
+            if (processed.startsWith("about:") || processed.startsWith("mailto:") ||
+                processed.startsWith("file:") || processed.startsWith("content:") ||
+                processed.startsWith("chrome://") || processed.startsWith("moz-extension://") ||
+                processed.startsWith("petal://")
             ) {
                 return processed
             }
             if (!processed.contains("://")) {
-                processed = if (processed.startsWith("localhost", ignoreCase = true) || processed.startsWith("127.0.0.1")) {
-                    "http://$processed"
-                } else {
-                    "https://$processed"
-                }
+                processed = "https://$processed"
             }
             return processed
         } else {
@@ -147,9 +127,9 @@ object PetalBrowserUtils {
             }
 
             val encodedQuery = try {
-                URLEncoder.encode(term, URL_ENCODING).replace("+", "%20")
+                URLEncoder.encode(term, URL_ENCODING)
             } catch (e: Exception) {
-                term.replace(" ", "%20")
+                term.replace(" ", "+")
             }
 
             if (prefix.isNotEmpty()) {
@@ -267,19 +247,6 @@ object PetalBrowserUtils {
         action.open(true)
         action.clearTable(HistoryBookmarkContract.TABLE_HISTORY)
         action.close()
-        try {
-            val sp = PreferenceManager.getDefaultSharedPreferences(context)
-            sp.edit()
-                .remove("sp_search_history_list")
-                .remove("sp_search_history_queries")
-                .remove("sp_removed_suggestions")
-                .apply()
-        } catch (_: Exception) {}
-        // Firefox parity: clearing browsing history also purges recently closed tabs history.
-        try {
-            PetalRecentlyClosedManager.init(context)
-            PetalRecentlyClosedManager.clear()
-        } catch (_: Throwable) {}
     }
 
     @JvmStatic
@@ -368,20 +335,6 @@ object PetalBrowserUtils {
         }
     }
 
-    // Pure rule mapping user data-category preferences to [PetalCacheManager.Flags].
-    @JvmStatic
-    fun clearCacheFlagsForPrefs(sp: SharedPreferences): Long {
-        var flags = 0L
-        if (sp.getBoolean("sp_clear_cache", false)) flags = flags or PetalCacheManager.Flags.ALL_CACHES
-        if (sp.getBoolean("sp_clear_cookie", false)) flags = flags or PetalCacheManager.Flags.COOKIES
-        if (sp.getBoolean("sp_clearIndexedDB", false)) {
-            flags = flags or PetalCacheManager.Flags.DOM_WEB_STORAGE or PetalCacheManager.Flags.SITE_SETTINGS
-        }
-        if (sp.getBoolean("sp_clear_permissions", false)) flags = flags or PetalCacheManager.Flags.PERMISSIONS
-        if (sp.getBoolean("sp_clear_autofill", false)) flags = flags or PetalCacheManager.Flags.AUTH_SESSIONS
-        return flags
-    }
-
     @JvmStatic
     fun performClearOnExitInternal(context: Context?) {
         if (context == null) return
@@ -389,88 +342,92 @@ object PetalBrowserUtils {
             return
         }
         try {
-            val appContext = context.applicationContext ?: context
-            val sp = PreferenceManager.getDefaultSharedPreferences(appContext)
+            val sp = PreferenceManager.getDefaultSharedPreferences(context)
             val clearQuit = sp.getBoolean("sp_clear_quit", false) || sp.getBoolean("sp_clear_on_exit", false)
             if (!clearQuit) return
 
-            val clearHistoryPref = sp.getBoolean("sp_clear_history", false)
-            val clearTabsPref = sp.getBoolean(PREF_CLEAR_TABS_ON_EXIT, false)
+            val clearHistory = sp.getBoolean("sp_clear_history", false)
+            val clearCache = sp.getBoolean("sp_clear_cache", false)
 
-            if (clearHistoryPref) {
-                clearHistory(appContext)
-                PetalSessionHistoryManager.clearSessionHistory(appContext)
+            if (clearHistory) {
+                clearHistory(context)
+                PetalSessionHistoryManager.clearSessionHistory(context)
+                PetalSessionRestoreManager.clearSession(context)
             } else {
                 PetalSessionHistoryManager.resetSession()
             }
 
-            if (clearTabsPref) {
-                PetalSessionRestoreManager.clearSession(appContext)
-            }
-
-            val flags = clearCacheFlagsForPrefs(sp)
-            if (flags != 0L) {
+            if (clearCache || clearQuit) {
                 try {
-                    PetalCacheManager.clearCache(appContext, flags, null)
+                    PetalCacheManager.clearAllCache(context, null)
                 } catch (exception: Exception) {
-                    PetalAppLogger.w("browser", "Error clearing data on exit", exception)
+                    PetalAppLogger.w("browser", "Error clearing cache on exit", exception)
                 }
             }
 
             try {
-                PetalStorageManager.cleanEphemeralStorage(appContext)
-                PetalStorageManager.optimizeDatabases(appContext)
+                PetalStorageManager.cleanEphemeralStorage(context)
+                PetalStorageManager.optimizeDatabases(context)
             } catch (e: Exception) {
                 PetalAppLogger.w("PetalBrowserUtils", "Error optimizing databases or cleaning storage", e)
             }
-            sp.edit().putBoolean(PREF_CLEAR_EXIT_DIRTY, false).commit()
         } finally {
             isPerformingClear.set(false)
         }
     }
 
     @JvmStatic
-    @JvmOverloads
-    fun clearBrowserData(context: Context, onCompleted: Runnable? = null) {
-        val appContext = context.applicationContext ?: context
-        val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
-        EXIT_EXECUTOR.execute {
-            val sp = PreferenceManager.getDefaultSharedPreferences(appContext)
-            val clearHistoryPref = sp.getBoolean("sp_clear_history", false)
-            val clearIndexedDB = sp.getBoolean("sp_clearIndexedDB", false)
-            val clearDB = sp.getBoolean("sp_deleteDatabase", false)
-            val clearSettings = sp.getBoolean("sp_clear_settings", false)
-            val clearTabsPref = sp.getBoolean(PREF_CLEAR_TABS_ON_EXIT, false)
+    fun clearBrowserData(context: Context) {
+        val sp = PreferenceManager.getDefaultSharedPreferences(context)
+        val clearCache = sp.getBoolean("sp_clear_cache", false)
+        val clearCookie = sp.getBoolean("sp_clear_cookie", false)
+        val clearHistory = sp.getBoolean("sp_clear_history", false)
+        val clearIndexedDB = sp.getBoolean("sp_clearIndexedDB", false)
+        val clearDB = sp.getBoolean("sp_deleteDatabase", false)
+        val clearSettings = sp.getBoolean("sp_clear_settings", false)
 
-            if (clearHistoryPref) clearHistory(appContext)
-            if (clearTabsPref) PetalSessionRestoreManager.clearSession(appContext)
-
-            if (clearSettings) {
-                clearSettingsSafely(sp)
-                val listStandard = StandardDomainWhitelist(appContext)
-                listStandard.clearDomains()
+        if (clearHistory) clearHistory(context)
+        if (clearCache) {
+            try {
+                PetalCacheManager.clearAllCache(context, null)
+            } catch (exception: Exception) {
+                Log.w("browser", "Error clearing cache", exception)
             }
-            if (clearDB) {
-                appContext.deleteDatabase("Ninja4.db")
-                appContext.deleteDatabase("item_icon.db")
-                appContext.deleteDatabase("favicon.db")
-                sp.edit().putInt("restart_changed", 1).apply()
+        }
+        if (clearSettings) {
+            clearSettingsSafely(sp)
+            val listStandard = StandardDomainWhitelist(context)
+            listStandard.clearDomains()
+        }
+        if (clearCookie) {
+            try {
+                PetalGeckoRuntime.clearData(
+                    context,
+                    StorageController.ClearFlags.COOKIES or StorageController.ClearFlags.AUTH_SESSIONS
+                )
+            } catch (e: Exception) {
+                PetalAppLogger.w("PetalBrowserUtils", "Error clearing cookies in GeckoRuntime", e)
             }
-            if (clearIndexedDB) {
-                mainHandler.post {
-                    try {
-                        WebStorage.getInstance().deleteAllData()
-                    } catch (e: Exception) {
-                        PetalAppLogger.w("PetalBrowserUtils", "Error deleting WebStorage data", e)
-                    }
-                }
+            PetalGeckoCookieBridge.clearAllCookies()
+        }
+        if (clearDB) {
+            context.deleteDatabase("Ninja4.db")
+            context.deleteDatabase("item_icon.db")
+            sp.edit().putInt("restart_changed", 1).apply()
+        }
+        if (clearIndexedDB) {
+            try {
+                PetalGeckoRuntime.clearData(
+                    context,
+                    StorageController.ClearFlags.DOM_STORAGES
+                )
+            } catch (e: Exception) {
+                PetalAppLogger.w("PetalBrowserUtils", "Error clearing DOM storages in GeckoRuntime", e)
             }
-
-            val flags = clearCacheFlagsForPrefs(sp)
-            if (flags != 0L) {
-                PetalCacheManager.clearCache(appContext, flags, onCompleted)
-            } else if (onCompleted != null) {
-                mainHandler.post(onCompleted)
+            try {
+                WebStorage.getInstance().deleteAllData()
+            } catch (e: Exception) {
+                PetalAppLogger.w("PetalBrowserUtils", "Error deleting WebStorage data", e)
             }
         }
     }
@@ -500,9 +457,7 @@ object PetalBrowserUtils {
                 key.startsWith("sp_google") ||
                 key.startsWith("sp_user_") ||
                 key.startsWith("sp_custom_font") ||
-                key.startsWith("sp_custom_home_shortcuts") ||
-                key == "sp_custom_search_engines" ||
-                key == "sp_custom_user_scripts_json"
+                key.startsWith("sp_custom_")
             )) {
                 protectedMap[key] = value
             }
@@ -519,9 +474,6 @@ object PetalBrowserUtils {
             }
         }
         editor.apply()
-        try {
-            PetalGeckoRuntime.syncPreferences(sp)
-        } catch (_: Throwable) {}
     }
 
     @JvmStatic
@@ -629,6 +581,14 @@ object PetalBrowserUtils {
     fun intentURL(context: Context?, uri: Uri?) {
         if (context == null || uri == null) return
         val uriStr = uri.toString()
+        if (uriStr.startsWith("petal://flags") || uriStr.startsWith("about:flags") ||
+            uriStr.startsWith("about:config") || uriStr.startsWith("chrome://flags")
+        ) {
+            if (context is MainActivity) {
+                context.openFlagsHubScreen()
+                return
+            }
+        }
         if (uriStr.startsWith("petal://settings") || uriStr.startsWith("petal://credits") || uriStr.startsWith("petal://ai")) {
             if (context is Activity) {
                 val activity = context
@@ -708,98 +668,63 @@ object PetalBrowserUtils {
     }
 
     @JvmStatic
-    fun isCustomHomepageEnabled(context: Context?): Boolean {
-        if (context == null) return false
-        return try {
-            val sp = PreferenceManager.getDefaultSharedPreferences(context)
-            val homeType = try {
-                sp.getString("sp_home_type", "0") ?: "0"
-            } catch (_: Exception) {
-                try { sp.getInt("sp_home_type", 0).toString() } catch (_: Exception) { "0" }
-            }
-            "1" == homeType
-        } catch (_: Exception) {
-            false
-        }
-    }
-
-    @JvmStatic
-    @JvmOverloads
-    fun getEffectiveHomepageUrl(context: Context?, sp: SharedPreferences? = null): String {
+    fun getEffectiveHomepageUrl(context: Context?): String {
+        if (context == null) return "about:blank"
         try {
-            val prefs = sp ?: (if (context != null) PreferenceManager.getDefaultSharedPreferences(context) else null)
-            if (prefs != null) {
-                val homeType = try {
-                    prefs.getString("sp_home_type", "0") ?: "0"
-                } catch (_: Exception) {
-                    try { prefs.getInt("sp_home_type", 0).toString() } catch (_: Exception) { "0" }
-                }
-                if ("1" == homeType) {
-                    val customUrl = prefs.getString("sp_custom_homepage_url", "https://google.com")
-                    if (!customUrl.isNullOrBlank()) {
-                        val trimmed = customUrl.trim()
-                        val formatted = if (context != null) queryWrapper(context, trimmed) else (if (trimmed.contains("://") || trimmed.startsWith("about:")) trimmed else "https://$trimmed")
-                        if (formatted.isNotBlank()) {
-                            return formatted
-                        }
-                    }
+            val sp = PreferenceManager.getDefaultSharedPreferences(context)
+            val homeType = sp.getString("sp_home_type", "0")
+            if ("1" == homeType) {
+                val customUrl = sp.getString("sp_custom_homepage_url", "https://google.com")
+                if (!customUrl.isNullOrBlank()) {
+                    return customUrl.trim()
                 }
             }
         } catch (e: Exception) {
             PetalAppLogger.w("PetalBrowserUtils", "Error resolving effective homepage URL", e)
         }
-        return "about:home"
-    }
-
-    private val TRACKING_PARAM_PREFIXES = listOf("utm_", "pk_", "piwik_")
-    private val TRACKING_PARAM_NAMES = setOf(
-        "fbclid", "gclid", "dclid", "gclsrc", "wbraid", "gbraid", "yclid",
-        "msclkid", "igshid", "mc_cid", "mc_eid", "mkt_tok", "_hsenc", "_hsmi",
-        "ref_src", "ref_url"
-    )
-
-    private fun isTrackingParam(name: String): Boolean {
-        val lower = name.lowercase(Locale.ROOT)
-        return TRACKING_PARAM_PREFIXES.any { lower.startsWith(it) } || lower in TRACKING_PARAM_NAMES
+        return "about:blank"
     }
 
     @JvmStatic
     fun cleanTrackingParams(url: String?): String? {
         if (url.isNullOrBlank()) return url
         return try {
-            val queryStart = url.indexOf('?')
-            if (queryStart < 0) return url
-            var rawQuery = url.substring(queryStart + 1)
-            val fragStart = rawQuery.indexOf('#')
-            val fragment = if (fragStart >= 0) {
-                val f = rawQuery.substring(fragStart)
-                rawQuery = rawQuery.substring(0, fragStart)
-                f
-            } else ""
-            if (rawQuery.isBlank()) return url
-
-            val pairs = rawQuery.split('&')
-            var hasTracking = false
-            for (pair in pairs) {
-                val key = pair.substringBefore('=')
-                if (isTrackingParam(key)) {
-                    hasTracking = true
-                    break
+            val uri = Uri.parse(url)
+            if (uri == null || uri.query.isNullOrEmpty()) {
+                return url
+            }
+            val builder = uri.buildUpon().clearQuery()
+            for (paramName in uri.queryParameterNames) {
+                if (paramName == null) continue
+                val lower = paramName.lowercase(Locale.ROOT)
+                if (lower.startsWith("utm_") ||
+                    lower == "fbclid" ||
+                    lower == "gclid" ||
+                    lower == "dclid" ||
+                    lower == "gclsrc" ||
+                    lower == "wbraid" ||
+                    lower == "gbraid" ||
+                    lower == "yclid" ||
+                    lower == "msclkid" ||
+                    lower == "igshid" ||
+                    lower == "mc_cid" ||
+                    lower == "mc_eid" ||
+                    lower == "mkt_tok" ||
+                    lower.startsWith("pk_") ||
+                    lower.startsWith("piwik_") ||
+                    lower == "_hsenc" ||
+                    lower == "_hsmi" ||
+                    lower == "ref_src" ||
+                    lower == "ref_url"
+                ) {
+                    continue
+                }
+                for (value in uri.getQueryParameters(paramName)) {
+                    builder.appendQueryParameter(paramName, value)
                 }
             }
-            if (!hasTracking) return url
-
-            val cleanPairs = pairs.filterNot { pair ->
-                val key = pair.substringBefore('=')
-                isTrackingParam(key)
-            }
-            val base = url.substring(0, queryStart)
-            if (cleanPairs.isEmpty()) {
-                base + fragment
-            } else {
-                base + "?" + cleanPairs.joinToString("&") + fragment
-            }
-        } catch (_: Exception) {
+            builder.build().toString()
+        } catch (e: Exception) {
             url
         }
     }

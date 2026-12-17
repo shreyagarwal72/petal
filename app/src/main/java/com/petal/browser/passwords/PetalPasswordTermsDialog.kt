@@ -1,7 +1,6 @@
 package com.petal.browser.passwords
 
 import com.petal.browser.ui.theme.ExpressiveButtonShape
-import com.petal.browser.ui.theme.PetalText
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -85,13 +84,14 @@ fun PetalPasswordTermsDialog(
         ) {
             Text(
                 text = stringResource(R.string.ui_petal_passwords_autofill),
-                style = PetalText.dialogTitle,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = stringResource(R.string.ui_secure_hardware_backed_completely_loca),
-                style = PetalText.dialogBody,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -197,13 +197,14 @@ private fun TermsBulletPoint(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    style = PetalText.rowTitle,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = description,
-                    style = PetalText.rowSubtitle,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }

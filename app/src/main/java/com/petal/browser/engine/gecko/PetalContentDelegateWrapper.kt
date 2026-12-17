@@ -13,6 +13,7 @@ import org.mozilla.geckoview.WebResponse
 
 /**
  * PetalContentDelegateWrapper
+ * ─────────────────────────────────────────────────────────────────────────────
  * Preserves Mozilla engine's own ContentDelegate (for title, fullScreen, crash,
  * and firstContentfulPaint callbacks) while handling Petal's onExternalResponse and onContextMenu.
  */
@@ -23,19 +24,17 @@ class PetalContentDelegateWrapper(
     private var referrerProvider: () -> String? = { null },
     private var onCrashCallback: (() -> Unit)? = null,
     private var pageUrlProvider: () -> String? = { null },
-    private var pageTitleProvider: () -> String? = { null },
-    private var isSelectedProvider: () -> Boolean = { true }
+    private var pageTitleProvider: () -> String? = { null }
 ) : GeckoSession.ContentDelegate, PetalOwnedDelegate {
 
-    // Re-points every provider at a newly bound view (the session can outlive its view).
+    /** Re-points every provider at a newly bound view (the session can outlive its view). */
     fun rebind(
         contextProvider: () -> Context,
         isPrivateProvider: () -> Boolean,
         referrerProvider: () -> String?,
         onCrashCallback: (() -> Unit)?,
         pageUrlProvider: () -> String?,
-        pageTitleProvider: () -> String?,
-        isSelectedProvider: () -> Boolean = { true }
+        pageTitleProvider: () -> String?
     ) {
         this.contextProvider = contextProvider
         this.isPrivateProvider = isPrivateProvider
@@ -43,7 +42,6 @@ class PetalContentDelegateWrapper(
         this.onCrashCallback = onCrashCallback
         this.pageUrlProvider = pageUrlProvider
         this.pageTitleProvider = pageTitleProvider
-        this.isSelectedProvider = isSelectedProvider
     }
 
     private fun resolveActivity(): Activity? {
@@ -61,11 +59,9 @@ class PetalContentDelegateWrapper(
 
     override fun onFullScreen(session: GeckoSession, fullScreen: Boolean) {
         val act = resolveActivity()
-        if (act is MainActivity && isSelectedProvider()) {
+        if (act is MainActivity) {
             act.runOnUiThread {
-                if (isSelectedProvider()) {
-                    act.setCustomFullscreen(fullScreen)
-                }
+                act.setCustomFullscreen(fullScreen)
             }
         }
         engine?.onFullScreen(session, fullScreen)
@@ -94,11 +90,12 @@ class PetalContentDelegateWrapper(
 
     override fun onKill(session: GeckoSession) {
         val targetPage = pageUrlProvider() ?: "unknown URL"
-        // onKill is an OS memory reclamation lifecycle event (low memory killer), NOT an app crash.
-        // Log as diagnostic warning without dumping a fatal crash log or triggering the crash dialog.
-        PetalAppLogger.w(
+        val ctx = contextProvider().applicationContext
+        PetalAppLogger.recordProcessCrash(
+            ctx,
             "GeckoEngine",
-            "GeckoSession content process was reclaimed by OS on $targetPage (low memory reclamation)"
+            "GeckoSession content process was killed by OS on $targetPage",
+            "URL: $targetPage"
         )
         engine?.onKill(session)
         onCrashCallback?.invoke()

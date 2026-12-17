@@ -30,11 +30,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
-import com.petal.browser.ui.theme.PetalText
 import com.petal.browser.R
-import com.petal.browser.motion.MotionGate
-import androidx.compose.animation.animateColorAsState
 import com.petal.browser.ui.containment.isLiquidGlassEnabled
 import com.petal.browser.ui.containment.liquidGlassChrome
 import com.petal.browser.ui.containment.petalGroupSurfaceColor
@@ -50,7 +48,7 @@ enum class SplitButtonVariant {
  * - Morphing inner & outer corners between compact connected mode and separated state
  * - Smooth spring-animated drop-down arrow rotation
  * - Micro-interaction press scale feedback
- * - smooth icon visibility transitions
+ * - Seamless icon visibility transitions
  */
 @Composable
 fun ExpressiveSplitButton(
@@ -64,11 +62,7 @@ fun ExpressiveSplitButton(
     height: Dp = 48.dp,
     enabled: Boolean = true,
     containerColorOverride: Color? = null,
-    contentColorOverride: Color? = null,
-    // Design-system role for the fill (FILLED = solid role color, TONAL = role container).
-    role: PetalGroupRole? = null,
-    // When set, the menu button switches to this role while the menu is open.
-    menuExpandedRole: PetalGroupRole? = null,
+    contentColorOverride: Color? = null
 ) {
     val pillRadius = height / 2
     val innerRadius = 6.dp
@@ -77,34 +71,42 @@ fun ExpressiveSplitButton(
     // Morphing corner radius animation
     val animatedMenuInnerCorner by animateDpAsState(
         targetValue = if (isMenuExpanded) pillRadius else innerRadius,
-        animationSpec = PetalSpring.calm(),
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        ),
         label = "SplitButtonMenuCorner"
     )
 
     val animatedPrimaryInnerCorner by animateDpAsState(
         targetValue = if (isMenuExpanded) pillRadius else innerRadius,
-        animationSpec = PetalSpring.calm(),
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        ),
         label = "SplitButtonPrimaryCorner"
     )
 
     // Smooth drop-down arrow rotation
     val arrowRotation by animateFloatAsState(
         targetValue = if (isMenuExpanded) 180f else 0f,
-        animationSpec = PetalSpring.calm(),
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        ),
         label = "SplitButtonArrowRotation"
     )
 
     // Color resolution — explicit overrides win (used where the button must match
     // sibling controls, e.g. HeaderActionIcon's neutral surfaceContainerHighest in headers)
-    val roleColors = role?.let { petalRoleColors(it) }
-    val containerColor = containerColorOverride ?: roleColors?.let { if (variant == SplitButtonVariant.FILLED) it.solid else it.container } ?: when (variant) {
+    val containerColor = containerColorOverride ?: when (variant) {
         SplitButtonVariant.FILLED -> MaterialTheme.colorScheme.primary
         SplitButtonVariant.TONAL -> MaterialTheme.colorScheme.secondaryContainer
         SplitButtonVariant.ELEVATED -> MaterialTheme.colorScheme.surfaceContainerHigh
         SplitButtonVariant.OUTLINED -> MaterialTheme.colorScheme.surfaceContainerHighest
     }
 
-    val contentColor = contentColorOverride ?: roleColors?.let { if (variant == SplitButtonVariant.FILLED) it.onSolid else it.onContainer } ?: when (variant) {
+    val contentColor = contentColorOverride ?: when (variant) {
         SplitButtonVariant.FILLED -> MaterialTheme.colorScheme.onPrimary
         SplitButtonVariant.TONAL -> MaterialTheme.colorScheme.onSecondaryContainer
         SplitButtonVariant.ELEVATED -> MaterialTheme.colorScheme.primary
@@ -132,39 +134,18 @@ fun ExpressiveSplitButton(
 
     val primaryScale by animateFloatAsState(
         targetValue = if (isPrimaryPressed) 0.95f else 1f,
-        animationSpec = PetalSpring.quick(),
+        animationSpec = spring(stiffness = Spring.StiffnessMedium),
         label = "SplitButtonPrimaryScale"
     )
 
     val menuScale by animateFloatAsState(
         targetValue = if (isMenuPressed) 0.95f else 1f,
-        animationSpec = PetalSpring.quick(),
+        animationSpec = spring(stiffness = Spring.StiffnessMedium),
         label = "SplitButtonMenuScale"
     )
 
     val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
-    val simplifyFx = MotionGate.shouldSimplifyEffects()
-    // Glass keeps filled / tonal buttons tinted with their role color so the label stays readable;
-    // neutral variants (and explicit overrides) use the plain glass surface.
-    val tintedInGlass = containerColorOverride == null &&
-        (role != null || variant == SplitButtonVariant.FILLED || variant == SplitButtonVariant.TONAL)
-    val effectiveContainer = when {
-        !isGlass -> containerColor
-        tintedInGlass -> containerColor.copy(alpha = 0.85f)
-        else -> petalGroupSurfaceColor()
-    }
-    val expandedColors = menuExpandedRole?.let { petalRoleColors(it) }
-    val menuExpandedActive = isMenuExpanded && expandedColors != null
-    val menuContainer by animateColorAsState(
-        targetValue = if (menuExpandedActive) expandedColors!!.solid else effectiveContainer,
-        animationSpec = PetalSpring.calm(),
-        label = "SplitButtonMenuContainer"
-    )
-    val menuContent by animateColorAsState(
-        targetValue = if (menuExpandedActive) expandedColors!!.onSolid else contentColor,
-        animationSpec = PetalSpring.calm(),
-        label = "SplitButtonMenuContent"
-    )
+    val effectiveContainer = if (isGlass) petalGroupSurfaceColor() else containerColor
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -186,7 +167,7 @@ fun ExpressiveSplitButton(
                     scaleY = primaryScale
                 }
                 .then(
-                    if (isGlass && !simplifyFx) Modifier.liquidGlassChrome(
+                    if (isGlass) Modifier.liquidGlassChrome(
                         shape = primaryShape,
                         enabled = true,
                         sheenIntensity = 0.55f,
@@ -221,7 +202,7 @@ fun ExpressiveSplitButton(
                 }
                 Text(
                     text = label,
-                    style = PetalText.button,
+                    style = if (height >= 48.dp) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelMedium,
                     color = contentColor,
                     maxLines = 1
                 )
@@ -231,7 +212,7 @@ fun ExpressiveSplitButton(
         // --- CONNECTED MORPHING MENU SURFACE ---
         Surface(
             shape = menuShape,
-            color = menuContainer,
+            color = effectiveContainer,
             tonalElevation = if (isGlass || variant != SplitButtonVariant.ELEVATED) 0.dp else 4.dp,
             shadowElevation = if (isGlass || variant != SplitButtonVariant.ELEVATED) 0.dp else 3.dp,
             modifier = Modifier
@@ -242,7 +223,7 @@ fun ExpressiveSplitButton(
                     scaleY = menuScale
                 }
                 .then(
-                    if (isGlass && !simplifyFx) Modifier.liquidGlassChrome(
+                    if (isGlass) Modifier.liquidGlassChrome(
                         shape = menuShape,
                         enabled = true,
                         sheenIntensity = 0.55f,
@@ -265,7 +246,7 @@ fun ExpressiveSplitButton(
                 Icon(
                     imageVector = Icons.Rounded.KeyboardArrowDown,
                     contentDescription = stringResource(R.string.ui_show_more_options),
-                    tint = menuContent,
+                    tint = contentColor,
                     modifier = Modifier
                         .size((height.value * 0.48f).dp)
                         .rotate(arrowRotation)

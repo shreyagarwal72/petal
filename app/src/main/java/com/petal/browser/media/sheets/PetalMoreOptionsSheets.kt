@@ -1,5 +1,6 @@
 /*
  * PetalMoreOptionsSheets.kt
+ * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive Sub-Sheets for Petal Media Player:
  *   - Sleep Timer Sheet with live countdown and end-of-track toggle
  *   - Song Info / Tag Inspector (bitrate, sample rate, codec, path, size)
@@ -13,7 +14,6 @@
 package com.petal.browser.media.sheets
 
 import com.petal.browser.ui.theme.ExpressiveButtonShape
-import com.petal.browser.ui.theme.PetalText
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -70,8 +70,10 @@ import androidx.compose.material3.FilledTonalIconButton
 import com.petal.browser.ui.kit.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import com.petal.browser.ui.components.PetalSwitch
 import androidx.compose.material3.Text
@@ -100,12 +102,10 @@ import com.petal.browser.media.PetalAudioPalette
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import java.util.Locale
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Icon
 
-
+// ─────────────────────────────────────────────────────────────────────────────
 // 1. Sleep Timer Sheet
-
+// ─────────────────────────────────────────────────────────────────────────────
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -128,15 +128,27 @@ fun PetalSleepTimerSheet(
     val sheen = petalSheenIntensity("sp_liquid_glass_sheen", default = 0.35f)
     val sheetShape = BottomSheetDefaults.ExpandedShape
 
-    com.petal.browser.ui.containment.PetalSheet(
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = if (isGlass) null else audioPalette.surfaceContainerHighest,
-        blurSurface = com.petal.browser.ui.blur.PetalBlurSurface.MEDIA,
-        modifier = modifier,
+        shape = sheetShape,
+        containerColor = if (isGlass) Color.Transparent else audioPalette.surfaceContainerHighest,
+        contentColor = audioPalette.onSurface,
+        dragHandle = { BottomSheetDefaults.DragHandle() },
+        modifier = modifier
     ) {
-androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides audioPalette.onSurface) {
-
+        PetalGlassContainer(
+            modifier = Modifier.fillMaxWidth(),
+            enabled = isGlass,
+            live = true
+        ) {
+            Surface(
+                shape = sheetShape,
+                color = if (isGlass) petalGroupSurfaceColor() else audioPalette.surfaceContainerHighest,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .liquidGlassChrome(sheetShape, enabled = isGlass, sheenIntensity = sheen)
+            ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -159,7 +171,8 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                     )
                     Text(
                         text = "Sleep Timer",
-                        style = PetalText.sheetTitle,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
                         color = audioPalette.onSurface
                     )
                 }
@@ -197,18 +210,20 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                         Column {
                             Text(
                                 text = "Active Sleep Timer",
-                                style = PetalText.sectionHeader,
+                                style = MaterialTheme.typography.labelMedium,
                                 color = audioPalette.seed,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = String.format(Locale.US, "%02d:%02d remaining", mins, secs),
-                                style = PetalText.value,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.ExtraBold,
                                 color = audioPalette.onSurface
                             )
                         }
                         FilledTonalButton(
                             onClick = {
+                                PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.4f)
                                 onCancelTimer()
                             }
                         ) {
@@ -220,7 +235,8 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
 
             Text(
                 text = "Turn off playback in:",
-                style = PetalText.sectionHeader,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
                 color = audioPalette.onSurfaceVariant,
                 modifier = Modifier.padding(top = 12.dp, bottom = 8.dp)
             )
@@ -240,6 +256,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                     FilterChip(
                         selected = false,
                         onClick = {
+                            PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.4f)
                             onStartTimer(min, endOfSong)
                             onDismiss()
                         },
@@ -260,6 +277,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                     FilterChip(
                         selected = false,
                         onClick = {
+                            PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.4f)
                             onStartTimer(min, endOfSong)
                             onDismiss()
                         },
@@ -288,12 +306,13 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Finish current track",
-                        style = PetalText.rowTitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
                         color = audioPalette.onSurface
                     )
                     Text(
                         text = "Let the active track finish playing before pausing",
-                        style = PetalText.rowSubtitle,
+                        style = MaterialTheme.typography.bodySmall,
                         color = audioPalette.onSurfaceVariant
                     )
                 }
@@ -305,14 +324,14 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
 
             Spacer(Modifier.height(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding().coerceAtLeast(16.dp)))
                 }
-            
-}
+            }
+        }
     }
 }
 
-
+// ─────────────────────────────────────────────────────────────────────────────
 // 2. Song Info / Tag Inspector Sheet
-
+// ─────────────────────────────────────────────────────────────────────────────
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -346,15 +365,27 @@ fun PetalSongInfoSheet(
     val sheen = petalSheenIntensity("sp_liquid_glass_sheen", default = 0.35f)
     val sheetShape = BottomSheetDefaults.ExpandedShape
 
-    com.petal.browser.ui.containment.PetalSheet(
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = if (isGlass) null else audioPalette.surfaceContainerHighest,
-        blurSurface = com.petal.browser.ui.blur.PetalBlurSurface.MEDIA,
-        modifier = modifier,
+        shape = sheetShape,
+        containerColor = if (isGlass) Color.Transparent else audioPalette.surfaceContainerHighest,
+        contentColor = audioPalette.onSurface,
+        dragHandle = { BottomSheetDefaults.DragHandle() },
+        modifier = modifier
     ) {
-androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides audioPalette.onSurface) {
-
+        PetalGlassContainer(
+            modifier = Modifier.fillMaxWidth(),
+            enabled = isGlass,
+            live = true
+        ) {
+            Surface(
+                shape = sheetShape,
+                color = if (isGlass) petalGroupSurfaceColor() else audioPalette.surfaceContainerHighest,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .liquidGlassChrome(sheetShape, enabled = isGlass, sheenIntensity = sheen)
+            ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -377,7 +408,8 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                     )
                     Text(
                         text = "Track Information",
-                        style = PetalText.sheetTitle,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
                         color = audioPalette.onSurface
                     )
                 }
@@ -414,14 +446,15 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                     ) {
                         Text(
                             text = label,
-                            style = PetalText.caption,
+                            style = MaterialTheme.typography.bodySmall,
                             color = audioPalette.onSurfaceVariant,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.width(90.dp)
                         )
                         Text(
                             text = value,
-                            style = PetalText.listItemTitle,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium,
                             color = audioPalette.onSurface,
                             modifier = Modifier.weight(1f)
                         )
@@ -447,14 +480,14 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
 
             Spacer(Modifier.height(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding().coerceAtLeast(16.dp)))
                 }
-            
-}
+            }
+        }
     }
 }
 
-
+// ─────────────────────────────────────────────────────────────────────────────
 // 3. Playback Speed Selector Sheet
-
+// ─────────────────────────────────────────────────────────────────────────────
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -473,15 +506,27 @@ fun PetalSpeedSelectorSheet(
     val sheen = petalSheenIntensity("sp_liquid_glass_sheen", default = 0.35f)
     val sheetShape = BottomSheetDefaults.ExpandedShape
 
-    com.petal.browser.ui.containment.PetalSheet(
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = if (isGlass) null else audioPalette.surfaceContainerHighest,
-        blurSurface = com.petal.browser.ui.blur.PetalBlurSurface.MEDIA,
-        modifier = modifier,
+        shape = sheetShape,
+        containerColor = if (isGlass) Color.Transparent else audioPalette.surfaceContainerHighest,
+        contentColor = audioPalette.onSurface,
+        dragHandle = { BottomSheetDefaults.DragHandle() },
+        modifier = modifier
     ) {
-androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides audioPalette.onSurface) {
-
+        PetalGlassContainer(
+            modifier = Modifier.fillMaxWidth(),
+            enabled = isGlass,
+            live = true
+        ) {
+            Surface(
+                shape = sheetShape,
+                color = if (isGlass) petalGroupSurfaceColor() else audioPalette.surfaceContainerHighest,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .liquidGlassChrome(sheetShape, enabled = isGlass, sheenIntensity = sheen)
+            ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -504,7 +549,8 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                     )
                     Text(
                         text = "Playback Speed",
-                        style = PetalText.sheetTitle,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
                         color = audioPalette.onSurface
                     )
                 }
@@ -542,7 +588,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                     FilterChip(
                         selected = isSelected,
                         onClick = {
-                            com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
+                            PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.4f)
                             onSpeedSelected(speed)
                             onDismiss()
                         },
@@ -564,7 +610,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                     FilterChip(
                         selected = isSelected,
                         onClick = {
-                            com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
+                            PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.4f)
                             onSpeedSelected(speed)
                             onDismiss()
                         },
@@ -579,14 +625,14 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
 
             Spacer(Modifier.height(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding().coerceAtLeast(16.dp)))
                 }
-            
-}
+            }
+        }
     }
 }
 
-
+// ─────────────────────────────────────────────────────────────────────────────
 // 4. Audio Route / Output Switcher Sheet
-
+// ─────────────────────────────────────────────────────────────────────────────
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -630,15 +676,27 @@ fun PetalAudioRouteSheet(
     val sheen = petalSheenIntensity("sp_liquid_glass_sheen", default = 0.35f)
     val sheetShape = BottomSheetDefaults.ExpandedShape
 
-    com.petal.browser.ui.containment.PetalSheet(
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = if (isGlass) null else audioPalette.surfaceContainerHighest,
-        blurSurface = com.petal.browser.ui.blur.PetalBlurSurface.MEDIA,
-        modifier = modifier,
+        shape = sheetShape,
+        containerColor = if (isGlass) Color.Transparent else audioPalette.surfaceContainerHighest,
+        contentColor = audioPalette.onSurface,
+        dragHandle = { BottomSheetDefaults.DragHandle() },
+        modifier = modifier
     ) {
-androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides audioPalette.onSurface) {
-
+        PetalGlassContainer(
+            modifier = Modifier.fillMaxWidth(),
+            enabled = isGlass,
+            live = true
+        ) {
+            Surface(
+                shape = sheetShape,
+                color = if (isGlass) petalGroupSurfaceColor() else audioPalette.surfaceContainerHighest,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .liquidGlassChrome(sheetShape, enabled = isGlass, sheenIntensity = sheen)
+            ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -656,7 +714,8 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                     Icon(routeIcon, contentDescription = null, tint = audioPalette.seed, modifier = Modifier.size(24.dp))
                     Text(
                         text = "Audio Output",
-                        style = PetalText.sheetTitle,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
                         color = audioPalette.onSurface
                     )
                 }
@@ -696,13 +755,14 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "Currently Active",
-                            style = PetalText.badge,
+                            style = MaterialTheme.typography.labelSmall,
                             color = audioPalette.seed,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = currentRoute,
-                            style = PetalText.rowTitle,
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Bold,
                             color = audioPalette.onSurface
                         )
                     }
@@ -731,7 +791,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
 
             Spacer(Modifier.height(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding().coerceAtLeast(16.dp)))
                 }
-            
-}
+            }
+        }
     }
 }

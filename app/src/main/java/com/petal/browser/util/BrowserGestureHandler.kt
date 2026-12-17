@@ -7,7 +7,9 @@ import com.petal.browser.activity.MainActivity
 import com.petal.browser.activity.SettingsActivity
 import com.petal.browser.view.PetalToast
 
-// Kotlin utility handler encapsulating swipe & motion gesture actions for MainActivity.
+/**
+ * Kotlin utility handler encapsulating swipe & motion gesture actions for MainActivity.
+ */
 object BrowserGestureHandler {
 
     private const val TAG = "BrowserGestureHandler"

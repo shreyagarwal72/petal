@@ -1,7 +1,5 @@
 package com.petal.browser.compose.settings.screens
 
-import com.petal.browser.ui.theme.PetalText
-
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -113,7 +111,8 @@ fun PetalFeatureExplainerDialog(
                 ) {
                     Text(
                         text = b,
-                        style = PetalText.badge.copy(letterSpacing = 0.5.sp),
+                        style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.5.sp),
+                        fontWeight = FontWeight.ExtraBold,
                         color = badgeColor,
                         modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.5.dp)
                     )
@@ -121,11 +120,11 @@ fun PetalFeatureExplainerDialog(
             }
             Text(
                 text = feature.subtitle,
-                style = PetalText.dialogBody,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            // Live Interactive Animated Preview Canvas (0 borders)
+            // ── Live Interactive Animated Preview Canvas (0 borders) ──
             Surface(
                 shape = canvasShape,
                 color = MaterialTheme.colorScheme.surfaceContainerLowest,
@@ -147,7 +146,7 @@ fun PetalFeatureExplainerDialog(
                 }
             }
 
-            // Feature Breakdown Bullet Points
+            // ── Feature Breakdown Bullet Points ──
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -175,7 +174,7 @@ fun PetalFeatureExplainerDialog(
                         }
                         Text(
                             text = bullet,
-                            style = PetalText.dialogBody,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             lineHeight = 19.sp
                         )
@@ -186,11 +185,14 @@ fun PetalFeatureExplainerDialog(
     )
 }
 
-
+// ─────────────────────────────────────────────────────────────────────────────
 // Specialized Animated Micro-Interactive Previews
+// ─────────────────────────────────────────────────────────────────────────────
 
-
-// 1. Apple Duo Live Animated Preview: A 3D dual-pane card perspective-tilting with animated frosted glass blur and fold crease.
+/**
+ * 1. Apple Duo Live Animated Preview:
+ * A 3D dual-pane card perspective-tilting with animated frosted glass blur and fold crease.
+ */
 @Composable
 private fun AppleDuoLivePreview() {
     val animActive = com.petal.browser.ui.components.rememberAnimationActive()
@@ -245,7 +247,7 @@ private fun AppleDuoLivePreview() {
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(Icons.Rounded.Description, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(24.dp))
-                        Text("Left Page", style = PetalText.badge)
+                        Text("Left Page", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -281,7 +283,7 @@ private fun AppleDuoLivePreview() {
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(Icons.Rounded.Layers, null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(24.dp))
-                        Text("Right Page", style = PetalText.badge)
+                        Text("Right Page", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -289,7 +291,10 @@ private fun AppleDuoLivePreview() {
     }
 }
 
-// 2. M3 Expressive Morphing Shapes Preview: Smoothly morphing shape with dynamic scale, rotation, and particle pulses.
+/**
+ * 2. M3 Expressive Morphing Shapes Preview:
+ * Smoothly morphing shape with dynamic scale, rotation, and particle pulses.
+ */
 @Composable
 private fun MorphingShapesLivePreview() {
     val animActive = com.petal.browser.ui.components.rememberAnimationActive()
@@ -338,7 +343,10 @@ private fun MorphingShapesLivePreview() {
     }
 }
 
-// 3. Motion Blur Velocity Preview: Content oscillating vertically with speed-dependent dynamic blur effect.
+/**
+ * 3. Motion Blur Velocity Preview:
+ * Content oscillating vertically with speed-dependent dynamic blur effect.
+ */
 @Composable
 private fun MotionBlurLivePreview() {
     val animActive = com.petal.browser.ui.components.rememberAnimationActive()
@@ -382,15 +390,18 @@ private fun MotionBlurLivePreview() {
                     }
                 }
                 Column {
-                    Text("Smooth 120Hz Blur", style = PetalText.cardTitle)
-                    Text("Velocity Shader Active", style = PetalText.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Smooth 120Hz Blur", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                    Text("Velocity Shader Active", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
     }
 }
 
-// 4. Address Bar Position Live Preview: Animated phone frame shifting address bar smoothly between top and bottom.
+/**
+ * 4. Address Bar Position Live Preview:
+ * Animated phone frame shifting address bar smoothly between top and bottom.
+ */
 @Composable
 private fun AddressBarPositionLivePreview() {
     val animActive = com.petal.browser.ui.components.rememberAnimationActive()
@@ -452,7 +463,10 @@ private fun AddressBarPositionLivePreview() {
     }
 }
 
-// 5. AdBlock Trie Shield Live Preview: Packet nodes traveling toward the Shield. Safe packets pass through; tracker packets are blocked.
+/**
+ * 5. AdBlock Trie Shield Live Preview:
+ * Packet nodes traveling toward the Shield. Safe packets pass through; tracker packets are blocked.
+ */
 @Composable
 private fun AdBlockTrieLivePreview() {
     val animActive = com.petal.browser.ui.components.rememberAnimationActive()

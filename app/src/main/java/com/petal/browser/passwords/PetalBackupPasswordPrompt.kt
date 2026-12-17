@@ -1,7 +1,6 @@
 package com.petal.browser.passwords
 
 import android.app.Activity
-import com.petal.browser.ui.theme.PetalText
 import android.app.Dialog
 import android.graphics.Color as AndroidColor
 import android.graphics.drawable.ColorDrawable
@@ -35,6 +34,7 @@ import androidx.compose.material3.ButtonDefaults
 import com.petal.browser.ui.kit.Card
 import androidx.compose.material3.CardDefaults
 import com.petal.browser.ui.kit.FilledTonalButton
+import androidx.compose.material3.Icon
 import com.petal.browser.ui.kit.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -78,7 +78,6 @@ import com.petal.browser.ui.theme.PetalExpressiveTheme
 import kotlinx.coroutines.delay
 import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
-import androidx.compose.material3.Icon
 
 /**
  * Popup that asks for the password of a V2 .petal backup.
@@ -243,11 +242,12 @@ private fun BackupPasswordContent(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Unlock backup",
-                        style = PetalText.dialogTitle
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = "Password-protected Petal backup",
-                        style = PetalText.dialogBody,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -296,7 +296,7 @@ private fun BackupPasswordContent(
                         )
                         Text(
                             text = "Enter the password you chose when you exported this backup. If it is forgotten, the backup cannot be opened.",
-                            style = PetalText.cardBody,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }

@@ -25,9 +25,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.petal.browser.ui.theme.PetalText
 import com.petal.browser.compose.ai.AiProvider
 import com.petal.browser.compose.ai.PetalAiResearchEngine
 import com.petal.browser.compose.ai.ResearchMode
@@ -91,19 +93,43 @@ fun PetalSummaryBoxDialog(
     }
 
     val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
-    val sheen = com.petal.browser.ui.glass.rememberGlassSheen(isGlass)
     val sp = remember(context) { PreferenceManager.getDefaultSharedPreferences(context) }
+    val sheen = com.petal.browser.ui.glass.rememberGlassSheen(isGlass)
     val dialogShape = MaterialTheme.shapes.extraLarge
 
-    com.petal.browser.ui.containment.PetalDialog(
-        onDismissRequest = onDismiss,
-        modifier = Modifier.widthIn(max = 480.dp),
-        shape = dialogShape
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+    BasicAlertDialog(onDismissRequest = onDismiss) {
+        val dialogWindow = (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
+        androidx.compose.runtime.SideEffect {
+            dialogWindow?.let { win ->
+                if (isGlass) {
+                    win.setDimAmount(0.12f)
+                }
+            }
+        }
+        com.petal.browser.ui.glass.PetalGlassContainer(
+            modifier = Modifier
+                .fillMaxWidth()
+                .wrapContentHeight(),
+            enabled = isGlass,
+            live = true
         ) {
+            Surface(
+                shape = dialogShape,
+                color = if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHigh,
+                tonalElevation = if (isGlass) 0.dp else 8.dp,
+                shadowElevation = if (isGlass) 0.dp else 12.dp,
+                border = null,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp)
+                    .liquidGlassChrome(shape = dialogShape, enabled = isGlass, sheenIntensity = sheen)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
                     // Expressive Header Row
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -135,13 +161,15 @@ fun PetalSummaryBoxDialog(
                         Column(Modifier.weight(1f)) {
                             Text(
                                 stringResource(R.string.ui_page_summary),
-                                style = PetalText.dialogTitle,
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 "${selectedProvider.displayName} • $selectedModel",
-                                style = PetalText.badge,
-                                color = MaterialTheme.colorScheme.primary
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -178,7 +206,7 @@ fun PetalSummaryBoxDialog(
                             Spacer(Modifier.height(12.dp))
                             Text(
                                 stringResource(R.string.ui_generating_summary),
-                                style = PetalText.dialogBody,
+                                style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -202,9 +230,9 @@ fun PetalSummaryBoxDialog(
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Icon(Icons.Rounded.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error)
-                                    Text(stringResource(R.string.ui_summary_failed), style = PetalText.cardTitle, color = MaterialTheme.colorScheme.onErrorContainer)
+                                    Text(stringResource(R.string.ui_summary_failed), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onErrorContainer)
                                 }
-                                Text(errorMessage!!, style = PetalText.cardBody, color = MaterialTheme.colorScheme.onErrorContainer)
+                                Text(errorMessage!!, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer)
                                 androidx.compose.foundation.layout.FlowRow(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -218,7 +246,7 @@ fun PetalSummaryBoxDialog(
                                     ) {
                                         Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(6.dp))
-                                        Text(stringResource(R.string.ui_retry), style = PetalText.button, maxLines = 1)
+                                        Text(stringResource(R.string.ui_retry), maxLines = 1)
                                     }
                                     FilledTonalButton(
                                         onClick = onOpenSettings,
@@ -229,7 +257,7 @@ fun PetalSummaryBoxDialog(
                                         Spacer(Modifier.width(4.dp))
                                         Text(
                                             stringResource(R.string.ui_configure_key),
-                                            style = PetalText.button,
+                                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                                             maxLines = 1
                                         )
                                     }
@@ -295,9 +323,11 @@ fun PetalSummaryBoxDialog(
                     ) {
                         Icon(Icons.Rounded.HelpOutline, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.ui_ask_question), style = PetalText.button)
+                        Text(stringResource(R.string.ui_ask_question), fontWeight = FontWeight.Bold)
                     }
                 }
             }
+        }
     }
+}
 }

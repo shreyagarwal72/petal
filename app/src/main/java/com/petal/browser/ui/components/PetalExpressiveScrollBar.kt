@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.UnfoldMore
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -55,14 +56,13 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
-import com.petal.browser.ui.theme.PetalText
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlin.math.abs
-import androidx.compose.material3.Icon
 
 private data class PetalScrollMetrics(
     val progress: Float,
@@ -228,6 +228,7 @@ private fun observeGridLayoutMetrics(
 
 /**
  * PetalExpressiveScrollBar
+ * ─────────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive vertical scrollbar with interactive morphing indicator,
  * Material-designed vertical track line with rounded caps, and fast-scroll badge.
  * Modeled directly on PixelMusic's ExpressiveScrollBar.
@@ -273,13 +274,13 @@ fun PetalExpressiveScrollBar(
 
     val animatedWidth by animateDpAsState(
         targetValue = if (isInteracting) expandedIndicatorWidth else thickness,
-        animationSpec = PetalSpring.calm(),
+        animationSpec = tween(durationMillis = 200),
         label = "WidthAnimation"
     )
 
     val iconAlpha by animateFloatAsState(
         targetValue = if (isInteracting) 1f else 0f,
-        animationSpec = PetalSpring.calm(),
+        animationSpec = tween(durationMillis = 200),
         label = "IconAlpha"
     )
 
@@ -506,7 +507,10 @@ fun PetalExpressiveScrollBar(
                         if (shouldSmoothJump) {
                             displayedProgress.animateTo(
                                 targetValue = targetProgress,
-                                animationSpec = PetalSpring.quick()
+                                animationSpec = tween(
+                                    durationMillis = 70,
+                                    easing = FastOutSlowInEasing
+                                )
                             )
                         } else {
                             displayedProgress.snapTo(targetProgress)
@@ -539,6 +543,7 @@ fun PetalExpressiveScrollBar(
         LaunchedEffect(activeDragLabel) {
             if (!activeDragLabel.isNullOrBlank()) {
                 if (retainedDragLabel != null && retainedDragLabel != activeDragLabel) {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 }
                 retainedDragLabel = activeDragLabel
             }
@@ -546,17 +551,17 @@ fun PetalExpressiveScrollBar(
 
         val dragLabelAlpha by animateFloatAsState(
             targetValue = if (showDragLabel) 1f else 0f,
-            animationSpec = PetalSpring.calm(),
+            animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
             label = "DragLabelAlpha"
         )
         val dragLabelScale by animateFloatAsState(
             targetValue = if (showDragLabel) 1f else 0.82f,
-            animationSpec = PetalSpring.calm(),
+            animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
             label = "DragLabelScale"
         )
         val dragLabelSlide by animateDpAsState(
             targetValue = if (showDragLabel) 0.dp else 8.dp,
-            animationSpec = PetalSpring.calm(),
+            animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
             label = "DragLabelSlide"
         )
 
@@ -583,6 +588,7 @@ fun PetalExpressiveScrollBar(
                     detectDragGestures(
                         onDragStart = { offset ->
                             isDragging = true
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
 
                             val stats = getScrollStats()
                             val scrollableHeight = stats.scrollableHeight
@@ -763,7 +769,8 @@ fun PetalExpressiveScrollBar(
                     ) {
                         Text(
                             text = displayedDragLabel,
-                            style = PetalText.badge
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }

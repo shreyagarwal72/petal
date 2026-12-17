@@ -1,5 +1,6 @@
 /*
  * PetalFloatingStatusCard.kt
+ * ─────────────────────────────────────────────────────────────────────────
  * Reusable persistent animated floating status card for Petal Browser.
  *
  * Design & Motion Specifications:
@@ -52,6 +53,7 @@ import com.petal.browser.ui.kit.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import com.petal.browser.ui.kit.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -75,18 +77,21 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import com.petal.browser.ui.theme.PetalText
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
 import com.petal.browser.ui.containment.liquidGlassChrome
-import androidx.compose.material3.Icon
 
-// Data specification for configuring a [PetalFloatingStatusCard].
+/**
+ * Data specification for configuring a [PetalFloatingStatusCard].
+ */
 data class PetalFloatingStatusCardData(
     val title: String,
     val subtitle: String? = null,
@@ -98,7 +103,10 @@ data class PetalFloatingStatusCardData(
     val onPrimaryAction: (() -> Unit)? = null,
     val secondaryActionLabel: String? = null,
     val onSecondaryAction: (() -> Unit)? = null,
-    // Measurable progress value between 0.0f and 1.0f. When null, no progress indicator is shown unless [isIndeterminateProgress] is true.
+    /**
+     * Measurable progress value between 0.0f and 1.0f.
+     * When null, no progress indicator is shown unless [isIndeterminateProgress] is true.
+     */
     val progress: Float? = null,
     val isIndeterminateProgress: Boolean = false,
     val useWavyProgress: Boolean = true,
@@ -146,8 +154,14 @@ fun PetalFloatingStatusCard(
     }
 
     // Spring animation specs matching Petal's motion system
-    val enterSpringSpec = PetalSpring.calm<androidx.compose.ui.unit.IntOffset>()
-    val exitSpringSpec = PetalSpring.quick<androidx.compose.ui.unit.IntOffset>()
+    val enterSpringSpec = spring<androidx.compose.ui.unit.IntOffset>(
+        dampingRatio = Spring.DampingRatioLowBouncy,
+        stiffness = Spring.StiffnessMediumLow
+    )
+    val exitSpringSpec = spring<androidx.compose.ui.unit.IntOffset>(
+        dampingRatio = Spring.DampingRatioNoBouncy,
+        stiffness = Spring.StiffnessMedium
+    )
 
     AnimatedVisibility(
         visible = visible,
@@ -155,19 +169,31 @@ fun PetalFloatingStatusCard(
             initialOffsetY = { it * 2 },
             animationSpec = enterSpringSpec
         ) + fadeIn(
-            animationSpec = PetalSpring.calm()
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioNoBouncy,
+                stiffness = Spring.StiffnessMedium
+            )
         ) + scaleIn(
             initialScale = 0.92f,
-            animationSpec = PetalSpring.calm()
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioLowBouncy,
+                stiffness = Spring.StiffnessMediumLow
+            )
         ),
         exit = slideOutVertically(
             targetOffsetY = { it * 2 },
             animationSpec = exitSpringSpec
         ) + fadeOut(
-            animationSpec = PetalSpring.calm()
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioNoBouncy,
+                stiffness = Spring.StiffnessMedium
+            )
         ) + scaleOut(
             targetScale = 0.92f,
-            animationSpec = PetalSpring.calm()
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioNoBouncy,
+                stiffness = Spring.StiffnessMedium
+            )
         ),
         modifier = modifier
     ) {
@@ -260,17 +286,25 @@ fun PetalFloatingStatusCard(
                         ) {
                             Text(
                                 text = data.title,
-                                style = PetalText.cardTitle,
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 15.sp
+                                ),
                                 color = effectiveContentColor,
-                                maxLines = 2,
-                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
 
                             if (!data.subtitle.isNullOrBlank()) {
                                 Spacer(Modifier.height(2.dp))
                                 Text(
                                     text = data.subtitle,
-                                    style = PetalText.cardBody
+                                    style = MaterialTheme.typography.bodySmall.copy(
+                                        fontSize = 12.sp
+                                    ),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
@@ -290,7 +324,9 @@ fun PetalFloatingStatusCard(
                             ) {
                                 Text(
                                     text = data.secondaryActionLabel,
-                                    style = PetalText.button
+                                    style = MaterialTheme.typography.labelMedium.copy(
+                                        fontWeight = FontWeight.Bold
+                                    )
                                 )
                             }
                             Spacer(Modifier.width(6.dp))
@@ -311,7 +347,9 @@ fun PetalFloatingStatusCard(
                             ) {
                                 Text(
                                     text = data.primaryActionLabel,
-                                    style = PetalText.button
+                                    style = MaterialTheme.typography.labelMedium.copy(
+                                        fontWeight = FontWeight.Bold
+                                    )
                                 )
                             }
                             Spacer(Modifier.width(4.dp))
@@ -345,7 +383,10 @@ fun PetalFloatingStatusCard(
                         } else if (data.progress != null) {
                             val animatedProgress by animateFloatAsState(
                                 targetValue = data.progress.coerceIn(0f, 1f),
-                                animationSpec = PetalSpring.calm(),
+                                animationSpec = spring(
+                                    dampingRatio = Spring.DampingRatioNoBouncy,
+                                    stiffness = Spring.StiffnessMediumLow
+                                ),
                                 label = "floatingCardProgress"
                             )
                             LinearWavyProgressIndicator(
@@ -368,7 +409,10 @@ fun PetalFloatingStatusCard(
                         } else if (data.progress != null) {
                             val animatedProgress by animateFloatAsState(
                                 targetValue = data.progress.coerceIn(0f, 1f),
-                                animationSpec = PetalSpring.calm(),
+                                animationSpec = spring(
+                                    dampingRatio = Spring.DampingRatioNoBouncy,
+                                    stiffness = Spring.StiffnessMediumLow
+                                ),
                                 label = "floatingCardProgress"
                             )
                             LinearProgressIndicator(

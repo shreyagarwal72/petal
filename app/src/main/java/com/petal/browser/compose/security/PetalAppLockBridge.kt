@@ -1,5 +1,6 @@
 /*
  * PetalAppLockBridge.kt
+ * ─────────────────────────────────────────────────────────────────────────
  * Java-interop bridge for launching App Lock Overlay and Configuration screens.
  */
 
@@ -30,47 +31,12 @@ import com.petal.browser.ui.theme.PetalExpressiveTheme
 
 object PetalAppLockBridge {
 
-    @Volatile
-    @JvmField
-    var isLockOverlayShowing: Boolean = false
-
-    @Volatile
-    private var transientHandoffDeadlineMs: Long = 0L
-
-    @JvmStatic
-    fun isAppLockConfiguredAndEnabled(context: android.content.Context): Boolean {
-        val sp = PreferenceManager.getDefaultSharedPreferences(context)
-        if (!sp.getBoolean("sp_app_lock_enabled", false)) return false
-        val lockType = sp.getString("sp_app_lock_type", "FINGERPRINT") ?: "FINGERPRINT"
-        val passcode = sp.getString("sp_app_lock_passcode", "") ?: ""
-        val hasBiometric = lockType == "FINGERPRINT" &&
-            com.petal.browser.security.BiometricLockManager.canAuthenticate(context)
-        return passcode.isNotBlank() || hasBiometric
-    }
-
-    @JvmStatic
-    fun grantTransientHandoffUnlock(durationMs: Long = 5_000L) {
-        transientHandoffDeadlineMs = android.os.SystemClock.elapsedRealtime() + durationMs
-    }
-
-    @JvmStatic
-    fun consumeTransientHandoffUnlock(): Boolean {
-        val deadline = transientHandoffDeadlineMs
-        transientHandoffDeadlineMs = 0L
-        return deadline > 0L && android.os.SystemClock.elapsedRealtime() <= deadline
-    }
-
     @JvmStatic
     fun showLockOverlay(activity: Activity, onUnlocked: Runnable, onCancel: Runnable) {
-        if (isLockOverlayShowing) return
         val decor = activity.window.decorView as? ViewGroup ?: return
         val browserActivity = activity as? MainActivity
         val rootView = activity.findViewById<android.view.View>(android.R.id.content) ?: activity.window.decorView
         PetalContentSnapshot.capture(rootView)
-        isLockOverlayShowing = true
-        try {
-            activity.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
-        } catch (_: Throwable) {}
         var composeView: ComposeView? = null
         composeView = ComposeView(activity).apply {
             if (activity is ComponentActivity) {
@@ -92,7 +58,11 @@ object PetalAppLockBridge {
                 var isAmoled by remember { mutableStateOf(sp.getBoolean("sp_amoled", false)) }
                 var isExpressiveColors by remember { mutableStateOf(sp.getBoolean("sp_expressive_colors", false)) }
                 var useDynamic by remember { mutableStateOf(sp.getBoolean("useDynamicColor", com.petal.browser.ui.theme.isDynamicColorSupported)) }
+                var fontName by remember { mutableStateOf(sp.getString("sp_app_font", "PETAL") ?: "PETAL") }
                 var styleName by remember { mutableStateOf(sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT") }
+                var fontWidthVal by remember { mutableFloatStateOf(sp.getFloat("sp_font_width", 92f)) }
+                var fontWeightVal by remember { mutableIntStateOf(sp.getInt("sp_font_weight", 750)) }
+                var fontRoundnessVal by remember { mutableFloatStateOf(sp.getFloat("sp_font_roundness", 100f)) }
 
                 DisposableEffect(sp) {
                     val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -101,14 +71,20 @@ object PetalAppLockBridge {
                             "sp_amoled" -> isAmoled = sp.getBoolean("sp_amoled", false)
                             "sp_expressive_colors" -> isExpressiveColors = sp.getBoolean("sp_expressive_colors", false)
                             "useDynamicColor" -> useDynamic = sp.getBoolean("useDynamicColor", com.petal.browser.ui.theme.isDynamicColorSupported)
+                            "sp_app_font" -> fontName = sp.getString("sp_app_font", "PETAL") ?: "PETAL"
                             "sp_color_style" -> styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
+                            "sp_font_width" -> fontWidthVal = sp.getFloat("sp_font_width", 92f)
+                            "sp_font_weight" -> fontWeightVal = sp.getInt("sp_font_weight", 750)
+                            "sp_font_roundness" -> fontRoundnessVal = sp.getFloat("sp_font_roundness", 100f)
                         }
                     }
                     sp.registerOnSharedPreferenceChangeListener(listener)
                     onDispose { sp.unregisterOnSharedPreferenceChangeListener(listener) }
                 }
 
-                val fontState = com.petal.browser.ui.theme.rememberFontState()
+                val appFont = remember(fontName) {
+                    com.petal.browser.ui.theme.AppFont.fromName(fontName)
+                }
                 val colorStyle = remember(styleName) {
                     try { com.petal.browser.ui.theme.ColorStyle.valueOf(styleName) } catch (e: Exception) { com.petal.browser.ui.theme.ColorStyle.TONAL_SPOT }
                 }
@@ -118,38 +94,34 @@ object PetalAppLockBridge {
                     useAmoled = isAmoled,
                     dynamicColor = useDynamic,
                     expressiveColors = isExpressiveColors,
-                    fontState = fontState,
-                    colorStyle = colorStyle
+                    appFont = appFont,
+                    colorStyle = colorStyle,
+                    fontWidth = fontWidthVal,
+                    fontWeight = fontWeightVal,
+                    fontRoundness = fontRoundnessVal
                 ) {
                     PetalAppLockScreen(
                         backgroundSnapshot = snapshotBitmap,
                         onUnlocked = {
-                            val finishUnlock = {
-                                isLockOverlayShowing = false
-                                browserActivity?.isDecorOverlayShowing = false
-                                try {
-                                    val keepSecure = com.petal.browser.compose.incognito.PetalIncognitoSessionManager
-                                        .getIncognitoCount(activity) > 0
-                                    if (!keepSecure) {
-                                        activity.window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
-                                    }
-                                } catch (_: Throwable) {}
-                                onUnlocked.run()
-                            }
                             composeView?.let { cv ->
                                 cv.animate()
                                     .alpha(0f)
                                     .setDuration(180)
                                     .withEndAction {
                                         decor.removeView(cv)
-                                        finishUnlock()
+                                        browserActivity?.isDecorOverlayShowing = false
+                                        onUnlocked.run()
                                     }
                                     .start()
                             } ?: run {
-                                finishUnlock()
+                                decor.removeView(composeView)
+                                browserActivity?.isDecorOverlayShowing = false
+                                onUnlocked.run()
                             }
                         },
                         onBackPress = {
+                            decor.removeView(composeView)
+                            browserActivity?.isDecorOverlayShowing = false
                             onCancel.run()
                         }
                     )
@@ -159,7 +131,6 @@ object PetalAppLockBridge {
                 override fun onViewAttachedToWindow(v: android.view.View) {}
                 override fun onViewDetachedFromWindow(v: android.view.View) {
                     removeOnAttachStateChangeListener(this)
-                    isLockOverlayShowing = false
                     PetalContentSnapshot.clear()
                 }
             })
@@ -179,10 +150,7 @@ object PetalAppLockBridge {
         val decor = activity.window.decorView as? ViewGroup ?: return
         val browserActivity = activity as? MainActivity
         val rootView = activity.findViewById<android.view.View>(android.R.id.content) ?: activity.window.decorView
-        // Always snapshot what is on screen NOW (e.g. the Account page). A cached transition snapshot
-        // from an earlier screen (the Settings hub) made predictive back preview the wrong page.
-        PetalContentSnapshot.capturePreview(rootView)
-        PetalContentSnapshot.capture(rootView, forceFresh = true)
+        PetalContentSnapshot.capture(rootView)
         var composeView: ComposeView? = null
         composeView = ComposeView(activity).apply {
             if (activity is ComponentActivity) {
@@ -201,7 +169,11 @@ object PetalAppLockBridge {
                 var isAmoled by remember { mutableStateOf(sp.getBoolean("sp_amoled", false)) }
                 var isExpressiveColors by remember { mutableStateOf(sp.getBoolean("sp_expressive_colors", false)) }
                 var useDynamic by remember { mutableStateOf(sp.getBoolean("useDynamicColor", com.petal.browser.ui.theme.isDynamicColorSupported)) }
+                var fontName by remember { mutableStateOf(sp.getString("sp_app_font", "PETAL") ?: "PETAL") }
                 var styleName by remember { mutableStateOf(sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT") }
+                var fontWidthVal by remember { mutableFloatStateOf(sp.getFloat("sp_font_width", 92f)) }
+                var fontWeightVal by remember { mutableIntStateOf(sp.getInt("sp_font_weight", 750)) }
+                var fontRoundnessVal by remember { mutableFloatStateOf(sp.getFloat("sp_font_roundness", 100f)) }
 
                 DisposableEffect(sp) {
                     val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -210,14 +182,20 @@ object PetalAppLockBridge {
                             "sp_amoled" -> isAmoled = sp.getBoolean("sp_amoled", false)
                             "sp_expressive_colors" -> isExpressiveColors = sp.getBoolean("sp_expressive_colors", false)
                             "useDynamicColor" -> useDynamic = sp.getBoolean("useDynamicColor", com.petal.browser.ui.theme.isDynamicColorSupported)
+                            "sp_app_font" -> fontName = sp.getString("sp_app_font", "PETAL") ?: "PETAL"
                             "sp_color_style" -> styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
+                            "sp_font_width" -> fontWidthVal = sp.getFloat("sp_font_width", 92f)
+                            "sp_font_weight" -> fontWeightVal = sp.getInt("sp_font_weight", 750)
+                            "sp_font_roundness" -> fontRoundnessVal = sp.getFloat("sp_font_roundness", 100f)
                         }
                     }
                     sp.registerOnSharedPreferenceChangeListener(listener)
                     onDispose { sp.unregisterOnSharedPreferenceChangeListener(listener) }
                 }
 
-                val fontState = com.petal.browser.ui.theme.rememberFontState()
+                val appFont = remember(fontName) {
+                    com.petal.browser.ui.theme.AppFont.fromName(fontName)
+                }
                 val colorStyle = remember(styleName) {
                     try { com.petal.browser.ui.theme.ColorStyle.valueOf(styleName) } catch (e: Exception) { com.petal.browser.ui.theme.ColorStyle.TONAL_SPOT }
                 }
@@ -227,8 +205,11 @@ object PetalAppLockBridge {
                     useAmoled = isAmoled,
                     dynamicColor = useDynamic,
                     expressiveColors = isExpressiveColors,
-                    fontState = fontState,
-                    colorStyle = colorStyle
+                    appFont = appFont,
+                    colorStyle = colorStyle,
+                    fontWidth = fontWidthVal,
+                    fontWeight = fontWeightVal,
+                    fontRoundness = fontRoundnessVal
                 ) {
                     PetalAppLockConfigScreen(
                         backgroundSnapshot = snapshotBitmap,

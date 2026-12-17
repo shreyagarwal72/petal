@@ -1,6 +1,5 @@
 package com.petal.browser.ui.components
 
-import com.petal.browser.ui.containment.petalSheetSurface
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 import com.petal.browser.ui.theme.ExpressiveButtonShape
@@ -24,6 +23,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DesktopWindows
+import androidx.compose.material.icons.filled.FindInPage
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.IconButton
@@ -41,9 +45,10 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import com.petal.browser.ui.glass.LocalPetalGlassSource
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.setViewTreeLifecycleOwner
-import com.petal.browser.ui.theme.PetalText
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.petal.browser.extensions.PetalBuiltInExtensionManager
@@ -59,6 +64,7 @@ import com.petal.browser.R
 
 interface PetalOverflowMenuActionHandler {
     fun onGoBack()
+    fun onGoForward()
     fun onToggleBookmark()
     fun onOpenDownloadsShortcut()
     fun onOpenPageInfo()
@@ -101,6 +107,7 @@ object PetalOverflowBridge {
         url: String,
         isBookmarked: Boolean,
         canGoBack: Boolean,
+        canGoForward: Boolean,
         isDesktopSite: Boolean,
         isAdBlockEnabled: Boolean = true,
         isMediaPlaying: Boolean = false,
@@ -109,17 +116,25 @@ object PetalOverflowBridge {
         try {
             val rootView = activity.findViewById<android.view.View>(android.R.id.content) ?: activity.window.decorView
             com.petal.browser.predictive.PetalContentSnapshot.capture(rootView)
+            val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(activity)
+            val exp = sp.getString("sp_ui_experience", null)
+            val isMiuix = exp == com.petal.browser.ui.theme.layout.UiExperience.MIUIX.key
+            val defGlass = if (isMiuix) false else com.petal.browser.ui.glass.StrideGlassPrefs.isEnabled(activity)
+            val isLiquidGlass = sp.getBoolean("sp_liquid_glass_containments", defGlass)
+            val useBlurBg = sp.getBoolean("sp_overflow_menu_blur_bg", true) && isLiquidGlass
 
             var pendingDismissAction: (() -> Unit)? = null
-            // Releases the live window blur (and its listeners) when the menu closes.
-            var unbindBlur: (() -> Unit)? = null
             val dialog = android.app.Dialog(activity, android.R.style.Theme_Translucent_NoTitleBar).apply {
                 setCanceledOnTouchOutside(true)
                 setCancelable(true)
             }
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && useBlurBg) {
+                dialog.window?.setDimAmount(0f)
+                dialog.window?.setBackgroundBlurRadius(32)
+            } else if (!useBlurBg) {
+                dialog.window?.setDimAmount(0.4f)
+            }
             dialog.setOnDismissListener {
-                unbindBlur?.invoke()
-                unbindBlur = null
                 com.petal.browser.predictive.PetalContentSnapshot.clear()
                 val action = pendingDismissAction
                 pendingDismissAction = null
@@ -137,12 +152,15 @@ object PetalOverflowBridge {
                 )
                 setContent {
                     val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(activity)
-                    val fontState = com.petal.browser.ui.theme.rememberFontState()
+                    val fontName = sp.getString("sp_app_font", "GS_FLEX") ?: "GS_FLEX"
                     val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                     val paletteId = sp.getString("sp_palette_id", com.petal.browser.ui.theme.defaultPaletteId) ?: com.petal.browser.ui.theme.defaultPaletteId
                     val isAmoled = sp.getBoolean("sp_amoled", false)
                     val dynamicColor = sp.getBoolean("useDynamicColor", com.petal.browser.ui.theme.isDynamicColorSupported)
 
+                    val appFont = remember(fontName) {
+                        com.petal.browser.ui.theme.AppFont.fromName(fontName)
+                    }
                     val colorStyle = remember(styleName) {
                         try { com.petal.browser.ui.theme.ColorStyle.valueOf(styleName) } catch (e: Exception) { com.petal.browser.ui.theme.ColorStyle.TONAL_SPOT }
                     }
@@ -154,7 +172,7 @@ object PetalOverflowBridge {
                         PetalExpressiveTheme(
                             dynamicColor = dynamicColor,
                             useAmoled = isAmoled,
-                            fontState = fontState,
+                            appFont = appFont,
                             colorStyle = colorStyle,
                             paletteId = paletteId
                         ) {
@@ -163,6 +181,7 @@ object PetalOverflowBridge {
                                 pageUrl = url,
                                 isBookmarked = isBookmarked,
                                 canGoBack = canGoBack,
+                                canGoForward = canGoForward,
                             isDesktopSite = isDesktopSite,
                             isAdBlockEnabled = isAdBlockEnabled,
                             isMediaPlaying = isMediaPlaying,
@@ -170,6 +189,10 @@ object PetalOverflowBridge {
                             onGoBack = {
                                 dialog.dismiss()
                                 handler.onGoBack()
+                            },
+                            onGoForward = {
+                                dialog.dismiss()
+                                handler.onGoForward()
                             },
                             onToggleBookmark = {
                                 dialog.dismiss()
@@ -312,15 +335,13 @@ object PetalOverflowBridge {
                     window.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
                     window.setGravity(android.view.Gravity.BOTTOM or android.view.Gravity.END)
                     window.setBackgroundDrawableResource(android.R.color.transparent)
-                    // Live OS blur behind the menu. Same in Material 3 Expressive and Liquid Glass; falls
-                    // back to the old 0.35 dim when blur is off or the OS cannot blur right now.
-                    unbindBlur?.invoke()
-                    unbindBlur = com.petal.browser.ui.blur.bindPetalWindowBlur(
-                        context = activity,
-                        window = window,
-                        surface = com.petal.browser.ui.blur.PetalBlurSurface.OVERFLOW_MENU,
-                        fallbackDim = 0.35f
-                    )
+                    if (useBlurBg && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+                        window.setBackgroundBlurRadius(54)
+                        window.setDimAmount(0.12f)
+                    } else {
+                        window.setDimAmount(0.35f)
+                    }
                 }
             }
             dialog.show()
@@ -336,11 +357,13 @@ fun PetalOverflowMenuSheet(
     pageUrl: String,
     isBookmarked: Boolean,
     canGoBack: Boolean,
+    canGoForward: Boolean,
     isDesktopSite: Boolean,
     isAdBlockEnabled: Boolean = true,
     isMediaPlaying: Boolean = false,
     onDismissRequest: () -> Unit = {},
     onGoBack: () -> Unit,
+    onGoForward: () -> Unit,
     onToggleBookmark: () -> Unit,
     onOpenDownloadsShortcut: () -> Unit,
     onOpenPageInfo: () -> Unit,
@@ -371,14 +394,205 @@ fun PetalOverflowMenuSheet(
     onOpenExtensionSettings: (String) -> Unit = {},
     onOpenDevConsole: () -> Unit = {},
     onOpenSafeLocker: () -> Unit = {},
-    onOpenQuickTools: () -> Unit = {},
-    handleBackInternally: Boolean = false
+    onOpenQuickTools: () -> Unit = {}
 ) {
+    val context = LocalContext.current
     var isMoreToolsExpanded by remember { mutableStateOf(false) }
-    PetalOverflowMenuShell(
-        onDismissRequest = onDismissRequest,
-        handleBackInternally = handleBackInternally
-    ) {
+    var isVisible by remember { mutableStateOf(false) }
+    var isDismissing by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        com.petal.browser.motion.MotionGate.withMotion("overflow_menu_open") {
+            isVisible = true
+            kotlinx.coroutines.delay(250)
+        }
+    }
+
+    val handleDismiss = {
+        if (!isDismissing) {
+            isDismissing = true
+            isVisible = false
+        }
+    }
+
+    BackHandler(enabled = !isDismissing) {
+        handleDismiss()
+    }
+
+    LaunchedEffect(isDismissing) {
+        if (isDismissing) {
+            com.petal.browser.motion.MotionGate.withMotion("overflow_menu_close") {
+                kotlinx.coroutines.delay(180)
+            }
+            onDismissRequest()
+        }
+    }
+
+    val scale by animateFloatAsState(
+        targetValue = if (isVisible) 1f else 0.12f,
+        animationSpec = if (isVisible) {
+            PetalSpring.menuPop()
+        } else {
+            PetalSpring.exit()
+        },
+        label = "MenuExpandScale"
+    )
+
+    val translationY by animateFloatAsState(
+        targetValue = if (isVisible) 0f else 32f,
+        animationSpec = if (isVisible) {
+            PetalSpring.menuPop()
+        } else {
+            PetalSpring.exit()
+        },
+        label = "MenuSlideY"
+    )
+
+    val translationX by animateFloatAsState(
+        targetValue = if (isVisible) 0f else 8f,
+        animationSpec = if (isVisible) {
+            PetalSpring.menuPop()
+        } else {
+            PetalSpring.exit()
+        },
+        label = "MenuSlideX"
+    )
+
+    val alpha by animateFloatAsState(
+        targetValue = if (isVisible) 1f else 0f,
+        animationSpec = if (isVisible) PetalSpring.fadeIn() else PetalSpring.fadeOut(),
+        label = "MenuExpandAlpha"
+    )
+
+    val isLiquidGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
+    val sp = remember(context) { androidx.preference.PreferenceManager.getDefaultSharedPreferences(context) }
+    var useBlurBg by remember { mutableStateOf(sp.getBoolean("sp_overflow_menu_blur_bg", true)) }
+    DisposableEffect(sp) {
+        val l = android.content.SharedPreferences.OnSharedPreferenceChangeListener { prefs, k ->
+            if (k == "sp_overflow_menu_blur_bg") {
+                useBlurBg = prefs.getBoolean("sp_overflow_menu_blur_bg", true)
+            }
+        }
+        sp.registerOnSharedPreferenceChangeListener(l)
+        onDispose { sp.unregisterOnSharedPreferenceChangeListener(l) }
+    }
+    val ambientWallpaper = com.petal.browser.ui.glass.LocalPetalGlassWallpaper.current
+    val ambientSource = com.petal.browser.ui.glass.LocalPetalGlassSource.current
+    val liveSource = remember(context, ambientSource) {
+        if (ambientSource != null && ambientSource.isAttachedToWindow && ambientSource.width > 0) {
+            ambientSource
+        } else {
+            var c: android.content.Context? = context
+            while (c is android.content.ContextWrapper && c !is android.app.Activity) c = c.baseContext
+            (c as? android.app.Activity)?.findViewById<android.view.View>(com.petal.browser.R.id.main_content)
+                ?: (c as? android.app.Activity)?.findViewById<android.view.View>(com.petal.browser.R.id.main)
+        }
+    }
+    val ownWallpaper = com.petal.browser.ui.glass.rememberPetalGlassWallpaper()
+    val isHomeGlass = liveSource == null && ambientWallpaper != null && ambientWallpaper.ready
+    val wallpaper = if (isHomeGlass) ambientWallpaper!! else ownWallpaper
+    val snapshotBitmap = remember { com.petal.browser.predictive.PetalContentSnapshot.current }
+    val frameTick = remember { mutableLongStateOf(0L) }
+    LaunchedEffect(isLiquidGlass, liveSource, useBlurBg, isVisible) {
+        if (isLiquidGlass && liveSource != null && useBlurBg && isVisible) {
+            while (isVisible) { withFrameNanos { frameTick.longValue = it } }
+        }
+    }
+
+    CompositionLocalProvider(com.petal.browser.ui.glass.LocalPetalGlassWallpaper provides wallpaper) {
+      Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = handleDismiss
+            )
+      ) {
+        if (!useBlurBg) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.35f * alpha))
+            )
+        } else if (isLiquidGlass && liveSource != null) {
+            // Live: re-record the real app window behind the menu every frame.
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .liveGlassWallpaper(wallpaper, liveSource) { frameTick.longValue }
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.18f * alpha))
+            )
+        } else if (isLiquidGlass && isHomeGlass) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.18f * alpha))
+            )
+        } else if (isLiquidGlass) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .recordGlassWallpaper(wallpaper)
+            ) {
+                if (snapshotBitmap != null && !snapshotBitmap.isRecycled) {
+                    Image(
+                        bitmap = snapshotBitmap.asImageBitmap(),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = androidx.compose.ui.layout.ContentScale.FillBounds
+                    )
+                } else {
+                    com.petal.browser.ui.glass.PetalGlassPattern(Modifier.fillMaxSize())
+                }
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.20f * alpha))
+            )
+        }
+
+        val navBarBottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val statusBarTopInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+        val bottomOffset = navBarBottomInset + 76.dp
+        val topOffset = statusBarTopInset + 16.dp
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(
+                    top = topOffset,
+                    end = 12.dp,
+                    start = 12.dp,
+                    bottom = bottomOffset
+                ),
+            contentAlignment = Alignment.BottomEnd
+        ) {
+        com.petal.browser.ui.containment.PetalHeroCard(
+            shape = com.petal.browser.ui.containment.PetalContainmentShapes.HeroInner,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            modifier = Modifier
+                .fillMaxWidth(0.88f)
+                .widthIn(max = 350.dp)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = {}
+                )
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                    this.translationY = translationY
+                    this.translationX = translationX
+                    this.alpha = alpha
+                    transformOrigin = TransformOrigin(0.92f, 1f)
+                }
+        ) {
             val isHomePage = remember(pageUrl, pageTitle) {
                 pageUrl.isBlank() ||
                 pageUrl.equals("about:blank", ignoreCase = true) ||
@@ -410,6 +624,12 @@ fun PetalOverflowMenuSheet(
                         contentDescription = stringResource(R.string.ui_back),
                         enabled = canGoBack,
                         onClick = onGoBack
+                    )
+                    CircularIconButton(
+                        icon = Icons.Rounded.ArrowForward,
+                        contentDescription = stringResource(R.string.ui_forward),
+                        enabled = canGoForward,
+                        onClick = onGoForward
                     )
                     CircularIconButton(
                         icon = Icons.Rounded.Refresh,
@@ -472,14 +692,16 @@ fun PetalOverflowMenuSheet(
                             )
                         }
                         Spacer(modifier = Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f).padding(end = 6.dp)) {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = stringResource(R.string.ui_adblock_shield_hud),
-                                style = PetalText.rowTitle
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = if (isAdBlockEnabled) "Tap for live shield stats & whitelist" else "AdBlocker disabled",
-                                style = PetalText.rowSubtitle
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         IconSwitch(
@@ -599,8 +821,8 @@ fun PetalOverflowMenuSheet(
 
                 AnimatedVisibility(
                     visible = isMoreToolsExpanded,
-                    enter = expandVertically(animationSpec = PetalSpring.calm()),
-                    exit = shrinkVertically(animationSpec = PetalSpring.calm())
+                    enter = expandVertically(),
+                    exit = shrinkVertically()
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         MenuRowItem(
@@ -664,227 +886,6 @@ fun PetalOverflowMenuSheet(
 
                 Spacer(Modifier.height(8.dp))
             }
-    }
-}
-
-/**
- * Shared popup shell for the stable and beta overflow menus: entrance animation, window-blur-aware
- * backdrop, glass wallpaper, popup size/position (same anchor, insets and max size) and the hero card.
- * Both menus draw through this, so size, position, blur, translucency and fallbacks stay identical.
- */
-@Composable
-internal fun PetalOverflowMenuShell(
-    onDismissRequest: () -> Unit,
-    handleBackInternally: Boolean,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    val context = LocalContext.current
-    var isVisible by remember { mutableStateOf(false) }
-    var isDismissing by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        com.petal.browser.motion.MotionGate.withMotion("overflow_menu_open") {
-            isVisible = true
-            kotlinx.coroutines.delay(250)
-        }
-    }
-
-    val handleDismiss = {
-        if (!isDismissing) {
-            isDismissing = true
-            isVisible = false
-        }
-    }
-
-    if (handleBackInternally) {
-        BackHandler(enabled = !isDismissing) {
-            handleDismiss()
-        }
-    }
-
-    LaunchedEffect(isDismissing) {
-        if (isDismissing) {
-            com.petal.browser.motion.MotionGate.withMotion("overflow_menu_close") {
-                kotlinx.coroutines.delay(180)
-            }
-            onDismissRequest()
-        }
-    }
-
-    val scale by animateFloatAsState(
-        targetValue = if (isVisible) 1f else 0.12f,
-        animationSpec = if (isVisible) {
-            PetalSpring.quick()
-        } else {
-            PetalSpring.calm()
-        },
-        label = "MenuExpandScale"
-    )
-
-    val translationY by animateFloatAsState(
-        targetValue = if (isVisible) 0f else 32f,
-        animationSpec = if (isVisible) {
-            PetalSpring.quick()
-        } else {
-            PetalSpring.calm()
-        },
-        label = "MenuSlideY"
-    )
-
-    val translationX by animateFloatAsState(
-        targetValue = if (isVisible) 0f else 8f,
-        animationSpec = if (isVisible) {
-            PetalSpring.quick()
-        } else {
-            PetalSpring.calm()
-        },
-        label = "MenuSlideX"
-    )
-
-    val alpha by animateFloatAsState(
-        targetValue = if (isVisible) 1f else 0f,
-        animationSpec = if (isVisible) PetalSpring.calm() else PetalSpring.calm(),
-        label = "MenuExpandAlpha"
-    )
-
-    val isLiquidGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
-    // Window blur is applied by the hosting window (PetalRootApp Dialog, or showOverflowMenu); this only decides what the Compose layer draws.
-    val blur = com.petal.browser.ui.blur.rememberPetalBlurState(com.petal.browser.ui.blur.PetalBlurSurface.OVERFLOW_MENU)
-    val useBlurBg = blur.enabled
-    val windowBlurActive = blur.active
-    val ambientWallpaper = com.petal.browser.ui.glass.LocalPetalGlassWallpaper.current
-    val ambientSource = com.petal.browser.ui.glass.LocalPetalGlassSource.current
-    val liveSource = remember(context, ambientSource) {
-        if (ambientSource != null && ambientSource.isAttachedToWindow && ambientSource.width > 0) {
-            ambientSource
-        } else {
-            var c: android.content.Context? = context
-            while (c is android.content.ContextWrapper && c !is android.app.Activity) c = c.baseContext
-            (c as? android.app.Activity)?.findViewById<android.view.View>(com.petal.browser.R.id.main_content)
-                ?: (c as? android.app.Activity)?.findViewById<android.view.View>(com.petal.browser.R.id.main)
-        }
-    }
-    val ownWallpaper = com.petal.browser.ui.glass.rememberPetalGlassWallpaper()
-    val isHomeGlass = liveSource == null && ambientWallpaper != null && ambientWallpaper.ready
-    val wallpaper = if (isHomeGlass) ambientWallpaper!! else ownWallpaper
-    val snapshotBitmap = remember { com.petal.browser.predictive.PetalContentSnapshot.current }
-    val frameTick = remember { mutableLongStateOf(0L) }
-    LaunchedEffect(isLiquidGlass, liveSource, useBlurBg, isVisible) {
-        if (isLiquidGlass && liveSource != null && useBlurBg && isVisible) {
-            while (isVisible) { withFrameNanos { frameTick.longValue = it } }
-        }
-    }
-
-    CompositionLocalProvider(com.petal.browser.ui.glass.LocalPetalGlassWallpaper provides wallpaper) {
-      Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = handleDismiss
-            )
-      ) {
-        if (!useBlurBg) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.35f * alpha))
-            )
-        } else if (isLiquidGlass && liveSource != null) {
-            // Live: re-record the real app window behind the menu every frame. This only feeds the
-            // glass panels; the blurred page itself comes from the window blur. The tint is only
-            // drawn when the window blur (which carries its own dim) is not running.
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .liveGlassWallpaper(wallpaper, liveSource) { frameTick.longValue }
-            )
-            if (!windowBlurActive) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.18f * alpha))
-                )
-            }
-        } else if (isLiquidGlass && isHomeGlass) {
-            if (!windowBlurActive) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.18f * alpha))
-                )
-            }
-        } else if (isLiquidGlass) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .recordGlassWallpaper(wallpaper)
-            ) {
-                if (snapshotBitmap != null && !snapshotBitmap.isRecycled) {
-                    Image(
-                        bitmap = snapshotBitmap.asImageBitmap(),
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = androidx.compose.ui.layout.ContentScale.FillBounds
-                    )
-                } else {
-                    com.petal.browser.ui.components.PetalBloomBackground(pageSeed = "overflow_menu", modifier = Modifier.fillMaxSize())
-                }
-            }
-            if (!windowBlurActive) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.20f * alpha))
-                )
-            }
-        } else if (!windowBlurActive) {
-            // Material 3 Expressive, blur wanted but the OS cannot blur right now: plain dim.
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.35f * alpha))
-            )
-        }
-
-        val navBarBottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-        val statusBarTopInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-        val bottomOffset = navBarBottomInset + 76.dp
-        val topOffset = statusBarTopInset + 16.dp
-
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(
-                    top = topOffset,
-                    end = 12.dp,
-                    start = 12.dp,
-                    bottom = bottomOffset
-                ),
-            contentAlignment = Alignment.BottomEnd
-        ) {
-        com.petal.browser.ui.containment.PetalHeroCard(
-            shape = com.petal.browser.ui.containment.PetalContainmentShapes.HeroInner,
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            modifier = Modifier
-                .fillMaxWidth(0.88f)
-                .widthIn(max = 350.dp)
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = {}
-                )
-                .graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                    this.translationY = translationY
-                    this.translationX = translationX
-                    this.alpha = alpha
-                    transformOrigin = TransformOrigin(0.92f, 1f)
-                }
-        ) {
-            content()
         }
         }
       }
@@ -900,23 +901,28 @@ private fun CircularIconButton(
     onClick: () -> Unit
 ) {
     val context = LocalContext.current
-    val iconTint = if (enabled) tint else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-    // PixelMusic-style round action chip; becomes live glass when liquid glass is on.
-    Box(
+    val isGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
+    IconButton(
+        onClick = {
+            com.petal.browser.haptics.PetalHapticEngine.getInstance(context)
+                .playIfEnabled(context, com.petal.browser.haptics.PetalHapticEngine.Pattern.CLICK, 0.75f)
+            onClick()
+        },
+        enabled = enabled,
         modifier = Modifier
-            .size(52.dp)
-            .petalSheetSurface(
-                shape = androidx.compose.foundation.shape.CircleShape,
-                color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                onClick = if (enabled) {
-                    {
-                        onClick()
-                    }
-                } else null,
-                sheen = 0.35f
-            ),
-        contentAlignment = Alignment.Center
+            .size(44.dp)
+            .clip(ExpressiveButtonShape)
+            .then(
+                if (isGlass) {
+                    Modifier.background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
+                } else Modifier
+            ), glass = false
     ) {
+        val iconTint = if (enabled) {
+            tint
+        } else {
+            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+        }
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
@@ -942,6 +948,8 @@ private fun MenuRowItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = {
+                com.petal.browser.haptics.PetalHapticEngine.getInstance(context)
+                    .playIfEnabled(context, com.petal.browser.haptics.PetalHapticEngine.Pattern.CLICK, 0.75f)
                 onClick()
             })
             .padding(
@@ -967,16 +975,20 @@ private fun MenuRowItem(
                     modifier = Modifier.size(20.dp)
                 )
             }
-            Spacer(modifier = Modifier.width(14.dp))
-            Column(modifier = Modifier.weight(1f).padding(end = 6.dp)) {
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    style = PetalText.rowTitle
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 if (!subtitle.isNullOrBlank()) {
                     Text(
                         text = subtitle,
-                        style = PetalText.rowSubtitle
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -993,7 +1005,7 @@ private fun MenuRowItem(
                 ) {
                     Text(
                         text = badgeCount.toString(),
-                        style = PetalText.badge,
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     if (trailingIcon != null) {
@@ -1028,6 +1040,8 @@ private fun ExtensionMenuRowItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = {
+                com.petal.browser.haptics.PetalHapticEngine.getInstance(context)
+                    .playIfEnabled(context, com.petal.browser.haptics.PetalHapticEngine.Pattern.CLICK, 0.75f)
                 onClick()
             })
             .padding(start = 28.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
@@ -1055,16 +1069,19 @@ private fun ExtensionMenuRowItem(
                 )
             }
         }
-        Spacer(modifier = Modifier.width(14.dp))
+        Spacer(modifier = Modifier.width(12.dp))
         Text(
             text = extension.name,
-            style = PetalText.rowTitle,
-            modifier = Modifier.weight(1f).padding(end = 6.dp),
-            maxLines = 2,
-            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
         )
         IconButton(
             onClick = {
+                com.petal.browser.haptics.PetalHapticEngine.getInstance(context)
+                    .playIfEnabled(context, com.petal.browser.haptics.PetalHapticEngine.Pattern.CLICK, 0.75f)
                 onSettingsClick()
             },
             modifier = Modifier.size(36.dp)
@@ -1109,16 +1126,18 @@ private fun MenuRowSwitchItem(
                     modifier = Modifier.size(20.dp)
                 )
             }
-            Spacer(modifier = Modifier.width(14.dp))
-            Column(modifier = Modifier.weight(1f).padding(end = 6.dp)) {
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    style = PetalText.rowTitle
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 if (!subtitle.isNullOrBlank()) {
                     Text(
                         text = subtitle,
-                        style = PetalText.rowSubtitle
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

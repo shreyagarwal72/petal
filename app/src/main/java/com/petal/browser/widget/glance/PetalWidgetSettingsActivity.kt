@@ -1,7 +1,6 @@
 package com.petal.browser.widget.glance
 
 import android.app.Activity
-import com.petal.browser.ui.theme.PetalText
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
@@ -11,7 +10,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -40,11 +38,13 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material3.AlertDialog
 import com.petal.browser.ui.kit.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.petal.browser.ui.kit.FilledTonalButton
 import com.petal.browser.ui.kit.FilterChip
+import androidx.compose.material3.Icon
 import com.petal.browser.ui.kit.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.petal.browser.ui.kit.TextField
@@ -68,8 +68,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
@@ -81,7 +79,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.petal.browser.R
 import com.petal.browser.ui.theme.PetalExpressiveTheme
-import androidx.compose.material3.Icon
 
 /**
  * The widget customization screen: the widget's configure activity (opens when a Petal widget is added on launchers
@@ -89,7 +86,7 @@ import androidx.compose.material3.Icon
  *
  * A live preview, drawn from the very same layout plan and palette the real widget uses, stays pinned above four
  * tabs: Style (badge, shapes, hint), Colors (app theme or custom, transparency, per-element colors), Shortcuts
- * (which action each button and tile does) and Shape (corner radius, outline).
+ * (which action each button and tile does) and Shape (corner radius, outline, Liquid Glass alignment).
  * Nothing is applied to the home screen until Save, as in the reference app's editor.
  */
 class PetalWidgetSettingsActivity : ComponentActivity() {
@@ -205,7 +202,7 @@ private fun PetalWidgetSettingsScreen(
         }
     ) { inner ->
         Column(modifier = Modifier.fillMaxSize().padding(inner)) {
-            // Live preview, pinned
+            // ── Live preview, pinned ──
             Column(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -234,7 +231,7 @@ private fun PetalWidgetSettingsScreen(
                 }
             }
 
-            // Tabs
+            // ── Tabs ──
             Row(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -256,11 +253,11 @@ private fun PetalWidgetSettingsScreen(
                     SettingsTab.STYLE -> StyleTab(draft) { draft = it }
                     SettingsTab.COLORS -> ColorsTab(draft) { draft = it }
                     SettingsTab.SHORTCUTS -> ShortcutsTab(draft) { draft = it }
-                    SettingsTab.SHAPE -> ShapeTab(draft) { draft = it }
+                    SettingsTab.SHAPE -> ShapeTab(draft, appWidgetId) { draft = it }
                 }
                 Text(
                     stringResource(R.string.pw_visibility_note),
-                    style = PetalText.cardBody,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 8.dp)
                 )
@@ -281,7 +278,7 @@ private fun pinWidget(context: Context, kind: PetalWidgetKind) {
     }
 }
 
-// tabs
+// ───────────────────────────── tabs ─────────────────────────────
 
 @Composable
 private fun StyleTab(cfg: PetalWidgetConfig, onChange: (PetalWidgetConfig) -> Unit) {
@@ -330,6 +327,7 @@ private fun StyleTab(cfg: PetalWidgetConfig, onChange: (PetalWidgetConfig) -> Un
 
 @Composable
 private fun ColorsTab(cfg: PetalWidgetConfig, onChange: (PetalWidgetConfig) -> Unit) {
+    val glass = PetalGlassWidgets.isLiquidGlassEnabled(LocalContext.current)
     var picking by remember { mutableStateOf<((Int) -> Unit)?>(null) }
     var pickingInitial by remember { mutableStateOf(0) }
 
@@ -369,8 +367,16 @@ private fun ColorsTab(cfg: PetalWidgetConfig, onChange: (PetalWidgetConfig) -> U
             valueText = "${cfg.transparency}%",
             value = cfg.transparency.toFloat(),
             range = 0f..PETAL_MAX_TRANSPARENCY.toFloat(),
-            steps = PETAL_MAX_TRANSPARENCY / 5 - 1
+            steps = PETAL_MAX_TRANSPARENCY / 5 - 1,
+            enabled = !glass
         ) { onChange(cfg.copy(transparency = ((it / 5f).toInt() * 5).coerceIn(0, PETAL_MAX_TRANSPARENCY))) }
+        if (glass) {
+            Text(
+                stringResource(R.string.pw_transparency_glass),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 
     SectionCard(stringResource(R.string.pw_element_colors)) {
@@ -450,7 +456,8 @@ private fun ShortcutsTab(cfg: PetalWidgetConfig, onChange: (PetalWidgetConfig) -
 }
 
 @Composable
-private fun ShapeTab(cfg: PetalWidgetConfig, onChange: (PetalWidgetConfig) -> Unit) {
+private fun ShapeTab(cfg: PetalWidgetConfig, appWidgetId: Int, onChange: (PetalWidgetConfig) -> Unit) {
+    val context = LocalContext.current
     SectionCard(stringResource(R.string.pw_corner_radius)) {
         val index = PETAL_RADIUS_STEPS.indexOf(cfg.cornerRadius).coerceAtLeast(0)
         LabeledSlider(
@@ -470,13 +477,20 @@ private fun ShapeTab(cfg: PetalWidgetConfig, onChange: (PetalWidgetConfig) -> Un
             steps = PETAL_MAX_OUTLINE - 1
         ) { onChange(cfg.copy(outline = it.toInt().coerceIn(0, PETAL_MAX_OUTLINE))) }
     }
-
+    if (PetalGlassWidgets.isLiquidGlassEnabled(context) && appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+        SectionCard(stringResource(R.string.pw_glass_align), stringResource(R.string.pw_glass_hint)) {
+            FilledTonalButton(onClick = { context.startActivity(PetalWidgetGlassActivity.intent(context, appWidgetId)) }, glass = false) {
+                Text(stringResource(R.string.pw_glass_align))
+            }
+        }
+    }
 }
 
-// preview
+// ───────────────────────────── preview ─────────────────────────────
 
 @Composable
 private fun PreviewBackdrop(width: Float, height: Float, content: @Composable () -> Unit) {
+    // A wallpaper-like gradient behind the widget, so Transparency is visible in the preview.
     Box(
         modifier = Modifier
             .size(width.dp, height.dp)
@@ -487,15 +501,13 @@ private fun PreviewBackdrop(width: Float, height: Float, content: @Composable ()
                 )
             ),
         contentAlignment = Alignment.Center
-    ) {
-        content()
-    }
+    ) { content() }
 }
 
 @Composable
 private fun rememberPolygonShape(shape: PetalWidgetShape): Shape = remember(shape) { shape.polygon().toShape() }
 
-// A cookie (or any expressive shape) with an icon, as the widget bitmaps draw them.
+/** A cookie (or any expressive shape) with an icon, as the widget bitmaps draw them. */
 @Composable
 private fun CookieIcon(shape: PetalWidgetShape, size: Int, tone: PetalTone, iconRes: Int, rotation: Float = 0f, iconScale: Float = 0.56f) {
     val composeShape = rememberPolygonShape(shape)
@@ -524,8 +536,9 @@ private fun PreviewBadge(cfg: PetalWidgetConfig, pal: PetalWidgetPalette, size: 
 private fun PreviewHint(cfg: PetalWidgetConfig, color: Int) {
     Text(
         cfg.hint.trim().ifEmpty { stringResource(cfg.hintRes()) },
-        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, fontWeight = FontWeight.Medium),
         color = Color(color),
+        fontSize = 15.sp,
+        fontWeight = FontWeight.Medium,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
     )
@@ -539,13 +552,11 @@ private fun WidgetPreview(cfg: PetalWidgetConfig, pal: PetalWidgetPalette, width
     val fieldRadius = if (plan.fieldRadius >= PETAL_RADIUS_FULL) 999f else plan.fieldRadius.toFloat()
     val fieldShape = RoundedCornerShape(fieldRadius.dp)
 
-    val barColor = Color(pal.bar)
-
     Box(
         modifier = Modifier
             .size(widthDp.dp, heightDp.dp)
             .clip(barShape)
-            .background(barColor)
+            .background(Color(pal.bar))
             .then(if (cfg.outline > 0) Modifier.border(cfg.outline.dp, Color(pal.ring), barShape) else Modifier)
     ) {
         when (cfg.kind) {
@@ -560,13 +571,7 @@ private fun WidgetPreview(cfg: PetalWidgetConfig, pal: PetalWidgetPalette, width
                             Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                 CookieIcon(cfg.tileShape, plan.tileCookie, pal.tileTones[slot.index.coerceIn(0, 3)], slot.action.iconRes, (slot.index * 20).toFloat(), 0.46f)
                                 if (plan.showTileLabels) {
-                                    Text(
-                                        stringResource(slot.action.labelRes),
-                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Medium),
-                                        color = Color(pal.onBar),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
+                                    Text(stringResource(slot.action.labelRes), color = Color(pal.onBar), fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1)
                                 }
                             }
                         }
@@ -622,15 +627,15 @@ private fun PreviewSearchRow(cfg: PetalWidgetConfig, pal: PetalWidgetPalette, pl
     }
 }
 
-// controls
+// ───────────────────────────── controls ─────────────────────────────
 
 @Composable
 private fun SectionCard(title: String, subtitle: String? = null, content: @Composable ColumnScope.() -> Unit) {
     Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, style = PetalText.cardTitle)
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             if (subtitle != null) {
-                Text(subtitle, style = PetalText.cardBody, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.height(4.dp))
             content()
@@ -640,7 +645,7 @@ private fun SectionCard(title: String, subtitle: String? = null, content: @Compo
 
 @Composable
 private fun Label(text: String) {
-    Text(text, style = PetalText.sectionHeader, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
@@ -650,9 +655,9 @@ private fun SwitchRow(title: String, subtitle: String?, checked: Boolean, onChan
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = PetalText.rowTitle)
+            Text(title, style = MaterialTheme.typography.bodyLarge)
             if (subtitle != null) {
-                Text(subtitle, style = PetalText.rowSubtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         Spacer(Modifier.width(12.dp))
@@ -672,14 +677,14 @@ private fun LabeledSlider(
 ) {
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = PetalText.rowTitle, modifier = Modifier.weight(1f))
-            Text(valueText, style = PetalText.value, color = MaterialTheme.colorScheme.primary)
+            Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Text(valueText, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         }
         PetalSlider(value = value, onValueChange = onChange, valueRange = range, steps = steps.coerceAtLeast(0), enabled = enabled)
     }
 }
 
-// A slider whose track shows the colors it picks between (hue spectrum, saturation ramp...).
+/** A slider whose track shows the colors it picks between (hue spectrum, saturation ramp...). */
 @Composable
 private fun GradientSliderRow(
     title: String,
@@ -691,8 +696,8 @@ private fun GradientSliderRow(
 ) {
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = PetalText.rowTitle, modifier = Modifier.weight(1f))
-            Text(valueText, style = PetalText.value, color = MaterialTheme.colorScheme.primary)
+            Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Text(valueText, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         }
         Box(modifier = Modifier.fillMaxWidth().height(40.dp), contentAlignment = Alignment.Center) {
             Box(
@@ -739,7 +744,7 @@ private fun ShapePicker(selected: PetalWidgetShape, onSelect: (PetalWidgetShape)
             }
         }
     }
-    Text(selected.label, style = PetalText.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(selected.label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 private val SWATCHES = listOf(
@@ -747,7 +752,7 @@ private val SWATCHES = listOf(
     0xFF1E88E5, 0xFF5E35B1, 0xFFD81B60, 0xFF6D4C41, 0xFF546E7A, 0xFFFFFFFF, 0xFF1B1B1F
 ).map { it.toInt() }
 
-// A row of color swatches: Theme (0), presets, and a "+" that opens the full picker.
+/** A row of color swatches: Theme (0), presets, and a "+" that opens the full picker. */
 @Composable
 private fun ColorRow(
     title: String,
@@ -790,7 +795,7 @@ private fun Swatch(color: Int?, selected: Boolean, label: String?, plus: Boolean
                 tint = if (androidx.core.graphics.ColorUtils.calculateLuminance(color) > 0.5) Color.Black else Color.White,
                 modifier = Modifier.size(20.dp)
             )
-            label != null -> Text(label.take(1), style = PetalText.badge, color = MaterialTheme.colorScheme.onSurface)
+            label != null -> Text(label.take(1), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
             plus -> Icon(Icons.Rounded.Add, null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
         }
     }
@@ -816,15 +821,15 @@ private fun ActionSlotRow(label: String, action: PetalWidgetAction, onClick: () 
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(label, style = PetalText.rowSubtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(stringResource(action.labelRes), style = PetalText.rowTitle)
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(action.labelRes), style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
 
 @Composable
 private fun ActionPickerDialog(current: PetalWidgetAction, onPick: (PetalWidgetAction) -> Unit, onDismiss: () -> Unit) {
-    com.petal.browser.ui.containment.PetalMaterialAlertDialog(
+    AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.pw_cancel)) } },
         title = { Text(stringResource(R.string.pw_pick_action)) },
@@ -857,7 +862,7 @@ private fun ColorPickerDialog(initial: Int, onPick: (Int) -> Unit, onDismiss: ()
     var value by remember(initial) { mutableStateOf(hsv[2] * 100f) }
     val color = Color.hsv(hue, sat / 100f, value / 100f)
 
-    com.petal.browser.ui.containment.PetalMaterialAlertDialog(
+    AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.pw_pick_color)) },
         confirmButton = {

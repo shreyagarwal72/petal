@@ -1,5 +1,6 @@
 /*
  * PetalVideoPlayerScreen.kt
+ * ─────────────────────────────────────────────────────────────────────────
  * Native standalone video player composable powered by AndroidX Media3 ExoPlayer
  * and the custom PetalVideoPlayerOverlay (with M3 wavy seekbar, volume/brightness HUD gestures,
  * double-tap skip, aspect ratio modes, speed selector, and PiP support).
@@ -64,7 +65,7 @@ fun PetalVideoPlayerScreen(
     val context = LocalContext.current
     val activity = context as? Activity
 
-    // ExoPlayer Setup
+    // ── ExoPlayer Setup ──
     val exoPlayer = remember(videoUri) {
         ExoPlayer.Builder(context).build().apply {
             val mediaItem = MediaItem.fromUri(videoUri)

@@ -1,7 +1,6 @@
 package com.petal.browser.compose.composable
 
 import com.petal.browser.ui.theme.ExpressiveButtonShape
-import com.petal.browser.ui.theme.PetalText
 import android.content.Context
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -55,7 +54,9 @@ import com.petal.browser.ui.theme.defaultPaletteId
 import com.petal.browser.ui.theme.isDynamicColorSupported
 import com.petal.browser.unit.PetalAndroidUtils
 
-// Creates an animated shimmering gradient brush for Material 3 Expressive skeletons.
+/**
+ * Creates an animated shimmering gradient brush for Material 3 Expressive skeletons.
+ */
 @Composable
 private fun rememberShimmerBrush(): Brush {
     val animActive = com.petal.browser.ui.components.rememberAnimationActive()
@@ -81,7 +82,10 @@ private fun rememberShimmerBrush(): Brush {
     )
 }
 
-// Material 3 Expressive Website Loading Skeleton screen. Displayed while connecting and loading websites instead of a blank frame or homepage.
+/**
+ * Material 3 Expressive Website Loading Skeleton screen.
+ * Displayed while connecting and loading websites instead of a blank frame or homepage.
+ */
 @Composable
 fun PetalWebsiteLoadingSkeleton(
     url: String,
@@ -129,7 +133,8 @@ fun PetalWebsiteLoadingSkeleton(
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             text = displayHost,
-                            style = PetalText.rowTitle,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -253,12 +258,15 @@ object PetalWebsiteLoadingSkeletonBridge {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
                 val sp = remember { PreferenceManager.getDefaultSharedPreferences(context) }
+                val fontName = sp.getString("sp_app_font", "PETAL") ?: "PETAL"
                 val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                 val paletteId = sp.getString("sp_palette_id", defaultPaletteId) ?: defaultPaletteId
                 val isAmoled = sp.getBoolean("sp_amoled", false)
                 val dynamicColor = sp.getBoolean("useDynamicColor", isDynamicColorSupported)
 
-                val fontState = com.petal.browser.ui.theme.rememberFontState()
+                val appFont = remember(fontName) {
+                    try { AppFont.valueOf(fontName) } catch (_: Exception) { AppFont.PETAL }
+                }
                 val colorStyle = remember(styleName) {
                     try { ColorStyle.valueOf(styleName) } catch (_: Exception) { ColorStyle.TONAL_SPOT }
                 }
@@ -267,7 +275,7 @@ object PetalWebsiteLoadingSkeletonBridge {
                     darkTheme = isSystemInDarkTheme(),
                     dynamicColor = dynamicColor,
                     useAmoled = isAmoled,
-                    fontState = fontState,
+                    appFont = appFont,
                     colorStyle = colorStyle,
                     paletteId = paletteId
                 ) {

@@ -1,5 +1,6 @@
 /*
  * PetalNewsSourceSheet.kt
+ * ──────────────────────────────────────────────────────────────────────────
  * Liquid Glass & Material 3 bottom sheet for configuring Brave-style news feeds:
  * - Master feed toggle (turn feeds completely on/off).
  * - Multi-source feed selector (BBC, Reuters, The Verge, Ars Technica, WIRED, etc.).
@@ -7,11 +8,6 @@
  */
 package com.petal.browser.home.news
 
-import com.petal.browser.ui.containment.PetalSheetPill
-import com.petal.browser.ui.theme.PetalText
-import com.petal.browser.ui.containment.PetalSheetActionRow
-import com.petal.browser.ui.containment.PetalSheetTone
-import com.petal.browser.ui.containment.petalSheetSurface
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -81,11 +77,12 @@ fun PetalNewsSourceSheet(
                     Column {
                         Text(
                             text = "Petal Feed & News",
-                            style = PetalText.sheetTitle,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = "Privacy RSS aggregator without tracking",
-                            style = PetalText.pageSubtitle,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -98,7 +95,7 @@ fun PetalNewsSourceSheet(
             PetalGroupListRow(
                 position = PetalGroupPosition.SINGLE,
                 onClick = {
-                    com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
+                    haptic.playClick(context)
                     val next = !isEnabled
                     isEnabled = next
                     PetalNewsManager.setNewsEnabled(context, next)
@@ -116,11 +113,12 @@ fun PetalNewsSourceSheet(
                 content = {
                     Text(
                         text = "Show Feed on Homepage",
-                        style = PetalText.rowTitle,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Medium
                     )
                     Text(
                         text = if (isEnabled) "Active · Displays top articles below shortcuts" else "Disabled · Homepage is minimal",
-                        style = PetalText.rowSubtitle,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 },
@@ -129,7 +127,7 @@ fun PetalNewsSourceSheet(
                         checked = isEnabled,
                         icon = Icons.Rounded.Check,
                         onCheckedChange = { checked ->
-                            com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
+                            haptic.playClick(context)
                             isEnabled = checked
                             PetalNewsManager.setNewsEnabled(context, checked)
                             onSourcesChanged()
@@ -148,11 +146,12 @@ fun PetalNewsSourceSheet(
                 ) {
                     Text(
                         text = "Select News Sources",
-                        style = PetalText.sectionHeader,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
                     )
                     Text(
                         text = "${selectedIds.size} of ${PetalNewsManager.AVAILABLE_SOURCES.size} active",
-                        style = PetalText.badge,
+                        style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
@@ -166,7 +165,7 @@ fun PetalNewsSourceSheet(
                     PetalGroupListRow(
                         position = petalGroupPositionFor(index, sources.size),
                         onClick = {
-                            com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
+                            haptic.playTick(context)
                             val nextChecked = !isChecked
                             val nextSet = selectedIds.toMutableSet()
                             if (nextChecked) nextSet.add(source.id) else nextSet.remove(source.id)
@@ -186,13 +185,12 @@ fun PetalNewsSourceSheet(
                         content = {
                             Text(
                                 text = source.name,
-                                style = PetalText.rowTitle,
-                                maxLines = 2,
-                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.Medium
                             )
                             Text(
                                 text = source.category,
-                                style = PetalText.rowSubtitle,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         },
@@ -201,7 +199,7 @@ fun PetalNewsSourceSheet(
                                 checked = isChecked,
                                 icon = Icons.Rounded.Check,
                                 onCheckedChange = { checked ->
-                                    com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
+                                    haptic.playTick(context)
                                     val nextSet = selectedIds.toMutableSet()
                                     if (checked) nextSet.add(source.id) else nextSet.remove(source.id)
                                     selectedIds = nextSet
@@ -219,13 +217,13 @@ fun PetalNewsSourceSheet(
 
             Spacer(Modifier.height(16.dp))
 
-            PetalSheetPill(
-                text = "Done",
-                icon = Icons.Rounded.Check,
-                tone = PetalSheetTone.Primary,
+            FilledTonalButton(
+                onClick = onDismissRequest,
                 modifier = Modifier.fillMaxWidth(),
-                onClick = onDismissRequest
-            )
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Text("Done")
+            }
         }
     }
 }

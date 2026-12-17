@@ -5,6 +5,7 @@ import com.petal.browser.browser.PetalTabViewController
 
 /**
  * PetalElementZapper
+ * ─────────────────────────────────────────────────────────────────────────
  * Waterfox-grade Interactive Element Picker ("Zapper").
  * Injects a touch-based interactive overlay allowing users to select
  * and permanently zap any element on the current web page.
@@ -124,19 +125,11 @@ object PetalElementZapper {
         """.trimIndent()
     }
 
-    fun launch(activity: com.petal.browser.activity.MainActivity?, albumController: AlbumController? = null) {
+    fun launch(albumController: AlbumController?) {
         val script = getZapperScript()
-        if (activity != null) {
-            activity.evaluateJavascriptInActiveTab(script)
-            return
-        }
         when (albumController) {
             is PetalTabViewController -> albumController.evaluateJavascript(script)
             else -> {}
         }
-    }
-
-    fun launch(albumController: AlbumController?) {
-        launch(null, albumController)
     }
 }

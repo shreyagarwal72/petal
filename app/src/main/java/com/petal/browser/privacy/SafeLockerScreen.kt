@@ -1,5 +1,6 @@
 /*
  * SafeLockerScreen.kt
+ * ─────────────────────────────────────────────────────────────────────────
  * Full-page Material 3 Expressive Biometric Safe Locker Screen for Petal Browser.
  * Built with Predictive Back support, hardware-backed Biometric Authentication
  * (gated like official Firefox for Android logins/vault workflow), categorization,
@@ -9,9 +10,6 @@
  */
 
 package com.petal.browser.privacy
-
-import com.petal.browser.ui.components.PetalSpring
-import com.petal.browser.ui.theme.PetalText
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
@@ -66,6 +64,7 @@ import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.petal.browser.ui.components.ExpressiveHeader
 import com.petal.browser.ui.components.HeaderActionIcon
+import com.petal.browser.ui.components.M3ExpressiveVariableBackground
 import com.petal.browser.ui.components.PetalThemedSnackbarHost
 import com.petal.browser.ui.theme.PetalExpressiveTheme
 import com.petal.browser.ui.containment.PetalBadgeVariant
@@ -99,12 +98,13 @@ object SafeLockerBridge {
                     onDispose { com.petal.browser.predictive.PetalContentSnapshot.clear() }
                 }
                 val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(activity)
+                val fontName = sp.getString("sp_app_font", "GS_FLEX") ?: "GS_FLEX"
                 val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                 val paletteId = sp.getString("sp_palette_id", com.petal.browser.ui.theme.defaultPaletteId) ?: com.petal.browser.ui.theme.defaultPaletteId
                 val dynamicColor = sp.getBoolean("useDynamicColor", com.petal.browser.ui.theme.isDynamicColorSupported)
                 val isAmoled = sp.getBoolean("sp_amoled", false)
 
-                val fontState = com.petal.browser.ui.theme.rememberFontState()
+                val appFont = remember(fontName) { com.petal.browser.ui.theme.AppFont.fromName(fontName) }
                 val colorStyle = remember(styleName) {
                     try { com.petal.browser.ui.theme.ColorStyle.valueOf(styleName) } catch (e: Exception) { com.petal.browser.ui.theme.ColorStyle.TONAL_SPOT }
                 }
@@ -112,7 +112,7 @@ object SafeLockerBridge {
                 PetalExpressiveTheme(
                     dynamicColor = dynamicColor,
                     useAmoled = isAmoled,
-                    fontState = fontState,
+                    appFont = appFont,
                     colorStyle = colorStyle,
                     paletteId = paletteId
                 ) {
@@ -266,14 +266,12 @@ fun SafeLockerScreen(
                 }
             ) { innerPadding ->
                 Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-                    com.petal.browser.ui.components.PetalGlassHeaderLayout(
-                        modifier = Modifier.fillMaxSize(),
-                        pageBackground = { com.petal.browser.ui.components.PetalPageBackground(pageKey = "safe_locker_page", modifier = Modifier.fillMaxSize()) },
-                        header = { headerModifier, headerBackdrop ->
+                    M3ExpressiveVariableBackground(pageSeed = "safe_locker_page")
+
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        // Header
                         if (isSelectionMode) {
                             ExpressiveHeader(
-                                modifier = headerModifier,
-                                backdrop = headerBackdrop,
                                 title = "${selectedFileIds.size} Selected",
                                 subtitle = "Safe Locker selection",
                                 onBack = { selectedFileIds = emptySet() },
@@ -298,8 +296,6 @@ fun SafeLockerScreen(
                             )
                         } else {
                             ExpressiveHeader(
-                                modifier = headerModifier,
-                                backdrop = headerBackdrop,
                                 title = "Safe Locker",
                                 subtitle = if (isUnlocked) "${lockedFiles.size} encrypted files" else "Biometric Protected",
                                 onBack = { if (isSearchActive) { isSearchActive = false; searchQuery = "" } else onBackPress() },
@@ -330,12 +326,9 @@ fun SafeLockerScreen(
                                 }
                             )
                         }
-                        }
-                    ) { topInset ->
-                    Column(modifier = Modifier.fillMaxSize().padding(top = topInset)) {
 
                         // Search Bar (Animated visibility)
-                        AnimatedVisibility(visible = isSearchActive && isUnlocked, enter = androidx.compose.animation.fadeIn(PetalSpring.calm()) + androidx.compose.animation.expandIn(PetalSpring.calm()), exit = androidx.compose.animation.fadeOut(PetalSpring.calm()) + androidx.compose.animation.shrinkOut(PetalSpring.calm())) {
+                        AnimatedVisibility(visible = isSearchActive && isUnlocked) {
                             val isGlass = isLiquidGlassEnabled("sp_liquid_glass_address_bar") || isLiquidGlassEnabled("sp_liquid_glass_containments")
                             val lockerSearchShape = RoundedCornerShape(20.dp)
                             TextField(
@@ -379,12 +372,12 @@ fun SafeLockerScreen(
                                     )
                                     Text(
                                         stringResource(R.string.ui_safe_locker_is_locked),
-                                        style = PetalText.pageTitle,
+                                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
                                         authError ?: "Authenticate using your fingerprint, face, or device PIN/pattern to access your private encrypted vault.",
-                                        style = PetalText.pageSubtitle,
+                                        style = MaterialTheme.typography.bodyMedium,
                                         color = if (authError != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(horizontal = 24.dp),
                                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -469,12 +462,12 @@ fun SafeLockerScreen(
                                         )
                                         Text(
                                             if (searchQuery.isNotEmpty()) "No matching files" else "Safe Locker is empty",
-                                            style = PetalText.emptyState,
+                                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
                                             if (searchQuery.isNotEmpty()) "Try a different search term" else "Import private downloads, images, or documents into your hardware-encrypted vault",
-                                            style = PetalText.pageSubtitle,
+                                            style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             textAlign = androidx.compose.ui.text.style.TextAlign.Center
                                         )
@@ -526,12 +519,16 @@ fun SafeLockerScreen(
                                                 horizontalArrangement = Arrangement.spacedBy(14.dp)
                                             ) {
                                                 // Icon or selection indicator
-                                                if (isSelectionMode && isSelected) {
-                                                    PetalGroupIconBadge(
-                                                        icon = Icons.Rounded.Check,
-                                                        variant = PetalBadgeVariant.PRIMARY,
-                                                        size = 46.dp,
-                                                        iconSize = 22.dp
+                                                if (isSelectionMode) {
+                                                    Checkbox(
+                                                        checked = isSelected,
+                                                        onCheckedChange = { checked ->
+                                                            selectedFileIds = if (checked) {
+                                                                selectedFileIds + item.id
+                                                            } else {
+                                                                selectedFileIds - item.id
+                                                            }
+                                                        }
                                                     )
                                                 } else {
                                                 val (variant, icon) = when {
@@ -554,15 +551,15 @@ fun SafeLockerScreen(
                                                 Column(modifier = Modifier.weight(1f)) {
                                                     Text(
                                                         item.name,
-                                                        style = PetalText.listItemTitle,
-                                                        color = MaterialTheme.colorScheme.onSurface,
-                                                        maxLines = 2,
-                                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                        color = MaterialTheme.colorScheme.onSurface
                                                     )
                                                     Spacer(Modifier.height(2.dp))
                                                     Text(
                                                         "${formatSafeFileSize(item.sizeBytes)} • ${formatSafeFileDate(item.modifiedTime)}",
-                                                        style = PetalText.listItemMeta,
+                                                        style = MaterialTheme.typography.bodySmall,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                                     )
                                                 }
@@ -590,7 +587,6 @@ fun SafeLockerScreen(
                                 }
                             }
                         }
-                    }
                     }
                 }
             }

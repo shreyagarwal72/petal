@@ -11,7 +11,10 @@ import androidx.preference.PreferenceManager
 import java.util.Collections
 import java.util.LinkedList
 
-// Modern repository managing bookmarks, browsing history, and protected/standard domain lists. Modernized from legacy Petal Browser database access object.
+/**
+ * Modern repository managing bookmarks, browsing history, and protected/standard domain lists.
+ * Modernized from legacy Petal Browser database access object.
+ */
 open class HistoryBookmarkRepository(context: Context?) {
 
     companion object {
@@ -31,8 +34,7 @@ open class HistoryBookmarkRepository(context: Context?) {
         helper.close()
     }
 
-    @JvmOverloads
-    fun addBookmark(record: HistoryBookmarkItem?, countProgress: Boolean = true) {
+    fun addBookmark(record: HistoryBookmarkItem?) {
         if (record == null ||
             record.title.trim().isEmpty() ||
             record.url.trim().isEmpty() ||
@@ -43,9 +45,7 @@ open class HistoryBookmarkRepository(context: Context?) {
         val ctx = context ?: com.petal.browser.PetalApplication.instance
         if (ctx != null) {
             PetalPlacesProvider.addBookmark(ctx, record)
-            if (record.isReadingList) PetalReadingList.set(ctx, record.url, true)
-            com.petal.browser.ui.components.BookmarkChanges.notifyChanged()
-            if (countProgress) try {
+            try {
                 com.petal.browser.account.progress.PetalProgressStore.bump(
                     ctx,
                     com.petal.browser.account.progress.PetalCounter.BOOKMARKS,
@@ -68,19 +68,23 @@ open class HistoryBookmarkRepository(context: Context?) {
         if (url.isNullOrBlank()) {
             return false
         }
-        // Bookmarks live in Places now; the reading-list flag is kept beside them.
-        val ctx = context ?: com.petal.browser.PetalApplication.instance ?: return false
-        PetalReadingList.set(ctx, url, isReadingList)
-        com.petal.browser.ui.components.BookmarkChanges.notifyChanged()
-        return true
+        val db = database ?: helper.writableDatabase
+        val values = ContentValues().apply {
+            put(HistoryBookmarkContract.COLUMN_IS_READING_LIST, if (isReadingList) 1 else 0)
+        }
+        val updated = db.update(
+            HistoryBookmarkContract.TABLE_BOOKMARK,
+            values,
+            HistoryBookmarkContract.COLUMN_URL + "=?",
+            arrayOf(url.trim())
+        )
+        return updated > 0
     }
 
     fun deleteBookmark(url: String?) {
         val ctx = context ?: com.petal.browser.PetalApplication.instance
         if (ctx != null && !url.isNullOrBlank()) {
             PetalPlacesProvider.deleteBookmark(ctx, url)
-            PetalReadingList.set(ctx, url, false)
-            com.petal.browser.ui.components.BookmarkChanges.notifyChanged()
         }
     }
 
@@ -153,7 +157,7 @@ open class HistoryBookmarkRepository(context: Context?) {
     fun deleteDomain(domain: String?, table: String) {
         if (domain.isNullOrBlank()) return
         val db = database ?: helper.writableDatabase
-        db.delete(table, "${HistoryBookmarkContract.COLUMN_DOMAIN} = ?", arrayOf(domain.trim()))
+        db.execSQL("DELETE FROM $table WHERE ${HistoryBookmarkContract.COLUMN_DOMAIN} = \"${domain.trim()}\"")
     }
 
     fun listDomains(table: String): List<String> {
@@ -234,11 +238,13 @@ open class HistoryBookmarkRepository(context: Context?) {
     fun checkUrl(url: String?, table: String): Boolean {
         if (url.isNullOrBlank()) return false
         val ctx = context ?: com.petal.browser.PetalApplication.instance
-        if (table == HistoryBookmarkContract.TABLE_BOOKMARK && ctx != null) {
-            return PetalPlacesProvider.checkBookmark(ctx, url)
-        }
-        if (table == HistoryBookmarkContract.TABLE_HISTORY && ctx != null) {
-            return PetalPlacesProvider.hasVisited(ctx, url)
+        if (ctx != null && com.petal.browser.flags.PetalFlagsRegistry.isAcPhase3Enabled()) {
+            if (table == HistoryBookmarkContract.TABLE_BOOKMARK) {
+                return PetalPlacesProvider.checkBookmark(ctx, url)
+            }
+            if (table == HistoryBookmarkContract.TABLE_HISTORY) {
+                return PetalPlacesProvider.getHistory(ctx).any { it.url.equals(url.trim(), ignoreCase = true) }
+            }
         }
         val db = database ?: helper.readableDatabase
         val cursor = db.query(
@@ -258,8 +264,6 @@ open class HistoryBookmarkRepository(context: Context?) {
         val ctx = context ?: com.petal.browser.PetalApplication.instance
         if (table == HistoryBookmarkContract.TABLE_BOOKMARK && ctx != null) {
             PetalPlacesProvider.deleteBookmark(ctx, domain)
-            PetalReadingList.set(ctx, domain, false)
-            com.petal.browser.ui.components.BookmarkChanges.notifyChanged()
             return
         }
         if (table == HistoryBookmarkContract.TABLE_HISTORY && ctx != null) {
@@ -267,7 +271,7 @@ open class HistoryBookmarkRepository(context: Context?) {
             return
         }
         val db = database ?: helper.writableDatabase
-        db.delete(table, "${HistoryBookmarkContract.COLUMN_URL} = ?", arrayOf(domain.trim()))
+        db.execSQL("DELETE FROM $table WHERE ${HistoryBookmarkContract.COLUMN_URL} = \"${domain.trim()}\"")
     }
 
     fun deleteHistoryByTitle(title: String?) {
@@ -289,8 +293,6 @@ open class HistoryBookmarkRepository(context: Context?) {
         val ctx = context ?: com.petal.browser.PetalApplication.instance
         if (table == HistoryBookmarkContract.TABLE_BOOKMARK && ctx != null) {
             PetalPlacesProvider.clearBookmarks(ctx)
-            PetalReadingList.clear(ctx)
-            com.petal.browser.ui.components.BookmarkChanges.notifyChanged()
             return
         }
         if (table == HistoryBookmarkContract.TABLE_HISTORY && ctx != null) {
@@ -318,13 +320,12 @@ open class HistoryBookmarkRepository(context: Context?) {
         return record
     }
 
-    fun listEntries(context: Context): List<Record> {
+    fun listEntries(activity: Activity): List<Record> {
         val list = ArrayList<Record>()
-        val appContext = context.applicationContext ?: context
-        val repo = HistoryBookmarkRepository(appContext)
+        val repo = HistoryBookmarkRepository(activity)
         repo.open(false)
-        list.addAll(repo.listBookmark(appContext, false, 0)) // move bookmarks to top of list
-        list.addAll(repo.listHistory(appContext))
+        list.addAll(repo.listBookmark(activity, false, 0)) // move bookmarks to top of list
+        list.addAll(repo.listHistory(activity.applicationContext))
         repo.close()
         return list
     }
@@ -407,9 +408,7 @@ open class HistoryBookmarkRepository(context: Context?) {
         } finally {
             try {
                 db.endTransaction()
-            } catch (e: Exception) {
-                Log.w("HistoryBookmarkRepo", "Failed to end transaction", e)
-            }
+            } catch (_: Exception) {}
         }
     }
 

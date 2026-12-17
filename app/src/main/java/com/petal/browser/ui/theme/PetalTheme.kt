@@ -48,7 +48,7 @@ enum class ThemeConfig {
     FOLLOW_SYSTEM, LIGHT, DARK
 }
 
-// Pure-black window with a near-black elevation ladder for AMOLED panels.
+/** Pure-black window with a near-black elevation ladder for AMOLED panels. */
 fun ColorScheme.applyAmoled(): ColorScheme = copy(
     background = Color.Black,
     surface = Color.Black,
@@ -60,7 +60,7 @@ fun ColorScheme.applyAmoled(): ColorScheme = copy(
     surfaceVariant = Color(0xFF1C1C1C)
 )
 
-// Reads the live theme prefs; subscribes the caller to [PetalThemePrefs] so changes apply instantly.
+/** Reads the live theme prefs; subscribes the caller to [PetalThemePrefs] so changes apply instantly. */
 @Composable
 private fun themePrefs(): android.content.SharedPreferences {
     @Suppress("UNUSED_VARIABLE") val revision = PetalThemePrefs.revision
@@ -97,9 +97,24 @@ fun PetalExpressiveTheme(
     },
     expressiveColors: Boolean = run {
         val sp = themePrefs()
-        sp.getBoolean("sp_expressive_colors", true)
+        sp.getBoolean("sp_expressive_colors", false)
     },
-    fontState: FontState = rememberFontState(),
+    appFont: AppFont? = null,
+    customFontPath: String? = null,
+    customFontSettings: CustomFontSettings? = null,
+    fontWidth: Float = run {
+        val sp = themePrefs()
+        sp.getFloat("sp_font_width", 92f)
+    },
+    fontWeight: Int = run {
+        val sp = themePrefs()
+        sp.getInt("sp_font_weight", 750)
+    },
+    fontRoundness: Float = run {
+        val sp = themePrefs()
+        sp.getFloat("sp_font_roundness", 100f)
+    },
+    gsFlexSettings: GSFlexSettings? = null,
     colorStyle: ColorStyle = run {
         val sp = themePrefs()
         val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
@@ -129,11 +144,14 @@ fun PetalExpressiveTheme(
     val context = LocalContext.current
     val sp = remember { androidx.preference.PreferenceManager.getDefaultSharedPreferences(context) }
     var glassRevision by remember(sp) { androidx.compose.runtime.mutableIntStateOf(0) }
+    var fontRevision by remember(sp) { androidx.compose.runtime.mutableIntStateOf(0) }
     var themeRevision by remember(sp) { androidx.compose.runtime.mutableIntStateOf(0) }
     androidx.compose.runtime.DisposableEffect(sp) {
         val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (key == null || key.startsWith("sp_liquid_glass_") || key == "sp_stride_glass_nav" || key == "sp_ui_experience") {
                 glassRevision++
+            } else if (key == "sp_app_font" || key.startsWith("sp_gs_") || key.startsWith("sp_font_") || key.startsWith("sp_custom_")) {
+                fontRevision++
             } else if (key == "sp_expressive_colors" || key == "sp_color_style" || key == "sp_palette_id" || key == "sp_amoled" || key == "useDynamicColor" || key == "sp_theme_config") {
                 themeRevision++
             }
@@ -198,12 +216,9 @@ fun PetalExpressiveTheme(
             }
         } else {
             // Light theme expressive tonal container depth
-            val baseLow = colorScheme.surfaceContainerLow
             colorScheme.copy(
-                background = Color(0xFFFAF9FD),
-                surface = Color(0xFFFAF9FD),
                 surfaceContainerLowest = Color(0xFFFFFFFF),
-                surfaceContainerLow = if (baseLow != Color.Unspecified) baseLow else Color(0xFFF3F2F8),
+                surfaceContainerLow = colorScheme.surfaceContainerLow,
                 surfaceContainer = colorScheme.surfaceContainer,
                 surfaceContainerHigh = colorScheme.surfaceContainerHigh,
                 surfaceContainerHighest = colorScheme.surfaceContainerHighest
@@ -242,11 +257,6 @@ fun PetalExpressiveTheme(
     var expressiveShapesState by androidx.compose.runtime.remember {
         androidx.compose.runtime.mutableStateOf(expressiveShapesEnabled)
     }
-    var expressiveHeaderState by androidx.compose.runtime.remember {
-        androidx.compose.runtime.mutableStateOf(
-            sp.getBoolean(com.petal.browser.ui.components.PetalHeaderState.PREF_EXPRESSIVE_HEADER_ENABLED, true)
-        )
-    }
 
     // Single live source of truth for switch/slider/shape/corner/fling/motion settings.
     com.petal.browser.ui.theme.layout.PetalLayoutState.install(androidx.compose.ui.platform.LocalContext.current)
@@ -259,10 +269,7 @@ fun PetalExpressiveTheme(
         PetalShapeState.enabled = expressiveShapesEnabled
         true
     }
-    androidx.compose.runtime.SideEffect {
-        PetalShapeState.enabled = expressiveShapesState
-        com.petal.browser.ui.components.PetalHeaderState.enabled = expressiveHeaderState
-    }
+    androidx.compose.runtime.SideEffect { PetalShapeState.enabled = expressiveShapesState }
 
     androidx.compose.runtime.DisposableEffect(sp) {
         val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -274,31 +281,103 @@ fun PetalExpressiveTheme(
                 hapticsEnabled = sp.getBoolean("sp_touch_haptics", true)
             } else if (key == PetalMaterialShapes.PREF_EXPRESSIVE_SHAPES_ENABLED) {
                 expressiveShapesState = sp.getBoolean(PetalMaterialShapes.PREF_EXPRESSIVE_SHAPES_ENABLED, true)
-            } else if (key == com.petal.browser.ui.components.PetalHeaderState.PREF_EXPRESSIVE_HEADER_ENABLED) {
-                expressiveHeaderState = sp.getBoolean(com.petal.browser.ui.components.PetalHeaderState.PREF_EXPRESSIVE_HEADER_ENABLED, true)
             }
         }
         sp.registerOnSharedPreferenceChangeListener(listener)
         onDispose { sp.unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
-    val fontAccent = remember(fontState.accentMode, colorScheme) {
-        PetalFontAccentColors.resolve(fontState.accentMode, colorScheme)
+    val effectiveAppFont = remember(fontRevision, appFont) {
+        if (fontRevision > 0 || appFont == null) {
+            val fontName = sp.getString("sp_app_font", "PETAL") ?: "PETAL"
+            AppFont.fromName(fontName)
+        } else {
+            appFont
+        }
     }
-    val effectiveTypography = remember(fontState, fontAccent) {
-        VariableFontFactory.createTypography(fontState).withFontAccent(fontAccent)
+
+    val effectiveGsFlexSettings = remember(fontRevision, gsFlexSettings) {
+        if (fontRevision > 0 || gsFlexSettings == null) {
+            loadGSFlexSettings(sp)
+        } else {
+            gsFlexSettings
+        }
+    }
+
+    val effectiveCustomFontPath = remember(fontRevision, customFontPath) {
+        if (fontRevision > 0 || customFontPath == null) {
+            val path = sp.getString("sp_custom_font_path", null)
+            if (!path.isNullOrBlank() && java.io.File(path).exists()) {
+                path
+            } else {
+                val defaultCustom = context.filesDir.resolve("custom_font.ttf")
+                if (defaultCustom.exists()) defaultCustom.absolutePath else null
+            }
+        } else {
+            customFontPath
+        }
+    }
+
+    val effectiveCustomFontSettings = remember(fontRevision, customFontSettings) {
+        if (fontRevision > 0 || customFontSettings == null) {
+            getCustomFontSettings(sp)
+        } else {
+            customFontSettings
+        }
+    }
+
+    val effectiveFontWidth = remember(fontRevision, fontWidth) {
+        if (fontRevision > 0) sp.getFloat("sp_font_width", fontWidth) else fontWidth
+    }
+    val effectiveFontWeight = remember(fontRevision, fontWeight) {
+        if (fontRevision > 0) sp.getInt("sp_font_weight", fontWeight) else fontWeight
+    }
+    val effectiveFontRoundness = remember(fontRevision, fontRoundness) {
+        if (fontRevision > 0) sp.getFloat("sp_font_roundness", fontRoundness) else fontRoundness
+    }
+
+    val effectiveTypography = remember(
+        effectiveAppFont,
+        effectiveFontWidth,
+        effectiveFontWeight,
+        effectiveFontRoundness,
+        effectiveGsFlexSettings,
+        effectiveCustomFontPath,
+        effectiveCustomFontSettings
+    ) {
+        petalTypography(
+            appFont = effectiveAppFont,
+            fontWidth = effectiveFontWidth,
+            fontWeight = effectiveFontWeight,
+            fontRoundness = effectiveFontRoundness,
+            gsFlexSettings = effectiveGsFlexSettings,
+            customFontPath = effectiveCustomFontPath,
+            customFontSettings = effectiveCustomFontSettings
+        )
     }
 
     val reduceMotion = com.petal.browser.ui.components.rememberReduceMotion()
+    val isMiuix = layoutSettingsState.uiExperience == com.petal.browser.ui.theme.layout.UiExperience.MIUIX
+    val miuixColors = if (darkTheme) com.petal.browser.ui.miuix.theme.MiuiXDarkColors else com.petal.browser.ui.miuix.theme.MiuiXLightColors
 
     val corners = layoutSettingsState.cornersSize
-    val expressiveShapes = remember(expressiveShapesState, layoutSettingsState.shapeType, corners) {
-        val type = layoutSettingsState.shapeType
-        fun c(dp: Int) = type.cornerShape(dp.dp, multiplier = corners)
-        if (expressiveShapesState) {
-            Shapes(extraSmall = c(8), small = c(12), medium = c(16), large = c(24), extraLarge = c(32))
+    val expressiveShapes = remember(isMiuix, expressiveShapesState, layoutSettingsState.shapeType, corners) {
+        if (isMiuix) {
+            Shapes(
+                extraSmall = com.petal.browser.ui.miuix.theme.MiuiXShapes.ExtraSmall,
+                small = com.petal.browser.ui.miuix.theme.MiuiXShapes.Small,
+                medium = com.petal.browser.ui.miuix.theme.MiuiXShapes.Medium,
+                large = com.petal.browser.ui.miuix.theme.MiuiXShapes.Large,
+                extraLarge = com.petal.browser.ui.miuix.theme.MiuiXShapes.ExtraLarge,
+            )
         } else {
-            Shapes(extraSmall = c(4), small = c(8), medium = c(12), large = c(16), extraLarge = c(28))
+            val type = layoutSettingsState.shapeType
+            fun c(dp: Int) = type.cornerShape(dp.dp, multiplier = corners)
+            if (expressiveShapesState) {
+                Shapes(extraSmall = c(8), small = c(12), medium = c(16), large = c(24), extraLarge = c(32))
+            } else {
+                Shapes(extraSmall = c(4), small = c(8), medium = c(12), large = c(16), extraLarge = c(28))
+            }
         }
     }
 
@@ -311,34 +390,43 @@ fun PetalExpressiveTheme(
     }
 
     CompositionLocalProvider(
+        com.petal.browser.ui.miuix.theme.LocalMiuiXColors provides miuixColors,
         com.petal.browser.ui.glass.LocalPetalGlassWallpaper provides wallpaper,
         com.petal.browser.ui.glass.LocalPetalGlassRevision provides glassRevision,
         LocalPetalBlurEffectEnabled provides blurEffectEnabled,
         LocalExpressiveShapesEnabled provides expressiveShapesState,
         com.petal.browser.ui.theme.layout.LocalPetalLayoutSettings provides layoutSettingsState,
         LocalPetalShapes provides PetalShapes,
-        LocalPetalFontAccent provides fontAccent,
         com.petal.browser.haptics.LocalHapticEnabled provides hapticsEnabled,
         com.petal.browser.haptics.LocalVibrationIntensity provides com.petal.browser.haptics.VibrationIntensity.LIGHT,
         androidx.compose.ui.platform.LocalHapticFeedback provides hapticFeedback
     ) {
-        androidx.compose.material3.MaterialExpressiveTheme(
-            colorScheme = colorScheme,
-            shapes = expressiveShapes,
-            motionScheme = motion,
-            typography = effectiveTypography,
-            content = { com.petal.browser.ui.selection.PetalTextToolbarProvider(content) }
-        )
+        if (isMiuix) {
+            com.petal.browser.ui.miuix.theme.PetalMiuixTheme(
+                darkTheme = darkTheme,
+                useAmoled = useAmoled,
+                useMiuixOs4 = layoutSettingsState.useMiuixOs4,
+                typography = effectiveTypography,
+                content = { com.petal.browser.ui.selection.PetalTextToolbarProvider(content) }
+            )
+        } else {
+            androidx.compose.material3.MaterialExpressiveTheme(
+                colorScheme = colorScheme,
+                shapes = expressiveShapes,
+                motionScheme = motion,
+                typography = effectiveTypography,
+                content = { com.petal.browser.ui.selection.PetalTextToolbarProvider(content) }
+            )
+        }
     }
 }
 
 private class PetalHapticFeedback(private val context: Context) : androidx.compose.ui.hapticfeedback.HapticFeedback {
-    // Only a long-press (a threshold event) vibrates. Text-handle drags, typing and every other
-    // framework haptic are silenced; components call PetalHapticEngine.selectionChanged /
-    // thresholdCrossed directly for real state changes.
     override fun performHapticFeedback(hapticFeedbackType: androidx.compose.ui.hapticfeedback.HapticFeedbackType) {
-        if (hapticFeedbackType == androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress) {
-            com.petal.browser.haptics.PetalHapticEngine.getInstance(context).thresholdCrossed(context)
-        }
+        com.petal.browser.haptics.PetalHapticEngine.getInstance(context).playIfEnabled(
+            context,
+            com.petal.browser.haptics.PetalHapticEngine.Pattern.CLICK,
+            0.85f
+        )
     }
 }

@@ -17,8 +17,6 @@
 
 package com.petal.browser.ui.components.expressive.switches
 
-import com.petal.browser.ui.components.PetalSpring
-
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -79,7 +77,7 @@ fun FluentSwitch(
             pressed || dragged -> 14.dp
             else -> 12.dp
         },
-        PetalSpring.calm()
+        tween(Duration, easing = FastInvokeEasing)
     )
 
     val width by animateDpAsState(
@@ -87,7 +85,7 @@ fun FluentSwitch(
             pressed || dragged -> 17.dp
             else -> 12.dp
         },
-        PetalSpring.calm()
+        tween(Duration, easing = FastInvokeEasing)
     )
 
     val maxValue = 32.dp - (width / 2)
@@ -114,7 +112,7 @@ fun FluentSwitch(
 
     val offset by animateFloatAsState(
         targetValue = offsetAnimated,
-        animationSpec = PetalSpring.calm()
+        animationSpec = tween(Duration, easing = PointToPointEasing)
     )
 
     Row(
@@ -150,15 +148,15 @@ fun FluentSwitch(
     ) {
         val trackColor by animateColorAsState(
             targetValue = trackColor(enabled, checked, colors),
-            animationSpec = PetalSpring.calm()
+            animationSpec = tween(Duration, easing = PointToPointEasing)
         )
         val thumbColor by animateColorAsState(
             targetValue = thumbColor(enabled, checked, colors),
-            animationSpec = PetalSpring.calm()
+            animationSpec = tween(Duration, easing = PointToPointEasing)
         )
         val borderColor by animateColorAsState(
             targetValue = borderColor(enabled, checked, colors),
-            animationSpec = PetalSpring.calm()
+            animationSpec = tween(Duration, easing = PointToPointEasing)
         )
 
         Box(

@@ -62,7 +62,7 @@ object TabThumbnailCache {
     private val loadCallbacks = ConcurrentHashMap<String, CopyOnWriteArrayList<ThumbnailCallback>>()
     private val listeners = CopyOnWriteArrayList<ThumbnailListener>()
 
-    // Notified on the main thread whenever a tab's thumbnail is stored or removed.
+    /** Notified on the main thread whenever a tab's thumbnail is stored or removed. */
     fun interface ThumbnailListener {
         fun onThumbnailChanged(tabId: String)
     }
@@ -169,6 +169,11 @@ object TabThumbnailCache {
         }
     }
 
+    private fun isAcPhase1(): Boolean {
+        val app = PetalApplication.getInstance() ?: return false
+        return PreferenceManager.getDefaultSharedPreferences(app).getBoolean("sp_ac_phase1", false)
+    }
+
     private fun getDiskCacheDir(): File? {
         val dir = diskCacheDir
         if (dir != null && dir.isDirectory) return dir
@@ -191,7 +196,7 @@ object TabThumbnailCache {
     @Synchronized
     fun put(tabId: String?, bitmap: Bitmap?, isPrivate: Boolean, allowUniform: Boolean): Boolean {
         if (isBlank(tabId) || bitmap == null || bitmap.isRecycled) return false
-        if (isNearUniformOrDarkBitmap(bitmap, allowUniform)) return false
+        if (if (allowUniform) isTransparentBitmap(bitmap) else isBlankBitmap(bitmap)) return false
         val snapshot = makeSnapshot(bitmap) ?: return false
         if (snapshot.isRecycled) return false
         val cache = if (isPrivate) privateMemoryCache else regularMemoryCache
@@ -225,79 +230,33 @@ object TabThumbnailCache {
     }
 
     @JvmStatic
-    fun isBlankBitmap(bitmap: Bitmap?): Boolean = isNearUniformOrDarkBitmap(bitmap, allowUniform = false)
-
-    /**
-     * Rejects transparent frames, nearly-black dead surfaces, and near-uniform blank frames so an
-     * incomplete render never replaces the previous good thumbnail in RAM or on disk.
-     */
-    @JvmStatic
-    fun isNearUniformOrDarkBitmap(bitmap: Bitmap?, allowUniform: Boolean): Boolean {
+    fun isBlankBitmap(bitmap: Bitmap?): Boolean {
         if (bitmap == null || bitmap.isRecycled) return true
         val width = bitmap.width
         val height = bitmap.height
         if (width <= 0 || height <= 0) return true
-        val stepsX = Math.min(width, 16)
-        val stepsY = Math.min(height, 24)
-        return try {
-            val samples = IntArray(stepsX * stepsY)
-            var idx = 0
+        val stepsX = Math.min(width, 48)
+        val stepsY = Math.min(height, 48)
+        try {
+            var first = 0
+            var initialized = false
             for (yi in 0 until stepsY) {
                 val y = Math.min(height - 1, ((yi + 0.5f) * height / stepsY).toInt())
                 for (xi in 0 until stepsX) {
                     val x = Math.min(width - 1, ((xi + 0.5f) * width / stepsX).toInt())
-                    samples[idx++] = bitmap.getPixel(x, y)
+                    val pixel = bitmap.getPixel(x, y)
+                    if (!initialized) {
+                        first = pixel
+                        initialized = true
+                    } else if (pixel != first) {
+                        return false
+                    }
                 }
             }
-            isNearUniformOrDarkSamples(samples, allowUniform)
+            return true
         } catch (_: Throwable) {
-            false
+            return false
         }
-    }
-
-    @JvmStatic
-    internal fun isNearUniformOrDarkSamples(samples: IntArray, allowUniform: Boolean): Boolean {
-        if (samples.isEmpty()) return true
-        var baseColor = 0
-        var hasOpaque = false
-        var nearBlackCount = 0
-        var minR = 255; var maxR = 0
-        var minG = 255; var maxG = 0
-        var minB = 255; var maxB = 0
-        var differing = 0
-
-        for (c in samples) {
-            val a = c ushr 24
-            if (a != 0) {
-                if (!hasOpaque) {
-                    baseColor = c
-                    hasOpaque = true
-                }
-            }
-            val r = (c shr 16) and 0xFF
-            val g = (c shr 8) and 0xFF
-            val b = c and 0xFF
-            if (r < minR) minR = r; if (r > maxR) maxR = r
-            if (g < minG) minG = g; if (g > maxG) maxG = g
-            if (b < minB) minB = b; if (b > maxB) maxB = b
-            if (r < 16 && g < 16 && b < 16) nearBlackCount++
-
-            if (hasOpaque) {
-                val br = (baseColor shr 16) and 0xFF
-                val bg = (baseColor shr 8) and 0xFF
-                val bb = baseColor and 0xFF
-                if (kotlin.math.abs(r - br) > 12 || kotlin.math.abs(g - bg) > 12 || kotlin.math.abs(b - bb) > 12) {
-                    differing++
-                }
-            }
-        }
-        if (!hasOpaque) return true
-        val maxSpread = maxOf(maxR - minR, maxG - minG, maxB - minB)
-        val isDarkDeadFrame = nearBlackCount * 100 >= samples.size * 96 && maxSpread < 16
-        if (isDarkDeadFrame) return true
-        if (allowUniform) return false
-        val minDiffSamples = (samples.size * 2) / 100
-        return maxSpread < 16 || differing <= minDiffSamples
     }
 
     @JvmStatic
@@ -311,22 +270,6 @@ object TabThumbnailCache {
         if (isBlank(tabId)) return null
         val bitmap = (if (isPrivate) privateMemoryCache else regularMemoryCache).get(tabId!!)
         return if (bitmap != null && !bitmap.isRecycled) bitmap else null
-    }
-
-    @JvmStatic
-    fun getMemoryOrDisk(tabId: String?): Bitmap? {
-        if (isBlank(tabId)) return null
-        val memory = getMemoryOnly(tabId, false)
-        if (memory != null) return memory
-        return try {
-            val loaded = loadFromDisk(tabId!!)
-            if (loaded != null && !loaded.isRecycled) {
-                regularMemoryCache.put(tabId, loaded)
-                loaded
-            } else null
-        } catch (_: Throwable) {
-            null
-        }
     }
 
     @JvmStatic
@@ -392,6 +335,27 @@ object TabThumbnailCache {
                     }
                     loaded = null
                 }
+                if (loaded == null && isAcPhase1()) {
+                    val app = PetalApplication.getInstance()
+                    if (app != null) {
+                        try {
+                            val acStorage = PetalEngineStore.getThumbnailStorage(app)
+                            for (id in ids) {
+                                val deferred = acStorage.loadThumbnail(ImageLoadRequest(id, MAX_PREVIEW_WIDTH, false))
+                                val acBitmap = runBlocking {
+                                    try { deferred.await() } catch (_: Throwable) { null }
+                                }
+                                if (acBitmap != null && !acBitmap.isRecycled) {
+                                    loaded = acBitmap
+                                    loadedId = id
+                                    break
+                                }
+                            }
+                        } catch (e: Throwable) {
+                            Log.w(TAG, "Failed loading thumbnail from Mozilla ThumbnailStorage", e)
+                        }
+                    }
+                }
                 val valid = generation == GENERATION.get() && !versionsChanged(ids, versions)
                 if (!valid) {
                     if (loaded != null && !loaded.isRecycled) loaded.recycle()
@@ -434,6 +398,15 @@ object TabThumbnailCache {
             deleteQuietly(File(dir, diskKey(tabId) + ".thumb"))
             deleteQuietly(File(dir, legacyKey(tabId) + ".webp"))
             deleteQuietly(File(dir, legacyKey(tabId) + ".png"))
+            if (isAcPhase1()) {
+                val app = PetalApplication.getInstance()
+                if (app != null) {
+                    try {
+                        val acStorage = PetalEngineStore.getThumbnailStorage(app)
+                        acStorage.deleteThumbnail(tabId, false)
+                    } catch (_: Throwable) {}
+                }
+            }
             regularVersions.remove(tabId, token)
         }
     }
@@ -485,6 +458,15 @@ object TabThumbnailCache {
                 if (generation != GENERATION.get()) return@execute
                 if (file.isFile) deleteQuietly(file)
             }
+            if (isAcPhase1()) {
+                val app = PetalApplication.getInstance()
+                if (app != null) {
+                    try {
+                        val acStorage = PetalEngineStore.getThumbnailStorage(app)
+                        acStorage.clearThumbnails()
+                    } catch (_: Throwable) {}
+                }
+            }
         }
     }
 
@@ -501,10 +483,7 @@ object TabThumbnailCache {
             if (width <= 0 || height <= 0) return null
             val cropHeight = Math.min(height, (width * MAX_PREVIEW_ASPECT).roundToInt())
             val scale = Math.min(1f, MAX_PREVIEW_WIDTH / width.toFloat())
-            val config = when (from.config) {
-                null, Bitmap.Config.RGB_565 -> Bitmap.Config.ARGB_8888
-                else -> from.config!!
-            }
+            val config = from.config ?: Bitmap.Config.ARGB_8888
             if (scale >= 1f && cropHeight == height) {
                 return from.copy(config, false)
             }
@@ -556,6 +535,17 @@ object TabThumbnailCache {
                 if (!temp.renameTo(target)) throw IOException("Could not publish thumbnail file")
             }
             if (!isCurrent(tabId, token, generation)) deleteQuietly(target)
+            if (isAcPhase1()) {
+                val app = PetalApplication.getInstance()
+                if (app != null) {
+                    try {
+                        val acStorage = PetalEngineStore.getThumbnailStorage(app)
+                        acStorage.saveThumbnail(ImageSaveRequest(tabId, false), bitmap)
+                    } catch (e: Throwable) {
+                        Log.w(TAG, "Failed saving thumbnail to Mozilla ThumbnailStorage", e)
+                    }
+                }
+            }
             if (WRITES_SINCE_TRIM.incrementAndGet() >= TRIM_EVERY_N_WRITES) {
                 WRITES_SINCE_TRIM.set(0)
                 trimDiskCache(dir)

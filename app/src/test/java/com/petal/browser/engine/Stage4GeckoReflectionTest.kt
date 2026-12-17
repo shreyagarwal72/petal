@@ -31,7 +31,6 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.mozilla.geckoview.GeckoRuntime
 import java.io.File
 
 /**
@@ -52,7 +51,7 @@ class Stage4GeckoReflectionTest {
 
     @Test
     fun extractGeckoSession_nonGeckoSession_returnsNullSafely() {
-        val nonGecko = org.mockito.kotlin.mock<mozilla.components.concept.engine.EngineSession>()
+        val nonGecko = object : mozilla.components.concept.engine.EngineSession() {}
         val result = PetalEngineBridge.extractGeckoSession(nonGecko)
         assertNull("extractGeckoSession(nonGeckoSession) must return null without throwing", result)
     }
@@ -117,11 +116,11 @@ class Stage4GeckoReflectionTest {
 
     @Test
     fun crashHandlerService_constantsMatchGeckoViewSpec() {
-        assertEquals(GeckoRuntime.EXTRA_MINIDUMP_PATH, PetalCrashHandlerService.EXTRA_MINIDUMP_PATH)
-        assertEquals(GeckoRuntime.EXTRA_EXTRAS_PATH, PetalCrashHandlerService.EXTRA_EXTRAS_PATH)
-        assertEquals(GeckoRuntime.EXTRA_CRASH_PROCESS_TYPE, PetalCrashHandlerService.EXTRA_CRASH_PROCESS)
-        assertEquals(GeckoRuntime.EXTRA_CRASH_PROCESS_VISIBILITY, PetalCrashHandlerService.EXTRA_CRASH_PROCESS_VISIBILITY)
-        assertEquals(GeckoRuntime.EXTRA_CRASH_REMOTE_TYPE, PetalCrashHandlerService.EXTRA_CRASH_REMOTE_TYPE)
+        assertEquals("minidumpPath", PetalCrashHandlerService.EXTRA_MINIDUMP_PATH)
+        assertEquals("extrasPath", PetalCrashHandlerService.EXTRA_EXTRAS_PATH)
+        assertEquals("isFatal", PetalCrashHandlerService.EXTRA_CRASH_IS_FATAL)
+        assertEquals("processType", PetalCrashHandlerService.EXTRA_CRASH_PROCESS)
+        assertEquals("processVisibility", PetalCrashHandlerService.EXTRA_CRASH_PROCESS_VISIBILITY)
     }
 
     @Test

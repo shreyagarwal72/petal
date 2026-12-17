@@ -27,7 +27,7 @@ import mozilla.components.feature.session.SwipeRefreshFeature
 import mozilla.components.feature.tabs.TabsUseCases
 import kotlinx.coroutines.launch
 
-// How long after a pull-to-refresh the spinner may stay up while the tab is not loading.
+/** How long after a pull-to-refresh the spinner may stay up while the tab is not loading. */
 private const val REFRESH_WATCHDOG_MS = 5_000L
 
 /**
@@ -52,24 +52,8 @@ class PetalTabViewController private constructor(
     private var boundTabId: String? = null
     private var observedSession: EngineSession? = null
     private var active = false
-    @Volatile
-    private var manualDesktopModeOverride: Boolean? = null
     private var engineScrollDelegate: org.mozilla.geckoview.GeckoSession.ScrollDelegate? = null
-    private val pageScrollHandler = android.os.Handler(android.os.Looper.getMainLooper())
-    private var pageScrollHandle: com.petal.browser.motion.MotionGate.TransitionHandle? = null
-    private val pageScrollEndRunnable = Runnable {
-        pageScrollHandle?.release()
-        pageScrollHandle = null
-    }
-    private fun schedulePageScrollEnd() {
-        if (pageScrollHandle == null) {
-            pageScrollHandle = com.petal.browser.motion.MotionGate.startTransition("page_scroll")
-        }
-        pageScrollHandler.removeCallbacks(pageScrollEndRunnable)
-        pageScrollHandler.postDelayed(pageScrollEndRunnable, 250L)
-    }
     private var engineHistoryDelegate: org.mozilla.geckoview.GeckoSession.HistoryDelegate? = null
-    private var engineTranslationsDelegate: org.mozilla.geckoview.TranslationsController.SessionTranslation.Delegate? = null
     private var engineContentBlockingDelegate: org.mozilla.geckoview.ContentBlocking.Delegate? = null
     private var previewRevision = 0L
     @Volatile
@@ -85,15 +69,18 @@ class PetalTabViewController private constructor(
     private var pendingNavUrl: String? = null
     private var pendingNavSince = 0L
 
+    // Most recent GeckoView session state (back/forward history, scroll, zoom, form data) reported by
+    // Gecko through ProgressDelegate.onSessionStateChange. Kept as the raw object and only serialized
+    // on demand (see captureEngineState) because Gecko emits these updates very frequently.
+    @Volatile
+    private var latestGeckoState: org.mozilla.geckoview.GeckoSession.SessionState? = null
+
     private fun isStaleInitialBlank(newUrl: String): Boolean {
         if (!newUrl.equals("about:blank", ignoreCase = true)) return false
         if (pendingNavUrl == null) return false
         return android.os.SystemClock.uptimeMillis() - pendingNavSince < 8000L
     }
     private var backAvailable = false
-    // Uptime of the last navigation event Gecko reported (location or load start). Lets Back notice that
-    // goBack() was accepted but nothing happened (stale canGoBack), instead of swallowing the gesture.
-    @Volatile private var lastNavEventAt = 0L
     private var forwardAvailable = false
 
     // True from the moment saved history is restored into a fresh session until the first real page has
@@ -116,9 +103,9 @@ class PetalTabViewController private constructor(
     private var navIndex = -1
     private var navFallbackEligible = false
 
-    // Pending restored history is only trusted briefly; afterwards the URL trail takes over.
+    /** Pending restored history is only trusted briefly; afterwards the URL trail takes over. */
     private fun isHistoryPending(): Boolean =
-        historyPending && android.os.SystemClock.uptimeMillis() - historyPendingSince < 15000L
+        historyPending && android.os.SystemClock.uptimeMillis() - historyPendingSince < 4000L
 
     private fun trackNavigation(url: String) {
         if (isIncognito() || url.isBlank() || url.equals("about:blank", ignoreCase = true) ||
@@ -136,13 +123,13 @@ class PetalTabViewController private constructor(
         }
     }
 
-    // Snapshot of the URL trail (oldest first, current page last) for persistence.
+    /** Snapshot of the URL trail (oldest first, current page last) for persistence. */
     fun captureNavUrls(): List<String>? {
         if (isIncognito() || navUrls.size < 2) return null
         return ArrayList(navUrls)
     }
 
-    // Re-installs a persisted URL trail. Call right after bindTab, before loading/restoring.
+    /** Re-installs a persisted URL trail. Call right after bindTab, before loading/restoring. */
     @MainThread
     fun restoreNavTrail(urls: List<String>, currentUrl: String) {
         navUrls.clear()
@@ -172,6 +159,9 @@ class PetalTabViewController private constructor(
         }
     }
 
+    private fun onGeckoStateChanged(state: org.mozilla.geckoview.GeckoSession.SessionState) {
+        latestGeckoState = state
+    }
     private var loading = false
     private var progress = 0
     private var isSecure = false
@@ -200,7 +190,7 @@ class PetalTabViewController private constructor(
             }
             "sp_ad_block", "sp_etp_strict", "profileStandard_adBlock" -> {
                 val host = try { android.net.Uri.parse(pageUrl.orEmpty()).host } catch (_: Throwable) { null }
-                val effectiveMode = com.petal.browser.browser.PetalAdBlockEngine.getEffectiveMode(appContext, host, isIncognito())
+                val effectiveMode = com.petal.browser.browser.PetalAdBlockEngine.getEffectiveMode(appContext, host)
                 applyTrackingProtectionMode(effectiveMode)
             }
             "sp_desktop_site" -> {
@@ -211,30 +201,12 @@ class PetalTabViewController private constructor(
                 } else {
                     preferences.getBoolean("sp_desktop_site", false)
                 }
-                try {
-                    getGeckoSession()?.settings?.let { s ->
-                        s.viewportMode = if (desktopEnabled) {
-                            org.mozilla.geckoview.GeckoSessionSettings.VIEWPORT_MODE_DESKTOP
-                        } else {
-                            org.mozilla.geckoview.GeckoSessionSettings.VIEWPORT_MODE_MOBILE
-                        }
-                        s.userAgentMode = if (desktopEnabled) {
-                            org.mozilla.geckoview.GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
-                        } else {
-                            org.mozilla.geckoview.GeckoSessionSettings.USER_AGENT_MODE_MOBILE
-                        }
-                    }
-                } catch (t: Throwable) {
-                    android.util.Log.w("PetalTabViewController", "Failed to update desktop mode session settings", t)
-                }
                 observedSession?.toggleDesktopMode(desktopEnabled, reload = false)
             }
             "sp_font_size_scale", "sp_zoom_level_scale", "sp_force_enable_zoom", "sp_caret_browsing" -> {
                 com.petal.browser.accessibility.PetalAccessibilityEngine.applyAccessibilitySettings(this@PetalTabViewController)
             }
-            // GeckoGlassBackend.shouldSamplePage reads these keys, so each must re-apply the backend.
-            // "sp_liquid_glass_omnibox" is never written anywhere; the real key is _address_bar.
-            "sp_liquid_glass_enabled", "sp_liquid_glass_address_bar", "sp_liquid_glass_bottom_nav", "sp_ui_experience" -> {
+            "sp_liquid_glass_enabled", "sp_liquid_glass_omnibox", "sp_liquid_glass_bottom_nav" -> {
                 if (isHostedByMainActivity() && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
                     post {
                         findGeckoView(engineView.asView())?.let { gv ->
@@ -255,8 +227,128 @@ class PetalTabViewController private constructor(
     var currentScrollX: Int = 0
         private set
 
-    // Legacy scroll-collapse dispatcher removed: BarScrollDecider in ComposeEngineViewport
-    // is the sole collapse decision-maker.
+    private var lastLayoutChangeTime: Long = 0L
+    private var lastBarStateChangeTime: Long = 0L
+    private val pendingScrollUpdate = java.util.concurrent.atomic.AtomicBoolean(false)
+    private var lastProcessedScrollY: Int = 0
+    private var accumulatedScrollY: Int = 0
+    private var consecutiveDirectionSteps: Int = 0
+    private var lastDirection: Int = 0
+    private val settleHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val settleRunnable = Runnable {
+        val act = resolveActivity(context) as? com.petal.browser.activity.MainActivity ?: return@Runnable
+        val currentFrac = com.petal.browser.ui.components.BarCollapseState.collapsedFraction
+        val target = if (currentFrac >= 0.5f) 1f else 0f
+        act.settlePillFraction(target)
+    }
+
+    private val scrollDispatcher = Runnable {
+        pendingScrollUpdate.set(false)
+        android.os.Trace.beginSection("PetalTab:handleScrollChanged")
+        try {
+            val act = resolveActivity(context) as? com.petal.browser.activity.MainActivity ?: return@Runnable
+            val now = android.os.SystemClock.uptimeMillis()
+
+            // 1. Ignore scroll changes caused by viewport or layout resizes
+            if (now - lastLayoutChangeTime < 350L) {
+                lastProcessedScrollY = currentScrollY
+                accumulatedScrollY = 0
+                consecutiveDirectionSteps = 0
+                return@Runnable
+            }
+
+            // 2. Ignore deltas while bars animate
+            if (act.isBarAnimationRunning()) {
+                lastProcessedScrollY = currentScrollY
+                accumulatedScrollY = 0
+                consecutiveDirectionSteps = 0
+                return@Runnable
+            }
+
+            val isPill = com.petal.browser.ui.components.BarPrefs.isPillCollapse(androidx.preference.PreferenceManager.getDefaultSharedPreferences(context))
+
+            // 3. Cooldown after each state change (only for non-pill hide mode)
+            if (!isPill && now - lastBarStateChangeTime < 350L) {
+                lastProcessedScrollY = currentScrollY
+                accumulatedScrollY = 0
+                consecutiveDirectionSteps = 0
+                return@Runnable
+            }
+
+            val density = context.resources.displayMetrics.density
+            val topThreshold = (2f * density).toInt()
+            val hideThreshold = (56f * density).toInt()
+            val showThreshold = (24f * density).toInt()
+
+            val y = currentScrollY
+            val deltaY = y - lastProcessedScrollY
+            lastProcessedScrollY = y
+
+            // At the top of the page: bars are always shown
+            if (y <= topThreshold) {
+                settleHandler.removeCallbacks(settleRunnable)
+                if (isPill) {
+                    act.settlePillFraction(0f)
+                } else if (act.isAddressBarCollapsed()) {
+                    accumulatedScrollY = 0
+                    consecutiveDirectionSteps = 0
+                    lastBarStateChangeTime = now
+                    act.animateAddressBarCollapse(false)
+                }
+                return@Runnable
+            }
+
+            if (deltaY == 0) return@Runnable
+
+            val currentDirection = if (deltaY > 0) 1 else -1
+
+            if (isPill) {
+                settleHandler.removeCallbacks(settleRunnable)
+                if (currentDirection != lastDirection) {
+                    lastDirection = currentDirection
+                    // Settle with spring when reversing
+                    val target = if (currentDirection > 0) 1f else 0f
+                    act.settlePillFraction(target)
+                } else {
+                    // Driven directly by scroll offset (no timer)
+                    act.onScrollOffsetDelta(deltaY.toFloat())
+                    // Settle with spring when scrolling stops
+                    settleHandler.postDelayed(settleRunnable, 75L)
+                }
+                return@Runnable
+            }
+
+            if (currentDirection != lastDirection) {
+                accumulatedScrollY = 0
+                consecutiveDirectionSteps = 0
+                lastDirection = currentDirection
+            }
+
+            accumulatedScrollY += deltaY
+            consecutiveDirectionSteps++
+
+            // During fast flings or scroll, require sustained direction (at least 2 consecutive frames in same direction)
+            if (consecutiveDirectionSteps >= 2) {
+                if (accumulatedScrollY > hideThreshold) {
+                    if (!act.isAddressBarCollapsed()) {
+                        accumulatedScrollY = 0
+                        consecutiveDirectionSteps = 0
+                        lastBarStateChangeTime = now
+                        act.animateAddressBarCollapse(true)
+                    }
+                } else if (accumulatedScrollY < -showThreshold) {
+                    if (act.isAddressBarCollapsed()) {
+                        accumulatedScrollY = 0
+                        consecutiveDirectionSteps = 0
+                        lastBarStateChangeTime = now
+                        act.animateAddressBarCollapse(false)
+                    }
+                }
+            }
+        } finally {
+            android.os.Trace.endSection()
+        }
+    }
     private var refreshFeature: SwipeRefreshFeature? = null
     private var fullScreenFeature: FullScreenFeature? = null
     private var attachedLifecycle: Lifecycle? = null
@@ -264,7 +356,7 @@ class PetalTabViewController private constructor(
     private var lastRecordedHistoryUrl: String? = null
     private var lastRecordedHistoryTitle: String? = null
 
-    // Receives browser-relevant session updates without coupling the activity to GeckoView.
+    /** Receives browser-relevant session updates without coupling the activity to GeckoView. */
     var onBrowserStateChanged: ((State) -> Unit)? = null
         set(value) {
             field = value
@@ -285,7 +377,6 @@ class PetalTabViewController private constructor(
 
     private val observer = object : EngineSession.Observer {
         override fun onLocationChange(url: String, hasUserGesture: Boolean) {
-            lastNavEventAt = android.os.SystemClock.uptimeMillis()
             dismissCrashErrorState()
             maybeDismissOfflineGame(url)
             android.util.Log.d("PetalTabNav", "observer.onLocationChange: url=$url gesture=$hasUserGesture oldPageUrl=$pageUrl")
@@ -303,6 +394,9 @@ class PetalTabViewController private constructor(
                 previewRetryCount = 0
                 currentScrollX = 0
                 currentScrollY = 0
+                lastProcessedScrollY = 0
+                accumulatedScrollY = 0
+                consecutiveDirectionSteps = 0
             }
             pageUrl = url
             applyPageSettings(url)
@@ -315,8 +409,8 @@ class PetalTabViewController private constructor(
             pageTitle = title
             tab?.let { browserStore.dispatch(ContentAction.UpdateTitleAction(it.id, title)) }
             publishState()
-            if (title.isNotBlank() && !isIncognito() && !pageUrl.startsWith("about:") && !com.petal.browser.unit.PetalBrowserUtils.isHomePage(pageUrl)) {
-                com.petal.browser.browser.PetalPlacesStorage.recordTitleObservation(context, pageUrl, title)
+            if (!loading && title.isNotBlank() && pageUrl == lastRecordedHistoryUrl) {
+                recordHistoryVisit(pageUrl, title, force = true)
             }
         }
 
@@ -336,7 +430,6 @@ class PetalTabViewController private constructor(
             if (!loading && historyPending && restoreLocationSeen) {
                 historyPending = false
             }
-            if (loading) lastNavEventAt = android.os.SystemClock.uptimeMillis()
             if (this@PetalTabViewController.loading != loading && loading) {
                 previewRevision++
                 previewRetryCount = 0
@@ -351,7 +444,7 @@ class PetalTabViewController private constructor(
                         ?.onActivePageLoadFinished()
                 }
                 injectPagePrivacyAndAdBlock()
-                // Visit is recorded once by HistoryDelegate.onVisited; do not add another here.
+                recordHistoryVisit(pageUrl, pageTitle)
                 com.petal.browser.accessibility.PetalAccessibilityEngine.applyAccessibilitySettings(this@PetalTabViewController)
             }
         }
@@ -360,12 +453,7 @@ class PetalTabViewController private constructor(
             canGoBack?.let { backAvailable = it }
             canGoForward?.let { forwardAvailable = it }
             // Gecko has now spoken about its history, so "pending" no longer applies.
-            // Only a positive report ends the pending window; an early "false" is Gecko not having
-            // rebuilt its history yet (loading-finished or the timeout end it otherwise).
-            if (canGoBack == true && restoreLocationSeen) historyPending = false
-            if (PetalEngineStore.RESTORE_DEBUG && android.os.SystemClock.uptimeMillis() - historyPendingSince < 6000L) {
-                PetalEngineStore.dbg("navState[$boundTabId] canGoBack=$canGoBack back=$backAvailable pending=$historyPending locSeen=$restoreLocationSeen t=${android.os.SystemClock.uptimeMillis() - historyPendingSince}ms")
-            }
+            if (canGoBack != null && restoreLocationSeen) historyPending = false
             tab?.let {
                 PetalEngineStore.updateNavigationState(
                     appContext,
@@ -392,12 +480,16 @@ class PetalTabViewController private constructor(
         ) {
             val activity = context as? com.petal.browser.activity.MainActivity
             if (activity != null) {
-                // PetalBrowserViewModel owns window.open / window.close handling: it calls
-                // windowRequest.prepare() so the popup keeps its link to the opener page
-                // (window.opener / postMessage), which OAuth popups ("Sign in with Google /
-                // Facebook / Apple") need to hand the login back. The old path here opened a
-                // brand-new unrelated tab and consumed the request before the ViewModel saw it.
-                return
+                activity.runOnUiThread {
+                    if (windowRequest.type == mozilla.components.concept.engine.window.WindowRequest.Type.OPEN) {
+                        activity.adoptPreparedWindow(this@PetalTabViewController, windowRequest)
+                    } else {
+                        activity.closeContentWindow(this@PetalTabViewController)
+                    }
+                    boundTabId?.let {
+                        PetalEngineStore.consumeWindowRequest(appContext, it)
+                    }
+                }
             } else {
                 try {
                     val tabId = boundTabId ?: return
@@ -498,7 +590,11 @@ class PetalTabViewController private constructor(
         background = null
         try { engineView.asView().background = null } catch (_: Throwable) {}
         isNestedScrollingEnabled = true
-        isPageLoading = { loading }
+        addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+            if (left != oldLeft || top != oldTop || right != oldRight || bottom != oldBottom) {
+                lastLayoutChangeTime = android.os.SystemClock.uptimeMillis()
+            }
+        }
         // Pull-to-refresh is Mozilla's own: this view is a vertical-only SwipeRefreshLayout
         // (PetalVerticalSwipeRefreshLayout, a port of Fenix's VerticalSwipeRefreshLayout) driven by
         // android-components' SwipeRefreshFeature (see bindTab), the same stack Fenix uses.
@@ -558,7 +654,7 @@ class PetalTabViewController private constructor(
         preferences.registerOnSharedPreferenceChangeListener(prefChangeListener)
     }
 
-    // Bind this view to a tab already owned by BrowserStore.
+    /** Bind this view to a tab already owned by BrowserStore. */
     @MainThread
     fun bindTab(tab: TabSessionState) {
         dismissCrashErrorState()
@@ -573,11 +669,9 @@ class PetalTabViewController private constructor(
         // A spinner left over from the previously bound tab must not be shown on this one.
         removeCallbacks(refreshWatchdog)
         isRefreshing = false
+        if (observedSession !== session) latestGeckoState = null
         observedSession = session
         this.tab = tab
-        if (boundTabId != tab.id) {
-            manualDesktopModeOverride = null
-        }
         boundTabId = tab.id
         fullScreenFeature?.stop()
         fullScreenFeature = FullScreenFeature(
@@ -599,14 +693,7 @@ class PetalTabViewController private constructor(
         backAvailable = tab.content.canGoBack
         forwardAvailable = tab.content.canGoForward
         // A session rebuilt from saved state has not reported its history yet: trust Back briefly.
-        // Trust restored history whichever code path created the session: either materializeTabSession
-        // restored it, or the state read from disk held more than one entry (derived from the saved
-        // engine state, not from canGoBack callbacks, which are not persisted).
-        val restoredHere = PetalEngineStore.consumeRestoredFlag(tab.id)
-        val diskHint = PetalEngineStore.consumeDiskBackHint(tab.id)
-        historyPending = restoredHere || diskHint
-        if (diskHint) backAvailable = true
-        PetalEngineStore.dbg("bind[${tab.id}] restoredHere=$restoredHere diskHint=$diskHint storeCanGoBack=${tab.content.canGoBack}")
+        historyPending = PetalEngineStore.consumeRestoredFlag(tab.id)
         historyPendingSince = android.os.SystemClock.uptimeMillis()
         restoreLocationSeen = false
         if (pageUrl.isNotBlank() && !com.petal.browser.unit.PetalBrowserUtils.isHomePage(pageUrl) && !pageUrl.equals("about:blank", ignoreCase = true)) {
@@ -614,7 +701,7 @@ class PetalTabViewController private constructor(
             pendingNavSince = android.os.SystemClock.uptimeMillis()
         }
         navUrls.clear(); navIndex = -1; navFallbackEligible = false
-        currentScrollX = 0; currentScrollY = 0
+        currentScrollX = 0; currentScrollY = 0; lastProcessedScrollY = 0; accumulatedScrollY = 0; consecutiveDirectionSteps = 0
         isSecure = pageUrl.startsWith("https://", ignoreCase = true)
         // Keep view hierarchy backgrounds transparent so SurfaceView's transparent region
         // punches through to GeckoView's hardware compositor surface. Setting an opaque background
@@ -633,8 +720,7 @@ class PetalTabViewController private constructor(
         session.register(observer)
         com.petal.browser.offlinegame.PetalOfflineGameRegistry.register(session, this)
         val geckoSession = getGeckoSession()
-        // Extensions: no manual attach. WebExtensionSupport observes the BrowserStore and binds this session
-        // as soon as it is linked (LinkEngineSessionAction in materializeTabSession / createTabSession).
+        com.petal.browser.extensions.PetalExtensionManager.attachSession(geckoSession)
         geckoSession?.let { gs ->
             // Prompt Delegate: Petal takes sole ownership (GeckoEngineSession never installs one).
             // Use PetalPromptDelegateWrapper so the activityProvider / incognitoProvider lambdas
@@ -676,8 +762,7 @@ class PetalTabViewController private constructor(
                     referrerProvider = { pageUrl.takeIf { it.startsWith("http") } },
                     onCrashCallback = crashCallback,
                     pageUrlProvider = { pageUrl },
-                    pageTitleProvider = { pageTitle },
-                    isSelectedProvider = { active }
+                    pageTitleProvider = { pageTitle }
                 )
             } else {
                 // The session outlived the previous view (Activity recreation, suspension): point the
@@ -688,8 +773,7 @@ class PetalTabViewController private constructor(
                     referrerProvider = { pageUrl.takeIf { it.startsWith("http") } },
                     onCrashCallback = crashCallback,
                     pageUrlProvider = { pageUrl },
-                    pageTitleProvider = { pageTitle },
-                    isSelectedProvider = { active }
+                    pageTitleProvider = { pageTitle }
                 )
             }
 
@@ -708,10 +792,7 @@ class PetalTabViewController private constructor(
                 if (!staleBlank && newUrl.isNotBlank() && !newUrl.equals(pageUrl, ignoreCase = true)) {
                     previewRevision++
                     previewRetryCount = 0
-                    currentScrollX = 0
-                    currentScrollY = 0
                     pageUrl = newUrl
-                    tab?.let { com.petal.browser.engine.gecko.PetalTranslationsManager.reset(it.id) }
                     applyPageSettings(newUrl)
                     tab?.let { browserStore.dispatch(ContentAction.UpdateUrlAction(it.id, newUrl)) }
                     publishState()
@@ -794,10 +875,12 @@ class PetalTabViewController private constructor(
             val engineProgress = gs.progressDelegate
             if (engineProgress is SessionStateCapturingProgressDelegate) {
                 engineProgress.onSecurity = { sec -> currentSecurityInfo = sec }
+                engineProgress.onState = { state -> onGeckoStateChanged(state) }
             } else {
                 gs.progressDelegate = SessionStateCapturingProgressDelegate(
                     engine = engineProgress,
-                    onSecurity = { sec -> currentSecurityInfo = sec }
+                    onSecurity = { sec -> currentSecurityInfo = sec },
+                    onState = { state -> onGeckoStateChanged(state) }
                 )
             }
 
@@ -825,173 +908,152 @@ class PetalTabViewController private constructor(
                     selection: org.mozilla.geckoview.GeckoSession.SelectionActionDelegate.Selection
                 ) {
                     this@PetalTabViewController.currentSelection = selection
-                    val act = resolveActivity(context) ?: return
+                    val act = (context as? com.petal.browser.activity.MainActivity)
+                        ?: (context as? android.content.ContextWrapper)?.baseContext as? com.petal.browser.activity.MainActivity
+                        ?: return
                     val anchorView: View = findGeckoView(engineView.asView()) ?: this@PetalTabViewController
                     if (com.petal.browser.ui.selection.PetalPageSelectionToolbar.show(act, anchorView, selection)) {
                         return
                     }
                     val selectedText = selection.text
                     if (!selectedText.isNullOrBlank()) {
-                        if (act is com.petal.browser.activity.MainActivity) {
-                            act.runOnUiThread {
-                                com.petal.browser.compose.menu.BrowserContextMenuManager.showSelectionContextMenu(act, selectedText)
-                            }
-                        } else {
-                            act.runOnUiThread {
-                                com.petal.browser.unit.PetalAndroidUtils.copy(act, selectedText)
-                                com.petal.browser.view.PetalToast.show(act, "Copied")
-                            }
+                        act.runOnUiThread {
+                            com.petal.browser.compose.menu.BrowserContextMenuManager.showSelectionContextMenu(act, selectedText)
                         }
                     }
                 }
 
                 override fun onHideAction(session: org.mozilla.geckoview.GeckoSession, reason: Int) {
                     this@PetalTabViewController.currentSelection = null
-                    val act = resolveActivity(context)
+                    val act = (context as? com.petal.browser.activity.MainActivity)
+                        ?: (context as? android.content.ContextWrapper)?.baseContext as? com.petal.browser.activity.MainActivity
                     if (act != null) com.petal.browser.ui.selection.PetalPageSelectionToolbar.hide(act)
                 }
             }
 
             // GeckoSession ScrollDelegate for Tactile Haptics and Address Bar Collapsing on scroll
-            // Keep Mozilla's engine delegates alive (rebind existing wrappers on re-attach so
-            // BrowserStore never loses scroll / history / content-blocking events).
-            val existingScroll = gs.scrollDelegate
-            if (existingScroll is PetalScrollDelegateWrapper) {
-                existingScroll.onScrolled = { scrollX, scrollY ->
+            // Keep Mozilla's engine delegates alive (captured once, never our own wrapper) so the
+            // BrowserStore still receives scroll / history / content-blocking events.
+            gs.scrollDelegate?.takeIf { it !is PetalOwnedDelegate }?.let { engineScrollDelegate = it }
+            gs.historyDelegate?.takeIf { it !is PetalOwnedDelegate }?.let { engineHistoryDelegate = it }
+            gs.contentBlockingDelegate?.takeIf { it !is PetalOwnedDelegate }?.let { engineContentBlockingDelegate = it }
+            gs.scrollDelegate = object : org.mozilla.geckoview.GeckoSession.ScrollDelegate, PetalOwnedDelegate {
+                override fun onScrollChanged(session: org.mozilla.geckoview.GeckoSession, scrollX: Int, scrollY: Int) {
+                    try { engineScrollDelegate?.onScrollChanged(session, scrollX, scrollY) } catch (_: Throwable) {}
                     currentScrollX = scrollX
                     currentScrollY = scrollY
                     lastScrollTime = android.os.SystemClock.uptimeMillis()
-                    schedulePageScrollEnd()
-                }
-            } else {
-                engineScrollDelegate = existingScroll?.takeIf { it !is PetalOwnedDelegate }
-                gs.scrollDelegate = PetalScrollDelegateWrapper(engineScrollDelegate) { scrollX, scrollY ->
-                    currentScrollX = scrollX
-                    currentScrollY = scrollY
-                    lastScrollTime = android.os.SystemClock.uptimeMillis()
-                    schedulePageScrollEnd()
-                }
-            }
 
-            // On-device Firefox Translations: chain Mozilla's own translations delegate (so the
-            // BrowserStore keeps its state) and mirror detected language / progress into Petal's UI.
-            // A delegate that is already ours (session outlived a previous view) is left in place.
-            try {
-                val existingTranslations = gs.translationsSessionDelegate
-                if (existingTranslations !is PetalOwnedDelegate) {
-                    engineTranslationsDelegate = existingTranslations
-                    gs.setTranslationsSessionDelegate(
-                        com.petal.browser.engine.gecko.PetalTranslationsManager.createDelegate(tab.id, existingTranslations)
-                    )
+                    if (pendingScrollUpdate.compareAndSet(false, true)) {
+                        post(scrollDispatcher)
+                    }
                 }
-            } catch (t: Throwable) {
-                android.util.Log.w("PetalTabViewController", "Translations delegate unavailable: ${t.message}")
             }
 
             // Official Mozilla Firefox ContentBlocking Delegate (Enhanced Tracking Protection & AdBlock telemetry)
-            val existingBlocking = gs.contentBlockingDelegate
-            if (existingBlocking is PetalContentBlockingDelegateWrapper) {
-                existingBlocking.rebind({ pageUrl }, { isIncognito() })
-            } else {
-                engineContentBlockingDelegate = existingBlocking?.takeIf { it !is PetalOwnedDelegate }
-                gs.contentBlockingDelegate = PetalContentBlockingDelegateWrapper(
-                    engineContentBlockingDelegate,
-                    { pageUrl },
-                    { isIncognito() }
-                )
+            gs.contentBlockingDelegate = object : org.mozilla.geckoview.ContentBlocking.Delegate, PetalOwnedDelegate {
+                override fun onContentBlocked(
+                    session: org.mozilla.geckoview.GeckoSession,
+                    event: org.mozilla.geckoview.ContentBlocking.BlockEvent
+                ) {
+                    try { engineContentBlockingDelegate?.onContentBlocked(session, event) } catch (_: Throwable) {}
+                    val atCat = try { event.antiTrackingCategory } catch (_: Throwable) { 0 }
+                    val cookieCat = try { event.cookieBehaviorCategory } catch (_: Throwable) { 0 }
+                    com.petal.browser.browser.PetalAdBlockEngine.recordBlockWithCategories(pageUrl, atCat, cookieCat)
+                }
             }
 
             // GeckoSession HistoryDelegate to record top-level page visits into Petal history
-            val existingHistory = gs.historyDelegate
-            if (existingHistory !is PetalOwnedDelegate) {
-                engineHistoryDelegate = existingHistory
-                gs.historyDelegate = object : org.mozilla.geckoview.GeckoSession.HistoryDelegate, PetalOwnedDelegate {
-                    override fun onHistoryStateChange(
-                        session: org.mozilla.geckoview.GeckoSession,
-                        historyList: org.mozilla.geckoview.GeckoSession.HistoryDelegate.HistoryList
-                    ) {
-                        try { engineHistoryDelegate?.onHistoryStateChange(session, historyList) } catch (_: Throwable) {}
-                        // Publish this tab's back/forward list for the history popup (long-press Back).
-                        tab?.id?.let { id ->
-                            try { PetalTabHistoryState.update(id, historyList) } catch (_: Throwable) {}
+            gs.historyDelegate = object : org.mozilla.geckoview.GeckoSession.HistoryDelegate, PetalOwnedDelegate {
+                override fun onHistoryStateChange(
+                    session: org.mozilla.geckoview.GeckoSession,
+                    historyList: org.mozilla.geckoview.GeckoSession.HistoryDelegate.HistoryList
+                ) {
+                    try { engineHistoryDelegate?.onHistoryStateChange(session, historyList) } catch (_: Throwable) {}
+                    val currentIndex = historyList.currentIndex
+                    val size = historyList.size
+                    backAvailable = currentIndex > 0
+                    forwardAvailable = currentIndex < size - 1
+                    tab?.let {
+                        PetalEngineStore.updateNavigationState(
+                            appContext,
+                            it.id,
+                            backAvailable,
+                            forwardAvailable
+                        )
+                    }
+                    val act = resolveActivity(context)
+                    if (act is com.petal.browser.activity.MainActivity) {
+                        act.runOnUiThread {
+                            act.updateBackCallbackState()
+                            act.updateOmniBox()
                         }
-                        val currentIndex = historyList.currentIndex
-                        val size = historyList.size
-                        backAvailable = currentIndex > 0
-                        forwardAvailable = currentIndex < size - 1
-                        tab?.let {
-                            PetalEngineStore.updateNavigationState(
-                                appContext,
-                                it.id,
-                                backAvailable,
-                                forwardAvailable
-                            )
-                        }
-                        val act = resolveActivity(context)
-                        if (act is com.petal.browser.activity.MainActivity) {
-                            act.runOnUiThread {
-                                act.updateBackCallbackState()
-                                act.updateOmniBox()
+                    }
+                }
+
+                override fun onVisited(
+                    session: org.mozilla.geckoview.GeckoSession,
+                    url: String,
+                    lastVisitedURL: String?,
+                    flags: Int
+                ): org.mozilla.geckoview.GeckoResult<Boolean> {
+                    val isTopLevel = (flags and org.mozilla.geckoview.GeckoSession.HistoryDelegate.VISIT_TOP_LEVEL) != 0
+                    val isError = (flags and org.mozilla.geckoview.GeckoSession.HistoryDelegate.VISIT_UNRECOVERABLE_ERROR) != 0
+                    val isRedirect = (flags and org.mozilla.geckoview.GeckoSession.HistoryDelegate.VISIT_REDIRECT_SOURCE) != 0 ||
+                                     (flags and org.mozilla.geckoview.GeckoSession.HistoryDelegate.VISIT_REDIRECT_SOURCE_PERMANENT) != 0
+
+                    if (isTopLevel && !isError && !isRedirect) {
+                        if (!com.petal.browser.flags.PetalFlagsRegistry.isAcPhase3Enabled()) {
+                            recordHistoryVisit(url, pageTitle)
+                        } else {
+                            if (!isIncognito()) {
+                                com.petal.browser.unit.PetalSessionHistoryManager.recordSessionVisit(url)
                             }
                         }
                     }
-
-                    override fun onVisited(
-                        session: org.mozilla.geckoview.GeckoSession,
-                        url: String,
-                        lastVisitedURL: String?,
-                        flags: Int
-                    ): org.mozilla.geckoview.GeckoResult<Boolean> {
-                        val isTopLevel = (flags and org.mozilla.geckoview.GeckoSession.HistoryDelegate.VISIT_TOP_LEVEL) != 0
-                        val isError = (flags and org.mozilla.geckoview.GeckoSession.HistoryDelegate.VISIT_UNRECOVERABLE_ERROR) != 0
-                        val isRedirect = (flags and org.mozilla.geckoview.GeckoSession.HistoryDelegate.VISIT_REDIRECT_SOURCE) != 0 ||
-                                         (flags and org.mozilla.geckoview.GeckoSession.HistoryDelegate.VISIT_REDIRECT_SOURCE_PERMANENT) != 0
-
-                        if (isIncognito()) {
-                            return org.mozilla.geckoview.GeckoResult.fromValue(false)
-                        }
-                        if (isTopLevel && !isError && !isRedirect) {
-                            com.petal.browser.unit.PetalSessionHistoryManager.recordSessionVisit(url)
-                        }
-                        val engineDelegate = engineHistoryDelegate
-                        if (engineDelegate != null) {
-                            return try {
-                                engineDelegate.onVisited(session, url, lastVisitedURL, flags)
-                                    ?: org.mozilla.geckoview.GeckoResult.fromValue(true)
-                            } catch (_: Throwable) {
-                                org.mozilla.geckoview.GeckoResult.fromValue(true)
-                            }
-                        }
-                        if (isTopLevel && !isError && !isRedirect) {
-                            recordHistoryVisit(url, pageTitle, force = true)
-                        }
-                        return org.mozilla.geckoview.GeckoResult.fromValue(true)
+                    if (com.petal.browser.flags.PetalFlagsRegistry.isAcPhase3Enabled() && !isIncognito()) {
+                        return engineHistoryDelegate?.onVisited(session, url, lastVisitedURL, flags)
+                            ?: org.mozilla.geckoview.GeckoResult.fromValue(true)
                     }
+                    return org.mozilla.geckoview.GeckoResult.fromValue(true)
+                }
 
-                    override fun getVisited(
-                        session: org.mozilla.geckoview.GeckoSession,
-                        urls: Array<out String>
-                    ): org.mozilla.geckoview.GeckoResult<BooleanArray>? {
-                        engineHistoryDelegate?.let { d ->
-                            try { d.getVisited(session, urls)?.let { return it } } catch (_: Throwable) {}
-                        }
+                override fun getVisited(
+                    session: org.mozilla.geckoview.GeckoSession,
+                    urls: Array<out String>
+                ): org.mozilla.geckoview.GeckoResult<BooleanArray>? {
+                    if (com.petal.browser.flags.PetalFlagsRegistry.isAcPhase3Enabled()) {
+                        engineHistoryDelegate?.getVisited(session, urls)?.let { return it }
                         val result = org.mozilla.geckoview.GeckoResult<BooleanArray>()
                         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
                             try {
-                                val filterUrls = urls.map { it.trim() }
-                                val visitedList = com.petal.browser.database.PetalPlacesProvider.getVisited(context, filterUrls)
-                                val visited = BooleanArray(filterUrls.size) { i ->
-                                    val u = filterUrls[i]
-                                    if (u.isBlank() || u.startsWith("about:") || u.startsWith("moz-extension://")) false
-                                    else visitedList.getOrElse(i) { false }
-                                }
-                                result.complete(visited)
+                                val hs = com.petal.browser.database.PetalPlacesProvider.getHistoryStorage(context)
+                                val visitedList = hs.getVisited(urls.toList())
+                                val arr = BooleanArray(urls.size) { i -> visitedList.getOrNull(i) == true }
+                                result.complete(arr)
                             } catch (_: Throwable) {
                                 result.complete(BooleanArray(urls.size) { false })
                             }
                         }
                         return result
                     }
+                    val result = org.mozilla.geckoview.GeckoResult<BooleanArray>()
+                    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                        try {
+                            val action = com.petal.browser.database.HistoryBookmarkRepository(context)
+                            action.open(false)
+                            val visited = BooleanArray(urls.size) { i ->
+                                val u = urls[i]
+                                if (u.isBlank() || u.startsWith("about:") || u.startsWith("moz-extension://")) false
+                                else action.checkUrl(u, com.petal.browser.database.HistoryBookmarkContract.TABLE_HISTORY)
+                            }
+                            action.close()
+                            result.complete(visited)
+                        } catch (_: Throwable) {
+                            result.complete(BooleanArray(urls.size) { false })
+                        }
+                    }
+                    return result
                 }
             }
         }
@@ -1060,10 +1122,6 @@ class PetalTabViewController private constructor(
         val isBypassed = host != null && com.petal.browser.privacy.PetalHttpsOnlyWhitelist.isBypassed(appContext, host)
         if (httpsOnly && !isLocalHost && !isBypassed && targetUrl.startsWith("http://", ignoreCase = true)) {
             targetUrl = "https://" + targetUrl.substring(7)
-        }
-        val stripTracking = preferences.getBoolean("sp_strip_tracking_parameters", true)
-        if (stripTracking && (targetUrl.startsWith("http://", ignoreCase = true) || targetUrl.startsWith("https://", ignoreCase = true))) {
-            targetUrl = com.petal.browser.unit.PetalBrowserUtils.cleanTrackingParams(targetUrl) ?: targetUrl
         }
         if (com.petal.browser.unit.PetalBrowserUtils.isHomePage(targetUrl) ||
             com.petal.browser.unit.PetalBrowserUtils.isHomePage(rawUrl) ||
@@ -1229,18 +1287,12 @@ class PetalTabViewController private constructor(
     }
 
     fun setDesktopMode(enabled: Boolean) {
-        manualDesktopModeOverride = enabled
         try {
             getGeckoSession()?.settings?.let { s ->
                 s.viewportMode = if (enabled) {
                     org.mozilla.geckoview.GeckoSessionSettings.VIEWPORT_MODE_DESKTOP
                 } else {
                     org.mozilla.geckoview.GeckoSessionSettings.VIEWPORT_MODE_MOBILE
-                }
-                s.userAgentMode = if (enabled) {
-                    org.mozilla.geckoview.GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
-                } else {
-                    org.mozilla.geckoview.GeckoSessionSettings.USER_AGENT_MODE_MOBILE
                 }
             }
         } catch (_: Throwable) {}
@@ -1264,7 +1316,7 @@ class PetalTabViewController private constructor(
         }
 
         val host = try { android.net.Uri.parse(url.orEmpty()).host } catch (_: Throwable) { null }
-        val desktopEnabled = manualDesktopModeOverride ?: if (!host.isNullOrBlank() && preferences.contains("sp_desktop_site_$host")) {
+        val desktopEnabled = if (!host.isNullOrBlank() && preferences.contains("sp_desktop_site_$host")) {
             preferences.getBoolean("sp_desktop_site_$host", false)
         } else {
             preferences.getBoolean("sp_desktop_site", false)
@@ -1276,57 +1328,14 @@ class PetalTabViewController private constructor(
                 } else {
                     org.mozilla.geckoview.GeckoSessionSettings.VIEWPORT_MODE_MOBILE
                 }
-                s.userAgentMode = if (desktopEnabled) {
-                    org.mozilla.geckoview.GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
-                } else {
-                    org.mozilla.geckoview.GeckoSessionSettings.USER_AGENT_MODE_MOBILE
-                }
             }
         } catch (_: Throwable) {}
         session.toggleDesktopMode(desktopEnabled, reload = false)
 
-        val effectiveMode = com.petal.browser.browser.PetalAdBlockEngine.getEffectiveMode(appContext, host, isIncognito())
+        val effectiveMode = com.petal.browser.browser.PetalAdBlockEngine.getEffectiveMode(appContext, host)
         applyTrackingProtectionMode(effectiveMode)
         com.petal.browser.engine.gecko.PetalGeckoRuntime.syncPreferences(preferences)
         com.petal.browser.accessibility.PetalAccessibilityEngine.applyAccessibilitySettings(this)
-        applySiteColorScheme(url)
-    }
-
-    /**
-     * Applies this site's color-scheme override (sp_force_dark_$domain) while this tab is the active one.
-     * Gecko has only a runtime-wide preferredColorScheme, so the override is applied on tab select and
-     * released on tab leave; the global sp_force_dark_mode key is never written.
-     */
-    private fun applySiteColorScheme(url: String?) {
-        val id = boundTabId ?: return
-        if (!active) return
-        val domain = com.petal.browser.unit.PetalAndroidUtils.domain(url.orEmpty())
-        val value = com.petal.browser.engine.gecko.PetalSiteColorScheme.get(preferences, domain)
-        com.petal.browser.engine.gecko.PetalGeckoRuntime.setSiteColorScheme(
-            id,
-            com.petal.browser.engine.gecko.PetalSiteColorScheme.toGecko(value),
-            preferences
-        )
-    }
-
-    private fun releaseSiteColorScheme() {
-        val id = boundTabId ?: return
-        com.petal.browser.engine.gecko.PetalGeckoRuntime.setSiteColorScheme(id, null, preferences)
-    }
-
-    // Called by the site sheet after sp_force_dark_$domain changed: re-apply, then reload the page.
-    fun onSiteColorSchemeChanged() {
-        applySiteColorScheme(pageUrl)
-        reload()
-    }
-
-    // Jumps to [index] in this tab's Gecko back/forward list (see [PetalTabHistoryState]).
-    fun gotoHistoryIndex(index: Int) {
-        try {
-            getGeckoSession()?.gotoHistoryIndex(index)
-        } catch (t: Throwable) {
-            android.util.Log.w("PetalTabViewController", "gotoHistoryIndex($index) failed: ${t.message}")
-        }
     }
 
     fun applyTrackingProtectionMode(mode: com.petal.browser.browser.PetalAdBlockMode) {
@@ -1350,10 +1359,10 @@ class PetalTabViewController private constructor(
         attachedLifecycle?.addObserver(engineLifecycleObserver)
     }
 
-    // Returns true while the session is actively restoring its history from saved engine state.
+    /** Returns true while the session is actively restoring its history from saved engine state. */
     fun isHistoryRestoring(): Boolean = historyPending
 
-    // Same source Mozilla's SessionFeature.onBackPressed uses: the store's canGoBack, plus our live flag.
+    /** Same source Mozilla's SessionFeature.onBackPressed uses: the store's canGoBack, plus our live flag. */
     private fun hasBackHistory(): Boolean {
         if (backAvailable || historyPending) return true
         val id = boundTabId ?: return false
@@ -1397,22 +1406,6 @@ class PetalTabViewController private constructor(
         }
     }
 
-    /**
-     * Back for the system gesture/button. Gives the page first refusal (leaves a fullscreen video
-     * instead of navigating away), then goes back, and if the engine accepted the call but never
-     * navigated (a stale canGoBack flag at the real start of history) walks the URL trail or reports
-     * [onStuck] so the caller can fall back, rather than leaving Back doing nothing.
-     */
-    fun goBackChecked(onStuck: () -> Unit) {
-        if (fullScreenFeature?.onBackPressed() == true) return
-        val startedAt = android.os.SystemClock.uptimeMillis()
-        goBack()
-        postDelayed({
-            if (lastNavEventAt >= startedAt || loading || isHistoryPending()) return@postDelayed
-            if (canTrailBack()) trailBack() else onStuck()
-        }, 700L)
-    }
-
     @JvmOverloads
     fun goForward(userInteraction: Boolean = true) {
         val gs = getGeckoSession()
@@ -1434,7 +1427,7 @@ class PetalTabViewController private constructor(
         }
     }
 
-    // Let page-owned modal UI consume Back before the browser traverses tab history.
+    /** Let page-owned modal UI consume Back before the browser traverses tab history. */
     fun processBackPressed(onUnhandled: () -> Unit) {
         val session = observedSession ?: run {
             // Engine session not yet bound (e.g. still restoring after process kill).
@@ -1500,7 +1493,7 @@ class PetalTabViewController private constructor(
         return browserStore.state.tabs.firstOrNull { it.id == id }?.content?.firstContentfulPaint == true
     }
 
-    // Bounded retry used while the compositor has not painted yet or returned a blank frame.
+    /** Bounded retry used while the compositor has not painted yet or returned a blank frame. */
     private fun schedulePreviewRetry() {
         if (previewRetryCount >= 5) return
         previewRetryCount++
@@ -1690,7 +1683,7 @@ class PetalTabViewController private constructor(
         try { engineView.setVerticalClipping(clippingHeight) } catch (_: Throwable) {}
     }
 
-    // GeckoView-only integration point used for WebExtension delegates.
+    /** GeckoView-only integration point used for WebExtension delegates. */
     fun getGeckoSession(): org.mozilla.geckoview.GeckoSession? =
         com.petal.browser.engine.gecko.PetalEngineBridge.getEngineGeckoSession(observedSession)
 
@@ -1796,7 +1789,54 @@ class PetalTabViewController private constructor(
         }
     }
 
-    // Returns true if this tab has a restored real URL but has not yet navigated to or loaded it.
+    fun getSessionState(): org.mozilla.geckoview.GeckoSession.SessionState? = latestGeckoState
+
+    /**
+     * Serialized GeckoView session state (history stack, scroll, zoom, form data) for persistence,
+     * or null when none is available yet or the tab is private (private tabs are never persisted).
+     */
+    fun captureEngineState(): String? {
+        if (isIncognito()) return null
+        val state = latestGeckoState ?: return null
+        return try {
+            state.toString().takeIf { it.length > 2 }
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    /**
+     * Restores a previously captured [captureEngineState] value into this tab's fresh engine session so
+     * the back/forward history survives process death. Must be called on the main thread after
+     * [bindTab] and INSTEAD of [loadUrl]. Returns false when the state is unusable; the caller should
+     * then fall back to [loadUrl].
+     */
+    @MainThread
+    fun restoreEngineState(serializedState: String, expectedUrl: String): Boolean {
+        val gs = getGeckoSession() ?: return false
+        return try {
+            val state = org.mozilla.geckoview.GeckoSession.SessionState.fromString(serializedState)
+                ?: return false
+            // Same guard loadUrl() installs: a freshly created session first reports its own initial
+            // about:blank document, which must not be mistaken for "this tab is Home".
+            pendingNavUrl = expectedUrl
+            pendingNavSince = android.os.SystemClock.uptimeMillis()
+            gs.restoreState(state)
+            latestGeckoState = state
+            restoreLocationSeen = false
+            historyPendingSince = android.os.SystemClock.uptimeMillis()
+            historyPending = restoredStateHasHistory(serializedState)
+            true
+        } catch (t: Throwable) {
+            pendingNavUrl = null
+            android.util.Log.w("PetalTabNav", "restoreEngineState failed: ${t.message}")
+            false
+        }
+    }
+
+    /**
+     * Returns true if this tab has a restored real URL but has not yet navigated to or loaded it.
+     */
     fun needsReloadOrRecovery(): Boolean {
         return !restoreLocationSeen && pageUrl.isNotBlank() && !com.petal.browser.unit.PetalBrowserUtils.isHomePage(pageUrl) && !pageUrl.equals("about:blank", ignoreCase = true)
     }
@@ -1821,7 +1861,7 @@ class PetalTabViewController private constructor(
     private var offlineGameUrl: String? = null
     private var offlineGameShownAt = 0L
 
-    // Called by [PetalOfflineGameRegistry] from the engine's error-page interceptor.
+    /** Called by [PetalOfflineGameRegistry] from the engine's error-page interceptor. */
     fun onEngineLoadError(failedUrl: String?, errorName: String) {
         post { showOfflineGame(failedUrl, errorName) }
     }
@@ -1846,7 +1886,7 @@ class PetalTabViewController private constructor(
         offlineGameUrl = null
     }
 
-    // The error page itself (and the failed URL it reports) must not tear the game down.
+    /** The error page itself (and the failed URL it reports) must not tear the game down. */
     private fun maybeDismissOfflineGame(newUrl: String) {
         if (offlineGameView == null) return
         // The error page's own location events arrive right after the error; never react to those.
@@ -1901,13 +1941,12 @@ class PetalTabViewController private constructor(
             val currentTab = tab
             val currentTabId = currentTab?.id ?: boundTabId
             val urlToRestore = if (pageUrl.isNotBlank() && !pageUrl.equals("about:blank", ignoreCase = true)) pageUrl else currentTab?.content?.url ?: ""
-            // The store holds the last engine state Mozilla's observer reported for this tab.
-            val stateToRestore = currentTabId?.let { id -> browserStore.state.tabs.firstOrNull { it.id == id } }
-                ?.engineState?.engineSessionState
+            val stateToRestore = latestGeckoState
 
             // 1. Release and close the dead GeckoSession
             val gs = getGeckoSession()
             try {
+                com.petal.browser.extensions.PetalExtensionManager.detachSession(gs)
                 observedSession?.unregister(observer)
                 engineView.release()
             } catch (_: Throwable) {}
@@ -1919,7 +1958,6 @@ class PetalTabViewController private constructor(
             val eng = com.petal.browser.engine.gecko.PetalEngineStore.getEngine(context)
             val isPrivate = isIncognito()
             val newEngineSession = eng.createSession(private = isPrivate)
-            val stateRestored = stateToRestore != null && try { newEngineSession.restoreState(stateToRestore) } catch (_: Throwable) { false }
 
             if (currentTabId != null) {
                 browserStore.dispatch(
@@ -1944,7 +1982,9 @@ class PetalTabViewController private constructor(
                         if (updatedTab != null) {
                             bindTab(updatedTab)
                         }
-                        if (!stateRestored && urlToRestore.isNotBlank() && !com.petal.browser.unit.PetalBrowserUtils.isHomePage(urlToRestore)) {
+                        if (stateToRestore != null) {
+                            getGeckoSession()?.restoreState(stateToRestore)
+                        } else if (urlToRestore.isNotBlank() && !com.petal.browser.unit.PetalBrowserUtils.isHomePage(urlToRestore)) {
                             loadUrl(urlToRestore)
                         }
                     } catch (e: Exception) {
@@ -1956,7 +1996,9 @@ class PetalTabViewController private constructor(
                 if (updatedTab != null) {
                     bindTab(updatedTab)
                 }
-                if (!stateRestored && urlToRestore.isNotBlank() && !com.petal.browser.unit.PetalBrowserUtils.isHomePage(urlToRestore)) {
+                if (stateToRestore != null) {
+                    getGeckoSession()?.restoreState(stateToRestore)
+                } else if (urlToRestore.isNotBlank() && !com.petal.browser.unit.PetalBrowserUtils.isHomePage(urlToRestore)) {
                     loadUrl(urlToRestore)
                 }
             }
@@ -1965,7 +2007,7 @@ class PetalTabViewController private constructor(
         }
     }
 
-    // False only when the saved state clearly holds a single entry; unknown formats count as "has history".
+    /** False only when the saved state clearly holds a single entry; unknown formats count as "has history". */
     private fun restoredStateHasHistory(serialized: String): Boolean {
         return try {
             val root = org.json.JSONObject(serialized)
@@ -2008,30 +2050,21 @@ class PetalTabViewController private constructor(
     }
 
     fun captureFullPageBitmap(callback: (Bitmap?) -> Unit) {
-        val runCapture = {
-            val geckoView = findGeckoView(engineView.asView())
-            if (geckoView == null || !isAttachedToWindow || geckoView.width <= 0 || geckoView.height <= 0) {
-                callback(null)
-            } else if (!com.petal.browser.compose.engine.PetalViewportThumbnailer.canCapturePixelsNow()) {
-                callback(null)
-            } else {
-                try {
-                    geckoView.capturePixels().then({ bitmap ->
-                        callback(bitmap)
-                        org.mozilla.geckoview.GeckoResult.fromValue<Void?>(null)
-                    }, {
-                        callback(null)
-                        org.mozilla.geckoview.GeckoResult.fromValue<Void?>(null)
-                    })
-                } catch (_: Throwable) {
-                    callback(null)
-                }
-            }
+        val geckoView = findGeckoView(engineView.asView())
+        if (geckoView == null || !isAttachedToWindow || geckoView.width <= 0 || geckoView.height <= 0) {
+            callback(null)
+            return
         }
-        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
-            runCapture()
-        } else {
-            previewMainHandler.post { runCapture() }
+        try {
+            geckoView.capturePixels().then({ bitmap ->
+                callback(bitmap)
+                org.mozilla.geckoview.GeckoResult.fromValue<Void?>(null)
+            }, {
+                callback(null)
+                org.mozilla.geckoview.GeckoResult.fromValue<Void?>(null)
+            })
+        } catch (_: Throwable) {
+            callback(null)
         }
     }
 
@@ -2061,7 +2094,7 @@ class PetalTabViewController private constructor(
         State(it.id, pageUrl, pageTitle, progress, loading, backAvailable, forwardAvailable, isSecure, it.content.private)
     }
 
-    // Same rule as Mozilla's SwipeRefreshFeature.canChildScrollUp (inverted): page at top and not handling the touch.
+    /** Same rule as Mozilla's SwipeRefreshFeature.canChildScrollUp (inverted): page at top and not handling the touch. */
     fun canOverscrollTop(): Boolean {
         // Same as Firefox's SwipeRefreshFeature.canChildScrollUp: trust Gecko's input result only.
         // The old currentScrollY check went stale across navigations and blocked valid pulls.
@@ -2153,9 +2186,8 @@ class PetalTabViewController private constructor(
     @MainThread
     override fun activate() {
         active = true
-        applySiteColorScheme(pageUrl)
         tab?.let { PetalEngineStore.selectTab(appContext, it.id) }
-        // SelectTabAction above is what tells WebExtensionSupport this is the active tab.
+        com.petal.browser.extensions.PetalExtensionManager.setActiveBrowserSession(null, getGeckoSession())
         // Same as SessionFeature.start() in Fenix: make sure the session is on screen.
         ensureSessionRendered()
         refreshFeature?.start()
@@ -2168,7 +2200,10 @@ class PetalTabViewController private constructor(
         mozilla.components.browser.state.state.BrowserState,
         mozilla.components.browser.state.action.BrowserAction>? = null
 
-    // Same flow as Mozilla's ContextMenuFeature, minus its UI: watch the selected tab's HitResult in the BrowserStore, consume it, and show Petal's own Compose menu.
+    /**
+     * Same flow as Mozilla's ContextMenuFeature, minus its UI: watch the selected tab's
+     * HitResult in the BrowserStore, consume it, and show Petal's own Compose menu.
+     */
     private fun startContextMenuObserver() {
         if (contextMenuSubscription != null) return
         contextMenuSubscription = browserStore.observeManually { state ->
@@ -2236,7 +2271,7 @@ class PetalTabViewController private constructor(
         stopThumbnails()
         stopContextMenuObserver()
         active = false
-        releaseSiteColorScheme()
+        com.petal.browser.extensions.PetalExtensionManager.setActiveBrowserSession(getGeckoSession(), null)
         refreshFeature?.stop()
         fullScreenFeature?.stop()
         isRefreshing = false
@@ -2250,7 +2285,7 @@ class PetalTabViewController private constructor(
 
     override val isIncognito: Boolean get() = tab?.content?.private ?: false
 
-    // Permanently closes the tab: removes it from BrowserStore and deletes its thumbnail.
+    /** Permanently closes the tab: removes it from BrowserStore and deletes its thumbnail. */
     override fun destroy() = destroy(keepThumbnail = false)
 
     /**
@@ -2266,8 +2301,6 @@ class PetalTabViewController private constructor(
         }
         val removedTabId = tab?.id
         if (removedTabId != null) {
-            PetalTabHistoryState.clear(removedTabId)
-            com.petal.browser.engine.gecko.PetalTranslationsManager.remove(removedTabId)
             // BrowserStore is the single source of truth: removing the tab there also
             // deletes its thumbnail through PetalThumbnailsMiddleware. The direct calls below
             // cover a tab that is already gone from the store.
@@ -2288,7 +2321,9 @@ class PetalTabViewController private constructor(
         stopThumbnails()
         stopContextMenuObserver()
         active = false
-        releaseSiteColorScheme()
+        val gs = getGeckoSession()
+        com.petal.browser.extensions.PetalExtensionManager.setActiveBrowserSession(gs, null)
+        com.petal.browser.extensions.PetalExtensionManager.detachSession(gs)
         refreshFeature?.stop()
         refreshFeature = null
         removeCallbacks(refreshWatchdog)
@@ -2358,6 +2393,14 @@ class PetalTabViewController private constructor(
             rawTitle
         }
 
+        if (com.petal.browser.flags.PetalFlagsRegistry.isAcPhase3Enabled()) {
+            if (!isIncognito()) {
+                com.petal.browser.unit.PetalSessionHistoryManager.recordSessionVisit(targetUrl)
+            }
+            lastRecordedHistoryUrl = targetUrl
+            lastRecordedHistoryTitle = effectiveTitle
+            return
+        }
         if (isIncognito() || targetUrl.isBlank() || targetUrl.equals("about:blank", ignoreCase = true) ||
             targetUrl.startsWith("about:", ignoreCase = true) || com.petal.browser.unit.PetalBrowserUtils.isHomePage(targetUrl)) {
             return
@@ -2369,6 +2412,9 @@ class PetalTabViewController private constructor(
         try {
             val action = com.petal.browser.database.HistoryBookmarkRepository(appContext)
             action.open(true)
+            if (action.checkUrl(targetUrl, com.petal.browser.database.HistoryBookmarkContract.TABLE_HISTORY)) {
+                action.deleteURL(targetUrl, com.petal.browser.database.HistoryBookmarkContract.TABLE_HISTORY)
+            }
             action.addHistory(com.petal.browser.database.Record(effectiveTitle, targetUrl, System.currentTimeMillis(), 0))
             action.close()
             com.petal.browser.unit.PetalSessionHistoryManager.recordSessionVisit(targetUrl)
@@ -2402,49 +2448,6 @@ class PetalTabViewController private constructor(
  * 3. Open Redirect Links in Background handling
  */
 
-
-private class PetalScrollDelegateWrapper(
-    private val chained: org.mozilla.geckoview.GeckoSession.ScrollDelegate?,
-    @Volatile var onScrolled: (Int, Int) -> Unit
-) : org.mozilla.geckoview.GeckoSession.ScrollDelegate, PetalOwnedDelegate {
-    override fun onScrollChanged(session: org.mozilla.geckoview.GeckoSession, scrollX: Int, scrollY: Int) {
-        try { chained?.onScrollChanged(session, scrollX, scrollY) } catch (_: Throwable) {}
-        onScrolled(scrollX, scrollY)
-    }
-}
-
-private class PetalContentBlockingDelegateWrapper(
-    private val chained: org.mozilla.geckoview.ContentBlocking.Delegate?,
-    @Volatile private var urlProvider: () -> String,
-    @Volatile private var privateProvider: () -> Boolean
-) : org.mozilla.geckoview.ContentBlocking.Delegate, PetalOwnedDelegate {
-    fun rebind(newUrlProvider: () -> String, newPrivateProvider: () -> Boolean) {
-        urlProvider = newUrlProvider
-        privateProvider = newPrivateProvider
-    }
-
-    override fun onContentBlocked(
-        session: org.mozilla.geckoview.GeckoSession,
-        event: org.mozilla.geckoview.ContentBlocking.BlockEvent
-    ) {
-        try { chained?.onContentBlocked(session, event) } catch (_: Throwable) {}
-        val atCat = try { event.antiTrackingCategory } catch (_: Throwable) { 0 }
-        val cookieCat = try { event.cookieBehaviorCategory } catch (_: Throwable) { 0 }
-        com.petal.browser.browser.PetalAdBlockEngine.recordBlockWithCategories(
-            urlProvider(),
-            atCat,
-            cookieCat,
-            isPrivate = privateProvider()
-        )
-    }
-
-    override fun onContentLoaded(
-        session: org.mozilla.geckoview.GeckoSession,
-        event: org.mozilla.geckoview.ContentBlocking.BlockEvent
-    ) {
-        try { chained?.onContentLoaded(session, event) } catch (_: Throwable) {}
-    }
-}
 
 /**
  * Forwards every NavigationDelegate callback explicitly to Mozilla GeckoEngine's own delegate
@@ -2487,9 +2490,6 @@ private class ExternalSchemeNavigationDelegate(
         if (newOnConnectivityError != null) onConnectivityError = newOnConnectivityError
     }
 
-    private var lastUnwrappedUrl: String? = null
-    private var lastUnwrappedAtMs: Long = 0L
-
     override fun onLocationChange(
         session: org.mozilla.geckoview.GeckoSession,
         url: String?,
@@ -2498,30 +2498,22 @@ private class ExternalSchemeNavigationDelegate(
     ) {
         android.util.Log.d("PetalTabNav", "ExternalSchemeNavigationDelegate: onLocationChange (4-arg): url=$url gesture=$hasUserGesture")
         if (!url.isNullOrBlank()) {
-            val now = android.os.SystemClock.uptimeMillis()
-            val canUnwrap = !(url.equals(lastUnwrappedUrl, ignoreCase = true) && now - lastUnwrappedAtMs < 5_000L)
             val bounceProtectionEnabled = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
                 .getBoolean("sp_bounce_tracking", false)
-            if (canUnwrap && bounceProtectionEnabled) {
+            if (bounceProtectionEnabled) {
                 val unbouncedUrl = com.petal.browser.privacy.PetalBounceTrackingProtection.detectAndUnwrapBounceUrl(url)
                 if (unbouncedUrl != null && !unbouncedUrl.equals(url, ignoreCase = true)) {
-                    lastUnwrappedUrl = url
-                    lastUnwrappedAtMs = now
                     android.util.Log.i("PetalTabNav", "Bounce Tracking detected: bypassing $url -> $unbouncedUrl")
                     loadReplacingHistory(session, unbouncedUrl)
                     return
                 }
             }
 
-            if (canUnwrap) {
-                val deAmpUrl = com.petal.browser.privacy.PetalDeAmpEngine.unwrapAmpUrl(url)
-                if (deAmpUrl != null && !deAmpUrl.equals(url, ignoreCase = true)) {
-                    lastUnwrappedUrl = url
-                    lastUnwrappedAtMs = now
-                    android.util.Log.i("PetalTabNav", "De-AMP triggered: redirecting $url -> $deAmpUrl")
-                    loadReplacingHistory(session, deAmpUrl)
-                    return
-                }
+            val deAmpUrl = com.petal.browser.privacy.PetalDeAmpEngine.unwrapAmpUrl(url)
+            if (deAmpUrl != null && !deAmpUrl.equals(url, ignoreCase = true)) {
+                android.util.Log.i("PetalTabNav", "De-AMP triggered: redirecting $url -> $deAmpUrl")
+                loadReplacingHistory(session, deAmpUrl)
+                return
             }
 
             onLocationChanged(url)
@@ -2586,8 +2578,7 @@ private class ExternalSchemeNavigationDelegate(
             val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
             val httpsOnly = sp.getBoolean("sp_https_only", sp.getBoolean("profileStandard_httpsOnly", false))
             val host = try { android.net.Uri.parse(uri).host } catch (_: Throwable) { null }
-            val isPrivate = isIncognitoSupplier()
-            if (httpsOnly && !host.isNullOrBlank() && !com.petal.browser.privacy.PetalHttpsOnlyWhitelist.isBypassed(context, host, isPrivate = isPrivate)) {
+            if (httpsOnly && !host.isNullOrBlank() && !com.petal.browser.privacy.PetalHttpsOnlyWhitelist.isBypassed(context, host)) {
                 if (error.category == org.mozilla.geckoview.WebRequestError.ERROR_CATEGORY_SECURITY ||
                     error.category == org.mozilla.geckoview.WebRequestError.ERROR_CATEGORY_NETWORK) {
                     val act = resolveActivity() as? com.petal.browser.activity.MainActivity
@@ -2598,7 +2589,7 @@ private class ExternalSchemeNavigationDelegate(
                             com.petal.browser.view.PetalToast.LENGTH_LONG,
                             "Load via HTTP",
                             {
-                                com.petal.browser.privacy.PetalHttpsOnlyWhitelist.addBypass(act, host, isPrivate = isPrivate)
+                                com.petal.browser.privacy.PetalHttpsOnlyWhitelist.addBypass(act, host)
                                 val httpUrl = "http://" + uri.substring(8)
                                 act.showAlbum(act.currentAlbumController, httpUrl)
                             }
@@ -2702,8 +2693,27 @@ private class ExternalSchemeNavigationDelegate(
         android.util.Log.d("PetalTabNav", "ExternalSchemeNavigationDelegate: onLoadRequest uri=$uri target=${request.target}")
 
         val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
-        if (handleExternal(uri)) {
-            return org.mozilla.geckoview.GeckoResult.fromValue(org.mozilla.geckoview.AllowOrDeny.DENY)
+        val isAcPhase1 = sp.getBoolean("sp_ac_phase1", false)
+
+        if (isAcPhase1) {
+            val act = resolveActivity()
+            if (act != null && com.petal.browser.engine.gecko.PetalAppLinksBridge.handleExternalLoadRequest(
+                activity = act,
+                uri = uri,
+                hasUserGesture = request.hasUserGesture,
+                isIncognito = isIncognitoSupplier(),
+                isRedirect = request.isRedirect,
+                isDirectNavigation = request.isDirectNavigation,
+                onLoadFallbackUrl = { fallbackUrl ->
+                    (act as? com.petal.browser.activity.MainActivity)?.viewModel?.loadUrl(fallbackUrl)
+                }
+            )) {
+                return org.mozilla.geckoview.GeckoResult.fromValue(org.mozilla.geckoview.AllowOrDeny.DENY)
+            }
+        } else {
+            if (handleExternal(uri)) {
+                return org.mozilla.geckoview.GeckoResult.fromValue(org.mozilla.geckoview.AllowOrDeny.DENY)
+            }
         }
 
         // Interactive Element Zapper (petal://zap-element?domain=...&selector=...)
@@ -2719,6 +2729,11 @@ private class ExternalSchemeNavigationDelegate(
                     }
                 }
             } catch (_: Throwable) {}
+            return org.mozilla.geckoview.GeckoResult.fromValue(org.mozilla.geckoview.AllowOrDeny.DENY)
+        }
+
+        // Firefox Account sign-in redirect: hand the code/state to the official FxaAccountManager.
+        if (com.petal.browser.account.mozilla.PetalFxa.finishFromRedirect(uri)) {
             return org.mozilla.geckoview.GeckoResult.fromValue(org.mozilla.geckoview.AllowOrDeny.DENY)
         }
 
@@ -2783,12 +2798,14 @@ private class ExternalSchemeNavigationDelegate(
 
 /**
  * Forwards every ProgressDelegate callback explicitly to Mozilla GeckoEngine's own delegate (no Kotlin
- * `by` delegation, which drops Java default methods per KT-18324) and also reports security info. Engine state (history) is
- * tracked by BrowserStore through Mozilla's own observer, so nothing is cached per controller here.
+ * `by` delegation, which drops Java default methods per KT-18324) and additionally hands each
+ * [org.mozilla.geckoview.GeckoSession.SessionState] to [onState]. The captured state carries the tab's
+ * back/forward history, which is what lets Back keep working after the app is cleared from recents.
  */
 private class SessionStateCapturingProgressDelegate(
     private val engine: org.mozilla.geckoview.GeckoSession.ProgressDelegate?,
-    @Volatile var onSecurity: ((org.mozilla.geckoview.GeckoSession.ProgressDelegate.SecurityInformation) -> Unit)? = null
+    @Volatile var onSecurity: ((org.mozilla.geckoview.GeckoSession.ProgressDelegate.SecurityInformation) -> Unit)? = null,
+    @Volatile var onState: (org.mozilla.geckoview.GeckoSession.SessionState) -> Unit
 ) : org.mozilla.geckoview.GeckoSession.ProgressDelegate, PetalOwnedDelegate {
 
     override fun onPageStart(session: org.mozilla.geckoview.GeckoSession, url: String) {
@@ -2846,5 +2863,6 @@ private class SessionStateCapturingProgressDelegate(
         } catch (t: Throwable) {
             android.util.Log.w("PetalTabNav", "Error forwarding onSessionStateChange: ${t.message}")
         }
+        onState(sessionState)
     }
 }

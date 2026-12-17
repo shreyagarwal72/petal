@@ -1,5 +1,6 @@
 /*
  * PetalDownloadManagerScreen.kt
+ * ─────────────────────────────────────────────────────────────────────────
  * Native Inbuilt Download Manager UI for Petal Browser featuring Chrome-style
  * grouped downloads, sticky date headers, file type avatars, 2-line title/subtitle
  * columns, overflow dropdown menus, and Material 3 Expressive UI components.
@@ -8,7 +9,6 @@
 package com.petal.browser.compose.downloads
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.petal.browser.ui.theme.PetalText
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import com.petal.browser.ui.components.scrollMotionBlur
 import com.petal.browser.ui.components.PetalExpressiveScrollBar
@@ -44,11 +44,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
-import com.petal.browser.ui.containment.PetalSheetHeader
-import com.petal.browser.ui.containment.PetalSheetPill
-import com.petal.browser.ui.containment.PetalSheetActionRow
-import com.petal.browser.ui.containment.PetalSheetTone
-import com.petal.browser.ui.containment.petalSheetSurface
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -104,6 +99,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.petal.browser.ui.components.M3ExpressiveVariableBackground
 import com.petal.browser.ui.containment.PetalGroupListRow
 import com.petal.browser.ui.theme.PetalMaterialShapes
 import com.petal.browser.ui.containment.PetalGroupPosition
@@ -136,20 +132,14 @@ data class DownloadItem(
     val etaSeconds: Long = 0L,
     val localUri: String?,
     val timestampMs: Long = System.currentTimeMillis(),
-    // Parallel HTTP connections currently serving this download (1 = ordinary single stream).
+    /** Parallel HTTP connections currently serving this download (1 = ordinary single stream). */
     val connections: Int = 1,
-    // Authoritative stable UUID or identifier from the unified download repository.
+    /** Authoritative stable UUID or identifier from the unified download repository. */
     val downloadId: String = "",
-    // Which subsystem produced this row (browser core, yt-dlp, updater, page data, ...).
+    /** Which subsystem produced this row (browser core, yt-dlp, updater, page data, ...). */
     val source: com.petal.browser.download.DownloadSource = com.petal.browser.download.DownloadSource.HTTP_MOZILLA,
-    // Short human-readable reason for a FAILED row (null when unknown or not failed).
-    val failureReason: String? = null,
-    // Result of the checksum check ("Checksum verified" / "Checksum mismatch ..."), if one ran.
-    val checksumLabel: String? = null,
-    // True while the download waits in the queue (not started yet).
-    val queued: Boolean = false,
-    // Queue row id when [queued] (the row has no engine download yet).
-    val queueId: Long = 0L
+    /** Short human-readable reason for a FAILED row (null when unknown or not failed). */
+    val failureReason: String? = null
 )
 
 object PetalDownloadBridge {
@@ -170,12 +160,15 @@ object PetalDownloadBridge {
                     }
                 }
                 val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(activity)
+                val fontName = sp.getString("sp_app_font", "GS_FLEX") ?: "GS_FLEX"
                 val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                 val paletteId = sp.getString("sp_palette_id", com.petal.browser.ui.theme.defaultPaletteId) ?: com.petal.browser.ui.theme.defaultPaletteId
                 val dynamicColor = sp.getBoolean("useDynamicColor", com.petal.browser.ui.theme.isDynamicColorSupported)
                 val isAmoled = sp.getBoolean("sp_amoled", false)
 
-                val fontState = com.petal.browser.ui.theme.rememberFontState()
+                val appFont = remember(fontName) {
+                    com.petal.browser.ui.theme.AppFont.fromName(fontName)
+                }
                 val colorStyle = remember(styleName) {
                     try { com.petal.browser.ui.theme.ColorStyle.valueOf(styleName) } catch (e: Exception) { com.petal.browser.ui.theme.ColorStyle.TONAL_SPOT }
                 }
@@ -183,7 +176,7 @@ object PetalDownloadBridge {
                 PetalExpressiveTheme(
                     dynamicColor = dynamicColor,
                     useAmoled = isAmoled,
-                    fontState = fontState,
+                    appFont = appFont,
                     colorStyle = colorStyle,
                     paletteId = paletteId
                 ) {
@@ -239,11 +232,6 @@ enum class DownloadSortOption(val label: String) {
     SIZE_DESC("File Size (Largest first)"),
     SIZE_ASC("File Size (Smallest first)"),
     STATUS("Download Status")
-}
-
-// Status filter shown as a connected button group at the top of the Downloads list.
-private enum class DownloadStatusFilter(val label: String) {
-    ALL("All"), ACTIVE("Active"), DONE("Done"), FAILED("Failed")
 }
 
 fun formatDownloadTime(timestampMs: Long, includeDate: Boolean = false): String {
@@ -346,7 +334,7 @@ fun PetalDownloadManagerScreen(
     val hostActivity = context as? Activity
     var showNotificationPermissionDialog by remember { mutableStateOf(false) }
 
-    // Background-download protection (battery optimization)
+    // ── Background-download protection (battery optimization) ───────────────────────────────
     // Doze and vendor battery managers freeze or kill apps once the screen locks, even with a
     // foreground service running. Ask for the exemption the first time this page opens, and on
     // every later app session for as long as it is still not granted. It never stacks on top of
@@ -436,7 +424,6 @@ fun PetalDownloadManagerScreen(
         rawDownloadList.filter { !pendingDeletedIds.contains(it.id) }
     }
     var sortOption by remember { mutableStateOf(DownloadSortOption.DATE_DESC) }
-    var statusFilter by remember { mutableStateOf(DownloadStatusFilter.ALL) }
     var sortMenuExpanded by remember { mutableStateOf(false) }
 
     val sortedDownloadList = remember(downloadList, sortOption) {
@@ -499,37 +486,19 @@ fun PetalDownloadManagerScreen(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             icon = { Icon(Icons.Rounded.DeleteForever, null, tint = MaterialTheme.colorScheme.error) },
             title = { Text(stringResource(R.string.ui_delete_downloads), fontWeight = FontWeight.Bold) },
-            text = { Column { Text(stringResource(R.string.ui_remove_downloads_from_the_list, pendingDeleteItems.size)); Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.ui_also_delete_files_from_device), modifier = Modifier.weight(1f)); androidx.compose.material3.Switch(checked = deleteSelectedFiles, onCheckedChange = { deleteSelectedFiles = it; androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).edit().putBoolean("sp_delete_download_file", it).apply() }) } } },
+            text = { Column { Text(stringResource(R.string.ui_remove_downloads_from_the_list, pendingDeleteItems.size)); Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(checked = deleteSelectedFiles, onCheckedChange = { deleteSelectedFiles = it; androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).edit().putBoolean("sp_delete_download_file", it).apply() }); Text(stringResource(R.string.ui_also_delete_files_from_device)) } } },
             dismissButton = { TextButton(onClick = { pendingDeleteItems = emptyList() }) { Text(stringResource(R.string.ui_cancel)) } },
             confirmButton = { Button(onClick = { val items = pendingDeleteItems; pendingDeleteItems = emptyList(); performStagedDelete(items, deleteSelectedFiles) }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text(stringResource(R.string.ui_delete)) } }
         )
     }
 
-    // Completed images up to the strip limit are represented by the preview carousel; any
-    // additional completed images (#7+) remain visible in the list below so nothing disappears.
-    val previewImageIds = remember(sortedDownloadList, autoPreviewDownloadedImages) {
+    // Completed images are represented by the preview strip below. Keep active,
+    // failed, and paused image downloads in the file list so their controls remain
+    // available, but do not render a second completed-image row.
+    val listDownloads = remember(sortedDownloadList, autoPreviewDownloadedImages) {
         if (autoPreviewDownloadedImages) {
-            sortedDownloadList
-                .filter { it.status == DownloadStatus.STATUS_SUCCESSFUL && isPreviewImage(it.fileName) && !it.localUri.isNullOrBlank() }
-                .take(6)
-                .map { it.id }
-                .toSet()
-        } else emptySet()
-    }
-    val listDownloads = remember(sortedDownloadList, previewImageIds, statusFilter) {
-        val base = if (previewImageIds.isNotEmpty()) {
-            sortedDownloadList.filterNot { previewImageIds.contains(it.id) }
+            sortedDownloadList.filterNot { it.status == DownloadStatus.STATUS_SUCCESSFUL && isPreviewImage(it.fileName) }
         } else sortedDownloadList
-        when (statusFilter) {
-            DownloadStatusFilter.ALL -> base
-            DownloadStatusFilter.ACTIVE -> base.filter {
-                it.status == DownloadStatus.STATUS_RUNNING ||
-                    it.status == DownloadStatus.STATUS_PAUSED ||
-                    it.status == DownloadStatus.STATUS_PENDING
-            }
-            DownloadStatusFilter.DONE -> base.filter { it.status == DownloadStatus.STATUS_SUCCESSFUL }
-            DownloadStatusFilter.FAILED -> base.filter { it.status == DownloadStatus.STATUS_FAILED }
-        }
     }
     val groupedDownloads = remember(listDownloads, sortOption) {
         if (sortOption == DownloadSortOption.DATE_DESC || sortOption == DownloadSortOption.DATE_ASC) {
@@ -554,17 +523,14 @@ fun PetalDownloadManagerScreen(
     val isSelectionMode = selectedIds.isNotEmpty()
 
     fun toggleSelectAll() {
-        com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
-        val visibleIds = listDownloads.map { it.id }.toSet()
-        if (visibleIds.isNotEmpty() && selectedIds.containsAll(visibleIds)) {
+        if (selectedIds.size == downloadList.size) {
             selectedIds = emptySet()
         } else {
-            selectedIds = visibleIds
+            selectedIds = downloadList.map { it.id }.toSet()
         }
     }
 
     fun toggleSelection(id: Long) {
-        com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
         selectedIds = if (selectedIds.contains(id)) {
             selectedIds - id
         } else {
@@ -593,20 +559,28 @@ fun PetalDownloadManagerScreen(
     }
 
     com.petal.browser.predictive.PetalPredictiveBackSurface(
-        enabled = !hasSubOverlay && !isSettingsOpen,
-        holdDismissedPose = true,
-        useLiveUnderlay = true,
-        onBack = onBackPress,
+        enabled = !hasSubOverlay,
+        onBack = {
+            if (isSettingsOpen) {
+                isSettingsOpen = false
+            } else {
+                onBackPress()
+            }
+        },
     ) {
-    com.petal.browser.predictive.PetalSubPageHost(
-        visible = isSettingsOpen,
-        onBack = { isSettingsOpen = false },
-        parent = {
-            com.petal.browser.predictive.PetalScreenWrapper(
-                isBehind = false,
-                backgroundSnapshot = backgroundSnapshot
-            ) {
-                Scaffold(
+    // Two-layer transition, same pattern PetalSettingsScreen.kt uses for category drilling:
+    // the Downloads list stays mounted underneath as its own background layer (isBehind = true)
+    // so PetalScreenWrapper's depth-blur/dim/scale has a real second surface to animate against,
+    // and Download Settings renders as its own foreground layer (isBehind = false) with a fade
+    // transition. The old code ran both screens through one shared PetalScreenWrapper toggled by
+    // a plain boolean, which gave the wrapper nothing correct to interpolate between and produced
+    // the flicker/wrong-animation glitch that only showed up on this entry point.
+    Box(modifier = Modifier.fillMaxSize()) {
+    com.petal.browser.predictive.PetalScreenWrapper(
+        isBehind = isSettingsOpen,
+        backgroundSnapshot = backgroundSnapshot
+    ) {
+    Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             snackbarHost = {
@@ -617,16 +591,14 @@ fun PetalDownloadManagerScreen(
             }
         ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize()) {
-        com.petal.browser.ui.components.PetalGlassHeaderLayout(
-            modifier = Modifier.fillMaxSize(),
-            pageBackground = { com.petal.browser.ui.components.PetalPageBackground(pageKey = "downloads_page", modifier = Modifier.fillMaxSize()) },
-            header = { headerModifier, headerBackdrop ->
-                ExpressiveHeader(
-                    modifier = headerModifier,
-                    backdrop = headerBackdrop,
+            M3ExpressiveVariableBackground(pageSeed = "downloads_page")
 
+        Column(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            ExpressiveHeader(
                 title = if (isSelectionMode) "${selectedIds.size} Selected" else "Downloads",
-                subtitle = if (isSelectionMode) android.text.format.Formatter.formatFileSize(context, downloadList.filter { selectedIds.contains(it.id) }.sumOf { if (it.totalSize > 0) it.totalSize else it.bytesDownloaded }) else "${downloadList.size} files",
+                subtitle = if (isSelectionMode) "Selecting Mode" else "${downloadList.size} files",
                 onBack = { if (hasSubOverlay) handleDismiss() else onBackPress() },
                 actions = {
                     if (isSelectionMode) {
@@ -634,6 +606,30 @@ fun PetalDownloadManagerScreen(
                             icon = if (selectedIds.size == downloadList.size) Icons.Rounded.Deselect else Icons.Rounded.SelectAll,
                             contentDescription = "Select All",
                             onClick = { toggleSelectAll() }
+                        )
+                        HeaderActionIcon(
+                            icon = Icons.Rounded.Share,
+                            contentDescription = "Share Selected",
+                            onClick = {
+                                val itemsToShare = downloadList.filter { selectedIds.contains(it.id) }
+                                shareMultipleFiles(context, itemsToShare)
+                                selectedIds = emptySet()
+                            }
+                        )
+                        HeaderActionIcon(
+                            icon = Icons.Rounded.Delete,
+                            contentDescription = stringResource(R.string.ui_delete_selected),
+                            onClick = {
+                                val itemsToDelete = downloadList.filter { selectedIds.contains(it.id) }
+                                val deletePrefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+                                deleteSelectedFiles = deletePrefs.getBoolean("sp_delete_download_file", false)
+                                if (deletePrefs.getBoolean("sp_confirm_download_delete", true)) {
+                                    pendingDeleteItems = itemsToDelete
+                                } else {
+                                    performStagedDelete(itemsToDelete)
+                                }
+                                selectedIds = emptySet()
+                            }
                         )
                     } else {
                         Box {
@@ -697,11 +693,7 @@ fun PetalDownloadManagerScreen(
                         )
                     }
                 }
-                )
-            }
-        ) { topInset ->
-            Column(Modifier.fillMaxSize()) {
-
+            )
 
             Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
             if (isLoading) {
@@ -719,29 +711,8 @@ fun PetalDownloadManagerScreen(
                         .fillMaxSize()
                         .scrollMotionBlur(downloadsListState),
                     verticalArrangement = Arrangement.spacedBy(3.dp),
-                    contentPadding = PaddingValues(top = topInset, bottom = innerPadding.calculateBottomPadding() + (if (isSelectionMode) 120.dp else 24.dp))
+                    contentPadding = PaddingValues(bottom = innerPadding.calculateBottomPadding() + 24.dp)
                 ) {
-                    item(key = "status_filter") {
-                        com.petal.browser.ui.components.PetalChoiceButtonGroup(
-                            options = DownloadStatusFilter.values().map { f ->
-                                com.petal.browser.ui.components.PetalButtonGroupItem(
-                                    value = f,
-                                    label = f.label,
-                                    icon = when (f) {
-                                        DownloadStatusFilter.ALL -> Icons.Rounded.Download
-                                        DownloadStatusFilter.ACTIVE -> Icons.Rounded.Downloading
-                                        DownloadStatusFilter.DONE -> Icons.Rounded.CheckCircle
-                                        DownloadStatusFilter.FAILED -> Icons.Rounded.Error
-                                    }
-                                )
-                            },
-                            selected = statusFilter,
-                            onSelect = { statusFilter = it },
-                            role = com.petal.browser.ui.components.PetalGroupRole.Primary,
-                            collapseUnselected = true,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                        )
-                    }
                     if (downloadList.any { it.status == DownloadStatus.STATUS_RUNNING }) {
                         item(key = "active_summary") {
                             ActiveDownloadsSummary(
@@ -789,7 +760,7 @@ fun PetalDownloadManagerScreen(
                             ) {
                                 Text(
                                     text = dateHeader,
-                                    style = PetalText.sectionHeader,
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -798,7 +769,7 @@ fun PetalDownloadManagerScreen(
                             }
                         }
 
-                        itemsIndexed(items, key = { _, it -> "${it.downloadId}_${it.queueId}_${it.id}" }) { index, item ->
+                        itemsIndexed(items, key = { index, it -> "${it.id}_$index" }) { index, item ->
                             val isSelected = selectedIds.contains(item.id)
                             val rowPosition = petalGroupPositionFor(index, items.size)
                             val confirmDelete = sharedPreferences.getBoolean("sp_confirm_download_delete", true)
@@ -822,20 +793,6 @@ fun PetalDownloadManagerScreen(
                                     }
                                 )
                             }
-                            val shareRole = com.petal.browser.ui.components.petalRoleColors(com.petal.browser.ui.components.PetalGroupRole.Tertiary)
-                            val shareLabel = stringResource(R.string.ui_share)
-                            val swipeShare = remember(item.id, item.status, shareRole, shareLabel) {
-                                if (item.status == DownloadStatus.STATUS_SUCCESSFUL && !item.localUri.isNullOrBlank()) {
-                                    PetalSwipeAction(
-                                        icon = Icons.Rounded.Share,
-                                        label = shareLabel,
-                                        container = shareRole.container,
-                                        content = shareRole.onContainer,
-                                        removes = false,
-                                        onTrigger = { shareDownloadedFile(context, item) }
-                                    )
-                                } else null
-                            }
                             PetalSwipeRow(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -843,13 +800,12 @@ fun PetalDownloadManagerScreen(
                                     .onGloballyPositioned { rowBounds[item.id] = it.boundsInWindow() }
                                     .entrance(index = index, playKey = item.id)
                                     .animateItem(
-                                        fadeInSpec = PetalSpring.calm(),
-                                        fadeOutSpec = PetalSpring.calm(),
-                                        placementSpec = PetalSpring.calm()
+                                        fadeInSpec = PetalSpring.fadeIn(),
+                                        fadeOutSpec = PetalSpring.fadeOut(),
+                                        placementSpec = PetalSpring.spatial()
                                     ),
                                 shape = petalGroupShape(rowPosition),
                                 enabled = !isSelectionMode,
-                                startToEnd = swipeShare,
                                 endToStart = swipeDelete,
                             ) {
                             DownloadRowItem(
@@ -918,169 +874,37 @@ fun PetalDownloadManagerScreen(
                 )
             }
         }
-            }
-        }
-        // Bottom-end "Paste links" split button (hidden in selection mode)
-        var importMenuExpanded by remember { mutableStateOf(false) }
-        var importLinks by remember { mutableStateOf<List<com.petal.browser.download.PetalLinkImport.ImportLink>?>(null) }
-        var showManualDialog by remember { mutableStateOf(false) }
-        var manualText by remember { mutableStateOf("") }
-        val filePicker = androidx.activity.compose.rememberLauncherForActivityResult(
-            androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
-        ) { uri ->
-            if (uri != null) {
-                val found = com.petal.browser.download.PetalLinkImport.extract(PetalLinkImportSource.readTextFile(context, uri))
-                if (found.isEmpty()) com.petal.browser.view.PetalToast.show(context, "No links found in that file") else importLinks = found
-            }
-        }
-        fun importFromClipboard() {
-            // Explicit tap only; the clipboard is never read in the background.
-            val found = com.petal.browser.download.PetalLinkImport.extract(PetalLinkImportSource.readClipboardText(context))
-            if (found.isEmpty()) com.petal.browser.view.PetalToast.show(context, "No links on the clipboard") else importLinks = found
-        }
-        // Optional (default off): offer the sheet when this screen opens with links on the clipboard.
-        LaunchedEffect(Unit) {
-            if (sharedPreferences.getBoolean(com.petal.browser.download.DownloadPrefs.KEY_OFFER_CLIPBOARD, false)) {
-                val found = com.petal.browser.download.PetalLinkImport.extract(PetalLinkImportSource.readClipboardText(context))
-                if (found.isNotEmpty()) importLinks = found
-            }
-        }
-        androidx.compose.animation.AnimatedVisibility(
-            visible = !isSelectionMode,
-            enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.scaleIn(),
-            exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.scaleOut(),
-            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 16.dp).navigationBarsPadding()
-        ) {
-            Box {
-                com.petal.browser.ui.components.ExpressiveSplitButton(
-                    label = "Paste links",
-                    icon = Icons.Rounded.ContentPaste,
-                    onPrimaryClick = { importMenuExpanded = false; importFromClipboard() },
-                    onMenuClick = { importMenuExpanded = !importMenuExpanded },
-                    isMenuExpanded = importMenuExpanded,
-                    role = com.petal.browser.ui.components.PetalGroupRole.Primary,
-                    menuExpandedRole = com.petal.browser.ui.components.PetalGroupRole.Tertiary,
-                    height = 56.dp
-                )
-                com.petal.browser.ui.containment.PetalPopupMenu(
-                    expanded = importMenuExpanded,
-                    onDismissRequest = { importMenuExpanded = false }
-                ) {
-                    com.petal.browser.ui.containment.PetalPopupMenuItem(
-                        text = { Text("Import from clipboard") },
-                        onClick = { importMenuExpanded = false; importFromClipboard() }
-                    )
-                    com.petal.browser.ui.containment.PetalPopupMenuItem(
-                        text = { Text("Import from text file") },
-                        onClick = { importMenuExpanded = false; filePicker.launch(arrayOf("text/*")) }
-                    )
-                    com.petal.browser.ui.containment.PetalPopupMenuItem(
-                        text = { Text("Add link manually") },
-                        onClick = { importMenuExpanded = false; showManualDialog = true }
-                    )
-                }
-            }
-        }
-        if (showManualDialog) {
-            com.petal.browser.ui.containment.PetalMaterialAlertDialog(
-                onDismissRequest = { showManualDialog = false },
-                title = { Text("Add link") },
-                text = {
-                    com.petal.browser.ui.kit.TextField(
-                        value = manualText, onValueChange = { manualText = it },
-                        placeholder = { Text("https://… or magnet:?…") }, minLines = 2
-                    )
-                },
-                confirmButton = {
-                    com.petal.browser.ui.kit.TextButton(onClick = {
-                        val found = com.petal.browser.download.PetalLinkImport.extract(manualText)
-                        showManualDialog = false
-                        manualText = ""
-                        if (found.isEmpty()) com.petal.browser.view.PetalToast.show(context, "That is not a valid link") else importLinks = found
-                    }) { Text("Next") }
-                },
-                dismissButton = { com.petal.browser.ui.kit.TextButton(onClick = { showManualDialog = false }) { Text("Cancel") } }
-            )
-        }
-        importLinks?.let { PetalLinkImportSheet(links = it, isPrivate = false, onDismiss = { importLinks = null }) }
-
-        // Selection mode: bottom floating toolbar
-        androidx.compose.animation.AnimatedVisibility(
-            visible = isSelectionMode,
-            enter = androidx.compose.animation.slideInVertically(initialOffsetY = { it * 2 }) + androidx.compose.animation.fadeIn(),
-            exit = androidx.compose.animation.slideOutVertically(targetOffsetY = { it * 2 }) + androidx.compose.animation.fadeOut(),
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp, start = 16.dp, end = 16.dp).navigationBarsPadding()
-        ) {
-            val picked = downloadList.filter { selectedIds.contains(it.id) }
-            val pausable = picked.filter { it.status == DownloadStatus.STATUS_RUNNING && it.source.isMozillaOwned }
-            val resumable = picked.filter { it.status == DownloadStatus.STATUS_PAUSED }
-            val retryable = picked.filter { it.status == DownloadStatus.STATUS_FAILED && it.source != com.petal.browser.download.DownloadSource.BLOB }
-            val finished = picked.filter { it.status == DownloadStatus.STATUS_SUCCESSFUL }
-            val labelPause = stringResource(R.string.ui_pause)
-            val labelResume = stringResource(R.string.ui_resume)
-            val labelRetry = stringResource(R.string.ui_retry)
-            val labelShare = stringResource(R.string.ui_share)
-            val labelMove = stringResource(R.string.ui_move_files)
-            val labelDelete = stringResource(R.string.ui_delete)
-            val selectionActions = buildList {
-                if (pausable.isNotEmpty()) add(com.petal.browser.ui.containment.SelectionAction(Icons.Rounded.Pause, labelPause) {
-                    pausable.forEach { PetalFetchDownloadBridge.pause(context, it.id) }
-                    selectedIds = emptySet()
-                })
-                if (resumable.isNotEmpty()) add(com.petal.browser.ui.containment.SelectionAction(Icons.Rounded.PlayArrow, labelResume) {
-                    resumable.forEach { PetalFetchDownloadBridge.resume(context, it.id) }
-                    selectedIds = emptySet()
-                })
-                if (retryable.isNotEmpty()) add(com.petal.browser.ui.containment.SelectionAction(Icons.Rounded.Refresh, labelRetry) {
-                    retryable.forEach { PetalFetchDownloadBridge.retry(context, it.id) }
-                    selectedIds = emptySet()
-                })
-                if (finished.isNotEmpty()) {
-                    add(com.petal.browser.ui.containment.SelectionAction(Icons.Rounded.Share, labelShare) {
-                        shareMultipleFiles(context, finished)
-                        selectedIds = emptySet()
-                    })
-                    add(com.petal.browser.ui.containment.SelectionAction(Icons.Rounded.DriveFileMove, labelMove) {
-                        // Moves finished files into their category folder (Android 10+: MediaStore row update).
-                        val moved = finished.count { item ->
-                            com.petal.browser.download.PetalDownloadStorage.relocateCompleted(
-                                context, item.fileName, null, item.localUri?.let { android.net.Uri.parse(it).path }, force = true
-                            ) != null
-                        }
-                        com.petal.browser.view.PetalToast.show(context, if (moved > 0) "Moved $moved file(s)" else "Nothing to move")
-                        selectedIds = emptySet()
-                    })
-                }
-                add(com.petal.browser.ui.containment.SelectionAction(Icons.Rounded.Delete, labelDelete, destructive = true) {
-                    val deletePrefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
-                    deleteSelectedFiles = deletePrefs.getBoolean("sp_delete_download_file", false)
-                    if (deletePrefs.getBoolean("sp_confirm_download_delete", true)) pendingDeleteItems = picked
-                    else performStagedDelete(picked)
-                    selectedIds = emptySet()
-                })
-            }
-            com.petal.browser.ui.containment.PetalSelectionBar(
-                actions = selectionActions,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
+    }
     } // closes Box (inner)
+    } // closes innerPadding lambda
     } // closes Scaffold
     } // closes PetalScreenWrapper (Downloads list background layer)
-        },
-        subPage = {
-            Surface(
-                modifier = Modifier.fillMaxSize(),
-                color = MaterialTheme.colorScheme.background
-            ) {
-                com.petal.browser.compose.settings.screens.DownloadSettingsScreen(
-                    onNavigateBack = { isSettingsOpen = false }
-                )
+
+    if (isSettingsOpen) {
+        com.petal.browser.predictive.PetalScreenWrapper(isBehind = false) {
+            AnimatedContent(
+                targetState = isSettingsOpen,
+                transitionSpec = {
+                    (fadeIn(animationSpec = PetalSpring.fadeIn()) + scaleIn(initialScale = 0.94f, animationSpec = PetalSpring.containerMorph())) togetherWith
+                        (fadeOut(animationSpec = PetalSpring.fadeOut()) + scaleOut(targetScale = 0.94f, animationSpec = PetalSpring.containerMorph()))
+                },
+                label = "downloadSettingsTransition"
+            ) { settingsOpen ->
+                if (settingsOpen) {
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = MaterialTheme.colorScheme.background
+                    ) {
+                        com.petal.browser.compose.settings.screens.DownloadSettingsScreen(
+                            onNavigateBack = { isSettingsOpen = false }
+                        )
+                    }
+                }
             }
         }
-    )
+    }
+    } // closes Box (outer)
 } // closes PetalPredictiveBackSurface
-} // closes PetalDownloadManagerScreen
 
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -1093,27 +917,20 @@ private fun DownloadedImagePreviewStrip(
     var menuItem by remember { mutableStateOf<DownloadItem?>(null) }
     val images = downloads.filter { it.status == DownloadStatus.STATUS_SUCCESSFUL && isPreviewImage(it.fileName) && !it.localUri.isNullOrBlank() }.take(6)
     if (images.isEmpty()) return
-    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
-        Text(stringResource(R.string.ui_downloaded_images), style = PetalText.sectionHeader, modifier = Modifier.padding(horizontal = 16.dp))
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Text(stringResource(R.string.ui_downloaded_images), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(8.dp))
-        val carouselState = androidx.compose.material3.carousel.rememberCarouselState { images.size }
-        androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel(
-            state = carouselState,
-            preferredItemWidth = 186.dp,
-            modifier = Modifier.fillMaxWidth().height(150.dp),
-            itemSpacing = 8.dp,
-            contentPadding = PaddingValues(horizontal = 16.dp),
-        ) { index ->
-            val item = images[index]
-            run {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            images.forEach { item ->
                 val bitmap by produceState<android.graphics.Bitmap?>(initialValue = null, item.localUri) {
                     value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                        decodeSampledPreviewBitmap(context, item.localUri, 512, 512)
+                        runCatching { BitmapFactory.decodeFile(Uri.parse(item.localUri).path ?: item.localUri) }.getOrNull()
                     }
                 }
-                Box(modifier = Modifier.fillMaxSize().maskClip(MaterialTheme.shapes.extraLarge)) {
-                    Surface(shape = androidx.compose.ui.graphics.RectangleShape, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier
-                        .fillMaxSize()
+                Box(modifier = Modifier.weight(1f)) {
+                    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier
+                        .fillMaxWidth()
+                        .height(if (images.size == 1) 220.dp else 130.dp)
                         .combinedClickable(
                             onClick = {
                                 val activity = context as? com.petal.browser.activity.MainActivity
@@ -1129,13 +946,14 @@ private fun DownloadedImagePreviewStrip(
                                     openDownloadedFile(context, item)
                                 }
                             },
-                            onLongClick = { com.petal.browser.haptics.PetalHapticEngine.getInstance(context).thresholdCrossed(context); menuItem = item }
+                            onLongClick = { menuItem = item }
                         )) {
-                        if (bitmap != null) Image(bitmap!!.asImageBitmap(), contentDescription = item.fileName, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                        if (bitmap != null) Image(bitmap!!.asImageBitmap(), contentDescription = item.fileName, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp)))
                         else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Image, null) }
                     }
-                    if (menuItem?.id == item.id) {
-                        val openViewer: () -> Unit = {
+                    com.petal.browser.ui.containment.PetalPopupMenu(expanded = menuItem?.id == item.id, onDismissRequest = { menuItem = null }) {
+                        com.petal.browser.ui.containment.PetalPopupMenuItem(text = { Text(stringResource(R.string.ui_view_image)) }, leadingIcon = { Icon(Icons.Rounded.Image, null) }, onClick = {
+                            menuItem = null
                             val activity = context as? com.petal.browser.activity.MainActivity
                             if (activity != null) {
                                 activity.pendingOverlayBackAction = Runnable {
@@ -1146,64 +964,23 @@ private fun DownloadedImagePreviewStrip(
                                 }
                                 activity.runOnUiThread { activity.presentComposeScreen(view) }
                             } else openDownloadedFile(context, item)
-                        }
-                        DownloadActionsSheet(
-                            title = item.fileName,
-                            subtitle = "",
-                            icon = Icons.Rounded.Image,
-                            actions = listOf(
-                                DlAction(stringResource(R.string.ui_view_image), Icons.Rounded.Image, PetalSheetTone.Primary, openViewer),
-                                DlAction(stringResource(R.string.ui_open_in_app), Icons.Rounded.OpenInNew, PetalSheetTone.Secondary) { openDownloadedFile(context, item) },
-                                DlAction(stringResource(R.string.ui_share), Icons.Rounded.Share, PetalSheetTone.TertiaryStrong) { shareDownloadedFile(context, item) },
-                                DlAction(stringResource(R.string.ui_delete), Icons.Rounded.Delete, PetalSheetTone.Danger) {
-                                    val targetItem = item
-                                    onDeleteItem(targetItem)
-                                },
-                            ),
-                            onDismiss = { menuItem = null }
+                        })
+                        com.petal.browser.ui.containment.PetalPopupMenuItem(text = { Text(stringResource(R.string.ui_open_in_app)) }, leadingIcon = { Icon(Icons.Rounded.OpenInNew, null) }, onClick = { menuItem = null; openDownloadedFile(context, item) })
+                        com.petal.browser.ui.containment.PetalPopupMenuItem(text = { Text(stringResource(R.string.ui_share)) }, leadingIcon = { Icon(Icons.Rounded.Share, null) }, onClick = { menuItem = null; shareDownloadedFile(context, item) })
+                        com.petal.browser.ui.containment.PetalPopupMenuItem(
+                            text = { Text(stringResource(R.string.ui_delete), color = MaterialTheme.colorScheme.error) },
+                            leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = MaterialTheme.colorScheme.error) },
+                            onClick = {
+                                val targetItem = item
+                                menuItem = null
+                                onDeleteItem(targetItem)
+                            }
                         )
                     }
                 }
             }
         }
     }
-}
-
-private fun decodeSampledPreviewBitmap(
-    context: Context,
-    localUriString: String?,
-    reqWidth: Int,
-    reqHeight: Int
-): android.graphics.Bitmap? {
-    if (localUriString.isNullOrBlank()) return null
-    return runCatching {
-        val rawUri = Uri.parse(localUriString)
-        val isContent = rawUri.scheme == "content"
-        val filePath = if (!isContent) rawUri.path ?: localUriString.removePrefix("file://") else null
-
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        if (isContent) {
-            context.contentResolver.openInputStream(rawUri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-        } else if (filePath != null) {
-            BitmapFactory.decodeFile(filePath, bounds)
-        }
-
-        var inSampleSize = 1
-        val (h, w) = bounds.outHeight to bounds.outWidth
-        if (h > reqHeight || w > reqWidth) {
-            val halfH = h / 2
-            val halfW = w / 2
-            while ((halfH / inSampleSize) >= reqHeight && (halfW / inSampleSize) >= reqWidth) {
-                inSampleSize *= 2
-            }
-        }
-        val decodeOpts = BitmapFactory.Options().apply { this.inSampleSize = inSampleSize }
-        if (isContent) {
-            context.contentResolver.openInputStream(rawUri)?.use { BitmapFactory.decodeStream(it, null, decodeOpts) }
-        } else if (filePath != null) {
-            BitmapFactory.decodeFile(filePath, decodeOpts)
-        } else null
-    }.getOrNull()
 }
 
 private fun isPreviewImage(name: String): Boolean = name.substringAfterLast('.', "").lowercase(Locale.US) in setOf("jpg", "jpeg", "png", "webp", "gif", "bmp", "heic", "avif")
@@ -1248,17 +1025,10 @@ private fun DownloadRowItem(
             title = { Text(stringResource(R.string.ui_delete_download), fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = stringResource(
-                            R.string.ui_remove_from_the_download_list,
-                            com.petal.browser.ui.components.formatMiddleEllipsisFileName(item.fileName),
-                        ),
-                        maxLines = 3,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.ui_also_delete_the_file_from), modifier = Modifier.weight(1f))
-                        androidx.compose.material3.Switch(checked = deleteFile, onCheckedChange = { deleteFile = it; androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).edit().putBoolean("sp_delete_download_file", it).apply() })
+                    Text(stringResource(R.string.ui_remove_from_the_download_list, item.fileName))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = deleteFile, onCheckedChange = { deleteFile = it; androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).edit().putBoolean("sp_delete_download_file", it).apply() })
+                        Text(stringResource(R.string.ui_also_delete_the_file_from))
                     }
                 }
             },
@@ -1276,7 +1046,7 @@ private fun DownloadRowItem(
             title = {
                 Text(
                     text = stringResource(R.string.ui_rename_file),
-                    style = PetalText.dialogTitle,
+                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onSurface
                 )
             },
@@ -1309,7 +1079,7 @@ private fun DownloadRowItem(
                 ) {
                     Text(
                         text = stringResource(R.string.ui_rename),
-                        style = PetalText.button
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
                     )
                 }
             },
@@ -1320,7 +1090,7 @@ private fun DownloadRowItem(
                 ) {
                     Text(
                         text = stringResource(R.string.ui_cancel),
-                        style = PetalText.button
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
                     )
                 }
             }
@@ -1338,6 +1108,14 @@ private fun DownloadRowItem(
         modifier = modifier.fillMaxWidth(),
         leading = {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                if (isSelectionMode) {
+                    Checkbox(
+                        checked = isSelected,
+                        onCheckedChange = { onToggleSelect() },
+                        modifier = Modifier.padding(end = 12.dp)
+                    )
+                }
+
                 // Leading avatar: a Play Store-style circular progress ring with a Chrome-style
                 // pause/resume glyph in the center while active, falling back to the plain file
                 // type icon once the download is finished/idle.
@@ -1362,11 +1140,11 @@ private fun DownloadRowItem(
         content = {
             Column(verticalArrangement = Arrangement.Center) {
                     Text(
-                        text = com.petal.browser.ui.components.formatMiddleEllipsisFileName(item.fileName),
-                        style = PetalText.listItemTitle,
+                        text = item.fileName,
+                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
                         color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
 
                     Spacer(modifier = Modifier.height(2.dp))
@@ -1395,11 +1173,8 @@ private fun DownloadRowItem(
                                 item.failureReason?.takeIf { it.isNotBlank() }?.let { "Failed • $it" } ?: "Failed • $formattedSize"
                             )
                             DownloadStatus.STATUS_PAUSED -> parts.add("Paused • $formattedSize")
-                            DownloadStatus.STATUS_PENDING -> parts.add(if (item.queued) "Queued" else "Starting…")
-                            else -> {
-                                parts.add(formattedSize)
-                                item.checksumLabel?.let { parts.add(it) }
-                            }
+                            DownloadStatus.STATUS_PENDING -> parts.add("Starting…")
+                            else -> parts.add(formattedSize)
                         }
                         // A running row already carries progress, speed and ETA; adding time and
                         // domain would only get everything truncated by the single-line ellipsis.
@@ -1412,8 +1187,11 @@ private fun DownloadRowItem(
 
                     Text(
                         text = subtitleText,
-                        style = PetalText.listItemMeta,
+                        style = MaterialTheme.typography.bodySmall,
                         color = if (item.status == DownloadStatus.STATUS_FAILED) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                        // A failure reason is the one line the user needs; let it wrap instead of truncating.
+                        maxLines = if (item.status == DownloadStatus.STATUS_FAILED) 3 else 1,
+                        overflow = TextOverflow.Ellipsis
                     )
 
                     // Source badge: shown for everything that is not an ordinary browser download.
@@ -1425,7 +1203,7 @@ private fun DownloadRowItem(
                         ) {
                             Text(
                                 text = item.source.displayName,
-                                style = PetalText.badge,
+                                style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
@@ -1436,7 +1214,7 @@ private fun DownloadRowItem(
         trailing = {
                 val menuRotation by animateFloatAsState(
                     targetValue = if (menuExpanded) 180f else 0f,
-                    animationSpec = PetalSpring.calm(),
+                    animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
                     label = "dl_item_menu_rot"
                 )
                 Box {
@@ -1453,34 +1231,87 @@ private fun DownloadRowItem(
                         )
                     }
 
-                    if (menuExpanded) {
-                        val acts = buildList {
-                            if (item.status == DownloadStatus.STATUS_RUNNING && item.source.isMozillaOwned)
-                                add(DlAction(stringResource(R.string.ui_pause), Icons.Rounded.Pause, PetalSheetTone.Primary) { PetalLiveAlertManager.pauseDownload(context, item.id) })
-                            if (item.status == DownloadStatus.STATUS_PAUSED)
-                                add(DlAction(stringResource(R.string.ui_resume), Icons.Rounded.PlayArrow, PetalSheetTone.Primary) { PetalLiveAlertManager.resumeDownload(context, item.id) })
-                            if (item.status == DownloadStatus.STATUS_FAILED && item.source != com.petal.browser.download.DownloadSource.BLOB)
-                                add(DlAction(stringResource(R.string.ui_retry), Icons.Rounded.Refresh, PetalSheetTone.Primary) { PetalLiveAlertManager.retryDownload(context, item.id) })
-                            if (item.status == DownloadStatus.STATUS_SUCCESSFUL) {
-                                add(DlAction(stringResource(R.string.ui_open), Icons.Rounded.OpenInNew, PetalSheetTone.Primary) { onOpenFile() })
-                                add(DlAction(stringResource(R.string.ui_share), Icons.Rounded.Share, PetalSheetTone.TertiaryStrong) { shareDownloadedFile(context, item) })
-                                add(DlAction(stringResource(R.string.ui_rename), Icons.Rounded.Edit, PetalSheetTone.Secondary) { showRenameDialog = true })
+                    com.petal.browser.ui.containment.PetalPopupMenu(
+                        expanded = menuExpanded,
+                        onDismissRequest = { menuExpanded = false }
+                    ) {
+                        if (item.status == DownloadStatus.STATUS_RUNNING && item.source.isMozillaOwned) {
+                            com.petal.browser.ui.containment.PetalPopupMenuItem(
+                                text = stringResource(R.string.ui_pause),
+                                leadingIcon = { Icon(Icons.Rounded.Pause, contentDescription = null) },
+                                onClick = {
+                                    menuExpanded = false
+                                    PetalLiveAlertManager.pauseDownload(context, item.id)
+                                }
+                            )
+                        }
+                        if (item.status == DownloadStatus.STATUS_PAUSED) {
+                            com.petal.browser.ui.containment.PetalPopupMenuItem(
+                                text = stringResource(R.string.ui_resume),
+                                leadingIcon = { Icon(Icons.Rounded.PlayArrow, contentDescription = null) },
+                                onClick = {
+                                    menuExpanded = false
+                                    PetalLiveAlertManager.resumeDownload(context, item.id)
+                                }
+                            )
+                        }
+                        if (item.status == DownloadStatus.STATUS_FAILED && item.source != com.petal.browser.download.DownloadSource.BLOB) {
+                            com.petal.browser.ui.containment.PetalPopupMenuItem(
+                                text = stringResource(R.string.ui_retry),
+                                leadingIcon = { Icon(Icons.Rounded.Refresh, contentDescription = null) },
+                                onClick = {
+                                    menuExpanded = false
+                                    PetalLiveAlertManager.retryDownload(context, item.id)
+                                }
+                            )
+                        }
+                        if (item.status == DownloadStatus.STATUS_SUCCESSFUL) {
+                            com.petal.browser.ui.containment.PetalPopupMenuItem(
+                                text = stringResource(R.string.ui_open),
+                                leadingIcon = { Icon(Icons.Rounded.OpenInNew, contentDescription = null) },
+                                onClick = {
+                                    menuExpanded = false
+                                    onOpenFile()
+                                }
+                            )
+                            com.petal.browser.ui.containment.PetalPopupMenuItem(
+                                text = stringResource(R.string.ui_share),
+                                leadingIcon = { Icon(Icons.Rounded.Share, contentDescription = null) },
+                                onClick = {
+                                    menuExpanded = false
+                                    shareDownloadedFile(context, item)
+                                }
+                            )
+                            com.petal.browser.ui.containment.PetalPopupMenuItem(
+                                text = stringResource(R.string.ui_rename),
+                                leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null) },
+                                onClick = {
+                                    menuExpanded = false
+                                    showRenameDialog = true
+                                }
+                            )
+                        }
+                        com.petal.browser.ui.containment.PetalPopupMenuItem(
+                            text = stringResource(R.string.ui_copy_link_2),
+                            leadingIcon = { Icon(Icons.Rounded.ContentCopy, contentDescription = null) },
+                            onClick = {
+                                menuExpanded = false
+                                copyDownloadLink(context, item.fileUrl)
                             }
-                            add(DlAction(stringResource(R.string.ui_copy_link_2), Icons.Rounded.ContentCopy, PetalSheetTone.Tertiary) { copyDownloadLink(context, item.fileUrl) })
-                            add(DlAction(stringResource(R.string.ui_delete), Icons.Rounded.Delete, PetalSheetTone.Danger) {
+                        )
+                        com.petal.browser.ui.containment.PetalMenuDivider()
+                        com.petal.browser.ui.containment.PetalPopupMenuItem(
+                            text = stringResource(R.string.ui_delete),
+                            leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+                            destructive = true,
+                            onClick = {
+                                menuExpanded = false
                                 if (androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getBoolean("sp_confirm_download_delete", true)) {
                                     showDeleteDialog = true
                                 } else {
                                     onDeleteItem(deleteFile)
                                 }
-                            })
-                        }
-                        DownloadActionsSheet(
-                            title = item.fileName,
-                            subtitle = item.fileUrl,
-                            icon = Icons.Rounded.Download,
-                            actions = acts,
-                            onDismiss = { menuExpanded = false }
+                            }
                         )
                     }
                 }
@@ -1488,7 +1319,7 @@ private fun DownloadRowItem(
     )
 }
 
-// Aggregate card shown while anything is downloading: count, combined speed, overall ETA and progress.
+/** Aggregate card shown while anything is downloading: count, combined speed, overall ETA and progress. */
 @Composable
 private fun ActiveDownloadsSummary(items: List<DownloadItem>, modifier: Modifier = Modifier) {
     val running = items.filter { it.status == DownloadStatus.STATUS_RUNNING }
@@ -1503,7 +1334,7 @@ private fun ActiveDownloadsSummary(items: List<DownloadItem>, modifier: Modifier
     val eta = if (totalSpeed > 0L && sizedTotal > sizedDone) (sizedTotal - sizedDone) / totalSpeed else 0L
     val animated by animateFloatAsState(
         targetValue = overall ?: 0f,
-        animationSpec = PetalSpring.calm(),
+        animationSpec = tween(durationMillis = 600, easing = FastOutSlowInEasing),
         label = "dl_summary_progress"
     )
 
@@ -1532,19 +1363,23 @@ private fun ActiveDownloadsSummary(items: List<DownloadItem>, modifier: Modifier
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = title,
-                        style = PetalText.cardTitle,
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = detail,
-                        style = PetalText.cardBody,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
                 if (overall != null) {
                     Text(
                         text = "${(overall * 100).toInt()}%",
-                        style = PetalText.value,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                 }
@@ -1565,7 +1400,7 @@ private fun ActiveDownloadsSummary(items: List<DownloadItem>, modifier: Modifier
     }
 }
 
-// Shown only while downloads are running and Petal is still battery-restricted.
+/** Shown only while downloads are running and Petal is still battery-restricted. */
 @Composable
 private fun BackgroundDownloadWarning(onFix: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
@@ -1585,7 +1420,7 @@ private fun BackgroundDownloadWarning(onFix: () -> Unit, modifier: Modifier = Mo
             Spacer(Modifier.width(12.dp))
             Text(
                 text = "Downloads may pause when your screen locks",
-                style = PetalText.cardBody,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onTertiaryContainer,
                 modifier = Modifier.weight(1f)
             )
@@ -1701,58 +1536,49 @@ private fun DownloadProgressRing(
     }
 }
 
-internal fun resolveDownloadContentUri(context: Context, item: DownloadItem): Uri? {
-    fun fileProviderUri(file: java.io.File): Uri? = if (file.exists()) {
-        runCatching {
-            androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
-        }.getOrNull()
-    } else null
-
-    val localUriString = item.localUri
-    if (!localUriString.isNullOrEmpty()) {
-        val rawUri = Uri.parse(localUriString)
-        if (rawUri.scheme == "file" || rawUri.scheme == null) {
-            val filePath = rawUri.path ?: localUriString.removePrefix("file://")
-            fileProviderUri(java.io.File(filePath))?.let { return it }
-        } else {
-            return rawUri
-        }
-    }
-
-    if (item.fileName.isNotBlank()) {
-        val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-        fileProviderUri(java.io.File(downloadsDir, item.fileName))?.let { return it }
-
-        // Check smart-routed category subfolder (Download/Petal/<Category>/).
-        val category = com.petal.browser.download.PetalSmartDownloadRouter.getCategory(item.fileName, null)
-        val smartFile = java.io.File(java.io.File(downloadsDir, category.subfolder), item.fileName)
-        fileProviderUri(smartFile)?.let { return it }
-
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-            runCatching {
-                val collection = android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI
-                context.contentResolver.query(
-                    collection,
-                    arrayOf(android.provider.MediaStore.MediaColumns._ID),
-                    "${android.provider.MediaStore.MediaColumns.DISPLAY_NAME} = ?",
-                    arrayOf(item.fileName),
-                    "${android.provider.MediaStore.MediaColumns._ID} DESC"
-                )?.use { c ->
-                    if (c.moveToFirst()) {
-                        return android.content.ContentUris.withAppendedId(collection, c.getLong(0))
-                    }
-                }
-            }
-        }
-    }
-    return null
-}
-
 internal fun openDownloadedFile(context: Context, item: DownloadItem) {
     try {
-        val contentUri = resolveDownloadContentUri(context, item)
+        var contentUri: Uri? = null
+        var mimeType: String? = null
+
+        val localUriString = item.localUri
+        if (!localUriString.isNullOrEmpty()) {
+            val rawUri = Uri.parse(localUriString)
+            if (rawUri.scheme == "file" || rawUri.scheme == null) {
+                val filePath = rawUri.path ?: localUriString.removePrefix("file://")
+                val file = java.io.File(filePath)
+                if (file.exists()) {
+                    try {
+                        contentUri = androidx.core.content.FileProvider.getUriForFile(
+                            context,
+                            context.packageName + ".fileprovider",
+                            file
+                        )
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
+                }
+            } else {
+                contentUri = rawUri
+            }
+        }
+
+        if (contentUri == null && item.fileName.isNotBlank()) {
+            try {
+                val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+                val file = java.io.File(downloadsDir, item.fileName)
+                if (file.exists()) {
+                    contentUri = androidx.core.content.FileProvider.getUriForFile(
+                        context,
+                        context.packageName + ".fileprovider",
+                        file
+                    )
+                }
+            } catch (e: Exception) { e.printStackTrace() }
+        }
+
         if (contentUri != null) {
-            com.petal.browser.download.PetalFileOpener.openFile(context, contentUri, item.fileName, null)
+            com.petal.browser.download.PetalFileOpener.openFile(context, contentUri, item.fileName, mimeType)
         } else {
             PetalToast.show(context, context.getString(R.string.ui_download_file_not_found, item.fileName), android.widget.Toast.LENGTH_SHORT)
         }
@@ -1773,10 +1599,16 @@ private fun deleteDownloadedFile(context: Context, item: DownloadItem) {
 
 private fun renameDownloadedFile(context: Context, item: DownloadItem, newName: String) {
     try {
-        if (PetalFetchDownloadBridge.renameDownload(context, item, newName)) {
-            com.petal.browser.view.PetalToast.show(context, context.getString(R.string.ui_download_renamed, newName))
-        } else {
-            com.petal.browser.view.PetalToast.show(context, context.getString(R.string.ui_download_file_not_found, item.fileName))
+        if (item.localUri != null) {
+            val uri = Uri.parse(item.localUri)
+            val oldFile = java.io.File(uri.path ?: "")
+            if (oldFile.exists()) {
+                val newFile = java.io.File(oldFile.parent, newName)
+                if (oldFile.renameTo(newFile)) {
+                    android.media.MediaScannerConnection.scanFile(context, arrayOf(newFile.absolutePath), null, null)
+                    com.petal.browser.view.PetalToast.show(context, context.getString(R.string.ui_download_renamed, newName))
+                }
+            }
         }
     } catch (e: Exception) {
         e.printStackTrace()
@@ -1796,7 +1628,42 @@ private fun copyDownloadLink(context: Context, url: String) {
 
 internal fun shareDownloadedFile(context: Context, item: DownloadItem) {
     try {
-        val contentUri = resolveDownloadContentUri(context, item)
+        var contentUri: Uri? = null
+        val localUriString = item.localUri
+        if (!localUriString.isNullOrEmpty()) {
+            val rawUri = Uri.parse(localUriString)
+            if (rawUri.scheme == "file" || rawUri.scheme == null) {
+                val filePath = rawUri.path ?: localUriString.removePrefix("file://")
+                val file = java.io.File(filePath)
+                if (file.exists()) {
+                    try {
+                        contentUri = androidx.core.content.FileProvider.getUriForFile(
+                            context,
+                            context.packageName + ".fileprovider",
+                            file
+                        )
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
+                }
+            } else {
+                contentUri = rawUri
+            }
+        }
+        if (contentUri == null && item.fileName.isNotBlank()) {
+            try {
+                val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+                val file = java.io.File(downloadsDir, item.fileName)
+                if (file.exists()) {
+                    contentUri = androidx.core.content.FileProvider.getUriForFile(
+                        context,
+                        context.packageName + ".fileprovider",
+                        file
+                    )
+                }
+            } catch (e: Exception) { e.printStackTrace() }
+        }
+
         val intent = Intent(Intent.ACTION_SEND).apply {
             if (contentUri != null) {
                 putExtra(Intent.EXTRA_STREAM, contentUri)
@@ -1825,7 +1692,44 @@ private fun shareMultipleFiles(context: Context, items: List<DownloadItem>) {
     try {
         val uris = ArrayList<Uri>()
         items.forEach { item ->
-            resolveDownloadContentUri(context, item)?.let { uris.add(it) }
+            var contentUri: Uri? = null
+            val localUriString = item.localUri
+            if (!localUriString.isNullOrEmpty()) {
+                val rawUri = Uri.parse(localUriString)
+                if (rawUri.scheme == "file" || rawUri.scheme == null) {
+                    val filePath = rawUri.path ?: localUriString.removePrefix("file://")
+                    val file = java.io.File(filePath)
+                    if (file.exists()) {
+                        try {
+                            contentUri = androidx.core.content.FileProvider.getUriForFile(
+                                context,
+                                context.packageName + ".fileprovider",
+                                file
+                            )
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    }
+                } else {
+                    contentUri = rawUri
+                }
+            }
+            if (contentUri == null && item.fileName.isNotBlank()) {
+                try {
+                    val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+                    val file = java.io.File(downloadsDir, item.fileName)
+                    if (file.exists()) {
+                        contentUri = androidx.core.content.FileProvider.getUriForFile(
+                            context,
+                            context.packageName + ".fileprovider",
+                            file
+                        )
+                    }
+                } catch (e: Exception) { e.printStackTrace() }
+            }
+            if (contentUri != null) {
+                uris.add(contentUri)
+            }
         }
         if (uris.isNotEmpty()) {
             val intent = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
@@ -1870,64 +1774,4 @@ private fun DownloadsEmptyState() {
         title = stringResource(R.string.ui_no_downloads_yet),
         description = stringResource(R.string.ui_files_you_download_will_appear)
     )
-}
-
-private data class DlAction(
-    val label: String,
-    val icon: androidx.compose.ui.graphics.vector.ImageVector,
-    val tone: PetalSheetTone,
-    val onClick: () -> Unit,
-)
-
-// PixelMusic-style actions sheet (live-glass aware via PetalSheet + shared sheet parts).
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DownloadActionsSheet(
-    title: String,
-    subtitle: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    actions: List<DlAction>,
-    onDismiss: () -> Unit,
-) {
-    com.petal.browser.ui.containment.PetalSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            PetalSheetHeader(
-                title = title,
-                subtitle = subtitle.ifBlank { null },
-                leading = {
-                    Box(
-                        Modifier
-                            .size(80.dp)
-                            .petalSheetSurface(
-                                com.petal.browser.ui.theme.SmoothRoundedShape(24.dp),
-                                MaterialTheme.colorScheme.primaryContainer
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(icon, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(36.dp))
-                    }
-                }
-            )
-            Spacer(Modifier.height(6.dp))
-            actions.chunked(2).forEach { rowActions ->
-                PetalSheetActionRow {
-                    rowActions.forEach { act ->
-                        PetalSheetPill(
-                            text = act.label,
-                            icon = act.icon,
-                            tone = act.tone,
-                            modifier = Modifier.weight(1f),
-                            onClick = { onDismiss(); act.onClick() }
-                        )
-                    }
-                }
-            }
-        }
-    }
 }

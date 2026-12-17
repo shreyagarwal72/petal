@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -39,8 +40,6 @@ import androidx.compose.ui.unit.dp
 import com.petal.browser.ui.containment.isLiquidGlassEnabled
 import com.petal.browser.ui.containment.liquidGlassChrome
 import com.petal.browser.ui.containment.petalGroupSurfaceColor
-import com.petal.browser.ui.theme.PetalText
-import androidx.compose.material3.Icon
 
 data class ExpressiveSegmentItem(
     val id: String,
@@ -76,7 +75,7 @@ fun ExpressiveButtonGroup(
 
     val resolvedMinHeight = height.coerceAtLeast(48.dp)
     val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
-    val hapticContext = androidx.compose.ui.platform.LocalContext.current
+    val haptics = LocalHapticFeedback.current
     val hasSelection = items.any { it.id == selectedId }
 
     Row(
@@ -92,7 +91,7 @@ fun ExpressiveButtonGroup(
             val baseShape = expressiveButtonShape(index, count)
             val pillCorner by animateDpAsState(
                 targetValue = if (isSelected && count > 1) 50.dp else 0.dp,
-                animationSpec = PetalSpring.quick(),
+                animationSpec = PetalSpring.segment(),
                 label = "ExpressiveSegmentPill"
             )
             val shape: Shape = if (isSelected && count > 1) RoundedCornerShape(pillCorner.coerceAtLeast(6.dp)) else baseShape
@@ -102,7 +101,7 @@ fun ExpressiveButtonGroup(
 
             val animatedWeight by animateFloatAsState(
                 targetValue = if (!hasSelection && !isPressed) 1f else if (isActive) 1.15f else 0.88f,
-                animationSpec = PetalSpring.bouncy(),
+                animationSpec = PetalSpring.segment(),
                 label = "ExpressiveSegmentWeight"
             )
 
@@ -138,7 +137,7 @@ fun ExpressiveButtonGroup(
 
             Surface(
                 onClick = {
-                    if (!isSelected) com.petal.browser.haptics.PetalHapticEngine.getInstance(hapticContext).selectionChanged(hapticContext)
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     onItemSelected(item.id)
                 },
                 modifier = buttonModifier,
@@ -177,7 +176,8 @@ fun ExpressiveButtonGroup(
                     }
                     Text(
                         text = item.label,
-                        style = (if (compact) PetalText.tabLabel else PetalText.chip).copy(fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold),
+                        style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis,

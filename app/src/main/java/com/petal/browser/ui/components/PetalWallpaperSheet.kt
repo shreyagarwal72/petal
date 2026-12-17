@@ -1,5 +1,6 @@
 /*
  * PetalWallpaperSheet.kt
+ * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive wallpaper selection sheet.
  * Features:
  * - Built-in image cropper matching specific home screen scale & aspect ratio.
@@ -40,8 +41,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.petal.browser.ui.theme.PetalText
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.compose.SubcomposeAsyncImage
 import com.petal.browser.compose.composable.PetalContainedLoadingIndicator
@@ -87,7 +90,7 @@ val WALLPAPER_CATEGORIES = listOf(
 )
 
 val PRESET_WALLPAPERS = listOf(
-    // Live Video & Animated Wallpapers (from omni-browser & petal)
+    // ── Live Video & Animated Wallpapers (from omni-browser & petal) ──
     WallpaperPreset(
         id = "w_live_ocean",
         title = "Ocean Waves",
@@ -217,7 +220,7 @@ val PRESET_WALLPAPERS = listOf(
         isVideo = true
     ),
 
-    // Nature Wallpapers
+    // ── Nature Wallpapers ──
     WallpaperPreset(
         id = "w_ocean",
         title = "Turquoise Tide",
@@ -261,7 +264,7 @@ val PRESET_WALLPAPERS = listOf(
         fullUrl = "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1600"
     ),
 
-    // Minimal & Dark Wallpapers
+    // ── Minimal & Dark Wallpapers ──
     WallpaperPreset(
         id = "w_amoled_black",
         title = "Midnight Silk",
@@ -298,7 +301,7 @@ val PRESET_WALLPAPERS = listOf(
         fullUrl = "https://images.unsplash.com/photo-1604871000636-074fa5117945?w=1600"
     ),
 
-    // Space & Neon Wallpapers
+    // ── Space & Neon Wallpapers ──
     WallpaperPreset(
         id = "w_stars",
         title = "Cosmic Sky",
@@ -328,7 +331,7 @@ val PRESET_WALLPAPERS = listOf(
         fullUrl = "https://images.unsplash.com/photo-1563089145-599997674d42?w=1600"
     ),
 
-    // Abstract Wallpapers
+    // ── Abstract Wallpapers ──
     WallpaperPreset(
         id = "w_abstract",
         title = "Prism Gradient",
@@ -358,7 +361,7 @@ val PRESET_WALLPAPERS = listOf(
         fullUrl = "https://images.unsplash.com/photo-1558591710-4b4a1ae0f04d?w=1600"
     ),
 
-    // City Wallpapers
+    // ── City Wallpapers ──
     WallpaperPreset(
         id = "w_city_lights",
         title = "Metropolis Pulse",
@@ -388,7 +391,7 @@ val PRESET_WALLPAPERS = listOf(
         fullUrl = "https://images.unsplash.com/photo-1506521781263-d8422e82f27a?w=1600"
     ),
 
-    // Mountains Wallpapers
+    // ── Mountains Wallpapers ──
     WallpaperPreset(
         id = "w_mountain_mist",
         title = "Misty Ridge",
@@ -418,7 +421,7 @@ val PRESET_WALLPAPERS = listOf(
         fullUrl = "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1600"
     ),
 
-    // Ocean Wallpapers
+    // ── Ocean Wallpapers ──
     WallpaperPreset(
         id = "w_ocean_deep",
         title = "Pacific Waves",
@@ -441,7 +444,7 @@ val PRESET_WALLPAPERS = listOf(
         fullUrl = "https://images.unsplash.com/photo-1509233725247-49e657c54213?w=1600"
     ),
 
-    // Flowers Wallpapers
+    // ── Flowers Wallpapers ──
     WallpaperPreset(
         id = "w_flower_bloom",
         title = "Spring Petals",
@@ -464,7 +467,7 @@ val PRESET_WALLPAPERS = listOf(
         fullUrl = "https://images.unsplash.com/photo-1522383225653-ed111181a951?w=1600"
     ),
 
-    // Technology Wallpapers
+    // ── Technology Wallpapers ──
     WallpaperPreset(
         id = "w_tech_matrix",
         title = "Binary Flow",
@@ -493,7 +496,7 @@ private class ThumbResult(val file: File?)
 private fun WallpaperPreset.isGifPreset(): Boolean =
     !isVideo && (fullUrl.contains(".gif", ignoreCase = true) || fullUrl.contains("giphy.com", ignoreCase = true))
 
-// Shown while a preview loads: a quiet tile with the app's adaptive contained loading indicator.
+/** Shown while a preview loads: a quiet tile with the app's adaptive contained loading indicator. */
 @Composable
 private fun ThumbLoading() {
     Box(
@@ -506,7 +509,7 @@ private fun ThumbLoading() {
     }
 }
 
-// Shown when a preview cannot be loaded, instead of a wrong picture.
+/** Shown when a preview cannot be loaded, instead of a wrong picture. */
 @Composable
 private fun ThumbFallback(isVideo: Boolean) {
     Box(
@@ -816,12 +819,12 @@ fun PetalWallpaperSheet(
                 ) {
                     Text(
                         text = stringResource(R.string.ui_home_wallpaper),
-                        style = PetalText.sheetTitle,
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = stringResource(R.string.ui_customize_your_home_background_style),
-                        style = PetalText.pageSubtitle,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -829,6 +832,7 @@ fun PetalWallpaperSheet(
                 if (activeUri != null) {
                     FilledTonalButton(
                         onClick = {
+                            PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.4f)
                             PetalWallpaperManager.clearWallpaper(context)
                         },
                         colors = ButtonDefaults.filledTonalButtonColors(
@@ -882,10 +886,10 @@ fun PetalWallpaperSheet(
                     FilterChip(
                         selected = isCatSelected,
                         onClick = {
-                            com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
+                            PetalHapticEngine.getInstance(context).playTick(context)
                             selectedCategory = cat
                         },
-                        label = { Text(cat, style = PetalText.chip) },
+                        label = { Text(cat, fontSize = 12.sp) },
                         shape = RoundedCornerShape(12.dp),
                         border = null,
                         colors = FilterChipDefaults.filterChipColors(
@@ -921,6 +925,7 @@ fun PetalWallpaperSheet(
                             .height(130.dp)
                             .clip(RoundedCornerShape(16.dp))
                             .clickable(enabled = loadingUri == null) {
+                                PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.5f)
                                 applyPreset(preset)
                             }
                     ) {
@@ -1006,7 +1011,7 @@ fun PetalWallpaperSheet(
             if (activeUri != null) {
                 Text(
                     text = stringResource(R.string.ui_dimming_overlay, (currentDim * 100).toInt()),
-                    style = PetalText.caption,
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(6.dp))
@@ -1024,7 +1029,7 @@ fun PetalWallpaperSheet(
 
                 Text(
                     text = stringResource(R.string.ui_frosted_glass_blur_dp, currentBlur.toInt()),
-                    style = PetalText.caption,
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(6.dp))

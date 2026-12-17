@@ -23,8 +23,6 @@
 
 package com.petal.browser.predictive
 
-import com.petal.browser.ui.components.PetalSpring
-
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.CubicBezierEasing
@@ -39,7 +37,9 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 
-// Ported 1:1 from RvSystem-Monitor & PixelPlayer's `ui/navigation/Transitions.kt`.
+/**
+ * Ported 1:1 from RvSystem-Monitor & PixelPlayer's `ui/navigation/Transitions.kt`.
+ */
 
 // Material 3 "emphasized" easing - cubic-bezier(0.2, 0, 0, 1.0), fast start / smooth settle.
 val PetalM3EmphasizedEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
@@ -57,38 +57,41 @@ const val PETAL_POP_EXIT_MAX_SCALE_DELTA = 0.15f
 fun aospSharedAxisEnter(): EnterTransition {
     return slideInHorizontally(
         initialOffsetX = { it / 3 },
-        animationSpec = PetalSpring.calm()
+        animationSpec = tween(durationMillis = PETAL_TRANSITION_DURATION, easing = PetalM3EmphasizedEasing)
     ) + fadeIn(
-        animationSpec = PetalSpring.calm()
+        animationSpec = tween(durationMillis = 220, delayMillis = 70, easing = LinearOutSlowInEasing)
     )
 }
 
 fun aospSharedAxisExit(): ExitTransition {
     return slideOutHorizontally(
         targetOffsetX = { -it / 3 },
-        animationSpec = PetalSpring.calm()
+        animationSpec = tween(durationMillis = PETAL_TRANSITION_DURATION, easing = PetalM3EmphasizedEasing)
     ) + scaleOut(
         targetScale = 0.92f,
-        animationSpec = PetalSpring.calm()
+        animationSpec = tween(durationMillis = PETAL_TRANSITION_DURATION, easing = PetalM3EmphasizedEasing)
     )
 }
 
 fun aospSharedAxisPopEnter(): EnterTransition {
     return slideInHorizontally(
         initialOffsetX = { -it / 3 },
-        animationSpec = PetalSpring.calm()
+        animationSpec = tween(durationMillis = PETAL_TRANSITION_DURATION, easing = PetalM3EmphasizedEasing)
     ) + fadeIn(
-        animationSpec = PetalSpring.calm()
+        animationSpec = tween(durationMillis = 220, delayMillis = 70, easing = LinearOutSlowInEasing)
     )
 }
 
 fun aospSharedAxisPopExit(): ExitTransition {
     return slideOutHorizontally(
         targetOffsetX = { it },
-        animationSpec = PetalSpring.calm()
+        animationSpec = tween(
+            durationMillis = PETAL_TRANSITION_DURATION,
+            easing = PetalPopExitSlideEasing
+        )
     ) + scaleOut(
         targetScale = 0.85f,
-        animationSpec = PetalSpring.calm()
+        animationSpec = tween(durationMillis = PETAL_TRANSITION_DURATION, easing = PetalM3EmphasizedEasing)
     )
 }
 
@@ -99,42 +102,42 @@ private val EmphasizedAccelerateEasing = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f
 const val PETAL_EXPRESSIVE_TRANSITION_DURATION = 450
 
 fun enterTransition() = slideInHorizontally(
-    animationSpec = PetalSpring.calm(),
+    animationSpec = tween(PETAL_EXPRESSIVE_TRANSITION_DURATION, easing = EmphasizedDecelerateEasing),
     initialOffsetX = { (it * 0.5f).toInt() }
 ) + scaleIn(
-    animationSpec = PetalSpring.calm(),
+    animationSpec = tween(PETAL_EXPRESSIVE_TRANSITION_DURATION, easing = EmphasizedDecelerateEasing),
     initialScale = 0.92f,
     transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0.5f)
 ) + fadeIn(
-    animationSpec = PetalSpring.calm()
+    animationSpec = tween(PETAL_EXPRESSIVE_TRANSITION_DURATION / 2, easing = LinearOutSlowInEasing)
 )
 
 fun exitTransition() = slideOutHorizontally(
-    animationSpec = PetalSpring.calm(),
+    animationSpec = tween(PETAL_EXPRESSIVE_TRANSITION_DURATION, easing = EmphasizedAccelerateEasing),
     targetOffsetX = { -(it * 0.25f).toInt() }
 ) + fadeOut(
-    animationSpec = PetalSpring.calm()
+    animationSpec = tween(PETAL_EXPRESSIVE_TRANSITION_DURATION / 2, easing = EmphasizedAccelerateEasing)
 )
 
 fun popEnterTransition() = slideInHorizontally(
-    animationSpec = PetalSpring.calm(),
+    animationSpec = tween(PETAL_EXPRESSIVE_TRANSITION_DURATION, easing = EmphasizedDecelerateEasing),
     initialOffsetX = { -(it * 0.25f).toInt() }
 ) + scaleIn(
-    animationSpec = PetalSpring.calm(),
+    animationSpec = tween(PETAL_EXPRESSIVE_TRANSITION_DURATION, easing = EmphasizedDecelerateEasing),
     initialScale = 0.95f
 ) + fadeIn(
-    animationSpec = PetalSpring.calm()
+    animationSpec = tween(PETAL_EXPRESSIVE_TRANSITION_DURATION / 2, easing = EmphasizedDecelerateEasing)
 )
 
 fun popExitTransition() = slideOutHorizontally(
-    animationSpec = PetalSpring.calm(),
+    animationSpec = tween(PETAL_EXPRESSIVE_TRANSITION_DURATION, easing = EmphasizedAccelerateEasing),
     targetOffsetX = { (it * 0.5f).toInt() }
 ) + scaleOut(
-    animationSpec = PetalSpring.calm(),
+    animationSpec = tween(PETAL_EXPRESSIVE_TRANSITION_DURATION, easing = EmphasizedAccelerateEasing),
     targetScale = 0.92f,
     transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0.5f)
 ) + fadeOut(
-    animationSpec = PetalSpring.calm()
+    animationSpec = tween(PETAL_EXPRESSIVE_TRANSITION_DURATION / 2, easing = EmphasizedAccelerateEasing)
 )
 
 enum class PetalMainRootDirection {
@@ -143,13 +146,13 @@ enum class PetalMainRootDirection {
 }
 
 private val MAIN_ROOT_TRANSITION_SPEC =
-    PetalSpring.calm<androidx.compose.ui.unit.IntOffset>()
+    tween<androidx.compose.ui.unit.IntOffset>(durationMillis = 400, easing = PetalM3EmphasizedEasing)
 
 private val MAIN_ROOT_FADE_SPEC =
-    PetalSpring.calm<Float>()
+    tween<Float>(durationMillis = 220, delayMillis = 80, easing = LinearOutSlowInEasing)
 
 private val MAIN_ROOT_FADE_OUT_SPEC =
-    PetalSpring.calm<Float>()
+    tween<Float>(durationMillis = 140, easing = FastOutLinearInEasing)
 
 fun mainRootDirection(fromIndex: Int, toIndex: Int): PetalMainRootDirection? {
     if (fromIndex == toIndex) return null

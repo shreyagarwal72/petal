@@ -20,11 +20,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.petal.browser.ui.theme.PetalMaterialShapes
-import com.petal.browser.ui.theme.PetalText
 
 enum class EmptyStateIllustrationType {
     DEFAULT,
@@ -260,7 +261,8 @@ fun EmptyStateBlob(
 
         Text(
             text = title,
-            style = PetalText.emptyState,
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+            color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
         )
 
@@ -268,7 +270,8 @@ fun EmptyStateBlob(
             Spacer(Modifier.height(8.dp))
             Text(
                 text = description,
-                style = PetalText.cardBody,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
@@ -288,7 +291,7 @@ fun EmptyStateBlob(
                     Icon(actionIcon, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                 }
-                Text(actionText, style = PetalText.button)
+                Text(actionText, fontWeight = FontWeight.Bold)
             }
         }
     }

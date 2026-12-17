@@ -7,11 +7,9 @@ import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
@@ -30,6 +28,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.ripple
@@ -70,10 +69,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.sign
-import androidx.compose.material3.Icon
 
 /*
- * Petal Expressive motion kit.
+ * Orion Store inspired motion kit for Petal.
  *
  *  - PetalInstantMotionScheme : every M3 spec snaps (reduce motion / animations off)
  *  - Modifier.petalSpringClick: ONE press modifier (squash spring + ripple + haptic tick)
@@ -83,7 +81,7 @@ import androidx.compose.material3.Icon
  * Springs come from PetalSpring so there is still a single source of truth.
  */
 
-// "Disable animations": every Material 3 motion token snaps. Selected by PetalTheme when reduce-motion is on.
+/** "Disable animations": every Material 3 motion token snaps. Selected by PetalTheme when reduce-motion is on. */
 object PetalInstantMotionScheme : MotionScheme {
     override fun <T> defaultSpatialSpec(): FiniteAnimationSpec<T> = snap()
     override fun <T> fastSpatialSpec(): FiniteAnimationSpec<T> = snap()
@@ -93,11 +91,10 @@ object PetalInstantMotionScheme : MotionScheme {
     override fun <T> slowEffectsSpec(): FiniteAnimationSpec<T> = snap()
 }
 
-// Material 3 Expressive bouncy spring spec for interactive scaling and spatial settling.
-val ExpressiveBouncySpring: FiniteAnimationSpec<Float> get() = PetalSpring.bouncy()
-
-// Returns an expressive bouncy spring spec for arbitrary types.
-fun <T> expressiveBouncySpring(): FiniteAnimationSpec<T> = PetalSpring.bouncy()
+private fun hapticTick(context: android.content.Context, amplitude: Float = 0.45f) {
+    PetalHapticEngine.getInstance(context)
+        .playIfEnabled(context, PetalHapticEngine.Pattern.TICK, amplitude)
+}
 
 /**
  * The one press modifier: squashes on press with the fast spatial spring, ripple clipped to [shape],
@@ -133,12 +130,13 @@ fun Modifier.petalSpringClick(
             enabled = enabled,
             onLongClick = onLongClick,
             onClick = {
+                hapticTick(context)
                 currentClick()
             },
         )
 }
 
-// What a swipe reveals and does. [removes] rows slide out and fold away before [onTrigger]; others fire and spring back.
+/** What a swipe reveals and does. [removes] rows slide out and fold away before [onTrigger]; others fire and spring back. */
 class PetalSwipeAction(
     val icon: ImageVector,
     val label: String,
@@ -177,7 +175,7 @@ fun PetalSwipeRow(
     val shown = remember { MutableTransitionState(true) }
     var fired by remember { mutableStateOf<PetalSwipeAction?>(null) }
 
-    val spring: AnimationSpec<Float> = PetalSpring.bouncy()
+    val spring: AnimationSpec<Float> = MaterialTheme.motionScheme.defaultSpatialSpec()
     val fx = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
     val foldSpatial = MaterialTheme.motionScheme.defaultSpatialSpec<androidx.compose.ui.unit.IntSize>()
     val foldFade = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
@@ -192,7 +190,7 @@ fun PetalSwipeRow(
 
     val dir by remember { derivedStateOf { sign(x) } }
     val armed by remember { derivedStateOf { abs(x) >= trip } }
-    LaunchedEffect(armed) { if (armed) com.petal.browser.haptics.PetalHapticEngine.getInstance(context).thresholdCrossed(context) }
+    LaunchedEffect(armed) { if (armed) hapticTick(context, 0.6f) }
     LaunchedEffect(shown.isIdle, shown.currentState) {
         if (shown.isIdle && !shown.currentState) fired?.onTrigger?.invoke()
     }
@@ -210,8 +208,8 @@ fun PetalSwipeRow(
     AnimatedVisibility(
         visibleState = shown,
         modifier = modifier,
-        exit = shrinkVertically(foldSpatial) + fadeOut(foldFade), enter = androidx.compose.animation.fadeIn(PetalSpring.calm()) + androidx.compose.animation.expandIn(PetalSpring.calm())
-) {
+        exit = shrinkVertically(foldSpatial) + fadeOut(foldFade),
+    ) {
         val action = if (dir > 0f) startToEnd else if (dir < 0f) endToStart else null
         val bg by animateColorAsState(
             if (armed && action != null) action.container else cs.surfaceContainerHighest,
@@ -238,12 +236,14 @@ fun PetalSwipeRow(
                         when {
                             act == null || !(abs(x) >= trip || flung) -> settleTo(0f, spring)
                             act.removes -> {
-                                settleTo(sign(x) * width, PetalSpring.calm()) {
+                                hapticTick(context, 0.8f)
+                                settleTo(sign(x) * width, tween(160, easing = FastOutLinearInEasing)) {
                                     fired = act
                                     shown.targetState = false
                                 }
                             }
                             else -> {
+                                hapticTick(context, 0.8f)
                                 act.onTrigger()
                                 settleTo(0f, spring)
                             }
@@ -280,7 +280,7 @@ fun PetalSwipeRow(
     }
 }
 
-// Live morph between two MaterialShapes polygons (normalized 0..1 space, scaled to the layout size).
+/** Live morph between two MaterialShapes polygons (normalized 0..1 space, scaled to the layout size). */
 class PetalMorphShape(
     private val morph: Morph,
     private val progress: Float,
@@ -292,7 +292,10 @@ class PetalMorphShape(
     }
 }
 
-// Blob that morphs to shapes[index] with the slow spatial spring and a quarter turn. Use for nav indicators, empty states and hero art.
+/**
+ * Blob that morphs to shapes[index] with the slow spatial spring and a quarter turn.
+ * Use for nav indicators, empty states and hero art.
+ */
 @Composable
 fun PetalMorphBlob(
     shapes: List<RoundedPolygon>,
@@ -332,34 +335,6 @@ fun PetalMorphBlob(
 }
 
 /**
- * Remembers a [PetalMorphShape] that morphs between [offPolygon] and [onPolygon] using [PetalSpring]
- * when [checked] changes, or snaps immediately when [MotionGate.isReduceMotion] is enabled.
- */
-@Composable
-fun rememberPetalToggleMorphShape(
-    checked: Boolean,
-    offPolygon: RoundedPolygon = com.petal.browser.ui.theme.PetalMaterialShapes.Square.polygon,
-    onPolygon: RoundedPolygon = com.petal.browser.ui.theme.PetalMaterialShapes.Cookie9Sided.polygon,
-): Shape {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val reduceMotion = com.petal.browser.motion.MotionGate.isReduceMotion(context) || rememberReduceMotion()
-    val morph = remember(offPolygon, onPolygon) {
-        Morph(offPolygon.normalized(), onPolygon.normalized())
-    }
-    val progress = remember { Animatable(if (checked) 1f else 0f) }
-    val springSpec: FiniteAnimationSpec<Float> = PetalSpring.playful()
-    LaunchedEffect(checked, reduceMotion) {
-        val target = if (checked) 1f else 0f
-        if (reduceMotion) {
-            progress.snapTo(target)
-        } else {
-            progress.animateTo(target, springSpec)
-        }
-    }
-    return PetalMorphShape(morph, progress.value.coerceIn(0f, 1f))
-}
-
-/**
  * One-shot source rect (window coordinates) of the element a full-screen overlay should grow out of,
  * e.g. a download row opening its viewer. The overlay reads it once with [take].
  */
@@ -377,7 +352,7 @@ object PetalContainerSource {
         setAt = android.os.SystemClock.uptimeMillis()
     }
 
-    // Returns the recorded rect once; null if none, already taken, or stale (the tap never opened anything).
+    /** Returns the recorded rect once; null if none, already taken, or stale (the tap never opened anything). */
     fun take(): androidx.compose.ui.geometry.Rect? {
         val b = bounds
         bounds = null
@@ -418,7 +393,7 @@ fun Modifier.petalContainerEnter(cornerFrom: Dp = 28.dp): Modifier {
         }
 }
 
-// Shared press-scale: squashes to [pressedScale] while pressed, springing on the theme's fast spatial spec.
+/** Shared press-scale: squashes to [pressedScale] while pressed, springing on the theme's fast spatial spec. */
 @Composable
 fun rememberPetalPressScale(
     interactionSource: androidx.compose.foundation.interaction.InteractionSource,

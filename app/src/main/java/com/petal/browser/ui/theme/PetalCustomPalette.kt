@@ -24,7 +24,7 @@ import com.google.android.material.color.utilities.SchemeTonalSpot
 import com.google.android.material.color.utilities.SchemeVibrant
 import com.google.android.material.color.utilities.TonalPalette
 
-// Palette id stored in "sp_palette_id" when the user picks their own colors.
+/** Palette id stored in "sp_palette_id" when the user picks their own colors. */
 const val CUSTOM_PALETTE_ID = "custom"
 
 /**
@@ -43,7 +43,7 @@ object PetalCustomPalette {
 
     val DEFAULT_SEED: Int = 0xFFD81B60.toInt()
 
-    // A secondary / tertiary value of 0 means "derive it from the seed".
+    /** A secondary / tertiary value of 0 means "derive it from the seed". */
     data class Spec(val seed: Int, val secondary: Int = 0, val tertiary: Int = 0)
 
     @Volatile private var cachedSpec = Spec(DEFAULT_SEED)
@@ -61,24 +61,20 @@ object PetalCustomPalette {
 
     fun spec(context: Context): Spec = read(PreferenceManager.getDefaultSharedPreferences(context))
 
-    private var prefListener: android.content.SharedPreferences.OnSharedPreferenceChangeListener? = null
-
-    // Keeps the cached spec fresh so non-Compose callers (widgets, paletteById) see new colours.
+    /** Keeps the cached spec fresh so non-Compose callers (widgets, paletteById) see new colours. */
     fun install(context: Context) {
         val sp = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
         cachedSpec = read(sp)
         cachedStyle = ColorStyle.fromStorageKey(sp.getString("sp_color_style", null))
-        val l = android.content.SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
+        sp.registerOnSharedPreferenceChangeListener { prefs, key ->
             when (key) {
                 KEY_SEED, KEY_SECONDARY, KEY_TERTIARY -> cachedSpec = read(prefs)
                 "sp_color_style" -> cachedStyle = ColorStyle.fromStorageKey(prefs.getString(key, null))
             }
         }
-        prefListener = l
-        sp.registerOnSharedPreferenceChangeListener(l)
     }
 
-    // The palette handed out by paletteById(CUSTOM_PALETTE_ID).
+    /** The palette handed out by paletteById(CUSTOM_PALETTE_ID). */
     fun currentPalette(): PetalPalette = palette(cachedSpec, cachedStyle)
 
     fun palette(spec: Spec, style: ColorStyle): PetalPalette = PetalPalette(
@@ -89,7 +85,7 @@ object PetalCustomPalette {
         dark = scheme(spec, style, dark = true)
     )
 
-    // Builds (and memoises) a full Compose ColorScheme. Falls back to a plain scheme on any failure.
+    /** Builds (and memoises) a full Compose ColorScheme. Falls back to a plain scheme on any failure. */
     fun scheme(spec: Spec, style: ColorStyle, dark: Boolean, contrast: Double = 0.0): ColorScheme {
         val key = "${spec.seed}|${spec.secondary}|${spec.tertiary}|${style.name}|$dark|$contrast"
         synchronized(cache) { cache[key]?.let { return it } }
@@ -197,30 +193,24 @@ object PetalThemePrefs {
         "sp_color_style", "sp_palette_id", "sp_palette_manually_selected",
         PetalCustomPalette.KEY_SEED, PetalCustomPalette.KEY_SECONDARY, PetalCustomPalette.KEY_TERTIARY,
         PetalPaletteMix.KEY_ENABLED, PetalPaletteMix.KEY_SECONDARY, PetalPaletteMix.KEY_TERTIARY,
-        PetalFontPrefs.KEY_APP_FONT, PetalFontPrefs.KEY_GS_PRESET, PetalFontPrefs.KEY_NUNITO_WEIGHT,
-        PetalFontPrefs.KEY_CUSTOM_FONT_PATH, PetalFontPrefs.KEY_CUSTOM_FONT_LAST_VALID_PATH,
-        PetalFontPrefs.KEY_CUSTOM_FONT_NAME, PetalFontPrefs.KEY_CUSTOM_FONT_IS_VARIABLE,
-        PetalFontPrefs.KEY_FONT_ACCENT, PetalFontPrefs.KEY_READER_FOLLOWS_APP_FONT,
+        "sp_app_font", "sp_font_width", "sp_font_weight", "sp_font_roundness", "sp_custom_font_path",
+        "sp_gs_flex_preset",
         "sp_blur_effect_enabled", "sp_expressive_shapes_35_enabled", "sp_corner_radius",
         "sp_high_refresh_rate", "sp_touch_haptics"
     )
 
-    private var prefListener: android.content.SharedPreferences.OnSharedPreferenceChangeListener? = null
-
     fun install(context: Context) {
         if (installed) return
         installed = true
-        val l = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == null || key in keys || PetalFontPrefs.isFontKey(key)) {
-                revision++
-            }
-        }
-        prefListener = l
         PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
-            .registerOnSharedPreferenceChangeListener(l)
+            .registerOnSharedPreferenceChangeListener { _, key ->
+                if (key == null || key in keys || key.startsWith("sp_gs_") || key.startsWith("sp_custom_") || key.startsWith("sp_font_")) {
+                    revision++
+                }
+            }
     }
 
-    // Synchronously bumps theme revision to trigger instantaneous recomposition in Compose.
+    /** Synchronously bumps theme revision to trigger instantaneous recomposition in Compose. */
     fun bump() {
         revision++
     }

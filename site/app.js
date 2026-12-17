@@ -360,26 +360,12 @@
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (!en.isIntersecting) return;
-        var hash = '#' + en.target.id;
-        links.forEach(function (a) {
-          var href = a.getAttribute('href') || '';
-          var active = href === hash || href === '/' + hash;
-          a.classList.toggle('active', active);
-          if (active) a.setAttribute('aria-current', 'location');
-          else if (href.indexOf('#') > -1) a.removeAttribute('aria-current');
-        });
+        links.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id); });
       });
     }, { rootMargin: '-40% 0px -55% 0px' });
     ids.forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
     var hero = $('#hero');
-    if (hero) new IntersectionObserver(function (e) {
-      if (e[0].isIntersecting) links.forEach(function (a) {
-        if ((a.getAttribute('href') || '').indexOf('#') > -1) {
-          a.classList.remove('active');
-          a.removeAttribute('aria-current');
-        }
-      });
-    }, { rootMargin: '-40% 0px -55% 0px' }).observe(hero);
+    if (hero) new IntersectionObserver(function (e) { if (e[0].isIntersecting) links.forEach(function (a) { a.classList.remove('active'); }); }, { rootMargin: '-40% 0px -55% 0px' }).observe(hero);
   })();
 
   /* ======================================================================
@@ -546,7 +532,7 @@
     var badge = $('#arch-detail-badge'), title = $('#arch-detail-title'), desc = $('#arch-detail-desc'), code = $('#arch-detail-code');
     if (!tabs.length) return;
     var DATA = {
-      geckoview: { badge: 'Engine', title: 'GeckoView 161 with Mozilla Android Components', desc: 'Petal embeds GeckoView 161.0 and Mozilla Android Components 161.0b5. One active tab is mounted at a time and background tabs live in Mozilla\'s BrowserStore, which keeps GPU memory low. The system WebView is not used.', code: "implementation 'org.mozilla.geckoview:geckoview-beta:161.0.20261118090429'\nimplementation 'org.mozilla.components:browser-engine-gecko:161.0b5'\nimplementation 'org.mozilla.components:browser-state:161.0b5'" },
+      geckoview: { badge: 'Engine', title: 'GeckoView 159 with Mozilla Android Components', desc: 'Petal embeds GeckoView 159.0 and Mozilla Android Components 159.0.1. One active tab is mounted at a time and background tabs live in Mozilla\'s BrowserStore, which keeps GPU memory low. The system WebView is not used.', code: "implementation 'org.mozilla.geckoview:geckoview:159.0.20261102144711'\nimplementation 'org.mozilla.components:browser-engine-gecko:159.0.1'\nimplementation 'org.mozilla.components:browser-state:159.0.1'" },
       compose: { badge: 'Interface', title: 'Jetpack Compose and Material 3 Expressive', desc: 'Screens are Kotlin and Jetpack Compose on Material 3 1.5 alpha. Motion uses springs, the 35 shapes morph between states, and colour comes from your wallpaper with an optional AMOLED black theme.', code: 'kotlin {\n  compilerOptions.optIn.add(\n    "androidx.compose.material3.ExperimentalMaterial3ExpressiveApi")\n}' },
       etp: { badge: 'Privacy', title: 'Blocking and tracking protection', desc: 'A bundled WebExtension cancels ad and tracker requests using EasyList, uBlock uAssets and Hagezi lists. Gecko\'s Enhanced Tracking Protection runs in Strict mode, cookies are partitioned per site, and HTTPS-only mode is available.', code: 'petal_network_blocker\n  webRequest.onBeforeRequest  ->  cancel\n  early_cosmetics.js          ->  document_start' },
       media: { badge: 'Media', title: 'Player, downloads and media grabber', desc: 'Playback uses Media3 ExoPlayer with picture-in-picture and a wavy seekbar. Browser downloads run on Mozilla\'s download service so cookies and private mode carry over. A media grabber built on yt-dlp saves supported videos.', code: 'AbstractFetchDownloadService\n  + GeckoViewFetchClient\n  -> cookies, auth and private mode inherited' }

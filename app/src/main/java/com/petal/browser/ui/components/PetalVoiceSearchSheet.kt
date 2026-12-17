@@ -32,9 +32,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.petal.browser.ui.theme.PetalText
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -48,6 +49,7 @@ import com.petal.browser.ui.glass.liveGlassWallpaper
 import com.petal.browser.ui.glass.recordGlassWallpaper
 import com.petal.browser.ui.glass.rememberPetalGlassWallpaper
 import com.petal.browser.ui.glass.LocalPetalGlassWallpaper
+import com.petal.browser.ui.glass.PetalGlassPattern
 import com.petal.browser.ui.glass.LocalPetalGlassSource
 import com.petal.browser.ui.containment.isLiquidGlassEnabled
 import com.petal.browser.ui.containment.petalGroupSurfaceColor
@@ -137,7 +139,7 @@ fun PetalVoiceSearchSheet(
 
     val pulseScale by animateFloatAsState(
         targetValue = if (isListening) 1.0f + (rmsValue / 10f).coerceIn(0f, 0.4f) else 1.0f,
-        animationSpec = PetalSpring.quick(),
+        animationSpec = PetalSpring.press(),
         label = "MicPulse"
     )
 
@@ -327,7 +329,7 @@ fun PetalVoiceSearchSheet(
 
                     Text(
                         text = statusText,
-                        style = PetalText.sheetTitle,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurface,
                         textAlign = TextAlign.Center
                     )
@@ -342,7 +344,7 @@ fun PetalVoiceSearchSheet(
                         ) {
                             Text(
                                 text = spokenText,
-                                style = PetalText.cardTitle,
+                                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
                                 color = MaterialTheme.colorScheme.primary,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.padding(16.dp)
@@ -360,7 +362,7 @@ fun PetalVoiceSearchSheet(
                         ) {
                             Text(
                                 text = stringResource(R.string.ui_try_saying_weather_in_india),
-                                style = PetalText.caption,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)

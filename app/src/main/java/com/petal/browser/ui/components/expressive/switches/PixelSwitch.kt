@@ -17,8 +17,6 @@
 
 package com.petal.browser.ui.components.expressive.switches
 
-import com.petal.browser.ui.components.PetalSpring
-
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -68,19 +66,19 @@ fun PixelSwitch(
     }
     val trackColor by animateColorAsState(
         targetValue = trackColor(enabled, checked, colors),
-        animationSpec = PetalSpring.calm()
+        animationSpec = tween(Duration, easing = PointToPointEasing)
     )
     val thumbColor by animateColorAsState(
         targetValue = thumbColor(enabled, checked, colors),
-        animationSpec = PetalSpring.calm()
+        animationSpec = tween(Duration, easing = PointToPointEasing)
     )
     val borderColor by animateColorAsState(
         targetValue = borderColor(enabled, checked, colors),
-        animationSpec = PetalSpring.calm()
+        animationSpec = tween(Duration, easing = PointToPointEasing)
     )
     val thumbSize by animateDpAsState(
         targetValue = if (checked) SelectedHandleSize else UnselectedHandleSize,
-        animationSpec = PetalSpring.calm()
+        animationSpec = tween(Duration, easing = PointToPointEasing)
     )
 
     val density = LocalDensity.current
@@ -104,7 +102,7 @@ fun PixelSwitch(
 
     val thumbOffset by animateFloatAsState(
         targetValue = offsetAnimated,
-        animationSpec = PetalSpring.calm()
+        animationSpec = tween(Duration, easing = PointToPointEasing)
     )
 
     Box(

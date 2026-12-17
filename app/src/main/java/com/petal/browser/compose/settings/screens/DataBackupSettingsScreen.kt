@@ -1,8 +1,4 @@
 package com.petal.browser.compose.settings.screens
-
-import com.petal.browser.ui.theme.PetalText
-
-import com.petal.browser.ui.components.PetalSpring
 import com.petal.browser.ui.components.scrollMotionBlur
 
 import android.net.Uri
@@ -35,6 +31,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.sp
 import com.petal.browser.ui.components.petalTouchFeedback
 import com.petal.browser.ui.components.ExpressiveHeader
+import com.petal.browser.ui.components.M3ExpressiveVariableBackground
 import com.petal.browser.ui.containment.PetalHeroCard
 import com.petal.browser.ui.containment.PetalSettingsSection
 import com.petal.browser.unit.PetalBackupManager
@@ -47,8 +44,7 @@ import com.petal.browser.R
 @Composable
 fun DataBackupSettingsScreen(
     onNavigateBack: () -> Unit,
-    modifier: Modifier = Modifier,
-    targetHighlightItemId: String? = null
+    modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
 
@@ -86,7 +82,7 @@ fun DataBackupSettingsScreen(
         }
     }
 
-    // Passwords: always password-encrypted (AES-GCM via PetalCredentialVault), never plain text
+    // ── Passwords: always password-encrypted (AES-GCM via PetalCredentialVault), never plain text ──
     var showPasswordsDialog by remember { mutableStateOf(false) }
     var vaultPassword by remember { mutableStateOf("") }
     var pendingVaultExport by remember { mutableStateOf<String?>(null) }
@@ -167,14 +163,15 @@ fun DataBackupSettingsScreen(
             title = {
                 Text(
                     text = stringResource(R.string.ui_backup_options_json),
-                    style = PetalText.dialogTitle,
+                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onSurface
                 )
             },
             text = {
-                // PetalMaterialAlertDialog already scrolls its content; a nested verticalScroll crashes.
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Row(
@@ -184,7 +181,8 @@ fun DataBackupSettingsScreen(
                     ) {
                         Text(
                             text = stringResource(R.string.ui_data_to_include),
-                            style = PetalText.sectionHeader,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary
                         )
                         TextButton(
@@ -201,7 +199,8 @@ fun DataBackupSettingsScreen(
                         ) {
                             Text(
                                 text = stringResource(if (allSelected) R.string.ui_deselect_all else R.string.ui_select_all),
-                                style = PetalText.button
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold
                             )
                         }
                     }
@@ -298,7 +297,10 @@ fun DataBackupSettingsScreen(
                             Spacer(Modifier.width(6.dp))
                             Text(
                                 stringResource(R.string.ui_export_passwords),
-                                style = PetalText.rowTitle
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
                         }
                         FilledTonalButton(
@@ -317,7 +319,10 @@ fun DataBackupSettingsScreen(
                             Spacer(Modifier.width(6.dp))
                             Text(
                                 stringResource(R.string.ui_custom_folder),
-                                style = PetalText.rowTitle
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -344,7 +349,7 @@ fun DataBackupSettingsScreen(
                     Spacer(Modifier.width(6.dp))
                     Text(
                         stringResource(R.string.ui_download),
-                        style = PetalText.button
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
                     )
                 }
             },
@@ -356,7 +361,7 @@ fun DataBackupSettingsScreen(
                 ) {
                     Text(
                         stringResource(R.string.ui_cancel),
-                        style = PetalText.button
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
                     )
                 }
             }
@@ -389,14 +394,15 @@ fun DataBackupSettingsScreen(
             title = {
                 Text(
                     text = stringResource(R.string.ui_restore_options_json),
-                    style = PetalText.dialogTitle,
+                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onSurface
                 )
             },
             text = {
-                // PetalMaterialAlertDialog already scrolls its content; a nested verticalScroll crashes.
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Row(
@@ -406,7 +412,8 @@ fun DataBackupSettingsScreen(
                     ) {
                         Text(
                             text = stringResource(R.string.ui_data_to_restore),
-                            style = PetalText.sectionHeader,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.secondary
                         )
                         TextButton(
@@ -423,7 +430,8 @@ fun DataBackupSettingsScreen(
                         ) {
                             Text(
                                 text = stringResource(if (allRestoreSelected) R.string.ui_deselect_all else R.string.ui_select_all),
-                                style = PetalText.button
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold
                             )
                         }
                     }
@@ -511,7 +519,7 @@ fun DataBackupSettingsScreen(
                     Spacer(Modifier.width(6.dp))
                     Text(
                         stringResource(R.string.ui_choose_backup_file),
-                        style = PetalText.button
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
                     )
                 }
             },
@@ -523,7 +531,7 @@ fun DataBackupSettingsScreen(
                 ) {
                     Text(
                         stringResource(R.string.ui_cancel),
-                        style = PetalText.button
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
                     )
                 }
             }
@@ -539,10 +547,10 @@ fun DataBackupSettingsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
                         "Choose a password to protect the file. You will need the same password to import it. Petal cannot recover it.",
-                        style = PetalText.dialogBody,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    com.petal.browser.ui.kit.TextField(
+                    OutlinedTextField(
                         value = vaultPassword,
                         onValueChange = { vaultPassword = it },
                         label = { Text("Backup password") },
@@ -593,45 +601,32 @@ fun DataBackupSettingsScreen(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        com.petal.browser.ui.components.PetalGlassHeaderLayout(
-            modifier = Modifier.fillMaxSize(),
-            pageBackground = { com.petal.browser.ui.components.PetalPageBackground(pageKey = "data_storage_settings", modifier = Modifier.fillMaxSize()) },
-            header = { headerModifier, headerBackdrop ->
-                ExpressiveHeader(
-                    modifier = headerModifier,
-                    backdrop = headerBackdrop,
-                    title = "Data & Backup",
-                    subtitle = "Backup and restore history, bookmarks & settings",
-                    onBack = onNavigateBack
-                )
-            }
-        ) { topInset ->
+        M3ExpressiveVariableBackground(pageSeed = "data_storage_settings")
+
+        Column(modifier = Modifier.fillMaxSize()) {
+            ExpressiveHeader(
+                title = "Data & Backup",
+                subtitle = "Backup and restore history, bookmarks & settings",
+                onBack = onNavigateBack
+            )
 
             val scrollState = rememberScrollState()
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .fillMaxSize()
+                    .weight(1f)
                     .scrollMotionBlur(scrollState)
                     .verticalScroll(scrollState, flingBehavior = com.petal.browser.ui.theme.layout.petalFlingBehavior())
-                    .padding(start = 16.dp, end = 16.dp, top = topInset + 12.dp, bottom = 12.dp),
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 PetalSettingsSection(
                     title = stringResource(R.string.ui_backup_restore_json),
-                    iconRes = com.petal.browser.R.drawable.backup_filled,
-                    cardId = "data_backup",
-                    highlightIds = listOf(
-                        "data_export_backup",
-                        "data_restore_backup",
-                        "data_export_bookmarks_saf",
-                        "data_import_bookmarks_saf"
-                    ),
-                    targetHighlightId = targetHighlightItemId
+                    iconRes = com.petal.browser.R.drawable.backup_filled
                 ) {
                     Text(
                         stringResource(R.string.ui_export_backups_directly_to_downloads),
-                        style = PetalText.caption,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                     )
@@ -733,7 +728,7 @@ private fun BackupOptionRow(
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (isPressed) 0.98f else 1f,
-        animationSpec = PetalSpring.quick(),
+        animationSpec = spring(stiffness = Spring.StiffnessMedium),
         label = "BackupOptionRowScale"
     )
 
@@ -768,7 +763,8 @@ private fun BackupOptionRow(
             )
             Text(
                 text = label,
-                style = PetalText.rowTitle.copy(
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontSize = 14.sp,
                     fontWeight = if (checked) FontWeight.SemiBold else FontWeight.Normal
                 ),
                 color = MaterialTheme.colorScheme.onSurface

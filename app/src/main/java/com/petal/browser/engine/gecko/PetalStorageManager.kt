@@ -11,6 +11,7 @@ import java.io.File
 
 /**
  * PetalStorageManager
+ * ─────────────────────────────────────────────────────────────────────────
  * Official Firefox-style unified storage controller and maintenance engine.
  *
  * Responsibilities:
@@ -29,7 +30,9 @@ object PetalStorageManager {
 
     private val bgScope = CoroutineScope(Dispatchers.IO)
 
-    // Purges temporary upload chunks and ephemeral cache files.
+    /**
+     * Purges temporary upload chunks and ephemeral cache files.
+     */
     @JvmStatic
     fun cleanEphemeralStorage(context: Context) {
         bgScope.launch {
@@ -48,30 +51,24 @@ object PetalStorageManager {
         }
     }
 
-    private val excludedCacheDirs = setOf(
-        "gecko", "profile", "thumbnails", "image_cache",
-        "image_manager_disk_cache", "coil_cache", "logs_export", "databases"
-    )
-
     private fun cleanDirectory(dir: File, maxAgeMillis: Long) {
         val now = System.currentTimeMillis()
         val files = dir.listFiles() ?: return
         for (f in files) {
             if (f.isDirectory) {
-                if (f.name.lowercase() !in excludedCacheDirs) {
-                    cleanDirectory(f, maxAgeMillis)
-                }
+                cleanDirectory(f, maxAgeMillis)
             } else {
-                val age = now - f.lastModified()
-                val isEphemeralName = f.name.startsWith("upload_") || f.name.startsWith("tmp_") || f.name.endsWith(".tmp")
-                if ((isEphemeralName && age > 60 * 60 * 1000L) || age > maxAgeMillis) {
+                if (f.name.startsWith("upload_") || f.name.startsWith("tmp_") || f.name.endsWith(".tmp") ||
+                    (now - f.lastModified()) > maxAgeMillis) {
                     try { f.delete() } catch (_: Throwable) {}
                 }
             }
         }
     }
 
-    // Performs SQLite database compaction (`VACUUM` and WAL checkpoint) in the background.
+    /**
+     * Performs SQLite database compaction (`VACUUM` and WAL checkpoint) in the background.
+     */
     @JvmStatic
     fun optimizeDatabases(context: Context) {
         bgScope.launch {
@@ -87,7 +84,9 @@ object PetalStorageManager {
         }
     }
 
-    // Clear fine-grained Gecko storage flags.
+    /**
+     * Clear fine-grained Gecko storage flags.
+     */
     @JvmStatic
     fun clearGeckoStorage(context: Context, flags: Long) {
         try {

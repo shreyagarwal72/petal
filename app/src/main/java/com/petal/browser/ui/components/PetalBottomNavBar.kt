@@ -57,17 +57,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Bookmarks
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
+import androidx.compose.material3.Icon
 import com.petal.browser.ui.kit.IconButton
-import com.petal.browser.ui.theme.PetalText
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -77,15 +72,11 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.Stable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -96,17 +87,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
-import com.petal.browser.haptics.PetalHapticEngine
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.res.stringResource
-import androidx.compose.runtime.mutableIntStateOf
-import com.petal.browser.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -116,46 +100,9 @@ import com.petal.browser.ui.glass.liquidGlass
 import com.petal.browser.ui.theme.ExperimentalMaterial3ExpressiveApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import androidx.compose.material3.Icon
 
 enum class PetalNavTab {
-    HOME, AI, NEW_TAB, TABS, MENU, SEARCH
-}
-
-@Stable
-private class PetalNavCallbacks(
-    val onHomeClick: () -> Unit,
-    val onAiClick: () -> Unit,
-    val onNewTabClick: () -> Unit,
-    val onTabsClick: () -> Unit,
-    val onMenuClick: () -> Unit,
-    val onSwipeTabLeft: () -> Unit,
-    val onSwipeTabRight: () -> Unit,
-    val onSearchClick: () -> Unit,
-    val onHistoryClick: () -> Unit,
-    val onBookmarksClick: () -> Unit,
-    val onDownloadsClick: () -> Unit,
-)
-
-internal data class NavMidSlotSpec(
-    val icon: ImageVector,
-    val labelRes: Int,
-    val isAddSlot: Boolean,
-    val onClick: () -> Unit,
-    val onLongClick: (() -> Unit)? = null
-)
-
-internal fun resolveNavMidSlot(
-    slot: NavMidSlot,
-    onNewTabClick: () -> Unit,
-    onBookmarksClick: () -> Unit,
-    onHistoryClick: () -> Unit,
-    onDownloadsClick: () -> Unit
-): NavMidSlotSpec = when (slot) {
-    NavMidSlot.NEW_TAB -> NavMidSlotSpec(Icons.Rounded.Add, R.string.bar_new, true, onNewTabClick, onNewTabClick)
-    NavMidSlot.BOOKMARKS -> NavMidSlotSpec(Icons.Rounded.Bookmarks, R.string.bar_bookmark, false, onBookmarksClick, onNewTabClick)
-    NavMidSlot.HISTORY -> NavMidSlotSpec(Icons.Rounded.History, R.string.bar_history, false, onHistoryClick, onNewTabClick)
-    NavMidSlot.DOWNLOADS -> NavMidSlotSpec(Icons.Rounded.Download, R.string.bar_downloads, false, onDownloadsClick, onNewTabClick)
+    HOME, NEW_TAB, TABS, MENU, SEARCH
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -182,160 +129,108 @@ fun PetalBottomNavBar(
     isBottomAddressBar: Boolean = false,
     glassSource: android.view.View? = null,
     onHomeClick: () -> Unit,
-    onAiClick: () -> Unit = {},
     onNewTabClick: () -> Unit,
     onTabsClick: () -> Unit,
     onMenuClick: () -> Unit,
     onSwipeTabLeft: () -> Unit = {},
     onSwipeTabRight: () -> Unit = {},
     onSearchClick: () -> Unit = {},
-    onHistoryClick: () -> Unit = {},
-    onBookmarksClick: () -> Unit = {},
-    onDownloadsClick: () -> Unit = {},
     showSearch: Boolean = true,
-    isOmniboxOpen: Boolean = false,
-    isPreview: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
-    val barSettings = rememberBarSettings()
-    val currentHome by rememberUpdatedState(onHomeClick)
-    val currentAi by rememberUpdatedState(onAiClick)
-    val currentNewTab by rememberUpdatedState(onNewTabClick)
-    val currentTabs by rememberUpdatedState(onTabsClick)
-    val currentMenu by rememberUpdatedState(onMenuClick)
-    val currentSwipeLeft by rememberUpdatedState(onSwipeTabLeft)
-    val currentSwipeRight by rememberUpdatedState(onSwipeTabRight)
-    val currentSearch by rememberUpdatedState(onSearchClick)
-    val currentHistory by rememberUpdatedState(onHistoryClick)
-    val currentBookmarks by rememberUpdatedState(onBookmarksClick)
-    val currentDownloads by rememberUpdatedState(onDownloadsClick)
-    val callbacks = remember {
-        PetalNavCallbacks(
-            onHomeClick = { currentHome() },
-            onAiClick = { currentAi() },
-            onNewTabClick = { currentNewTab() },
-            onTabsClick = { currentTabs() },
-            onMenuClick = { currentMenu() },
-            onSwipeTabLeft = { currentSwipeLeft() },
-            onSwipeTabRight = { currentSwipeRight() },
-            onSearchClick = { currentSearch() },
-            onHistoryClick = { currentHistory() },
-            onBookmarksClick = { currentBookmarks() },
-            onDownloadsClick = { currentDownloads() },
-        )
+    // Whole-bar entrance: slides up and fades in with a soft spring when first shown
+    val entrance = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        entrance.animateTo(1f, PetalSpring.enter())
     }
+    val entranceOffsetPx = with(LocalDensity.current) { 32.dp.toPx() }
 
-    // State-driven search launch animation (replaces timed 700ms reset that could flash a hidden nav).
+    // Search launch: the bar leans away while the omnibox opens, so hiding it is not a jump cut.
+    val scope = rememberCoroutineScope()
     val searchLaunch = remember { Animatable(0f) }
-    LaunchedEffect(isOmniboxOpen) {
-        if (isOmniboxOpen) {
-            searchLaunch.animateTo(1f, PetalSpring.calm())
-        } else if (searchLaunch.value > 0f) {
-            searchLaunch.animateTo(0f, PetalSpring.calm())
+    val hostView = LocalView.current
+    var barShown by remember { mutableStateOf(hostView.isShown) }
+    DisposableEffect(hostView) {
+        val vto = hostView.viewTreeObserver
+        val listener = android.view.ViewTreeObserver.OnGlobalLayoutListener {
+            val now = hostView.isShown
+            if (now != barShown) barShown = now
+        }
+        vto.addOnGlobalLayoutListener(listener)
+        onDispose {
+            val alive = hostView.viewTreeObserver
+            if (alive.isAlive) alive.removeOnGlobalLayoutListener(listener)
         }
     }
-
+    // Coming back from the omnibox: reset the lean and spring the bar up again.
+    LaunchedEffect(barShown) {
+        if (barShown && searchLaunch.value > 0f) {
+            searchLaunch.snapTo(0f)
+            entrance.snapTo(0f)
+            entrance.animateTo(1f, PetalSpring.enter())
+        }
+    }
     // Bounds of the tapped search control (separate glass button, else the whole nav bar), so the
     // omnibox page grows out of it.
     val searchButtonBounds = remember { arrayOfNulls<androidx.compose.ui.geometry.Rect>(1) }
     val newTabButtonBounds = remember { arrayOfNulls<androidx.compose.ui.geometry.Rect>(1) }
     val tabsButtonBounds = remember { arrayOfNulls<androidx.compose.ui.geometry.Rect>(1) }
     val navBarBounds = remember { arrayOfNulls<androidx.compose.ui.geometry.Rect>(1) }
-    val launchSearch = remember(callbacks) {
-        {
+    val launchSearch: () -> Unit = {
+        if (searchLaunch.value == 0f) {
             PetalOmniboxOrigin.mark(searchButtonBounds[0] ?: navBarBounds[0], -1f)
-            callbacks.onSearchClick()
-        }
-    }
-
-    // The badge pops when the count CHANGES, never on first draw.
-    val badgeScale = remember { Animatable(1f) }
-    var lastTabCount by remember { mutableIntStateOf(tabCount) }
-    LaunchedEffect(tabCount) {
-        if (tabCount != lastTabCount) {
-            lastTabCount = tabCount
-            badgeScale.snapTo(1.35f)
-            badgeScale.animateTo(1f, PetalSpring.quick())
-        }
-    }
-
-    val midSlot = barSettings.navMidSlot
-    val midSlotSpec = resolveNavMidSlot(
-        slot = midSlot,
-        onNewTabClick = callbacks.onNewTabClick,
-        onBookmarksClick = callbacks.onBookmarksClick,
-        onHistoryClick = callbacks.onHistoryClick,
-        onDownloadsClick = callbacks.onDownloadsClick
-    )
-    val newTabLabel = stringResource(midSlotSpec.labelRes)
-    val navSearchStyle = barSettings.navSearchStyle
-    val navSwipeEnabled = barSettings.navSwipeTabs && !isPreview
-
-    val isHomeTab = selectedTab == PetalNavTab.HOME
-    // AI lives on the home page only; the Search button is for every other page (unless hidden).
-    val onHomePage = selectedTab == PetalNavTab.HOME || selectedTab == PetalNavTab.AI
-    val searchAllowed = showSearch && !onHomePage && navSearchStyle != NavSearchButtonStyle.HIDDEN
-    val aiShift = if (onHomePage) 1 else 0
-    val ambientGlassSource = com.petal.browser.ui.glass.LocalPetalGlassSource.current
-    val resolvedGlassSource = if (isHomeTab || isPreview) null else (glassSource ?: ambientGlassSource ?: (context as? android.app.Activity)?.findViewById<android.view.View>(com.petal.browser.R.id.gecko_engine_content))
-
-    val effectiveFloating = isFloatingStyle && !isBottomAddressBar
-    com.petal.browser.ui.glass.LocalPetalGlassRevision.current
-    val glassSupported = remember(context) {
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !com.petal.browser.motion.MotionGate.isLowEndDevice(context)
-    }
-    val themeGlassNav = !isPreview && com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_bottom_nav") && glassSupported
-    val glassNavOn = themeGlassNav
-    // Liquid glass + floating + SEPARATE: search is its own glass button on the right.
-    val separateSearch = searchAllowed && effectiveFloating && glassNavOn && navSearchStyle == NavSearchButtonStyle.SEPARATE
-    // Material 3 Expressive floating (glass off): PixelMusic-style pill + optional separate ghost-shaped search.
-    val pixelStyle = effectiveFloating && !glassNavOn
-    val pixelSearch = searchAllowed && pixelStyle && navSearchStyle == NavSearchButtonStyle.SEPARATE
-    val centerSearch = searchAllowed && !separateSearch && !pixelSearch
-    // The docked bar (glass or solid) runs through the gesture-bar area like Brave's, so no
-    // gap shows between the bar and the screen edge and no page shows unblurred under it.
-    val flatNavInset = if (!effectiveFloating && !isPreview) {
-        with(LocalDensity.current) { WindowInsets.navigationBars.getBottom(this).toDp() }
-    } else 0.dp
-
-    // Derived booleans flip only when visibility crosses threshold — scrolling never recomposes the nav.
-    val collapseFractionProvider: () -> Float = remember(isPreview) {
-        if (isPreview) ({ 0f }) else ({ BarCollapseState.collapsedFraction })
-    }
-    val collapseAlphaProvider: () -> Float = remember(barSettings.collapseStyle, isBottomAddressBar, isPreview) {
-        if (isPreview) ({ 1f }) else ({
-            BarCollapseMath.compute(
-                barSettings.collapseStyle,
-                collapseFractionProvider(),
-                isBottomAddressBar
-            ).navAlpha
-        })
-    }
-    val navInteractive by remember(barSettings.collapseStyle, isBottomAddressBar, isPreview) {
-        derivedStateOf {
-            isPreview || BarCollapseMath.compute(
-                barSettings.collapseStyle,
-                collapseFractionProvider(),
-                isBottomAddressBar
-            ).navVisible
-        }
-    }
-    val navMounted by remember(barSettings.collapseStyle, isBottomAddressBar, isPreview) {
-        derivedStateOf {
-            if (isPreview) true else {
-                val v = BarCollapseMath.compute(
-                    barSettings.collapseStyle,
-                    collapseFractionProvider(),
-                    isBottomAddressBar
-                )
-                v.navVisible && v.navAlpha >= 0.05f
+            scope.launch {
+                searchLaunch.animateTo(1f, PetalSpring.exit())
+                onSearchClick()
+                // If the host did not hide the bar, do not leave it faded out.
+                delay(700L)
+                if (hostView.isShown && searchLaunch.value > 0f) {
+                    searchLaunch.animateTo(0f, PetalSpring.enter())
+                }
             }
         }
     }
-    if (!navMounted) return
-    val showLabels = barSettings.showNavLabels
-    val activeGlassSource = if (isPreview) null else resolvedGlassSource
+
+    val badgeScale = remember { Animatable(1f) }
+    LaunchedEffect(tabCount) {
+        badgeScale.snapTo(1.35f)
+        badgeScale.animateTo(
+            1f,
+            PetalSpring.press()
+        )
+    }
+
+    val tabsLabel = "Tabs"
+    val newTabLabel = "New"
+
+    val navCtx = androidx.compose.ui.platform.LocalContext.current
+    val isHomeTab = selectedTab == PetalNavTab.HOME
+    val ambientGlassSource = com.petal.browser.ui.glass.LocalPetalGlassSource.current
+    val resolvedGlassSource = if (isHomeTab) null else (glassSource ?: ambientGlassSource ?: (navCtx as? android.app.Activity)?.findViewById<android.view.View>(com.petal.browser.R.id.main_content))
+
+    val effectiveFloating = isFloatingStyle && !isBottomAddressBar
+    val navPrefs = remember(navCtx) { androidx.preference.PreferenceManager.getDefaultSharedPreferences(navCtx) }
+    com.petal.browser.ui.glass.LocalPetalGlassRevision.current
+    val themeGlassNav = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_bottom_nav")
+    val isMiuix = com.petal.browser.ui.containment.isMiuixEnabled()
+    val glassNavOn = themeGlassNav || (com.petal.browser.ui.glass.StrideGlassPrefs.isEnabled(navCtx) && !navPrefs.contains("sp_liquid_glass_enabled"))
+    // Liquid glass + floating: search is its own glass button on the right.
+    // Everything else (Material 3 Expressive floating/docked, glass docked): search sits in the centre.
+    val separateSearch = !isMiuix && showSearch && effectiveFloating && glassNavOn
+    // Material 3 Expressive floating (glass off): PixelMusic-style pill + separate ghost-shaped search.
+    val pixelStyle = effectiveFloating && !glassNavOn && !isMiuix
+    val pixelSearch = !isMiuix && showSearch && pixelStyle
+    val centerSearch = showSearch && !separateSearch && !pixelSearch && !isMiuix
+    // The docked bar (glass or solid) runs through the gesture-bar area like Brave's, so no
+    // gap shows between the bar and the screen edge and no page shows unblurred under it.
+    val flatNavInset = if (!effectiveFloating) {
+        with(LocalDensity.current) { WindowInsets.navigationBars.getBottom(this).toDp() }
+    } else 0.dp
+
+    val collapsedFraction = BarCollapseState.collapsedFraction
+    val collapseAlpha = (1f - collapsedFraction * 1.6f).coerceIn(0f, 1f)
+    val collapseScale = 0.92f + 0.08f * collapseAlpha
+    val collapseOffsetY = 16.dp * (1f - collapseAlpha)
 
     if (effectiveFloating) {
         // Stride's floating glass nav bar (see PetalStrideNavBar): the tab pill sits in the
@@ -343,22 +238,14 @@ fun PetalBottomNavBar(
         Row(
             modifier = modifier
                 .graphicsLayer {
-                    val v = BarCollapseMath.compute(
-                        barSettings.collapseStyle,
-                        collapseFractionProvider(),
-                        isBottomAddressBar
-                    )
-                    translationY = size.height * v.slideFraction + v.navTranslationDp.dp.toPx()
-                    scaleX = v.navScale
-                    scaleY = v.navScale
-                    alpha = v.navAlpha
-                    if (v.navAlpha < 0.999f) {
-                        compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen
-                    }
+                    translationY = (1f - entrance.value) * entranceOffsetPx + collapseOffsetY.toPx()
+                    scaleX = collapseScale
+                    scaleY = collapseScale
+                    alpha = entrance.value.coerceIn(0f, 1f) * collapseAlpha
                 }
                 .fillMaxWidth()
-                .then(if (!isPreview) Modifier.navigationBarsPadding() else Modifier)
-                .padding(bottom = if (isPreview) 6.dp else 10.dp, start = 8.dp, end = 8.dp),
+                .navigationBarsPadding()
+                .padding(bottom = 18.dp, start = 12.dp, end = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
@@ -376,28 +263,31 @@ fun PetalBottomNavBar(
                     },
                 contentAlignment = Alignment.Center
             ) {
-                if (pixelStyle) {
+                if (isMiuix) {
+                    PetalMiuixNavBar(
+                        selectedTab = selectedTab,
+                        tabCount = tabCount,
+                        badgeScale = badgeScale.value,
+                        onHomeClick = onHomeClick,
+                        onNewTabClick = onNewTabClick,
+                        onTabsClick = onTabsClick,
+                        onMenuClick = onMenuClick,
+                        onSearchClick = launchSearch,
+                        onSwipeTabLeft = onSwipeTabLeft,
+                        onSwipeTabRight = onSwipeTabRight,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                } else if (pixelStyle) {
                     PetalPixelNavPill(
                         selectedTab = selectedTab,
                         tabCount = tabCount,
                         badgeScale = badgeScale.value,
-                        onHomeClick = callbacks.onHomeClick,
-                        onAiClick = callbacks.onAiClick,
-                        onNewTabClick = callbacks.onNewTabClick,
-                        onSearchClick = launchSearch,
-                        onTabsClick = callbacks.onTabsClick,
-                        onMenuClick = callbacks.onMenuClick,
-                        onSwipeTabLeft = callbacks.onSwipeTabLeft,
-                        onSwipeTabRight = callbacks.onSwipeTabRight,
-                        onHistoryClick = callbacks.onHistoryClick,
-                        onBookmarksClick = callbacks.onBookmarksClick,
-                        onDownloadsClick = callbacks.onDownloadsClick,
-                        includeSearch = centerSearch,
-                        includeAi = onHomePage,
-                        swipeTabsEnabled = navSwipeEnabled,
-                        midSlot = midSlot,
-                        enabled = navInteractive,
-                        showLabels = showLabels,
+                        onHomeClick = onHomeClick,
+                        onNewTabClick = onNewTabClick,
+                        onTabsClick = onTabsClick,
+                        onMenuClick = onMenuClick,
+                        onSwipeTabLeft = onSwipeTabLeft,
+                        onSwipeTabRight = onSwipeTabRight,
                         modifier = Modifier.fillMaxWidth()
                     )
                 } else {
@@ -405,25 +295,15 @@ fun PetalBottomNavBar(
                         selectedTab = selectedTab,
                         tabCount = tabCount,
                         badgeScale = badgeScale.value,
-                        glassSource = activeGlassSource,
-                        onHomeClick = callbacks.onHomeClick,
-                        onAiClick = callbacks.onAiClick,
-                        onNewTabClick = callbacks.onNewTabClick,
-                        onTabsClick = callbacks.onTabsClick,
-                        onMenuClick = callbacks.onMenuClick,
-                        onSwipeTabLeft = callbacks.onSwipeTabLeft,
-                        onSwipeTabRight = callbacks.onSwipeTabRight,
-                        onHistoryClick = callbacks.onHistoryClick,
-                        onBookmarksClick = callbacks.onBookmarksClick,
-                        onDownloadsClick = callbacks.onDownloadsClick,
+                        glassSource = resolvedGlassSource,
+                        onHomeClick = onHomeClick,
+                        onNewTabClick = onNewTabClick,
+                        onTabsClick = onTabsClick,
+                        onMenuClick = onMenuClick,
+                        onSwipeTabLeft = onSwipeTabLeft,
+                        onSwipeTabRight = onSwipeTabRight,
                         compact = separateSearch,
                         includeSearch = centerSearch,
-                        includeAi = onHomePage,
-                        swipeTabsEnabled = navSwipeEnabled,
-                        midSlot = midSlot,
-                        enabled = navInteractive,
-                        showLabels = showLabels,
-                        collapseAlphaProvider = collapseAlphaProvider,
                         onSearchClick = launchSearch
                     )
                 }
@@ -431,7 +311,6 @@ fun PetalBottomNavBar(
             if (pixelSearch) {
                 PetalGhostSearchButton(
                     onClick = launchSearch,
-                    enabled = navInteractive,
                     modifier = Modifier.onGloballyPositioned { searchButtonBounds[0] = it.boundsInWindow() }.graphicsLayer {
                         val p = searchLaunch.value
                         val sc = 1f + 0.22f * p
@@ -443,10 +322,8 @@ fun PetalBottomNavBar(
             }
             if (separateSearch) {
                 PetalSearchGlassButton(
-                    glassSource = activeGlassSource,
+                    glassSource = resolvedGlassSource,
                     onClick = launchSearch,
-                    enabled = navInteractive,
-                    collapseAlphaProvider = collapseAlphaProvider,
                     modifier = Modifier.onGloballyPositioned { searchButtonBounds[0] = it.boundsInWindow() }.graphicsLayer {
                         val p = searchLaunch.value
                         val sc = 1f + 0.22f * p
@@ -458,44 +335,15 @@ fun PetalBottomNavBar(
             }
         }
     } else {
-        // Material 3 Expressive Non-Floating Bottom Navigation Bar (now supports horizontal tab swipe too)
-        var dockedDrag by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
-        val currentNavSwipeEnabled by rememberUpdatedState(navSwipeEnabled && navInteractive)
+        // Material 3 Expressive Non-Floating Bottom Navigation Bar
         Box(
             modifier = modifier
                 .onGloballyPositioned { navBarBounds[0] = it.boundsInWindow() }
-                .pointerInput(navSwipeEnabled) {
-                    if (!navSwipeEnabled) return@pointerInput
-                    detectHorizontalDragGestures(
-                        onDragStart = { dockedDrag = 0f },
-                        onDragEnd = {
-                            if (currentNavSwipeEnabled) {
-                                val threshold = 90.dp.toPx()
-                                if (dockedDrag > threshold) callbacks.onSwipeTabLeft()
-                                else if (dockedDrag < -threshold) callbacks.onSwipeTabRight()
-                            }
-                            dockedDrag = 0f
-                        },
-                        onDragCancel = { dockedDrag = 0f },
-                        onHorizontalDrag = { _, dragAmount ->
-                            if (currentNavSwipeEnabled) dockedDrag += dragAmount
-                        }
-                    )
-                }
                 .graphicsLayer {
-                    val v = BarCollapseMath.compute(
-                        barSettings.collapseStyle,
-                        collapseFractionProvider(),
-                        isBottomAddressBar
-                    )
-                    val combinedAlpha = (1f - searchLaunch.value) * v.navAlpha
-                    translationY = searchLaunch.value * 22.dp.toPx() + size.height * v.slideFraction + v.navTranslationDp.dp.toPx()
-                    scaleX = v.navScale
-                    scaleY = v.navScale
-                    alpha = combinedAlpha
-                    if (combinedAlpha < 0.999f) {
-                        compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen
-                    }
+                    translationY = (1f - entrance.value) * entranceOffsetPx + searchLaunch.value * 22.dp.toPx() + collapseOffsetY.toPx()
+                    scaleX = collapseScale
+                    scaleY = collapseScale
+                    alpha = entrance.value.coerceIn(0f, 1f) * (1f - searchLaunch.value) * collapseAlpha
                 }
                 .fillMaxWidth(),
             contentAlignment = Alignment.BottomCenter
@@ -503,9 +351,11 @@ fun PetalBottomNavBar(
             // Non-floating (docked) bar is always square-edged across the screen width so
             // no window background or black overlay is exposed at the corners.
             val navBarShape = RoundedCornerShape(0.dp)
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val sp = remember(context) { androidx.preference.PreferenceManager.getDefaultSharedPreferences(context) }
             com.petal.browser.ui.glass.LocalPetalGlassRevision.current
-            val isLiquidGlass = !isPreview && com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_bottom_nav") && glassSupported
-            val glassBar = com.petal.browser.ui.glass.rememberGlassBar(if (isLiquidGlass) activeGlassSource else null)
+            val isLiquidGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_bottom_nav")
+            val glassBar = com.petal.browser.ui.glass.rememberGlassBar(if (isLiquidGlass) resolvedGlassSource else null)
             val baseContainer = if (isIncognito) com.petal.browser.ui.theme.IncognitoSurfaceContainer else MaterialTheme.colorScheme.surfaceContainerHigh
 
             Surface(
@@ -513,26 +363,20 @@ fun PetalBottomNavBar(
                 color = when {
                     isLiquidGlass -> Color.Transparent
                     isIncognito -> com.petal.browser.ui.theme.IncognitoSurfaceContainer
-                    else -> MaterialTheme.colorScheme.surfaceContainerHigh
+                    isMiuix -> com.petal.browser.ui.miuix.theme.MiuiXTheme.colors.surface
+                    else -> MaterialTheme.colorScheme.surfaceContainer
                 },
                 // No tonal lift or drop shadow: the shadow was the dark blur smeared outside the
                 // rounded corners. The bar is a clean flat fill (or glass), rounded or rectangular.
                 tonalElevation = 0.dp,
                 shadowElevation = 0.dp,
-                border = null,
+                border = if (isMiuix) BorderStroke(0.5.dp, com.petal.browser.ui.miuix.theme.MiuiXTheme.colors.divider) else null,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(64.dp + flatNavInset)
                     .then(
                         if (isLiquidGlass) {
-                            Modifier.liquidGlass(
-                                shape = navBarShape,
-                                tint = baseContainer,
-                                bar = glassBar,
-                                progressiveEdge = 1,
-                                scrollSolidFallback = true,
-                                alphaProvider = { (1f - searchLaunch.value) * collapseAlphaProvider() }
-                            )
+                            Modifier.liquidGlass(navBarShape, baseContainer, glassBar)
                         } else Modifier
                     )
             ) {
@@ -546,21 +390,19 @@ fun PetalBottomNavBar(
                 ) {
                     ExpressiveNavTabItem(
                         selected = selectedTab == PetalNavTab.HOME,
-                        label = stringResource(R.string.bar_home),
+                        label = "Home",
                         index = 0,
                         isLiquidGlass = isLiquidGlass,
-                        enabled = navInteractive,
-                        showLabel = showLabels,
                         modifier = Modifier.weight(1f),
                         icon = { isSelected, tint ->
                             val iconScale by animateFloatAsState(
                                 targetValue = if (isSelected) 1.18f else 1.0f,
-                                animationSpec = PetalSpring.calm(),
+                                animationSpec = PetalSpring.spatial(),
                                 label = "home_expressive_scale"
                             )
                             Crossfade(
                                 targetState = isSelected,
-                                animationSpec = PetalSpring.calm(),
+                                animationSpec = PetalSpring.crossfade(),
                                 label = "home_icon_crossfade",
                                 modifier = Modifier.graphicsLayer {
                                     scaleX = iconScale
@@ -571,71 +413,37 @@ fun PetalBottomNavBar(
                                     painter = androidx.compose.ui.res.painterResource(
                                         if (filled) com.petal.browser.R.drawable.home_filled else com.petal.browser.R.drawable.home
                                     ),
-                                    contentDescription = null,
+                                    contentDescription = "Home",
                                     tint = tint,
                                     modifier = Modifier.size(24.dp)
                                 )
                             }
                         },
-                        onClick = callbacks.onHomeClick,
-                        onLongClick = callbacks.onHistoryClick
+                        onClick = onHomeClick
                     )
-
-                    if (onHomePage) {
-                    ExpressiveNavTabItem(
-                        selected = selectedTab == PetalNavTab.AI,
-                        label = stringResource(R.string.bar_ai),
-                        index = 1,
-                        isLiquidGlass = isLiquidGlass,
-                        enabled = navInteractive,
-                        showLabel = showLabels,
-                        modifier = Modifier.weight(1f),
-                        icon = { isSelected, tint ->
-                            val iconScale by animateFloatAsState(
-                                targetValue = if (isSelected) 1.18f else 1.0f,
-                                animationSpec = PetalSpring.calm(),
-                                label = "ai_expressive_scale"
-                            )
-                            Icon(
-                                imageVector = Icons.Rounded.AutoAwesome,
-                                contentDescription = null,
-                                tint = tint,
-                                modifier = Modifier
-                                    .size(24.dp)
-                                    .graphicsLayer {
-                                        scaleX = iconScale
-                                        scaleY = iconScale
-                                    }
-                            )
-                        },
-                        onClick = callbacks.onAiClick
-                    )
-                    }
 
                     ExpressiveNavTabItem(
                         selected = selectedTab == PetalNavTab.NEW_TAB,
                         label = newTabLabel,
-                        index = 1 + aiShift,
+                        index = 1,
                         isLiquidGlass = isLiquidGlass,
-                        enabled = navInteractive,
-                        showLabel = showLabels,
                         modifier = Modifier
                             .weight(1f)
                             .onGloballyPositioned { newTabButtonBounds[0] = it.boundsInWindow() },
                         icon = { isSelected, tint ->
                             val rotationAngle by animateFloatAsState(
-                                targetValue = if (isSelected && midSlotSpec.isAddSlot) 90f else 0f,
-                                animationSpec = PetalSpring.calm(),
+                                targetValue = if (isSelected) 90f else 0f,
+                                animationSpec = PetalSpring.spatial(),
                                 label = "add_expressive_rotation"
                             )
                             val iconScale by animateFloatAsState(
                                 targetValue = if (isSelected) 1.18f else 1.0f,
-                                animationSpec = PetalSpring.calm(),
+                                animationSpec = PetalSpring.spatial(),
                                 label = "add_expressive_scale"
                             )
                             Icon(
-                                imageVector = midSlotSpec.icon,
-                                contentDescription = null,
+                                imageVector = Icons.Rounded.Add,
+                                contentDescription = "New Tab",
                                 tint = tint,
                                 modifier = Modifier
                                     .size(24.dp)
@@ -647,34 +455,24 @@ fun PetalBottomNavBar(
                             )
                         },
                         onClick = {
-                            if (midSlotSpec.isAddSlot) {
-                                val bounds = newTabButtonBounds[0] ?: navBarBounds[0]
-                                val rad = if (bounds != null) bounds.height / 2f else 24f
-                                PetalNewTabOrigin.mark(bounds, rad)
-                            }
-                            midSlotSpec.onClick()
-                        },
-                        onLongClick = {
                             val bounds = newTabButtonBounds[0] ?: navBarBounds[0]
                             val rad = if (bounds != null) bounds.height / 2f else 24f
                             PetalNewTabOrigin.mark(bounds, rad)
-                            (midSlotSpec.onLongClick ?: callbacks.onNewTabClick).invoke()
+                            onNewTabClick()
                         }
                     )
 
                     if (centerSearch) {
                         ExpressiveNavTabItem(
                             selected = selectedTab == PetalNavTab.SEARCH,
-                            label = stringResource(R.string.bar_search),
-                            index = 2 + aiShift,
+                            label = "Search",
+                            index = 2,
                             isLiquidGlass = isLiquidGlass,
-                            enabled = navInteractive,
-                            showLabel = showLabels,
                             modifier = Modifier.weight(1f),
                             icon = { _, _ ->
                                 Icon(
                                     painter = androidx.compose.ui.res.painterResource(com.petal.browser.R.drawable.ic_petal_search),
-                                    contentDescription = null,
+                                    contentDescription = "Search",
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(24.dp)
                                 )
@@ -685,21 +483,17 @@ fun PetalBottomNavBar(
 
                     ExpressiveNavTabItem(
                         selected = selectedTab == PetalNavTab.TABS,
-                        label = stringResource(R.string.bar_tabs),
-                        isTabs = true,
-                        contentLabel = stringResource(R.string.bar_tabs_count, tabCount),
+                        label = "Tabs",
                         badgeText = if (tabCount > 99) "99+" else tabCount.toString(),
-                        index = (if (centerSearch) 4 else 3) - 1 + aiShift,
+                        index = if (centerSearch) 3 else 2,
                         isLiquidGlass = isLiquidGlass,
-                        enabled = navInteractive,
-                        showLabel = showLabels,
                         modifier = Modifier
                             .weight(1f)
                             .onGloballyPositioned { tabsButtonBounds[0] = it.boundsInWindow() },
                         icon = { isSelected, tint ->
                             val iconScale by animateFloatAsState(
                                 targetValue = if (isSelected) 1.05f else 1.0f,
-                                animationSpec = PetalSpring.calm(),
+                                animationSpec = PetalSpring.spatial(),
                                 label = "tabs_expressive_scale"
                             )
                             TabCountBadge(
@@ -712,38 +506,30 @@ fun PetalBottomNavBar(
                             val bounds = tabsButtonBounds[0] ?: navBarBounds[0]
                             val rad = if (bounds != null) bounds.height / 2f else 24f
                             PetalNewTabOrigin.mark(bounds, rad)
-                            callbacks.onTabsClick()
-                        },
-                        onLongClick = {
-                            val bounds = tabsButtonBounds[0] ?: navBarBounds[0]
-                            val rad = if (bounds != null) bounds.height / 2f else 24f
-                            PetalNewTabOrigin.mark(bounds, rad)
-                            callbacks.onNewTabClick()
+                            onTabsClick()
                         }
                     )
 
                     ExpressiveNavTabItem(
                         selected = selectedTab == PetalNavTab.MENU,
-                        label = stringResource(R.string.bar_menu),
-                        index = (if (centerSearch) 5 else 4) - 1 + aiShift,
+                        label = "Menu",
+                        index = if (centerSearch) 4 else 3,
                         isLiquidGlass = isLiquidGlass,
-                        enabled = navInteractive,
-                        showLabel = showLabels,
                         modifier = Modifier.weight(1f),
                         icon = { isSelected, tint ->
                             val rotationAngle by animateFloatAsState(
                                 targetValue = if (isSelected) 180f else 0f,
-                                animationSpec = PetalSpring.calm(),
+                                animationSpec = PetalSpring.spatial(),
                                 label = "menu_expressive_rotation"
                             )
                             val iconScale by animateFloatAsState(
                                 targetValue = if (isSelected) 1.18f else 1.0f,
-                                animationSpec = PetalSpring.calm(),
+                                animationSpec = PetalSpring.spatial(),
                                 label = "menu_expressive_scale"
                             )
                             Icon(
                                 imageVector = Icons.Rounded.MoreVert,
-                                contentDescription = null,
+                                contentDescription = "Menu",
                                 tint = tint,
                                 modifier = Modifier
                                     .size(24.dp)
@@ -754,8 +540,7 @@ fun PetalBottomNavBar(
                                     }
                             )
                         },
-                        onClick = callbacks.onMenuClick,
-                        onLongClick = callbacks.onBookmarksClick
+                        onClick = onMenuClick
                     )
 
                 }
@@ -764,7 +549,116 @@ fun PetalBottomNavBar(
     }
 }
 
-// Chrome Android style live tab counter badge (bordered box with the current tab count), reused as the icon slot for the Tabs item in both bar styles.
+@Composable
+private fun FloatingNavTabItem(
+    selected: Boolean,
+    label: String,
+    index: Int,
+    icon: @Composable (isSelected: Boolean, tint: Color) -> Unit,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+
+    // Bouncy touch feedback press scale
+    val pressScale by animateFloatAsState(
+        targetValue = if (isPressed) 0.90f else 1.0f,
+        animationSpec = PetalSpring.press(),
+        label = "press_scale_$index"
+    )
+
+    val labelWidth by animateDpAsState(
+        targetValue = if (selected) 72.dp else 0.dp,
+        animationSpec = PetalSpring.spatial(),
+        label = "nav_label_$index"
+    )
+
+    // Label fades/slides in slightly after the pill starts expanding
+    val labelAlpha by animateFloatAsState(
+        targetValue = if (selected) 1f else 0f,
+        animationSpec = if (selected) PetalSpring.fadeIn() else PetalSpring.fadeOut(),
+        label = "nav_label_alpha_$index"
+    )
+
+    // Staggered pop-in on first appearance
+    val enter = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        delay(index * 55L)
+        enter.animateTo(1f, PetalSpring.enter())
+    }
+
+    val activeContainerColor = MaterialTheme.colorScheme.primaryContainer
+    val activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+    val inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+
+    val currentContentColor by animateColorAsState(
+        targetValue = if (selected) activeContentColor else inactiveContentColor,
+        animationSpec = PetalSpring.spatial(),
+        label = "nav_color_$index"
+    )
+
+    val currentBgColor by animateColorAsState(
+        targetValue = if (selected) activeContainerColor else Color.Transparent,
+        animationSpec = PetalSpring.spatial(),
+        label = "nav_bg_$index"
+    )
+
+    Surface(
+        shape = ExpressiveButtonShape,
+        color = currentBgColor,
+        modifier = modifier
+            .height(48.dp)
+            .width(48.dp + labelWidth)
+            .graphicsLayer {
+                scaleX = pressScale * enter.value.coerceAtLeast(0f)
+                scaleY = pressScale * enter.value.coerceAtLeast(0f)
+                alpha = enter.value.coerceIn(0f, 1f)
+            }
+            .clip(ExpressiveButtonShape)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = ripple(),
+                onClick = onClick
+            )
+            .semantics { contentDescription = label }
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier
+                .padding(horizontal = if (selected) 8.dp else 0.dp)
+                .fillMaxHeight()
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                icon(selected, currentContentColor)
+            }
+
+            if (labelWidth > 4.dp) {
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.2.sp
+                    ),
+                    color = currentContentColor,
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.graphicsLayer {
+                        alpha = labelAlpha
+                        translationX = (1f - labelAlpha) * -8.dp.toPx()
+                    }
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Chrome Android style live tab counter badge (bordered box with the current tab
+ * count), reused as the icon slot for the Tabs item in both bar styles.
+ */
 @Composable
 internal fun TabCountBadge(color: Color, count: Int, scale: Float = 1f) {
     Box(
@@ -785,9 +679,9 @@ internal fun TabCountBadge(color: Color, count: Int, scale: Float = 1f) {
             targetState = count,
             transitionSpec = {
                 val up = targetState > initialState
-                (slideInVertically(PetalSpring.calm()) { if (up) it else -it } + fadeIn(PetalSpring.calm()))
+                (slideInVertically(PetalSpring.spatial()) { if (up) it else -it } + fadeIn(PetalSpring.fadeIn()))
                     .togetherWith(
-                        slideOutVertically(PetalSpring.calm()) { if (up) -it else it } + fadeOut(PetalSpring.calm())
+                        slideOutVertically(PetalSpring.spatial()) { if (up) -it else it } + fadeOut(PetalSpring.fadeOut())
                     )
                     .using(SizeTransform(clip = true))
             },
@@ -795,7 +689,10 @@ internal fun TabCountBadge(color: Color, count: Int, scale: Float = 1f) {
         ) { value ->
             Text(
                 text = if (value > 99) "99+" else value.toString(),
-                style = PetalText.badge,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.ExtraBold
+                ),
                 color = color,
                 textAlign = TextAlign.Center
             )
@@ -820,12 +717,7 @@ private fun ExpressiveNavTabItem(
     icon: @Composable (isSelected: Boolean, tint: Color) -> Unit,
     onClick: () -> Unit,
     badgeText: String? = null,
-    isTabs: Boolean = false,
-    contentLabel: String = label,
     isLiquidGlass: Boolean = false,
-    enabled: Boolean = true,
-    showLabel: Boolean = true,
-    onLongClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -834,26 +726,26 @@ private fun ExpressiveNavTabItem(
     // Tactile squash-and-stretch micro-interaction when pressed
     val pressScaleX by animateFloatAsState(
         targetValue = if (isPressed) 0.92f else 1.0f,
-        animationSpec = PetalSpring.quick(),
+        animationSpec = PetalSpring.press(),
         label = "expressive_press_scale_x_$index"
     )
     val pressScaleY by animateFloatAsState(
         targetValue = if (isPressed) 0.90f else 1.0f,
-        animationSpec = PetalSpring.quick(),
+        animationSpec = PetalSpring.press(),
         label = "expressive_press_scale_y_$index"
     )
 
     // Active pill background color & indicator lift
     val activeLiftY by animateDpAsState(
         targetValue = if (selected) (-1).dp else 0.dp,
-        animationSpec = PetalSpring.calm(),
+        animationSpec = PetalSpring.spatial(),
         label = "expressive_lift_$index"
     )
 
     // Fluid indicator pill geometry: expands from 40dp to 58dp on selection
     val activeIndicatorWidth by animateDpAsState(
         targetValue = if (selected) 58.dp else 40.dp,
-        animationSpec = PetalSpring.calm(),
+        animationSpec = PetalSpring.spatial(),
         label = "expressive_indicator_width_$index"
     )
 
@@ -866,23 +758,30 @@ private fun ExpressiveNavTabItem(
     }
     val indicatorBgColor by animateColorAsState(
         targetValue = if (selected) activeIndicatorColor else Color.Transparent,
-        animationSpec = PetalSpring.calm(),
+        animationSpec = PetalSpring.spatial(),
         label = "expressive_indicator_bg_$index"
     )
 
     val contentTint by animateColorAsState(
         targetValue = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-        animationSpec = PetalSpring.calm(),
+        animationSpec = PetalSpring.spatial(),
         label = "expressive_content_tint_$index"
     )
 
     val labelColor by animateColorAsState(
         targetValue = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-        animationSpec = PetalSpring.calm(),
+        animationSpec = PetalSpring.spatial(),
         label = "expressive_label_color_$index"
     )
 
     val labelWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+
+    // Staggered pop-in on first appearance
+    val enter = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        delay(index * 55L)
+        enter.animateTo(1f, PetalSpring.enter())
+    }
 
     val indicatorShape = RoundedCornerShape(14.dp)
     Column(
@@ -891,32 +790,31 @@ private fun ExpressiveNavTabItem(
         modifier = modifier
             .fillMaxHeight()
             .graphicsLayer {
-                scaleX = pressScaleX
-                scaleY = pressScaleY
+                scaleX = pressScaleX * enter.value.coerceAtLeast(0f)
+                scaleY = pressScaleY * enter.value.coerceAtLeast(0f)
+                alpha = enter.value.coerceIn(0f, 1f)
                 translationY = activeLiftY.toPx()
             }
             .clip(RoundedCornerShape(16.dp))
-            .combinedClickable(
-                enabled = enabled,
+            .clickable(
                 interactionSource = interactionSource,
                 indication = ripple(bounded = true, radius = 32.dp),
-                role = androidx.compose.ui.semantics.Role.Tab,
-                onClick = onClick,
-                onLongClick = onLongClick
+                onClick = onClick
             )
             .padding(horizontal = 2.dp, vertical = 1.dp)
-            // One announcement per item: the label (with the open-tab count for Tabs), the selected
-            // state and the Tab role. Icons carry no description of their own, so nothing is read twice.
-            .semantics(mergeDescendants = true) {
-                contentDescription = contentLabel
-                this.selected = selected
-                if (isTabs) liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite
-            }
+            .semantics { contentDescription = label }
     ) {
         Surface(
             shape = indicatorShape,
             color = indicatorBgColor,
-            border = null,
+            border = if (isLiquidGlass && selected) {
+                BorderStroke(
+                    1.dp,
+                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                        listOf(Color.White.copy(alpha = 0.70f), Color.White.copy(alpha = 0.20f))
+                    )
+                )
+            } else null,
             modifier = Modifier
                 .width(activeIndicatorWidth)
                 .height(activeIndicatorHeight)
@@ -929,18 +827,18 @@ private fun ExpressiveNavTabItem(
             }
         }
 
-        if (showLabel) {
-            Spacer(Modifier.height(2.dp))
+        Spacer(Modifier.height(2.dp))
 
-            Text(
-                text = label,
-                style = PetalText.tabLabel.copy(
-                    fontWeight = labelWeight
-                ),
-                color = labelColor,
-                maxLines = 1,
-                softWrap = false
-            )
-        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontWeight = labelWeight,
+                letterSpacing = 0.1.sp,
+                fontSize = 10.5.sp
+            ),
+            color = labelColor,
+            maxLines = 1,
+            softWrap = false
+        )
     }
 }

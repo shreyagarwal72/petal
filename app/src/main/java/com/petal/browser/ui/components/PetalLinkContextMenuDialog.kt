@@ -27,15 +27,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.petal.browser.ui.theme.PetalText
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
 
-// Customizable link context menu dialog component styled with RvSystemMonitor containment principles.
+/**
+ * Customizable link context menu dialog component styled with RvSystemMonitor containment principles.
+ */
 @Composable
 fun PetalLinkContextMenuDialog(
     title: String,
@@ -83,10 +85,10 @@ fun PetalLinkContextMenuDialog(
         ) {
             AnimatedVisibility(
                 visible = isVisible,
-                enter = fadeIn(PetalSpring.calm()) +
-                        scaleIn(initialScale = 0.85f, animationSpec = PetalSpring.calm()),
-                exit = fadeOut(PetalSpring.calm()) +
-                        scaleOut(targetScale = 0.9f, animationSpec = PetalSpring.calm())
+                enter = fadeIn(PetalSpring.fadeIn()) +
+                        scaleIn(initialScale = 0.85f, animationSpec = PetalSpring.dialog()),
+                exit = fadeOut(PetalSpring.fadeOut()) +
+                        scaleOut(targetScale = 0.9f, animationSpec = PetalSpring.exit())
             ) {
                 com.petal.browser.ui.containment.PetalHeroCard(
                     shape = com.petal.browser.ui.containment.PetalContainmentShapes.Hero,
@@ -103,7 +105,7 @@ fun PetalLinkContextMenuDialog(
                             .verticalScroll(rememberScrollState())
                             .padding(bottom = 8.dp)
                     ) {
-                        // Header Section
+                        // ── Header Section ───────────────────────────────────
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
@@ -129,7 +131,7 @@ fun PetalLinkContextMenuDialog(
                                 } else {
                                     Text(
                                         text = title.take(1).uppercase().ifBlank { "L" },
-                                        style = PetalText.cardTitle,
+                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                                         color = MaterialTheme.colorScheme.onPrimaryContainer
                                     )
                                 }
@@ -138,12 +140,15 @@ fun PetalLinkContextMenuDialog(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = title.ifBlank { "Link Options" },
-                                    style = PetalText.dialogTitle,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = url.ifBlank { "about:blank" },
-                                    style = PetalText.listItemMeta,
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -157,7 +162,7 @@ fun PetalLinkContextMenuDialog(
                             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
                         )
 
-                        // Menu Options
+                        // ── Menu Options ──────────────────────────
                         val actions = listOf(
                             Triple(Icons.Rounded.Tab, "Open in new tab") { onOpenInNewTab(); onDismiss() },
                             Triple(Icons.Rounded.TabUnselected, "Open in new tab in group") { onOpenInNewTabGroup(); onDismiss() },
@@ -196,6 +201,8 @@ private fun DialogContextRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = {
+                com.petal.browser.haptics.PetalHapticEngine.getInstance(context)
+                    .playIfEnabled(context, com.petal.browser.haptics.PetalHapticEngine.Pattern.CLICK, 0.75f)
                 onClick()
             })
             .padding(horizontal = 18.dp, vertical = 10.dp)
@@ -218,8 +225,10 @@ private fun DialogContextRow(
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = title,
-                style = PetalText.rowTitle,
-                color = MaterialTheme.colorScheme.onSurface
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

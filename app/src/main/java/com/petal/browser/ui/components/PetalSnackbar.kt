@@ -29,10 +29,11 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.setViewTreeLifecycleOwner
-import com.petal.browser.ui.theme.PetalText
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.petal.browser.R
@@ -47,14 +48,18 @@ import kotlinx.coroutines.launch
 import com.petal.browser.ui.containment.liquidGlassChrome
 import com.petal.browser.ui.containment.petalGroupSurfaceColor
 
-// Message types for PetalSnackbar specifying visual accent and leading icon.
+/**
+ * Message types for PetalSnackbar specifying visual accent and leading icon.
+ */
 enum class PetalSnackbarType {
     INFO,
     SUCCESS,
     WARNING
 }
 
-// Visual payload for [PetalSnackbar].
+/**
+ * Visual payload for [PetalSnackbar].
+ */
 data class PetalSnackbarData(
     val message: String,
     val type: PetalSnackbarType = PetalSnackbarType.INFO,
@@ -63,14 +68,19 @@ data class PetalSnackbarData(
     val onAction: (() -> Unit)? = null
 )
 
-// Global singleton dispatcher managing transient [PetalSnackbar] notifications across the app.
+/**
+ * Global singleton dispatcher managing transient [PetalSnackbar] notifications across the app.
+ */
 object PetalSnackbarDispatcher {
     private val _currentSnackbar = MutableStateFlow<PetalSnackbarData?>(null)
     val currentSnackbar = _currentSnackbar.asStateFlow()
 
     private var dismissJob: Job? = null
 
-    // Posts a transient message to be rendered as an Expressive [PetalSnackbar]. Can be invoked from any thread safely.
+    /**
+     * Posts a transient message to be rendered as an Expressive [PetalSnackbar].
+     * Can be invoked from any thread safely.
+     */
     fun show(
         message: String,
         type: PetalSnackbarType = PetalSnackbarType.INFO,
@@ -120,7 +130,9 @@ object PetalSnackbarDispatcher {
         }
     }
 
-    // Attaches and binds a dedicated ComposeView in activity_main or any layout.
+    /**
+     * Attaches and binds a dedicated ComposeView in activity_main or any layout.
+     */
     fun attachComposeView(activity: androidx.activity.ComponentActivity, composeView: ComposeView) {
         composeView.setViewTreeLifecycleOwner(activity)
         composeView.setViewTreeViewModelStoreOwner(activity)
@@ -133,7 +145,9 @@ object PetalSnackbarDispatcher {
         }
     }
 
-    // Attaches the top-level persistent PetalSnackbarHost ComposeView into the Activity's decor or root view.
+    /**
+     * Attaches the top-level persistent PetalSnackbarHost ComposeView into the Activity's decor or root view.
+     */
     fun attachToActivity(activity: Activity) {
         val decor = activity.window?.decorView as? ViewGroup ?: return
         val existing = decor.findViewWithTag<ComposeView>("petal_snackbar_decor_host")
@@ -201,15 +215,25 @@ fun PetalSnackbarHost(
             visible = snackbarData != null,
             enter = slideInVertically(
                 initialOffsetY = { it },
-                animationSpec = PetalSpring.calm()
+                animationSpec = spring(
+                    dampingRatio = 0.85f,
+                    stiffness = Spring.StiffnessMediumLow
+                )
             ) + fadeIn(
-                animationSpec = PetalSpring.calm()
+                animationSpec = spring(
+                    stiffness = Spring.StiffnessMediumLow
+                )
             ),
             exit = slideOutVertically(
                 targetOffsetY = { it },
-                animationSpec = PetalSpring.calm()
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMedium
+                )
             ) + fadeOut(
-                animationSpec = PetalSpring.calm()
+                animationSpec = spring(
+                    stiffness = Spring.StiffnessMedium
+                )
             )
         ) {
             snackbarData?.let { data ->
@@ -222,6 +246,7 @@ fun PetalSnackbarHost(
                 PetalSnackbar(
                     data = data,
                     onDismiss = {
+                        PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.TICK, 0.3f)
                         PetalSnackbarDispatcher.dismiss()
                     },
                     modifier = adaptiveModifier
@@ -250,13 +275,10 @@ fun PetalSnackbar(
     val isGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
     val context = androidx.compose.ui.platform.LocalContext.current
     // Live glass over the page, same recipe as the bars: blur + edge refraction + tint.
-    val ambientSource = com.petal.browser.ui.glass.LocalPetalGlassSource.current
-    val glassSource = remember(context, ambientSource) {
-        ambientSource ?: run {
-            var c: Context? = context
-            while (c is android.content.ContextWrapper && c !is Activity) c = c.baseContext
-            (c as? Activity)?.findViewById<android.view.View>(R.id.gecko_engine_content)
-        }
+    val glassSource = remember(context) {
+        var c: Context? = context
+        while (c is android.content.ContextWrapper && c !is Activity) c = c.baseContext
+        (c as? Activity)?.findViewById<android.view.View>(R.id.main_content)
     }
     val glassBar = com.petal.browser.ui.glass.rememberGlassBar(if (isGlass) glassSource else null)
     val liveGlass = isGlass && glassBar != null
@@ -317,8 +339,11 @@ fun PetalSnackbar(
             Text(
                 text = data.message,
                 modifier = Modifier.weight(1f),
-                style = PetalText.cardBody,
-                color = com.petal.browser.ui.theme.petalAccentBodyColor(MaterialTheme.colorScheme.onSurface),
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontWeight = FontWeight.Medium,
+                    lineHeight = 18.sp
+                ),
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2
             )
 
@@ -335,7 +360,7 @@ fun PetalSnackbar(
                 ) {
                     Text(
                         text = label,
-                        style = PetalText.button
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
                     )
                 }
             }

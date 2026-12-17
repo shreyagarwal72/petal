@@ -6,7 +6,6 @@ import android.view.View
 import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -27,7 +26,20 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 
-// The glass for a bar floating over [source], or null when glass is off or unsupported — the bar is then a solid fill, as Stride's bar is outside its shell.
+/** Stride-style glass on Petal's nav bar. On by default; needs Android 12 for the blur. */
+object StrideGlassPrefs {
+    const val KEY = "sp_stride_glass_nav"
+
+    @JvmStatic
+    fun isEnabled(context: Context): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getBoolean(KEY, true)
+}
+
+/**
+ * The glass for a bar floating over [source], or null when glass is off or unsupported —
+ * the bar is then a solid fill, as Stride's bar is outside its shell.
+ */
 @Composable
 fun rememberGlassBar(source: View?): GlassBar? {
     if (source == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
@@ -49,72 +61,49 @@ fun rememberGlassBar(source: View?): GlassBar? {
  * rather than leaving its labels over sharp, busy content.
  */
 @Composable
-fun Modifier.liquidGlass(
-    shape: Shape,
-    tint: Color,
-    bar: GlassBar?,
-    pressFx: Boolean = true,
-    progressiveEdge: Int = 0,
-    scrollSolidFallback: Boolean = false,
-    alphaProvider: (() -> Float)? = null
-): Modifier {
+fun Modifier.liquidGlass(shape: Shape, tint: Color, bar: GlassBar?, pressFx: Boolean = true): Modifier {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val glassPrefs = LocalGlassPrefs.current
-    val simplify = com.petal.browser.motion.MotionGate.shouldSimplifyEffects()
-    if (glassPrefs.tier == GlassTier.PERFORMANCE || com.petal.browser.motion.MotionGate.isLowEndDevice(context)) {
+    // Glass stays on during transitions: swapping to a flat fill while anything animates and back
+    // afterwards is what produced the visible "glass not ready" frame. Only low-end devices skip it.
+    if (com.petal.browser.motion.MotionGate.isLowEndDevice(context)) {
         return this.background(tint.copy(alpha = 0.52f), shape)
     }
     val fx = rememberGlassFx()
-    val glassActive = bar != null || glassPrefs.rawLiquidGlassEnabled || glassPrefs.themeGlass
-    if (simplify) {
-        // Crossfade to solid tonal fill during transitions in Balanced tier instead of snapping.
-        val fillAlpha by androidx.compose.animation.core.animateFloatAsState(
-            targetValue = if (simplify) 0.52f else 0.22f,
-            label = "glass_tier_crossfade"
-        )
-        return this.background(tint.copy(alpha = fillAlpha), shape)
-    }
-    if (!pressFx || !glassActive || !fx.any) {
-        return liquidGlassBase(shape, tint, bar, progressiveEdge, scrollSolidFallback, alphaProvider)
-    }
+    val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(
+        androidx.compose.ui.platform.LocalContext.current
+    )
+    val themeGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_address_bar") ||
+            com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_bottom_nav") ||
+            com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
+    val glassActive = bar != null || sp.getBoolean("sp_liquid_glass_enabled", false) || themeGlass
+    if (!pressFx || !glassActive || !fx.any) return liquidGlassBase(shape, tint, bar)
     // Kyant-style interaction: the glass swells under the finger and a light follows it.
     val press = rememberGlassPress(fx)
-    return this.glassPressScale(press)
-        .liquidGlassBase(shape, tint, bar, progressiveEdge, scrollSolidFallback, alphaProvider)
-        .glassPressOverlay(press, shape)
+    return this.glassPressScale(press).liquidGlassBase(shape, tint, bar).glassPressOverlay(press, shape)
 }
 
 @Composable
-private fun Modifier.liquidGlassBase(
-    shape: Shape,
-    tint: Color,
-    bar: GlassBar?,
-    progressiveEdge: Int = 0,
-    scrollSolidFallback: Boolean = false,
-    alphaProvider: (() -> Float)? = null
-): Modifier {
+private fun Modifier.liquidGlassBase(shape: Shape, tint: Color, bar: GlassBar?): Modifier {
     LocalPetalGlassRevision.current
     val tuning = rememberRefractionTuning()
     val wallpaper = LocalPetalGlassWallpaper.current
     val density = LocalDensity.current
     val dark = tint.luminance() < 0.5f
-    val glassPrefs = LocalGlassPrefs.current
-    val themeGlass = glassPrefs.themeGlass
-    val opacity = glassPrefs.derivedOpacity
-    val baseEdge = glassPrefs.derivedBaseEdge
+    val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(androidx.compose.ui.platform.LocalContext.current)
+    val themeGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_address_bar") ||
+            com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_bottom_nav") ||
+            com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
+    val alphaPref = prefs.getFloat("sp_liquid_glass_alpha", .70f).coerceIn(.10f, .95f)
+    val opacity = if (themeGlass) (0.25f + alphaPref * 1.05f) else 1f
+    val baseEdge = if (themeGlass) (prefs.getFloat("sp_liquid_glass_sheen", .60f).coerceIn(0f, 1f) / .60f) else 1f
     // Frost level matched to the settings containments (~0.4 alpha), so the bar reads as
     // frosted glass even where the live page cannot be sampled.
     // The page is padded away from the bars at rest (see BarInsets), so the glass no longer has to
     // hide page text. It only shows the page while the bars move, so keep the tint light.
-    // Stride keeps only "a breath of tint" (0.14 dark / 0.20 light) so the look comes from the bent,
-    // softened page rather than a frosted overlay. Slightly higher here for text over arbitrary sites;
-    // the Translucency slider still scales it.
-    val baseTintAlpha = ((if (dark) 0.16f else 0.22f) * opacity.coerceAtMost(1.1f)).coerceIn(0.10f, 0.40f)
+    val baseTintAlpha = ((if (dark) 0.38f else 0.42f) * opacity.coerceAtMost(1.1f)).coerceIn(0.35f, 0.45f)
     if (bar == null) {
         if (wallpaper != null && wallpaper.ready) {
-            // Cards & Home bars use Stride's panel tint scaled by Translucency.
-            val panelAlpha = ((if (dark) 0.22f else 0.32f) * opacity.coerceAtMost(1.1f)).coerceIn(0.15f, 0.45f)
-            return this.petalGlassPanel(shape, tint.copy(alpha = panelAlpha), baseEdge)
+            return this.petalGlassPanel(shape, tint.copy(alpha = baseTintAlpha), baseEdge)
         }
         if (themeGlass) {
             val fallbackAlpha = if (dark) 0.38f else 0.45f
@@ -140,8 +129,6 @@ private fun Modifier.liquidGlassBase(
                         endY = 4.dp.toPx()
                     )
                     onDrawBehind {
-                        val layerAlpha = alphaProvider?.invoke() ?: 1f
-                        if (layerAlpha < 0.05f) return@onDrawBehind
                         drawOutline(outline, tint.copy(alpha = (fallbackAlpha * opacity).coerceIn(0.15f, 0.85f)))
                         drawRect(specBrush)
                         drawOutline(outline, rimBrush, style = Stroke((1.25.dp * (0.8f + baseEdge * 0.4f)).toPx()))
@@ -152,42 +139,35 @@ private fun Modifier.liquidGlassBase(
     }
     // Liquid glass tint: authentic physical glass with pure light bending refraction,
     // beveled specular sheen, and clear optical depth.
-    val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(androidx.compose.ui.platform.LocalContext.current)
-    val progressiveOn = progressiveEdge != 0 && prefs.getBoolean("sp_liquid_glass_progressive_blur", false)
     val look = with(density) {
-        // Default 6 dp blur keeps standard refraction crisp; when progressive blur is active in
-        // Auto mode, use 14 dp so the feathered blur ramp from sharp page to frosted glass is rich.
-        val blur = (readGlassBlurDp(prefs) ?: if (progressiveOn) 14f else 6f).dp.toPx()
-        val lensHeight = 22.dp.toPx() * tuning.width
-        val lensAmount = 36.dp.toPx() * tuning.strength
-        // The lens samples inward only, so the margin is for the blur alone.
-        val pad = blur * 1.5f + 2.dp.toPx()
+        val blur = (10f + alphaPref * 14f).coerceAtMost(16f).dp.toPx()
+        val lensHeight = 16.dp.toPx() * tuning.width
+        val lensAmount = 10.dp.toPx() * tuning.strength
+        // Ensure pad completely accommodates both blur and refraction displacement
+        val pad = blur * 1.5f + lensAmount + 6.dp.toPx()
         GlassLook(
             fill = tint.copy(alpha = baseTintAlpha).argb(),
-            specular = Color.White.copy(alpha = ((if (dark) 0.22f else 0.55f) * baseEdge).coerceIn(0f, 1f)).argb(),
-            rimTop = Color.White.copy(alpha = ((if (dark) 0.35f else 0.80f) * baseEdge).coerceIn(0f, 1f)).argb(),
-            rimBottom = Color.White.copy(alpha = ((if (dark) 0.06f else 0.25f) * baseEdge).coerceIn(0f, 1f)).argb(),
+            specular = Color.White.copy(alpha = ((if (dark) 0.35f else 0.65f) * baseEdge).coerceIn(0f, 1f)).argb(),
+            rimTop = Color.White.copy(alpha = ((if (dark) 0.55f else 0.85f) * baseEdge).coerceIn(0f, 1f)).argb(),
+            rimBottom = Color.White.copy(alpha = ((if (dark) 0.12f else 0.30f) * baseEdge).coerceIn(0f, 1f)).argb(),
             blur = blur,
             lensHeight = lensHeight,
             lensAmount = lensAmount,
             specHeight = 3.dp.toPx(),
             rimWidth = 1.dp.toPx(),
-            pad = pad,
-            fadeEdge = if (progressiveOn) progressiveEdge else 0
+            pad = pad
         )
     }
     return this
         .onGloballyPositioned { bar.coords = it }
         .drawWithCache {
             bar.setShape(size, shape, layoutDirection, this, look)
-            val fallbackOutline = shape.createOutline(size, layoutDirection, this)
             onDrawBehind {
-                val layerAlpha = alphaProvider?.invoke() ?: 1f
-                if (layerAlpha < 0.05f) return@onDrawBehind
                 bar.record()
                 drawIntoCanvas { canvas ->
                     if (!bar.drawBar(canvas.nativeCanvas)) {
-                        drawOutline(fallbackOutline, tint.copy(alpha = baseTintAlpha))
+                        drawOutline(shape.createOutline(size, layoutDirection, this), tint.copy(alpha = baseTintAlpha))
+                        val fallbackOutline = shape.createOutline(size, layoutDirection, this)
                         val rimBrush = Brush.linearGradient(
                             listOf(
                                 Color.White.copy(alpha = ((if (dark) 0.55f else 0.85f) * baseEdge).coerceIn(0f, 1f)),
@@ -218,23 +198,21 @@ fun Modifier.glassTile(
     shape: Shape,
     tint: Color,
     bar: GlassBar?,
-    press: GlassPress? = null,
-    alphaProvider: (() -> Float)? = null
+    press: GlassPress? = null
 ): Modifier {
     val density = LocalDensity.current
     val tuning = rememberRefractionTuning()
     val look = with(density) {
-        // Stride's slab lens: 14 dp deep, 22 dp pull, clear (8% tint). Samples inward, so a small pad.
-        val lensHeight = 14.dp.toPx() * tuning.width
-        val lensAmount = 22.dp.toPx() * tuning.strength
+        val lensHeight = 12.dp.toPx() * tuning.width
+        val lensAmount = 14.dp.toPx() * tuning.strength
         SlabLook(
-            fill = tint.copy(alpha = 0.08f).argb(),
-            rimTop = Color.White.copy(alpha = 0.90f).argb(),
-            rimBottom = Color.White.copy(alpha = 0.30f).argb(),
+            fill = tint.copy(alpha = 0.12f).argb(),
+            rimTop = Color.White.copy(alpha = 0.95f).argb(),
+            rimBottom = Color.White.copy(alpha = 0.35f).argb(),
             lensHeight = lensHeight,
             lensAmount = lensAmount,
             rimWidth = 1.dp.toPx(),
-            pad = 4.dp.toPx()
+            pad = lensAmount + 4.dp.toPx()
         )
     }
     if (bar == null) {
@@ -249,8 +227,6 @@ fun Modifier.glassTile(
             .onGloballyPositioned { place[0] = it }
             .drawWithCache {
                 onDrawBehind {
-                    val layerAlpha = alphaProvider?.invoke() ?: 1f
-                    if (layerAlpha < 0.05f) return@onDrawBehind
                     val own = place[0]?.takeIf { it.isAttached }?.positionInRoot() ?: return@onDrawBehind
                     val r = target()?.translate(-own) ?: return@onDrawBehind
                     translate(r.left, r.top) {
@@ -274,8 +250,6 @@ fun Modifier.glassTile(
         .onGloballyPositioned { place[0] = it }
         .drawWithCache {
             onDrawBehind {
-                val layerAlpha = alphaProvider?.invoke() ?: 1f
-                if (layerAlpha < 0.05f) return@onDrawBehind
                 val barCoords = bar.coords?.takeIf { it.isAttached } ?: return@onDrawBehind
                 val own = place[0]?.takeIf { it.isAttached } ?: return@onDrawBehind
                 val barInRoot = barCoords.positionInRoot()

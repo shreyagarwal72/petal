@@ -1,7 +1,6 @@
 package com.petal.browser.media
 
 import com.petal.browser.ui.theme.ExpressiveButtonShape
-import com.petal.browser.ui.theme.PetalText
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -47,6 +46,7 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import com.petal.browser.R
 import com.petal.browser.haptics.PetalHapticEngine
@@ -63,7 +63,9 @@ import java.net.InetAddress
 import java.net.URL
 import java.util.regex.Pattern
 
-// PetalCastDevice represents a discovered DLNA / UPnP / Smart TV / Cast receiver.
+/**
+ * PetalCastDevice represents a discovered DLNA / UPnP / Smart TV / Cast receiver.
+ */
 data class PetalCastDevice(
     val friendlyName: String,
     val controlUrl: String,
@@ -163,13 +165,18 @@ object PetalCastManager {
                         com.petal.browser.ui.glass.LocalPetalGlassSource provides hostSource
                     ) {
                         PetalExpressiveTheme {
-                            com.petal.browser.ui.containment.PetalSheet(
-        onDismissRequest = dismissAction,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = if (isGlass) null else MaterialTheme.colorScheme.surfaceContainerHigh,
-        blurSurface = com.petal.browser.ui.blur.PetalBlurSurface.MEDIA,
-    ) {
-
+                            ModalBottomSheet(
+                                onDismissRequest = dismissAction,
+                                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                                shape = BottomSheetDefaults.ExpandedShape,
+                                containerColor = if (isGlass) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
+                                dragHandle = { BottomSheetDefaults.DragHandle() }
+                            ) {
+                                com.petal.browser.ui.glass.PetalGlassContainer(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    enabled = isGlass,
+                                    live = true
+                                ) {
                                     PetalCastDeviceSheet(
                                         videoUrl = videoUrl,
                                         videoTitle = title ?: "Web Video",
@@ -179,8 +186,8 @@ object PetalCastManager {
                                             openExternalAppChooser(activity, videoUrl, title)
                                         }
                                     )
-                                
-    }
+                                }
+                            }
                         }
                     }
                 }
@@ -196,7 +203,9 @@ object PetalCastManager {
         }
     }
 
-    // Discovers local UPnP / DLNA / Smart TV devices via SSDP M-SEARCH multicast.
+    /**
+     * Discovers local UPnP / DLNA / Smart TV devices via SSDP M-SEARCH multicast.
+     */
     suspend fun discoverLocalDevices(context: Context): List<PetalCastDevice> = withContext(Dispatchers.IO) {
         val discoveredDevices = mutableMapOf<String, PetalCastDevice>()
         var multicastLock: WifiManager.MulticastLock? = null
@@ -340,7 +349,9 @@ object PetalCastManager {
         return null
     }
 
-    // Issues UPnP AVTransport SetAVTransportURI & Play commands directly to the device.
+    /**
+     * Issues UPnP AVTransport SetAVTransportURI & Play commands directly to the device.
+     */
     suspend fun playOnDevice(device: PetalCastDevice, videoUrl: String, title: String): Boolean = withContext(Dispatchers.IO) {
         try {
             // 1. SetAVTransportURI
@@ -461,12 +472,13 @@ fun PetalCastDeviceSheet(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.ui_cast_to_device),
-                        style = PetalText.sheetTitle,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
                         text = videoTitle,
-                        style = PetalText.pageSubtitle,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -474,6 +486,7 @@ fun PetalCastDeviceSheet(
                 }
                 IconButton(
                     onClick = {
+                        PetalHapticEngine.getInstance(context).playClick(context)
                         scanDevices()
                     },
                     enabled = !isScanning,
@@ -486,6 +499,7 @@ fun PetalCastDeviceSheet(
                 }
                 IconButton(
                     onClick = {
+                        PetalHapticEngine.getInstance(context).playClick(context)
                         onDismiss()
                     },
                 ) {
@@ -512,7 +526,7 @@ fun PetalCastDeviceSheet(
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         text = stringResource(R.string.ui_searching_for_devices),
-                        style = PetalText.cardBody,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
@@ -533,7 +547,7 @@ fun PetalCastDeviceSheet(
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = stringResource(R.string.ui_no_cast_devices_found),
-                        style = PetalText.emptyState,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
@@ -554,6 +568,7 @@ fun PetalCastDeviceSheet(
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(14.dp))
                                 .clickable {
+                                    PetalHapticEngine.getInstance(context).playClick(context)
                                     castingDeviceName = device.friendlyName
                                     scope.launch {
                                         val success = PetalCastManager.playOnDevice(device, videoUrl, videoTitle)
@@ -592,13 +607,14 @@ fun PetalCastDeviceSheet(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = device.friendlyName,
-                                        style = PetalText.listItemTitle,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onSurface,
                                     )
                                     if (device.modelName.isNotBlank() || device.manufacturer.isNotBlank()) {
                                         Text(
                                             text = listOf(device.manufacturer, device.modelName).filter { it.isNotBlank() }.joinToString(" • "),
-                                            style = PetalText.listItemMeta,
+                                            style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
@@ -619,6 +635,7 @@ fun PetalCastDeviceSheet(
             // Open with external apps button
             FilledTonalButton(
                 onClick = {
+                    PetalHapticEngine.getInstance(context).playClick(context)
                     onOpenExternal()
                 },
                 shape = RoundedCornerShape(12.dp),

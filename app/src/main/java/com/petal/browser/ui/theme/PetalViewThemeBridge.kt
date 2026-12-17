@@ -65,7 +65,10 @@ object PetalViewThemeBridge {
         surfaceContainerHigh, surfaceContainerHighest
     )
 
-    // Called from [PetalExpressiveTheme] every time the final scheme is resolved. Cheap when nothing changed.
+    /**
+     * Called from [PetalExpressiveTheme] every time the final scheme is resolved.
+     * Cheap when nothing changed.
+     */
     @JvmStatic
     fun publish(context: Context, scheme: ColorScheme) {
         val flat = scheme.toColorList().map { it.toArgb() }.toIntArray()
@@ -125,19 +128,7 @@ object PetalViewThemeBridge {
         }
     }
 
-    /**
-     * ARGB value of one Material token (e.g. "surface", "onSurface", "primary") of the live scheme
-     * (dark, AMOLED, dynamic color all included), or null before any scheme was published.
-     * Lets non-Compose code such as the engine's error pages follow the app theme.
-     */
-    @JvmStatic
-    fun tokenColor(context: Context, name: String): Int? {
-        val colors = load(context) ?: return null
-        val i = tokenNames.indexOf(name)
-        return if (i in colors.indices) colors[i] else null
-    }
-
-    // True once a scheme has been published or restored from disk.
+    /** True once a scheme has been published or restored from disk. */
     @JvmStatic
     fun hasScheme(context: Context): Boolean = load(context) != null
 }

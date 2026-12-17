@@ -5,6 +5,7 @@ import android.view.View
 
 /**
  * PetalTabSurface
+ * ─────────────────────────────────────────────────────────────────────────────
  * Authoritative single tab-surface interface backed by BrowserStore and PetalEngineBridge.
  * Unifies active rendered tab views (PetalTabViewController) and lightweight background
  * tab placeholders (PlaceholderTabController).

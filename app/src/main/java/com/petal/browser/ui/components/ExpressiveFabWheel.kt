@@ -27,7 +27,6 @@ import androidx.compose.ui.unit.dp
 import com.petal.browser.ui.containment.isLiquidGlassEnabled
 import com.petal.browser.ui.containment.liquidGlassChrome
 import com.petal.browser.ui.containment.petalGroupSurfaceColor
-import com.petal.browser.ui.theme.PetalText
 
 data class FabWheelAction(
     val id: String,
@@ -36,7 +35,10 @@ data class FabWheelAction(
     val onClick: () -> Unit
 )
 
-// M3 Expressive Morphing FAB Wheel component. Morphs shape from circular FAB to extended rounded-rect with radial spring actions.
+/**
+ * M3 Expressive Morphing FAB Wheel component.
+ * Morphs shape from circular FAB to extended rounded-rect with radial spring actions.
+ */
 @Composable
 fun ExpressiveFabWheel(
     actions: List<FabWheelAction>,
@@ -46,13 +48,16 @@ fun ExpressiveFabWheel(
 
     val rotation by animateFloatAsState(
         targetValue = if (isExpanded) 135f else 0f,
-        animationSpec = PetalSpring.calm(),
+        animationSpec = spring(stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow),
         label = "FabWheelRotation"
     )
 
     val scaleProgress by animateFloatAsState(
         targetValue = if (isExpanded) 1f else 0f,
-        animationSpec = PetalSpring.bouncy(),
+        animationSpec = spring(
+            stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow,
+            dampingRatio = androidx.compose.animation.core.Spring.DampingRatioLowBouncy
+        ),
         label = "FabWheelExpansion"
     )
 
@@ -94,7 +99,7 @@ fun ExpressiveFabWheel(
                         ) {
                             Text(
                                 text = action.label,
-                                style = PetalText.button,
+                                style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(Modifier.width(8.dp))

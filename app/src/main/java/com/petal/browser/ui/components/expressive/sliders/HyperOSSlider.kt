@@ -17,8 +17,6 @@
 
 package com.petal.browser.ui.components.expressive.sliders
 
-import com.petal.browser.ui.components.PetalSpring
-
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material3.MaterialTheme
@@ -82,7 +80,7 @@ fun HyperOSSlider(
                             shape = shape,
                             autoShadowElevation = animateDpAsState(
                                 if (settingsState.drawSliderShadows) 1.dp else 0.dp
-                            , animationSpec = PetalSpring.calm()).value,
+                            ).value,
                             resultPadding = 0.dp,
                             borderColor = MaterialTheme.colorScheme.outlineVariant(
                                 luminance = 0.1f,
@@ -154,7 +152,7 @@ fun HyperOSRangeSlider(
                             shape = shape,
                             autoShadowElevation = animateDpAsState(
                                 if (settingsState.drawSliderShadows) 1.dp else 0.dp
-                            , animationSpec = PetalSpring.calm()).value,
+                            ).value,
                             resultPadding = 0.dp,
                             borderColor = MaterialTheme.colorScheme.outlineVariant(
                                 luminance = 0.1f,

@@ -10,12 +10,16 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.preference.PreferenceManager
 
 /**
- * Palette mixing, retired as a user feature: secondary and tertiary are always Auto, i.e. they come
- * from the selected palette and harmony style. The Mix palettes UI is gone and any previously stored
- * mix preferences are ignored, so nobody keeps a stale override.
+ * Palette mixing: primary, secondary and tertiary can each come from a different source at the
+ * same time.
  *
- * The engine below is kept as a no-op (an Auto config never overrides anything) so the theme
- * pipeline and the home-screen widget accessors keep working unchanged.
+ *   primary   -> whatever palette is selected today (preset, Material You, or custom)
+ *   secondary -> Auto | Material You | a preset palette | your own colour
+ *   tertiary  -> Auto | Material You | a preset palette | your own colour
+ *
+ * A source supplies its PRIMARY colours (colour, on-colour, container, on-container) to the role it
+ * is assigned to, so "secondary = Forest" really looks like Forest's green rather than its muted
+ * secondary. Applied after the harmony style and before AMOLED, so those still work on top.
  */
 object PetalPaletteMix {
 
@@ -23,7 +27,7 @@ object PetalPaletteMix {
     const val KEY_SECONDARY = "sp_mix_secondary"
     const val KEY_TERTIARY = "sp_mix_tertiary"
 
-    // Roles, also used by the widget accessor.
+    /** Roles, also used by the widget accessor. */
     const val ROLE_SECONDARY = 1
     const val ROLE_TERTIARY = 2
 
@@ -31,7 +35,7 @@ object PetalPaletteMix {
         data object Auto : Source
         data object Dynamic : Source
         data class Preset(val id: String) : Source
-        // The colour stored in PetalCustomPalette.KEY_SECONDARY / KEY_TERTIARY.
+        /** The colour stored in PetalCustomPalette.KEY_SECONDARY / KEY_TERTIARY. */
         data object Custom : Source
     }
 
@@ -82,9 +86,11 @@ object PetalPaletteMix {
         else -> Source.Auto
     }
 
-    // Always Auto: stored mix preferences from older versions are deliberately ignored.
-    @Suppress("UNUSED_PARAMETER")
-    fun read(sp: SharedPreferences) = Config()
+    fun read(sp: SharedPreferences) = Config(
+        enabled = sp.getBoolean(KEY_ENABLED, false),
+        secondary = parse(sp.getString(KEY_SECONDARY, null)),
+        tertiary = parse(sp.getString(KEY_TERTIARY, null))
+    )
 
     fun config(context: Context): Config = read(PreferenceManager.getDefaultSharedPreferences(context))
 
@@ -92,15 +98,13 @@ object PetalPaletteMix {
     @Volatile private var cachedStyle = ColorStyle.TONAL_SPOT
     @Volatile private var cachedCustom = PetalCustomPalette.Spec(PetalCustomPalette.DEFAULT_SEED)
 
-    private var prefListener: android.content.SharedPreferences.OnSharedPreferenceChangeListener? = null
-
-    // Keeps a copy for non-Compose callers (home-screen widgets).
+    /** Keeps a copy for non-Compose callers (home-screen widgets). */
     fun install(context: Context) {
         val sp = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
         cached = read(sp)
         cachedStyle = ColorStyle.fromStorageKey(sp.getString("sp_color_style", null))
         cachedCustom = PetalCustomPalette.read(sp)
-        val l = android.content.SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
+        sp.registerOnSharedPreferenceChangeListener { prefs, key ->
             when (key) {
                 KEY_ENABLED, KEY_SECONDARY, KEY_TERTIARY -> cached = read(prefs)
                 "sp_color_style" -> cachedStyle = ColorStyle.fromStorageKey(prefs.getString(key, null))
@@ -108,11 +112,9 @@ object PetalPaletteMix {
                     cachedCustom = PetalCustomPalette.read(prefs)
             }
         }
-        prefListener = l
-        sp.registerOnSharedPreferenceChangeListener(l)
     }
 
-    // The scheme whose PRIMARY colours feed a role, or null when the role stays automatic.
+    /** The scheme whose PRIMARY colours feed a role, or null when the role stays automatic. */
     private fun sourceScheme(
         source: Source, role: Int, custom: PetalCustomPalette.Spec,
         dark: Boolean, style: ColorStyle, context: Context?
@@ -139,7 +141,7 @@ object PetalPaletteMix {
         tertiaryContainer = s.primaryContainer, onTertiaryContainer = s.onPrimaryContainer
     )
 
-    // Returns [base] with secondary and/or tertiary replaced by their chosen sources.
+    /** Returns [base] with secondary and/or tertiary replaced by their chosen sources. */
     fun apply(
         base: ColorScheme, config: Config, custom: PetalCustomPalette.Spec,
         dark: Boolean, style: ColorStyle, context: Context
@@ -155,7 +157,7 @@ object PetalPaletteMix {
         }
     }
 
-    // For widgets: the mixed accent for a role, or null to keep the palette's own (also null for Material You).
+    /** For widgets: the mixed accent for a role, or null to keep the palette's own (also null for Material You). */
     @JvmStatic
     fun widgetOverride(role: Int, isDark: Boolean): Int? {
         val cfg = cached

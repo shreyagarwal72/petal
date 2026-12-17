@@ -48,7 +48,6 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.petal.browser.ui.theme.PetalExpressiveTheme
-import com.petal.browser.ui.theme.PetalText
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -69,7 +68,7 @@ import com.petal.browser.R
 
 /**
  * Material 3 Expressive Crash Recovery Dialog for Petal Browser.
- * Appears smoothly on startup when a crash from the previous session is detected.
+ * Appears seamlessly on startup when a crash from the previous session is detected.
  * Provides instant options to view the trace, export full diagnostic logs (.zip),
  * and report directly on GitHub.
  */
@@ -180,7 +179,7 @@ fun PetalCrashRecoveryHost(
 
                 Text(
                     text = stringResource(R.string.ui_petal_browser_crashed),
-                    style = PetalText.dialogTitle,
+                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
@@ -188,7 +187,7 @@ fun PetalCrashRecoveryHost(
 
             Text(
                 text = stringResource(R.string.ui_petal_recovered_from_an_unexpected),
-                style = PetalText.dialogBody,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
@@ -227,6 +226,7 @@ fun PetalCrashRecoveryHost(
                 // Primary Action: Full Width Report on GitHub Button
                 Button(
                     onClick = {
+                        PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.7f)
                         PetalAppLogger.openGitHubCrashIssue(context, crashReport)
                         handleDismiss()
                     },
@@ -251,7 +251,8 @@ fun PetalCrashRecoveryHost(
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = stringResource(R.string.ui_report_on_github),
-                        style = PetalText.button
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold
                     )
                 }
 
@@ -263,6 +264,7 @@ fun PetalCrashRecoveryHost(
                 ) {
                     Button(
                         onClick = {
+                            PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.TICK, 0.4f)
                             showFullTraceDialog = true
                         },
                         modifier = Modifier
@@ -278,7 +280,8 @@ fun PetalCrashRecoveryHost(
                         Spacer(Modifier.width(6.dp))
                         Text(
                             text = stringResource(R.string.ui_view_log),
-                            style = PetalText.button,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
                             maxLines = 1
                         )
                     }
@@ -296,7 +299,8 @@ fun PetalCrashRecoveryHost(
                     ) {
                         Text(
                             text = stringResource(R.string.ui_dismiss),
-                            style = PetalText.button,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
                             maxLines = 1
                         )
                     }
@@ -310,11 +314,33 @@ fun PetalCrashRecoveryHost(
         val isGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
         val sheen = com.petal.browser.ui.glass.rememberGlassSheen(isGlass)
 
-        com.petal.browser.ui.containment.PetalDialogFrame(
-        onDismissRequest = { showFullTraceDialog = false },
-        heightFraction = 0.85f,
-    ) {
-
+        BasicAlertDialog(onDismissRequest = { showFullTraceDialog = false }) {
+            val dialogWindow = (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
+            androidx.compose.runtime.SideEffect {
+                if (isGlass) {
+                    dialogWindow?.setDimAmount(0.12f)
+                }
+            }
+            com.petal.browser.ui.glass.PetalGlassContainer(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight(0.85f),
+                live = true,
+                enabled = isGlass
+            ) {
+                Surface(
+                    shape = MaterialTheme.shapes.extraLarge,
+                    color = if (isGlass) com.petal.browser.ui.containment.petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHigh,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .then(
+                            if (isGlass) Modifier.liquidGlassChrome(
+                                shape = MaterialTheme.shapes.extraLarge,
+                                enabled = true,
+                                sheenIntensity = sheen
+                            ) else Modifier
+                        )
+                ) {
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -345,7 +371,7 @@ fun PetalCrashRecoveryHost(
                             }
                             Text(
                                 text = stringResource(R.string.ui_crash_diagnostics),
-                                style = PetalText.dialogTitle
+                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
                             )
                         }
                         IconButton(onClick = { showFullTraceDialog = false }) {
@@ -412,7 +438,7 @@ fun PetalCrashRecoveryHost(
                         ) {
                             Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.ui_copy), style = PetalText.button)
+                            Text(stringResource(R.string.ui_copy), fontWeight = FontWeight.SemiBold)
                         }
 
                         Button(
@@ -430,11 +456,12 @@ fun PetalCrashRecoveryHost(
                         ) {
                             Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.ui_share_zip), style = PetalText.button)
+                            Text(stringResource(R.string.ui_share_zip), fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
-            
+            }
+        }
     }
 }
 }
@@ -491,12 +518,12 @@ fun PetalCrashReportingPicker(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.ui_crash_diagnostics_reporting),
-                        style = PetalText.rowTitle,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = if (selectedMode == "auto") "Automatically captures crash logs and offers recovery reports" else "Crash logs and recovery prompts are disabled",
-                        style = PetalText.rowSubtitle,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -512,7 +539,7 @@ fun PetalCrashReportingPicker(
                     val segmentShape = com.petal.browser.ui.containment.petalConnectedShape(index, options.size)
                     Button(
                         onClick = {
-                            com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
+                            PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.5f)
                             onModeSelected(option)
                         },
                         modifier = Modifier
@@ -531,7 +558,7 @@ fun PetalCrashReportingPicker(
                             )
                         }
                     ) {
-                        Text(labels[index], style = PetalText.chip.copy(fontWeight = if (isChecked) FontWeight.Bold else FontWeight.Medium))
+                        Text(labels[index], fontWeight = if (isChecked) FontWeight.Bold else FontWeight.Medium)
                     }
                 }
             }

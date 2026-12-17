@@ -1,8 +1,5 @@
 package com.petal.browser.media
 
-import com.petal.browser.ui.components.PetalSpring
-import com.petal.browser.ui.theme.PetalText
-
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import android.content.Context
 import android.media.AudioManager
@@ -48,6 +45,7 @@ import androidx.compose.material.icons.rounded.Subtitles
 import com.petal.browser.media.subtitle.PetalSubtitleEngine
 import com.petal.browser.media.subtitle.SubtitleCue
 import com.petal.browser.media.subtitle.PetalSubtitleConfigSheet
+import androidx.compose.material3.Icon
 import com.petal.browser.ui.kit.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -80,7 +78,6 @@ import com.petal.browser.ui.containment.liquidGlassChrome
 import com.petal.browser.ui.containment.petalGroupSurfaceColor
 import kotlinx.coroutines.delay
 import kotlin.math.abs
-import androidx.compose.material3.Icon
 
 /**
  * Petal Video Player Overlay (Completely Rebuilt)
@@ -168,7 +165,7 @@ fun PetalVideoPlayerOverlay(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        // 1. Gesture Layer (Captures taps, double-taps, brightness & volume drags)
+        // ── 1. Gesture Layer (Captures taps, double-taps, brightness & volume drags) ──
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -185,12 +182,15 @@ fun PetalVideoPlayerOverlay(
                                 onRewind()
                                 doubleTapIsForward = false
                                 doubleTapSeekText = "-10s"
+                                PetalHapticEngine.getInstance(context).playClick(context)
                             } else if (offset.x > width * 0.6f) {
                                 onFastForward()
                                 doubleTapIsForward = true
                                 doubleTapSeekText = "+10s"
+                                PetalHapticEngine.getInstance(context).playClick(context)
                             } else {
                                 onPlayPauseToggle()
+                                PetalHapticEngine.getInstance(context).playClick(context)
                             }
                         },
                         onLongPress = {
@@ -198,7 +198,7 @@ fun PetalVideoPlayerOverlay(
                                 speedBeforeBoost = currentSpeed
                                 isLongPressBoostActive = true
                                 onSpeedChange(2.0f)
-                                com.petal.browser.haptics.PetalHapticEngine.getInstance(context).thresholdCrossed(context)
+                                PetalHapticEngine.getInstance(context).playHeavyClick(context)
                             }
                         },
                         onPress = {
@@ -250,7 +250,7 @@ fun PetalVideoPlayerOverlay(
                 },
         )
 
-        // 2. Screen Brightness Dimmer Overlay
+        // ── 2. Screen Brightness Dimmer Overlay ──────────────────────────────
         if (videoBrightness < 1.0f) {
             val dimAlpha = ((1.0f - videoBrightness) * 0.85f).coerceIn(0f, 0.85f)
             Box(
@@ -260,7 +260,7 @@ fun PetalVideoPlayerOverlay(
             )
         }
 
-        // 3. REX-Style Double-Tap Seek Animation HUD
+        // ── 3. REX-Style Double-Tap Seek Animation HUD ──────────────────────
         LaunchedEffect(doubleTapSeekText) {
             if (doubleTapSeekText != null) {
                 delay(750)
@@ -280,14 +280,15 @@ fun PetalVideoPlayerOverlay(
                     PetalDoubleTapSeekTriangles(isForward = doubleTapIsForward)
                     Text(
                         text = doubleTapSeekText ?: "",
-                        style = PetalText.sheetTitle,
                         color = Color.White,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold,
                     )
                 }
             }
         }
 
-        // 3.5. 2x Speed Boost HUD Indicator (Soul / YouTube Style)
+        // ── 3.5. 2x Speed Boost HUD Indicator (Soul / YouTube Style) ────────
         if (isLongPressBoostActive) {
             val boostShape = ExpressiveButtonShape
             Surface(
@@ -316,13 +317,14 @@ fun PetalVideoPlayerOverlay(
                     Text(
                         text = "2X SPEED",
                         color = Color.White,
-                        style = PetalText.button
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp
                     )
                 }
             }
         }
 
-        // 3.6. Subtitle Overlay Renderer
+        // ── 3.6. Subtitle Overlay Renderer ───────────────────────────────────
         if (loadedSubtitles.isNotEmpty()) {
             val activeCue = remember(positionMs, subtitleDelayMs, loadedSubtitles) {
                 PetalSubtitleEngine.getActiveCue(loadedSubtitles, positionMs, subtitleDelayMs)
@@ -355,7 +357,7 @@ fun PetalVideoPlayerOverlay(
             }
         }
 
-        // 4. Aspect Ratio Indicator
+        // ── 4. Aspect Ratio Indicator ────────────────────────────────────────
         LaunchedEffect(aspectRatioHudText) {
             if (aspectRatioHudText != null) {
                 delay(1000)
@@ -394,13 +396,14 @@ fun PetalVideoPlayerOverlay(
                     Text(
                         text = aspectRatioHudText ?: "",
                         color = Color.White,
-                        style = PetalText.rowTitle,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp,
                     )
                 }
             }
         }
 
-        // 5. Vertical Brightness & Volume HUD
+        // ── 5. Vertical Brightness & Volume HUD ─────────────────────────────
         if (brightnessHudLevel >= 0f) {
             PetalBrightnessHud(
                 brightness = brightnessHudLevel,
@@ -422,7 +425,7 @@ fun PetalVideoPlayerOverlay(
             )
         }
 
-        // 6. Locked State: Slide to Unlock Capsule
+        // ── 6. Locked State: Slide to Unlock Capsule ────────────────────────
         if (isControlsLocked) {
             AnimatedVisibility(
                 visible = areControlsVisible,
@@ -437,12 +440,13 @@ fun PetalVideoPlayerOverlay(
                     onUnlock = {
                         isControlsLocked = false
                         areControlsVisible = true
+                        PetalHapticEngine.getInstance(context).playClick(context)
                     },
                 )
             }
         }
 
-        // 7. Primary Interactive Controls (Top Bar, Center Play, Bottom Bar)
+        // ── 7. Primary Interactive Controls (Top Bar, Center Play, Bottom Bar) ──
         AnimatedVisibility(
             visible = areControlsVisible && !isControlsLocked,
             enter = fadeIn(androidx.compose.material3.MaterialTheme.motionScheme.defaultEffectsSpec()),
@@ -473,7 +477,7 @@ fun PetalVideoPlayerOverlay(
                         ),
                 )
 
-                // Top Bar: Title, Speed, Aspect, Lock, PiP, Cast, Close
+                // ── Top Bar: Title, Speed, Aspect, Lock, PiP, Cast, Close ──
                 val topBarShape = RoundedCornerShape(24.dp)
                 Surface(
                     shape = topBarShape,
@@ -514,8 +518,9 @@ fun PetalVideoPlayerOverlay(
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = title.ifBlank { stringResource(R.string.app_name) },
-                                    style = PetalText.listItemTitle,
                                     color = Color.White,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -564,6 +569,7 @@ fun PetalVideoPlayerOverlay(
                                 PetalLiquidIconButton(
                                     onClick = {
                                         isControlsLocked = true
+                                        PetalHapticEngine.getInstance(context).playClick(context)
                                     },
                                     size = 48.dp,
                                     contentDescription = stringResource(R.string.ui_player_locked),
@@ -609,7 +615,7 @@ fun PetalVideoPlayerOverlay(
                         }
 
                     // Horizontal Speed Quick Selector Bar
-                    AnimatedVisibility(visible = showSpeedSelector, enter = androidx.compose.animation.fadeIn(PetalSpring.calm()) + androidx.compose.animation.expandIn(PetalSpring.calm()), exit = androidx.compose.animation.fadeOut(PetalSpring.calm()) + androidx.compose.animation.shrinkOut(PetalSpring.calm())) {
+                    AnimatedVisibility(visible = showSpeedSelector) {
                         val speeds = listOf(0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f, 2.5f, 3.0f)
                         val selectorShape = ExpressiveButtonShape
                         val selectorModifier = if (isLiquidGlass) {
@@ -659,8 +665,9 @@ fun PetalVideoPlayerOverlay(
                                     ) {
                                         Text(
                                             text = "${spd}x",
-                                            style = PetalText.chip,
                                             color = if (isSelected) MaterialTheme.colorScheme.onPrimary else Color.White,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold,
                                         )
                                     }
                                 }
@@ -670,7 +677,7 @@ fun PetalVideoPlayerOverlay(
                 }
             }
 
-            // Center Action Controls (PixelPlayer Material 3 Expressive Animated Controls)
+            // ── Center Action Controls (PixelPlayer Material 3 Expressive Animated Controls) ──
             PetalAnimatedPlaybackControls(
                 isPlayingProvider = { isPlaying },
                 onPrevious = onRewind,
@@ -692,7 +699,7 @@ fun PetalVideoPlayerOverlay(
                     .padding(horizontal = 24.dp),
             )
 
-                // Bottom Seekbar & Controls Area
+                // ── Bottom Seekbar & Controls Area ──────────────────────────
                 val bottomPillShape = RoundedCornerShape(28.dp)
                 Surface(
                     shape = bottomPillShape,
@@ -719,7 +726,7 @@ fun PetalVideoPlayerOverlay(
             }
         }
 
-        // Aspect Ratio Sheet
+        // ── Aspect Ratio Sheet ──────────────────────────────────────────────
         if (showAspectSheet) {
             PetalAspectRatioSheet(
                 currentModeId = currentAspectModeId,
@@ -733,7 +740,7 @@ fun PetalVideoPlayerOverlay(
             )
         }
 
-        // Subtitle & Sync Sheet
+        // ── Subtitle & Sync Sheet ────────────────────────────────────────────
         if (showSubtitleSheet) {
             PetalSubtitleConfigSheet(
                 isLiquidGlass = isLiquidGlass,

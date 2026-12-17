@@ -1,5 +1,6 @@
 /*
  * PetalQrGeneratorDialog.kt
+ * ─────────────────────────────────────────────────────────────────────────
  * On-device QR Code generator with signature Petal Material 3 Expressive styling:
  * - Rounded organic squircle / pebble card geometry with M3 elevation & tonal surface.
  * - Every data module is a soft rounded squircle rendered in Petal's teal
@@ -49,11 +50,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.petal.browser.ui.theme.PetalText
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
@@ -85,23 +87,37 @@ fun PetalQrGeneratorDialog(
         )
     }
 
+    val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
+    val sheen = com.petal.browser.ui.glass.rememberGlassSheen(isGlass)
     val dialogShape = MaterialTheme.shapes.extraLarge
 
-    com.petal.browser.ui.containment.PetalDialog(
-        onDismissRequest = onDismissRequest,
-        modifier = Modifier.widthIn(max = 400.dp),
-        shape = dialogShape
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally
+    BasicAlertDialog(onDismissRequest = onDismissRequest) {
+        com.petal.browser.ui.glass.PetalGlassContainer(
+            modifier = Modifier.widthIn(max = 380.dp),
+            enabled = isGlass,
+            live = true
         ) {
-            // Header Row: Title & Close Button
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+            Surface(
+                shape = dialogShape,
+                color = if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHigh,
+                tonalElevation = if (isGlass) 0.dp else 8.dp,
+                shadowElevation = if (isGlass) 0.dp else 8.dp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(if (isGlass) Modifier.liquidGlassChrome(dialogShape, enabled = true, sheenIntensity = sheen) else Modifier)
             ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                // Header Row: Title & Close Button
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -123,12 +139,12 @@ fun PetalQrGeneratorDialog(
                         Column {
                             Text(
                                 text = stringResource(R.string.ui_petal_share_qr),
-                                style = PetalText.dialogTitle,
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = stringResource(R.string.ui_scan_to_open_immediately),
-                                style = PetalText.caption,
+                                style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -136,6 +152,7 @@ fun PetalQrGeneratorDialog(
 
                     IconButton(
                         onClick = {
+                            PetalHapticEngine.getInstance(context).playTick(context)
                             onDismissRequest()
                         }
                     ) {
@@ -167,7 +184,7 @@ fun PetalQrGeneratorDialog(
                             Text(
                                 text = stringResource(R.string.ui_could_not_generate_qr_code),
                                 color = MaterialTheme.colorScheme.error,
-                                style = PetalText.cardBody
+                                style = MaterialTheme.typography.bodySmall
                             )
                         }
                     }
@@ -186,17 +203,17 @@ fun PetalQrGeneratorDialog(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = if (title.isNotEmpty()) title else formatDisplayUrl(url),
-                            style = PetalText.cardTitle,
+                            text = title.ifEmpty { url },
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 2,
+                            maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             textAlign = TextAlign.Center
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = url,
-                            style = PetalText.listItemMeta,
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -215,6 +232,7 @@ fun PetalQrGeneratorDialog(
                 ) {
                     FilledTonalButton(
                         onClick = {
+                            PetalHapticEngine.getInstance(context).playClick(context)
                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                             clipboard.setPrimaryClip(ClipData.newPlainText("URL", url))
                             PetalToast.show(context, "Link copied to clipboard")
@@ -231,11 +249,12 @@ fun PetalQrGeneratorDialog(
                     ) {
                         Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(stringResource(R.string.ui_copy), style = PetalText.button)
+                        Text(stringResource(R.string.ui_copy), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                     }
 
                     FilledTonalButton(
                         onClick = {
+                            PetalHapticEngine.getInstance(context).playClick(context)
                             if (qrBitmap != null) {
                                 shareQrImage(context, qrBitmap, title.ifEmpty { "Petal QR" })
                             } else {
@@ -254,11 +273,12 @@ fun PetalQrGeneratorDialog(
                     ) {
                         Icon(Icons.Rounded.QrCode2, contentDescription = null, modifier = Modifier.size(17.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(stringResource(R.string.ui_share_qr), style = PetalText.button)
+                        Text(stringResource(R.string.ui_share_qr), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold))
                     }
 
                     Button(
                         onClick = {
+                            PetalHapticEngine.getInstance(context).playClick(context)
                             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
                                 putExtra(Intent.EXTRA_SUBJECT, title)
@@ -278,14 +298,18 @@ fun PetalQrGeneratorDialog(
                     ) {
                         Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(stringResource(R.string.ui_link), style = PetalText.button)
+                        Text(stringResource(R.string.ui_link), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
         }
+        }
     }
+}
 
-// Saves generated QR bitmap to app cache and launches Android system share sheet with image URI.
+/**
+ * Saves generated QR bitmap to app cache and launches Android system share sheet with image URI.
+ */
 private fun shareQrImage(context: Context, bitmap: Bitmap, title: String) {
     try {
         val cachePath = java.io.File(context.cacheDir, "images")

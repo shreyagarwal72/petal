@@ -1,5 +1,6 @@
 /*
  * PetalShapedPasswordInput.kt
+ * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive Masked-Password & Passcode Input Component for Petal Browser.
  *
  * Replaces plain dot-masking with deterministic, stable polygon/blob shapes
@@ -57,9 +58,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.petal.browser.ui.theme.ExperimentalMaterial3ExpressiveApi
-import com.petal.browser.ui.theme.PetalText
 
-// List of Material 3 Expressive shapes used for password masking.
+/**
+ * List of Material 3 Expressive shapes used for password masking.
+ */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 val ExpressivePasswordShapes = com.petal.browser.ui.theme.PetalMaterialShapes.allShapes
 
@@ -76,7 +78,10 @@ private fun getStableShapeIndex(ch: Char, index: Int): Int {
     return Math.abs(seed) % ExpressivePasswordShapes.size
 }
 
-// PetalShapedPasswordInput: Expressive M3 password and passcode input field with MaterialShapes masked overlay, eye-icon visibility toggle, and unlock actions.
+/**
+ * PetalShapedPasswordInput: Expressive M3 password and passcode input field with
+ * MaterialShapes masked overlay, eye-icon visibility toggle, and unlock actions.
+ */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun PetalShapedPasswordInput(
@@ -176,7 +181,10 @@ fun PetalShapedPasswordInput(
                             LaunchedEffect(index, value.length) {
                                 scaleAnim.animateTo(
                                     targetValue = 1f,
-                                    animationSpec = PetalSpring.calm()
+                                    animationSpec = androidx.compose.animation.core.spring(
+                                        dampingRatio = androidx.compose.animation.core.Spring.DampingRatioMediumBouncy,
+                                        stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow
+                                    )
                                 )
                             }
 
@@ -266,7 +274,7 @@ fun PetalShapedPasswordInput(
                 ) {
                     Text(
                         text = unlockButtonText,
-                        style = PetalText.button
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
                     )
                 }
             }

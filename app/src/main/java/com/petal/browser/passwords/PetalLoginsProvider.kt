@@ -20,6 +20,7 @@ import javax.crypto.spec.GCMParameterSpec
 
 /**
  * PetalLoginsProvider
+ * ─────────────────────────────────────────────────────────────────────────
  * Single source of truth for browser credentials and passwords, backed by official
  * Mozilla Android Components [SyncableLoginsStorage] encrypted at rest via [SecureAbove22Preferences]
  * (lib-dataprotect).
@@ -74,9 +75,7 @@ object PetalLoginsProvider {
                             )
                             try {
                                 storage.addOrUpdate(entry)
-                            } catch (t: Throwable) {
-                                Log.w(TAG, "Failed to migrate legacy credential entry", t)
-                            }
+                            } catch (_: Throwable) {}
                         }
                     }
                     Log.i(TAG, "Migrated ${legacyCreds.size} legacy credentials into SyncableLoginsStorage.")
@@ -144,7 +143,7 @@ object PetalLoginsProvider {
         }
     }
 
-    fun save(context: Context, credential: PetalCredential): String? {
+    fun save(context: Context, credential: PetalCredential) {
         val storage = getLoginsStorage(context)
         val origin = normalizeOrigin(credential.originUrl, credential.domain)
         val entry = LoginEntry(
@@ -153,20 +152,18 @@ object PetalLoginsProvider {
             username = credential.username,
             password = credential.password
         )
-        return runBlocking(Dispatchers.IO) {
+        runBlocking(Dispatchers.IO) {
             try {
                 val existing = storage.list().firstOrNull {
                     it.guid == credential.id ||
                     (it.origin.equals(entry.origin, ignoreCase = true) && it.username.equals(entry.username, ignoreCase = true))
                 }
                 if (existing != null) {
-                    storage.update(existing.guid, entry).guid
+                    storage.update(existing.guid, entry)
                 } else {
-                    storage.add(entry).guid
+                    storage.add(entry)
                 }
-            } catch (_: Throwable) {
-                null
-            }
+            } catch (_: Throwable) {}
         }
     }
 
@@ -175,9 +172,7 @@ object PetalLoginsProvider {
         runBlocking(Dispatchers.IO) {
             try {
                 storage.delete(id)
-            } catch (t: Throwable) {
-                Log.w(TAG, "Failed to delete login entry", t)
-            }
+            } catch (_: Throwable) {}
         }
     }
 
@@ -190,9 +185,7 @@ object PetalLoginsProvider {
                     val updated = existing.toEntry().copy(password = newPassword)
                     storage.update(id, updated)
                 }
-            } catch (t: Throwable) {
-                Log.w(TAG, "Failed to update login password", t)
-            }
+            } catch (_: Throwable) {}
         }
     }
 
@@ -201,9 +194,7 @@ object PetalLoginsProvider {
         runBlocking(Dispatchers.IO) {
             try {
                 storage.touch(id)
-            } catch (t: Throwable) {
-                Log.w(TAG, "Failed to mark login entry as used", t)
-            }
+            } catch (_: Throwable) {}
         }
     }
 
@@ -212,9 +203,7 @@ object PetalLoginsProvider {
         runBlocking(Dispatchers.IO) {
             try {
                 storage.wipeLocal()
-            } catch (t: Throwable) {
-                Log.w(TAG, "Failed to wipe local logins storage", t)
-            }
+            } catch (_: Throwable) {}
         }
     }
 

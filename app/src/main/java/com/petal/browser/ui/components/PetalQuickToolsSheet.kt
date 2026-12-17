@@ -1,5 +1,6 @@
 /*
  * PetalQuickToolsSheet.kt
+ * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive Quick Tools Bottom Sheet matching Omni Browser
  * architecture and Firefox GeckoView engine capabilities.
  *
@@ -60,10 +61,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.preference.PreferenceManager
-import com.petal.browser.ui.theme.PetalText
 import com.petal.browser.haptics.PetalHapticEngine
 import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
@@ -149,9 +152,8 @@ fun PetalQuickToolsSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
                 .padding(horizontal = 20.dp)
-                .padding(top = 10.dp, bottom = 16.dp)
+                .padding(top = 12.dp, bottom = 32.dp)
         ) {
             // Drag Handle
             Box(
@@ -174,12 +176,13 @@ fun PetalQuickToolsSheet(
                 Column {
                     Text(
                         text = stringResource(R.string.ui_quick_tools),
-                        style = PetalText.sheetTitle
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = if (isReorderMode) "Tap arrows to rearrange or reset" else "Long-press any tool to rearrange",
-                        style = PetalText.caption,
-                        color = if (isReorderMode) MaterialTheme.colorScheme.primary else Color.Unspecified
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (isReorderMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
                     )
                 }
 
@@ -190,6 +193,7 @@ fun PetalQuickToolsSheet(
                     ) {
                         Button(
                             onClick = {
+                                PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.4f)
                                 toolsList = QuickToolId.values().toList()
                                 saveOrder(toolsList)
                             },
@@ -200,11 +204,12 @@ fun PetalQuickToolsSheet(
                             ),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                         ) {
-                            Text(stringResource(R.string.ui_reset), style = PetalText.button)
+                            Text(stringResource(R.string.ui_reset), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold))
                         }
 
                         Button(
                             onClick = {
+                                PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.5f)
                                 isReorderMode = false
                                 saveOrder(toolsList)
                             },
@@ -215,7 +220,7 @@ fun PetalQuickToolsSheet(
                             ),
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp)
                         ) {
-                            Text(stringResource(R.string.ui_done), style = PetalText.button)
+                            Text(stringResource(R.string.ui_done), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold))
                         }
                     }
                 }
@@ -239,6 +244,7 @@ fun PetalQuickToolsSheet(
                             canMoveRight = index < toolsList.size - 1,
                         onMoveLeft = {
                             if (index > 0) {
+                                PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.4f)
                                 val updated = toolsList.toMutableList()
                                 val temp = updated[index]
                                 updated[index] = updated[index - 1]
@@ -249,6 +255,7 @@ fun PetalQuickToolsSheet(
                         },
                         onMoveRight = {
                             if (index < toolsList.size - 1) {
+                                PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.4f)
                                 val updated = toolsList.toMutableList()
                                 val temp = updated[index]
                                 updated[index] = updated[index + 1]
@@ -258,11 +265,12 @@ fun PetalQuickToolsSheet(
                             }
                         },
                         onLongClick = {
-                            com.petal.browser.haptics.PetalHapticEngine.getInstance(context).thresholdCrossed(context)
+                            PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.HEAVY_CLICK, 0.8f)
                             isReorderMode = true
                         },
                         onClick = {
                             if (!isReorderMode) {
+                                PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.5f)
                                 onToolClicked(tool)
                             }
                         }
@@ -288,7 +296,7 @@ private fun ExpressiveQuickToolItem(
 ) {
     val scaleAnim by animateFloatAsState(
         targetValue = if (isReorderMode) 0.95f else 1f,
-        animationSpec = PetalSpring.calm(),
+        animationSpec = PetalSpring.listReorder(),
         label = "toolScale"
     )
 
@@ -339,18 +347,18 @@ private fun ExpressiveQuickToolItem(
         // Tool Title
         Text(
             text = tool.title,
-            style = PetalText.caption,
+            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp, fontWeight = FontWeight.Medium),
             color = MaterialTheme.colorScheme.onSurface,
-            softWrap = true,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 2.dp)
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center
         )
 
         // Reorder Arrows Row
         AnimatedVisibility(
             visible = isReorderMode,
-            enter = fadeIn(animationSpec = PetalSpring.calm()) + expandVertically(animationSpec = PetalSpring.calm()),
-            exit = fadeOut(animationSpec = PetalSpring.calm()) + shrinkVertically(animationSpec = PetalSpring.calm())
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically()
         ) {
             Row(
                 modifier = Modifier

@@ -10,7 +10,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-// Material 3 Expressive Linear Wavy Progress Indicator. Delegates directly to the official [androidx.compose.material3.LinearWavyProgressIndicator].
+/**
+ * Material 3 Expressive Linear Wavy Progress Indicator.
+ * Delegates directly to the official [androidx.compose.material3.LinearWavyProgressIndicator].
+ */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LinearRipplingWavyProgressIndicator(

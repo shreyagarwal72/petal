@@ -14,6 +14,7 @@ import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * PetalJankTracker
+ * ─────────────────────────────────────────────────────────────────────────────
  * Tracks and logs janky frames per transition name, backed by Android's FrameMetrics
  * (JankStats architecture). Active when [BuildConfig.DEBUG] is true or when the debug
  * preference "sp_motion_jank_stats_enabled" is set.
@@ -26,31 +27,6 @@ object PetalJankTracker {
     private var frameMetricsListener: Window.OnFrameMetricsAvailableListener? = null
     private var isAttached = false
     private var isEnabled = false
-
-    private const val ROLLING_WINDOW_NS = 3_000_000_000L
-    private const val JANK_HIGH_THRESHOLD = 0.15f
-    private const val JANK_CLEAR_THRESHOLD = 0.08f
-    private const val RING_CAP = 512
-    private val ringTimestamps = LongArray(RING_CAP)
-    private val ringJank = BooleanArray(RING_CAP)
-    private var ringHead = 0
-    private var ringSize = 0
-    private var rollingJankCount = 0
-    private val ringLock = Any()
-
-    @Volatile
-    var isRollingJankHigh: Boolean = false
-        private set
-
-    @JvmStatic
-    fun clearRollingWindow() {
-        synchronized(ringLock) {
-            ringHead = 0
-            ringSize = 0
-            rollingJankCount = 0
-            isRollingJankHigh = false
-        }
-    }
 
     private class TransitionMetrics(val name: String) {
         val totalFrames = AtomicInteger(0)
@@ -69,8 +45,10 @@ object PetalJankTracker {
             null
         }
         isEnabled = BuildConfig.DEBUG || (sp?.getBoolean("sp_motion_jank_stats_enabled", false) == true)
+        if (!isEnabled) return
 
         val listener = Window.OnFrameMetricsAvailableListener { _, frameMetrics, _ ->
+            if (activeTransitions.isEmpty()) return@OnFrameMetricsAvailableListener
             val totalDurationNs = frameMetrics.getMetric(FrameMetrics.TOTAL_DURATION)
             val deadlineNs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 frameMetrics.getMetric(FrameMetrics.DEADLINE)
@@ -79,31 +57,6 @@ object PetalJankTracker {
             }
             val durationMs = totalDurationNs / 1_000_000.0
             val isJank = totalDurationNs > deadlineNs
-            val nowNs = System.nanoTime()
-            synchronized(ringLock) {
-                if (ringSize == RING_CAP) {
-                    if (ringJank[ringHead]) rollingJankCount--
-                    ringHead = (ringHead + 1) % RING_CAP
-                    ringSize--
-                }
-                val tail = (ringHead + ringSize) % RING_CAP
-                ringTimestamps[tail] = nowNs
-                ringJank[tail] = isJank
-                if (isJank) rollingJankCount++
-                ringSize++
-                while (ringSize > 0 && nowNs - ringTimestamps[ringHead] > ROLLING_WINDOW_NS) {
-                    if (ringJank[ringHead]) rollingJankCount--
-                    ringHead = (ringHead + 1) % RING_CAP
-                    ringSize--
-                }
-                val ratio = if (ringSize > 0) rollingJankCount.toFloat() / ringSize else 0f
-                isRollingJankHigh = if (isRollingJankHigh) {
-                    ratio >= JANK_CLEAR_THRESHOLD && ringSize >= 30
-                } else {
-                    ringSize >= 30 && ratio > JANK_HIGH_THRESHOLD
-                }
-            }
-            if (!isEnabled || activeTransitions.isEmpty()) return@OnFrameMetricsAvailableListener
 
             for (m in activeTransitions.values) {
                 m.totalFrames.incrementAndGet()
