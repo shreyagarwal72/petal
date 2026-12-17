@@ -115,7 +115,10 @@ fun AppearanceLayoutPage(
         }
 
         // Section 3b: Expressive Layout & Controls (Ported from ImageToolbox)
-        PetalLayoutSettingsSection(
+        PetalControlStyleSection(
+            targetHighlightItemId = targetHighlightItemId
+        )
+        PetalShapeStyleSection(
             targetHighlightItemId = targetHighlightItemId
         )
 
