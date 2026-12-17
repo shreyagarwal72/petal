@@ -213,7 +213,7 @@ fun PetalProfileHero(
             }
 
             // Banner edit controls
-            this@BoxWithConstraints.AnimatedVisibility(
+            AnimatedVisibility(
                 visible = isEditing,
                 modifier = Modifier
                     .align(Alignment.TopStart)
