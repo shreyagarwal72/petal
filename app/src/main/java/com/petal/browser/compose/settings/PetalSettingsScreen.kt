@@ -384,6 +384,9 @@ fun PetalSettingsScreen(
                             }
                     ) {
                         val baseCategory = parentCategory ?: shown
+                        // Remembered so the nested page still has content while it slides out.
+                        var lastNested by remember { mutableStateOf<SettingsCategory?>(null) }
+                        androidx.compose.runtime.SideEffect { if (parentCategory != null) lastNested = shown }
                         PetalSubPageHost(
                             visible = parentCategory != null,
                             onBack = { popToParent() },
@@ -402,9 +405,10 @@ fun PetalSettingsScreen(
                                 }
                             },
                             subPage = {
-                                if (parentCategory != null) {
+                                val nested = if (parentCategory != null) shown else lastNested
+                                if (nested != null) {
                                     RenderCategoryContent(
-                                        category = shown,
+                                        category = nested,
                                         targetHighlightItemId = currentHighlightId,
                                         onNavigateToAddressBar = { openCategory(SettingsCategory.ADDRESS_BAR, null) },
                                         onNavigateToDownloads = { openCategory(SettingsCategory.DOWNLOADS, null) },

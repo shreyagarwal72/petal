@@ -119,32 +119,23 @@ fun AppearanceThemePage(
             )
         },
         parent = {
+            val customRevision = com.petal.browser.ui.theme.PetalThemePrefs.revision
+            var pickerSlot by remember { mutableStateOf(-1) } // 0 primary, 1 secondary, 2 tertiary
             AppearanceSubPageScaffold(
-                title = "Theme & Colors",
+                title = "Color & theme",
                 subtitle = "Mode, palettes, Material You & AMOLED",
                 pageSeed = "appearance_theme",
-                onBack = onBack
+                onBack = onBack,
+                overlay = {
+                    AppearanceCustomColorPickerDialog(slot = pickerSlot, reveal = reveal, onDismiss = { pickerSlot = -1 })
+                }
             ) {
                 PetalSettingsSection(
-                    title = stringResource(R.string.ui_theme_color_palette),
-                    iconRes = com.petal.browser.R.drawable.brightness_medium_filled,
+                    title = stringResource(R.string.ui_theme_mode),
                     cardId = "appearance_theme",
-                    highlightIds = listOf("appearance_amoled", "appearance_dynamic_color", "appearance_color_styles"),
+                    highlightIds = listOf("appearance_amoled", "appearance_theme_mode"),
                     targetHighlightId = targetHighlightItemId
                 ) {
-                    Text(
-                        stringResource(R.string.ui_customize_app_color_schemes_dynamic),
-                        style = PetalText.caption,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-
-                    // Theme Mode Chips
-                    Text(
-                        stringResource(R.string.ui_theme_mode),
-                        style = PetalText.sectionHeader,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(Modifier.height(4.dp))
                     com.petal.browser.ui.components.PetalChoiceButtonGroup(
                         options = listOf(
                             com.petal.browser.ui.components.PetalButtonGroupItem(ThemeConfig.FOLLOW_SYSTEM, "System", icon = Icons.Rounded.BrightnessAuto),
@@ -164,20 +155,47 @@ fun AppearanceThemePage(
                             }
                         }
                     )
-                    // Custom palette state (ColorBlendr-style: seed + optional secondary/tertiary)
-                    val customRevision = com.petal.browser.ui.theme.PetalThemePrefs.revision
-                    var pickerSlot by remember { mutableStateOf(-1) } // 0 primary, 1 secondary, 2 tertiary
-
-                    // Preset Color Palettes
-                    Text(
-                        stringResource(R.string.ui_preset_color_palettes),
-                        style = PetalText.sectionHeader,
-                        color = MaterialTheme.colorScheme.onSurface
+                    // AMOLED Black Toggle
+                    com.petal.browser.ui.containment.PetalSettingsToggleRow(
+                        title = stringResource(R.string.ui_amoled_black_dark_mode),
+                        subtitle = if (isDarkTheme) "Pure black background ladder for OLED displays" else "Disabled in Light Mode (Requires Dark theme)",
+                        icon = Icons.Rounded.DarkMode,
+                        checked = amoledMode && isDarkTheme,
+                        enabled = isDarkTheme,
+                        position = com.petal.browser.ui.containment.PetalGroupPosition.SINGLE,
+                        onCheckedChange = { newValue ->
+                            reveal.reveal {
+                                onAmoledModeChange(newValue)
+                                PetalSearchWidgetProvider.updateAllWidgets(context)
+                            }
+                        }
                     )
+                }
+
+                PetalSettingsSection(
+                    title = stringResource(R.string.ui_preset_color_palettes),
+                    cardId = "appearance_dynamic_color",
+                    targetHighlightId = targetHighlightItemId
+                ) {
+                    com.petal.browser.ui.containment.PetalSettingsToggleRow(
+                        title = stringResource(R.string.ui_material_you_dynamic_color),
+                        subtitle = stringResource(R.string.ui_adapt_accent_colors_from_your),
+                        icon = Icons.Rounded.ColorLens,
+                        checked = dynamicColor,
+                        position = com.petal.browser.ui.containment.PetalGroupPosition.SINGLE,
+                        onCheckedChange = { newValue ->
+                            reveal.reveal {
+                                onDynamicColorChange(newValue)
+                                PetalSearchWidgetProvider.updateAllWidgets(context)
+                            }
+                        }
+                    )
+                    com.petal.browser.ui.containment.PetalHeroCard {
+                        Column(Modifier.fillMaxWidth().padding(16.dp)) {
                     val paletteScrollState = rememberScrollState()
                     ScrollFadeRow(
                         scrollState = paletteScrollState,
-                        edgeColor = MaterialTheme.colorScheme.surfaceContainerLow
+                        edgeColor = MaterialTheme.colorScheme.surfaceContainerHigh
                     ) {
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -190,7 +208,7 @@ fun AppearanceThemePage(
                                 val isSelected = paletteId == pal.id && !dynamicColor
                                 Box(
                                     modifier = Modifier
-                                        .size(38.dp)
+                                        .size(48.dp)
                                         .clip(ExpressiveButtonShape)
                                         .background(pal.seed)
                                         .clickable {
@@ -215,7 +233,7 @@ fun AppearanceThemePage(
                             val customSpec = remember(customRevision) { com.petal.browser.ui.theme.PetalCustomPalette.spec(context) }
                             Box(
                                 modifier = Modifier
-                                    .size(38.dp)
+                                    .size(48.dp)
                                     .clip(ExpressiveButtonShape)
                                     .background(
                                         if (customSelected) Brush.linearGradient(listOf(Color(customSpec.seed), Color(customSpec.seed)))
@@ -246,13 +264,22 @@ fun AppearanceThemePage(
                         }
                     }
 
-                    // Palette Style Swatches
-                    Text(
-                        stringResource(R.string.ui_palette_harmony_style),
-                        style = PetalText.sectionHeader,
-                        color = MaterialTheme.colorScheme.onSurface
+                        }
+                    }
+                    com.petal.browser.ui.containment.PetalGroupNavigationRow(
+                        title = "Custom palette colors",
+                        subtitle = "Primary seed and accent colors",
+                        position = com.petal.browser.ui.containment.PetalGroupPosition.SINGLE,
+                        onClick = { showAdvanced = true },
+                        leadingIcon = { Icon(Icons.Rounded.Tune, contentDescription = null) }
                     )
+                }
 
+                PetalSettingsSection(
+                    title = stringResource(R.string.ui_palette_harmony_style),
+                    cardId = "appearance_color_styles",
+                    targetHighlightId = targetHighlightItemId
+                ) {
                     val isCustomPalette = paletteId == com.petal.browser.ui.theme.CUSTOM_PALETTE_ID && !dynamicColor
                     val currentPalette = remember(paletteId) {
                         if (paletteId == com.petal.browser.ui.theme.CUSTOM_PALETTE_ID) PetalPalettes.first()
@@ -287,7 +314,7 @@ fun AppearanceThemePage(
                         fallbackScheme = activePreviewScheme,
                         selected = colorStyle,
                         dark = isDarkTheme,
-                        edgeColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        edgeColor = MaterialTheme.colorScheme.surfaceContainer,
                         onSelect = { style ->
                             reveal.reveal {
                                 onColorStyleChange(style)
@@ -317,77 +344,11 @@ fun AppearanceThemePage(
                         }
                     }
 
-                    // Material You Dynamic Color Toggle
-                    com.petal.browser.ui.containment.PetalSettingsToggleRow(
-                        title = stringResource(R.string.ui_material_you_dynamic_color),
-                        subtitle = stringResource(R.string.ui_adapt_accent_colors_from_your),
-                        icon = Icons.Rounded.ColorLens,
-                        checked = dynamicColor,
-                        position = com.petal.browser.ui.containment.PetalGroupPosition.TOP,
-                        onCheckedChange = { newValue ->
-                            reveal.reveal {
-                                onDynamicColorChange(newValue)
-                                PetalSearchWidgetProvider.updateAllWidgets(context)
-                            }
-                        }
-                    )
-                    // AMOLED Black Toggle
-                    com.petal.browser.ui.containment.PetalSettingsToggleRow(
-                        title = stringResource(R.string.ui_amoled_black_dark_mode),
-                        subtitle = if (isDarkTheme) "Pure black background ladder for OLED displays" else "Disabled in Light Mode (Requires Dark theme)",
-                        icon = Icons.Rounded.DarkMode,
-                        checked = amoledMode && isDarkTheme,
-                        enabled = isDarkTheme,
-                        position = com.petal.browser.ui.containment.PetalGroupPosition.MIDDLE,
-                        onCheckedChange = { newValue ->
-                            reveal.reveal {
-                                onAmoledModeChange(newValue)
-                                PetalSearchWidgetProvider.updateAllWidgets(context)
-                            }
-                        }
-                    )
-                    // Expressive Header Toggle
-                    val headerSp = remember { context.getSharedPreferences("petal_prefs", android.content.Context.MODE_PRIVATE) }
-                    var expressiveHeaderEnabled by remember {
-                        mutableStateOf(
-                            headerSp.getBoolean(com.petal.browser.ui.components.PetalHeaderState.PREF_EXPRESSIVE_HEADER_ENABLED, true)
-                        )
-                    }
-                    com.petal.browser.ui.containment.PetalSettingsToggleRow(
-                        title = "Expressive Header",
-                        subtitle = "Tinted M3E header with decorative accents",
-                        icon = Icons.Rounded.Palette,
-                        checked = expressiveHeaderEnabled,
-                        position = com.petal.browser.ui.containment.PetalGroupPosition.BOTTOM,
-                        onCheckedChange = { newValue ->
-                            expressiveHeaderEnabled = newValue
-                            headerSp.edit().putBoolean(
-                                com.petal.browser.ui.components.PetalHeaderState.PREF_EXPRESSIVE_HEADER_ENABLED,
-                                newValue,
-                            ).apply()
-                        }
-                    )
-
-                    // Custom palette editor lives on its own page.
-                    com.petal.browser.ui.containment.PetalGroupNavigationRow(
-                        title = "Custom palette colors",
-                        subtitle = "Customize primary seed and role accents",
-                        position = com.petal.browser.ui.containment.PetalGroupPosition.SINGLE,
-                        onClick = { showAdvanced = true },
-                        leadingIcon = { Icon(Icons.Rounded.Tune, contentDescription = null) }
-                    )
-
-                    com.petal.browser.compose.settings.screens.AppearanceCustomColorPickerDialog(
-                        slot = pickerSlot,
-                        reveal = reveal,
-                        onDismiss = { pickerSlot = -1 }
-                    )
                 }
             }
         }
     )
 }
-
 /**
  * Colour picker for the custom palette slots (0 primary, 1 secondary, 2 tertiary). Shown while
  * [slot] is 0..2; [onDismiss] must reset the caller's slot state to -1.

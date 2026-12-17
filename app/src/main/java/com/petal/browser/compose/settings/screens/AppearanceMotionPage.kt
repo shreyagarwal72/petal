@@ -83,7 +83,6 @@ fun AppearanceMotionPage(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     targetHighlightItemId: String? = null,
-    onNavigateToAppIcon: () -> Unit = {},
     viewModel: AppearanceSettingsViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
@@ -103,6 +102,8 @@ fun AppearanceMotionPage(
     val maxDetectedRefreshRate = remember(context) {
         PetalHighRefreshRateManager.getMaxSupportedRefreshRate(context)
     }
+
+    val layout = com.petal.browser.ui.theme.layout.rememberPetalLayoutSettings()
 
     var showMorphingShapesExplainer by remember { mutableStateOf(false) }
     var showMotionBlurExplainer by remember { mutableStateOf(false) }
@@ -185,16 +186,8 @@ fun AppearanceMotionPage(
                 subtitle = stringResource(R.string.ui_motion_blur_subtitle),
                 iconRes = com.petal.browser.R.drawable.rounded_settings_motion_mode_24,
                 checked = motionBlurEnabled,
-                position = com.petal.browser.ui.containment.PetalGroupPosition.MIDDLE,
-                onCheckedChange = onMotionBlurEnabledChange
-            )
-
-            com.petal.browser.ui.containment.PetalGroupNavigationRow(
-                title = "App Icon & Intro",
-                subtitle = "Launch style & launch ripple moved to App Icon & Intro",
                 position = com.petal.browser.ui.containment.PetalGroupPosition.BOTTOM,
-                onClick = onNavigateToAppIcon,
-                leadingIcon = { Icon(Icons.Rounded.AutoAwesome, contentDescription = null) }
+                onCheckedChange = onMotionBlurEnabledChange
             )
 
             AnimatedVisibility(
@@ -202,38 +195,34 @@ fun AppearanceMotionPage(
                 enter = fadeIn(animationSpec = PetalSpring.calm()) + expandVertically(animationSpec = PetalSpring.calm()),
                 exit = fadeOut(animationSpec = PetalSpring.calm()) + shrinkVertically(animationSpec = PetalSpring.calm())
             ) {
-                com.petal.browser.ui.containment.PetalHeroCard {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                stringResource(R.string.ui_motion_blur_amount),
-                                style = PetalText.sectionHeader,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                String.format(java.util.Locale.getDefault(), "%.1fx", motionBlurScale),
-                                style = PetalText.value,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                        PetalSlider(
-                            value = motionBlurScale,
-                            onValueChange = onMotionBlurScaleChange,
-                            valueRange = 0.5f..2.5f,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-                }
+                com.petal.browser.ui.components.EnhancedSliderItem(
+                    value = motionBlurScale,
+                    title = stringResource(R.string.ui_motion_blur_amount),
+                    valueText = String.format(java.util.Locale.getDefault(), "%.1fx", motionBlurScale),
+                    defaultValue = 1f,
+                    valueRange = 0.5f..2.5f,
+                    position = com.petal.browser.ui.containment.PetalGroupPosition.SINGLE,
+                    onValueChange = onMotionBlurScaleChange
+                )
             }
+        }
+
+        PetalSettingsSection(
+            title = "Animation speed",
+            cardId = "appearance_motion_scale",
+            targetHighlightId = targetHighlightItemId
+        ) {
+            com.petal.browser.ui.components.EnhancedSliderItem(
+                value = layout.motionDurationScale,
+                title = "Motion duration scale",
+                icon = Icons.Rounded.FastForward,
+                valueText = String.format(java.util.Locale.US, "%.2fx", layout.motionDurationScale),
+                defaultValue = 1f,
+                valueRange = 0.25f..3f,
+                steps = 10,
+                position = com.petal.browser.ui.containment.PetalGroupPosition.SINGLE,
+                onValueChange = { v -> com.petal.browser.ui.theme.layout.PetalLayoutState.update(context) { it.copy(motionDurationScale = v) } }
+            )
         }
 
         // Ambient morphing background shapes (moved here from the old Layout section)

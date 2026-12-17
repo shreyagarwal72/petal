@@ -88,11 +88,12 @@ fun FontTestScreen(
         onBack = onBack,
         modifier = modifier
     ) {
-        PrimaryTabRow(selectedTabIndex = selectedTab) {
-            Tab(selected = selectedTab == 0, onClick = { selectedTab = 0 }, text = { Text("Custom") })
-            Tab(selected = selectedTab == 1, onClick = { selectedTab = 1 }, text = { Text("Scale") })
-            Tab(selected = selectedTab == 2, onClick = { selectedTab = 2 }, text = { Text("Presets") })
-        }
+        PetalChoiceButtonGroup(
+            options = listOf("Custom", "Scale", "Presets").mapIndexed { index, label -> PetalButtonGroupItem(value = index, label = label) },
+            selected = selectedTab,
+            minHeight = 48.dp,
+            onSelect = { selectedTab = it }
+        )
 
         when (selectedTab) {
             0 -> {

@@ -850,8 +850,9 @@ fun PetalPredictiveShell(
  * receiving the behind pose, dim and depth blur from the sub-page's own gesture. The sub-page has its
  * own header, so there is no shared-header title crossfade to overlap or ghost.
  *
- * The sub-page layer leaves with [ExitTransition.None]: a committed back has already parked it in its
- * final pose, so a host exit animation would only replay it (ghosting / double animation). With
+ * After a committed swipe the sub-page leaves with [ExitTransition.None]: it is already parked in its
+ * final pose, so a host exit animation would only replay it (ghosting / double animation). Arrow and
+ * button back slide it out. Callers must keep [subPage] content available while it exits. With
  * predictive back off or reduce-motion enabled this degrades to an instant swap. This surface never
  * asks the root for a live underlay (the parent fully covers what is behind) and holds no dismissed
  * pose (the layer is removed immediately).
@@ -878,6 +879,7 @@ fun PetalSubPageHost(
         animationSpec = if (!visible && gestureCommitted) androidx.compose.animation.core.snap() else PetalSpring.calm(),
         label = "subPageBehindFraction",
     )
+    val easingOut by remember { androidx.compose.runtime.derivedStateOf { fraction > 0.001f } }
     PetalPredictiveBackSurface(
         enabled = visible && !blockedByOuterSubPage,
         onBack = {
@@ -892,7 +894,8 @@ fun PetalSubPageHost(
             // One stable call site for the parent so its state survives the sub-page opening.
             CompositionLocalProvider(LocalPredictiveBackState provides outerState) {
                 PetalScreenWrapper(
-                    isBehind = visible,
+                    // Stay posed as "behind" while an arrow / button back is still easing out.
+                    isBehind = visible || (!gestureCommitted && easingOut),
                     behindFraction = { fraction },
                     gestureState = innerState,
                 ) { parent() }
@@ -902,10 +905,15 @@ fun PetalSubPageHost(
                 enter = if (reduceMotion) androidx.compose.animation.EnterTransition.None
                 else androidx.compose.animation.fadeIn(PetalSpring.calm()) +
                     androidx.compose.animation.slideInHorizontally(PetalSpring.calm()) { it / 5 },
-                exit = androidx.compose.animation.ExitTransition.None,
+                // A committed swipe already moved the page away, so only arrow / button back animates.
+                exit = if (reduceMotion || gestureCommitted) androidx.compose.animation.ExitTransition.None
+                else androidx.compose.animation.fadeOut(PetalSpring.calm()) +
+                    androidx.compose.animation.slideOutHorizontally(PetalSpring.calm()) { it / 5 },
                 modifier = Modifier.fillMaxSize(),
             ) {
-                PetalScreenWrapper(gestureState = innerState) { subPage() }
+                if (visible || !gestureCommitted) {
+                    PetalScreenWrapper(gestureState = innerState) { subPage() }
+                }
             }
         }
     }

@@ -81,44 +81,44 @@ import com.petal.browser.ui.glass.LocalPetalGlassWallpaper
 import com.petal.browser.ui.glass.rememberPetalGlassWallpaper
 
 /**
- * The pages behind the Appearance hub. Each one is a real sub-page ([com.petal.browser.predictive.PetalSubPageHost]):
- * the hub stays composed behind it and the sub-page owns its own predictive back gesture.
+ * The pages behind the Appearance hub, grouped as they are listed on it. Each one is a real sub-page
+ * ([com.petal.browser.predictive.PetalSubPageHost]) with its own predictive back gesture.
  */
-enum class AppearanceSubPage(val title: String, val subtitle: String, val icon: ImageVector) {
-    THEME_COLORS("Theme & Colors", "Mode, palettes, Material You & AMOLED", Icons.Rounded.Palette),
-    TYPOGRAPHY("Typography", "Fonts, Petal Signature axes & custom font", Icons.Rounded.FontDownload),
-    GLASS_BLUR("Glass & Blur", "Liquid Glass surfaces and background blur", Icons.Rounded.BlurOn),
-    LAYOUT_SHAPES("Layout & Shapes", "Tab bar, controls, shapes & text selection", Icons.Rounded.Category),
-    MOTION_PERFORMANCE("Motion & Performance", "Refresh rate, motion blur & ambient shapes", Icons.Rounded.Speed),
-    WIDGETS("Home Screen Widgets", "Customize each Petal widget", Icons.Rounded.Widgets),
-    LANGUAGE("App Language", "Display language and website language", Icons.Rounded.Translate);
+enum class AppearanceSubPage(val group: String, val title: String, val subtitle: String, val icon: ImageVector) {
+    THEME_COLORS("Look", "Color & theme", "Mode, palettes, Material You & AMOLED", Icons.Rounded.Palette),
+    TYPOGRAPHY("Look", "Typography", "Fonts, variable axes & accents", Icons.Rounded.FontDownload),
+    SHAPES("Look", "Shapes", "Corners, containment, buttons & icons", Icons.Rounded.Category),
+    GLASS_BLUR("Look", "Glass & blur", "Liquid Glass and background blur", Icons.Rounded.BlurOn),
+    TOOLBARS("Interface", "Toolbars & tabs", "Tab bar, header & selection toolbar", Icons.Rounded.SpaceBar),
+    CONTROLS("Interface", "Controls", "Switches, sliders, scrolling & refresh", Icons.Rounded.Tune),
+    MOTION_PERFORMANCE("Interface", "Motion & performance", "Refresh rate, motion blur & ambient shapes", Icons.Rounded.Speed),
+    WIDGETS("App", "Home screen widgets", "Customize each Petal widget", Icons.Rounded.Widgets),
+    LANGUAGE("App", "App language", "Display language and website language", Icons.Rounded.Translate);
 
     companion object {
-        // True for ids that live on the nested Advanced colors page (reached through Theme & Colors).
+        // True for ids that live on the nested Custom colors page (reached through Color & theme).
         fun isAdvancedColorsId(id: String?): Boolean {
             val k = id?.trim()?.lowercase().orEmpty()
             return k.contains("advanced_color") || k.contains("mix") || k.contains("custom_palette")
         }
 
-        /**
-         * Maps a settings-search / featured-carousel highlight id to the page that holds it, so a deep
-         * link opens the right page first and the card is then highlighted there.
-         */
+        /** Maps a settings-search / featured-carousel highlight id to the page that holds it. */
         fun forHighlightId(id: String?): AppearanceSubPage? {
             val k = id?.trim()?.lowercase().orEmpty()
             if (k.isEmpty()) return null
+            fun has(vararg parts: String) = parts.any { k.contains(it) }
             return when {
                 isAdvancedColorsId(k) -> THEME_COLORS
-                k.contains("motion") || k.contains("refresh") || k.contains("morph") ||
-                    k.contains("expressive_shapes") -> MOTION_PERFORMANCE
-                k.contains("glass") || k.contains("blur") -> GLASS_BLUR
-                k.contains("layout") || k.contains("containment") || k.contains("button_shape") ||
-                    k.contains("selection_toolbar") || k.contains("tab_bar") -> LAYOUT_SHAPES
-                k.contains("font") || k.contains("typograph") -> TYPOGRAPHY
-                k.contains("widget") -> WIDGETS
-                k.contains("language") -> LANGUAGE
-                k.contains("theme") || k.contains("amoled") || k.contains("dynamic_color") ||
-                    k.contains("color") || k.contains("palette") -> THEME_COLORS
+                has("motion", "refresh_rate", "appearance_refresh", "morph", "expressive_shapes") &&
+                    !has("pull") -> MOTION_PERFORMANCE
+                has("glass", "blur") -> GLASS_BLUR
+                has("layout_controls", "switch", "slider_type", "fling", "pull") -> CONTROLS
+                has("containment", "button_shape", "shape", "corner") -> SHAPES
+                has("layout", "tab_bar", "selection_toolbar", "header") -> TOOLBARS
+                has("font", "typograph") -> TYPOGRAPHY
+                has("widget") -> WIDGETS
+                has("language") -> LANGUAGE
+                has("theme", "amoled", "color", "palette") -> THEME_COLORS
                 else -> null
             }
         }
@@ -134,14 +134,20 @@ fun AppearanceSettingsScreen(
     viewModel: AppearanceSettingsViewModel = hiltViewModel()
 ) {
     val reveal = rememberThemeReveal()
-    // Same ambient glass wallpaper handling as the Privacy page, so glass chrome keeps its backdrop
-    // inside the sub-page layers.
-    val ambientWallpaper = LocalPetalGlassWallpaper.current
-    val wallpaper = ambientWallpaper ?: rememberPetalGlassWallpaper()
+    val wallpaper = LocalPetalGlassWallpaper.current ?: rememberPetalGlassWallpaper()
 
-    // A deep link (search / featured carousel) opens straight into the right page.
-    var subPage by rememberSaveable { mutableStateOf(AppearanceSubPage.forHighlightId(targetHighlightItemId)) }
-    val startOnAdvanced = remember(targetHighlightItemId) { AppearanceSubPage.isAdvancedColorsId(targetHighlightItemId) }
+    // A deep link opens straight into its page. The highlight is dropped once that page is closed.
+    var highlight by rememberSaveable(targetHighlightItemId) { mutableStateOf(targetHighlightItemId) }
+    var subPage by rememberSaveable(targetHighlightItemId) {
+        mutableStateOf(AppearanceSubPage.forHighlightId(targetHighlightItemId))
+    }
+    // The page still drawn while it slides out after [subPage] has been cleared.
+    var shownPage by rememberSaveable { mutableStateOf(subPage) }
+    SideEffect { if (subPage != null) shownPage = subPage }
+    val close: () -> Unit = {
+        subPage = null
+        highlight = null
+    }
 
     val themeConfig by viewModel.themeConfig.collectAsStateWithLifecycle()
     val colorStyle by viewModel.colorStyle.collectAsStateWithLifecycle()
@@ -149,117 +155,81 @@ fun AppearanceSettingsScreen(
     val appFont by viewModel.appFont.collectAsStateWithLifecycle()
     val liquidGlassEnabled by viewModel.liquidGlassEnabled.collectAsStateWithLifecycle()
     val floatingTabBar by viewModel.floatingTabBar.collectAsStateWithLifecycle()
-    val highRefreshRate by viewModel.highRefreshRate.collectAsStateWithLifecycle()
-    val motionBlurEnabled by viewModel.motionBlurEnabled.collectAsStateWithLifecycle()
     val appLanguage by viewModel.appLanguage.collectAsStateWithLifecycle()
 
-    val summaries = mapOf(
-        AppearanceSubPage.THEME_COLORS to buildString {
-            append(when (themeConfig) {
-                ThemeConfig.FOLLOW_SYSTEM -> "System"
-                ThemeConfig.LIGHT -> "Light"
-                ThemeConfig.DARK -> "Dark"
-            })
-            append(" · ")
-            append(if (dynamicColor) "Material You" else colorStyle.label)
-        },
-        AppearanceSubPage.TYPOGRAPHY to appFont.label,
-        AppearanceSubPage.GLASS_BLUR to (if (liquidGlassEnabled) "Liquid Glass on" else "Liquid Glass off"),
-        AppearanceSubPage.LAYOUT_SHAPES to (if (floatingTabBar) "Floating tab bar" else "Docked tab bar"),
-        AppearanceSubPage.MOTION_PERFORMANCE to buildList {
-            if (highRefreshRate) add("High refresh rate")
-            if (motionBlurEnabled) add("Motion blur")
-        }.joinToString(" · ").ifEmpty { AppearanceSubPage.MOTION_PERFORMANCE.subtitle },
-        AppearanceSubPage.WIDGETS to "3 home screen widgets",
-        AppearanceSubPage.LANGUAGE to PetalLanguages.findLanguage(appLanguage).displayLabel
-    )
+    val modeLabel = when (themeConfig) {
+        ThemeConfig.FOLLOW_SYSTEM -> "System"
+        ThemeConfig.LIGHT -> "Light"
+        ThemeConfig.DARK -> "Dark"
+    }
+    val accentLabel = if (dynamicColor) "Material You" else colorStyle.label
+
+    fun summary(page: AppearanceSubPage): String = when (page) {
+        AppearanceSubPage.THEME_COLORS -> "$modeLabel · $accentLabel"
+        AppearanceSubPage.TYPOGRAPHY -> appFont.label
+        AppearanceSubPage.GLASS_BLUR -> if (liquidGlassEnabled) "Liquid Glass on" else "Liquid Glass off"
+        AppearanceSubPage.TOOLBARS -> if (floatingTabBar) "Floating tab bar" else "Docked tab bar"
+        AppearanceSubPage.LANGUAGE -> PetalLanguages.findLanguage(appLanguage).displayLabel
+        else -> page.subtitle
+    }
 
     CompositionLocalProvider(LocalPetalGlassWallpaper provides wallpaper) {
         Box(modifier = modifier.fillMaxSize().trackRevealOrigin(reveal)) {
             com.petal.browser.predictive.PetalSubPageHost(
                 visible = subPage != null,
-                onBack = { subPage = null },
+                onBack = close,
                 subPage = {
-                    when (subPage) {
+                    when (subPage ?: shownPage) {
                         AppearanceSubPage.THEME_COLORS -> AppearanceThemePage(
                             reveal = reveal,
-                            onBack = { subPage = null },
-                            startOnAdvanced = startOnAdvanced,
-                            targetHighlightItemId = targetHighlightItemId
+                            onBack = close,
+                            startOnAdvanced = AppearanceSubPage.isAdvancedColorsId(highlight),
+                            targetHighlightItemId = highlight
                         )
-                        AppearanceSubPage.TYPOGRAPHY -> AppearanceTypographyPage(
-                            onBack = { subPage = null },
-                            targetHighlightItemId = targetHighlightItemId
-                        )
-                        AppearanceSubPage.GLASS_BLUR -> AppearanceGlassPage(
-                            onBack = { subPage = null },
-                            targetHighlightItemId = targetHighlightItemId
-                        )
-                        AppearanceSubPage.LAYOUT_SHAPES -> AppearanceLayoutPage(
-                            onBack = { subPage = null },
-                            targetHighlightItemId = targetHighlightItemId
-                        )
-                        AppearanceSubPage.MOTION_PERFORMANCE -> AppearanceMotionPage(
-                            onBack = { subPage = null },
-                            targetHighlightItemId = targetHighlightItemId,
-                            onNavigateToAppIcon = onNavigateToAppIcon
-                        )
-                        AppearanceSubPage.WIDGETS -> AppearanceWidgetsPage(
-                            onBack = { subPage = null },
-                            targetHighlightItemId = targetHighlightItemId
-                        )
-                        AppearanceSubPage.LANGUAGE -> AppearanceLanguagePage(
-                            onBack = { subPage = null },
-                            targetHighlightItemId = targetHighlightItemId
-                        )
+                        AppearanceSubPage.TYPOGRAPHY -> AppearanceTypographyPage(onBack = close, targetHighlightItemId = highlight)
+                        AppearanceSubPage.SHAPES -> AppearanceShapesPage(onBack = close, targetHighlightItemId = highlight)
+                        AppearanceSubPage.GLASS_BLUR -> AppearanceGlassPage(onBack = close, targetHighlightItemId = highlight)
+                        AppearanceSubPage.TOOLBARS -> AppearanceToolbarsPage(onBack = close, targetHighlightItemId = highlight)
+                        AppearanceSubPage.CONTROLS -> AppearanceControlsPage(onBack = close, targetHighlightItemId = highlight)
+                        AppearanceSubPage.MOTION_PERFORMANCE -> AppearanceMotionPage(onBack = close, targetHighlightItemId = highlight)
+                        AppearanceSubPage.WIDGETS -> AppearanceWidgetsPage(onBack = close, targetHighlightItemId = highlight)
+                        AppearanceSubPage.LANGUAGE -> AppearanceLanguagePage(onBack = close, targetHighlightItemId = highlight)
                         null -> Unit
                     }
                 },
                 parent = {
                     AppearanceSubPageScaffold(
-                        title = "Appearance & Theme",
-                        subtitle = "Fonts, theme modes, color palettes, AMOLED & Material You",
+                        title = "Appearance",
+                        subtitle = "Look, interface and app identity",
                         pageSeed = "appearance_settings",
                         onBack = onNavigateBack
                     ) {
-                        val style = listOf(
-                            AppearanceSubPage.THEME_COLORS,
-                            AppearanceSubPage.TYPOGRAPHY,
-                            AppearanceSubPage.GLASS_BLUR,
-                            AppearanceSubPage.LAYOUT_SHAPES
+                        AppearancePreviewCard(
+                            headline = "$modeLabel theme",
+                            detail = "$accentLabel · ${appFont.label}",
+                            onClick = { subPage = AppearanceSubPage.THEME_COLORS }
                         )
-                        val behavior = listOf(
-                            AppearanceSubPage.MOTION_PERFORMANCE,
-                            AppearanceSubPage.WIDGETS,
-                            AppearanceSubPage.LANGUAGE
-                        )
-                        PetalSettingsSection(title = "Style") {
-                            style.forEachIndexed { index, page ->
-                                AppearanceHubRow(
-                                    page = page,
-                                    summary = summaries[page].orEmpty(),
-                                    position = com.petal.browser.ui.containment.petalGroupPositionFor(index, style.size),
-                                    onClick = { subPage = page }
-                                )
-                            }
-                        }
-                        PetalSettingsSection(title = "App") {
-                            com.petal.browser.ui.containment.PetalGroupNavigationRow(
-                                title = "App Icon & Intro",
-                                subtitle = "Pick your Petal icon and preview its launch animation",
-                                position = com.petal.browser.ui.containment.petalGroupPositionFor(0, 1),
-                                onClick = onNavigateToAppIcon,
-                                leadingIcon = { Icon(Icons.Rounded.Apps, contentDescription = null) }
-                            )
-                        }
-                        PetalSettingsSection(title = "Behavior & more") {
-                            behavior.forEachIndexed { index, page ->
-                                AppearanceHubRow(
-                                    page = page,
-                                    summary = summaries[page].orEmpty(),
-                                    position = com.petal.browser.ui.containment.petalGroupPositionFor(index, behavior.size),
-                                    onClick = { subPage = page }
-                                )
+                        AppearanceSubPage.entries.groupBy { it.group }.forEach { (group, pages) ->
+                            val extra = if (group == "App") 1 else 0
+                            PetalSettingsSection(title = group) {
+                                if (extra == 1) {
+                                    com.petal.browser.ui.containment.PetalGroupNavigationRow(
+                                        title = "App icon & intro",
+                                        subtitle = "Launcher icon and launch animation",
+                                        position = com.petal.browser.ui.containment.petalGroupPositionFor(0, pages.size + extra),
+                                        onClick = onNavigateToAppIcon,
+                                        leadingIcon = { Icon(Icons.Rounded.Apps, contentDescription = null) }
+                                    )
+                                }
+                                pages.forEachIndexed { index, page ->
+                                    com.petal.browser.ui.containment.PetalGroupNavigationRow(
+                                        title = page.title,
+                                        subtitle = summary(page),
+                                        position = com.petal.browser.ui.containment.petalGroupPositionFor(index + extra, pages.size + extra),
+                                        onClick = { subPage = page },
+                                        leadingIcon = { Icon(page.icon, contentDescription = null) }
+                                    )
+                                }
                             }
                         }
                     }
@@ -269,18 +239,24 @@ fun AppearanceSettingsScreen(
     }
 }
 
+/** A live sample of the current color scheme and type; it redraws as soon as the theme changes. */
 @Composable
-private fun AppearanceHubRow(
-    page: AppearanceSubPage,
-    summary: String,
-    position: com.petal.browser.ui.containment.PetalGroupPosition,
-    onClick: () -> Unit
-) {
-    com.petal.browser.ui.containment.PetalGroupNavigationRow(
-        title = page.title,
-        subtitle = summary,
-        position = position,
-        onClick = onClick,
-        leadingIcon = { Icon(page.icon, contentDescription = null) }
-    )
+private fun AppearancePreviewCard(headline: String, detail: String, onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    com.petal.browser.ui.containment.PetalHeroCard(
+        modifier = Modifier.clip(RoundedCornerShape(28.dp)).clickable(onClick = onClick)
+    ) {
+        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column {
+                Text(headline, style = PetalText.cardTitle, color = scheme.onSurface, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                Text(detail, style = PetalText.cardBody, color = scheme.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                listOf(scheme.primary, scheme.secondary, scheme.tertiary, scheme.primaryContainer, scheme.surfaceContainerHighest)
+                    .forEach { color ->
+                        Box(Modifier.weight(1f).height(32.dp).clip(RoundedCornerShape(12.dp)).background(color))
+                    }
+            }
+        }
+    }
 }

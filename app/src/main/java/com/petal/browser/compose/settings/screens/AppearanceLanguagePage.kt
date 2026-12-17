@@ -344,7 +344,7 @@ fun AppearanceLanguagePage(
                     icon = Icons.Rounded.TravelExplore,
                     title = stringResource(R.string.ui_all_languages),
                     subtitle = "${PetalLanguages.ALL_LANGUAGES.size} languages supported",
-                    position = com.petal.browser.ui.containment.PetalGroupPosition.MIDDLE,
+                    position = com.petal.browser.ui.containment.PetalGroupPosition.BOTTOM,
                     iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
                     iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
                     onClick = {
@@ -353,7 +353,11 @@ fun AppearanceLanguagePage(
                     }
                 )
 
-                // Bottom item: Match Website Language toggle
+            }
+        }
+
+        PetalSettingsSection(title = "Websites") {
+                // Match Website Language toggle
                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                     title = stringResource(R.string.ui_website_language_title),
                     subtitle = stringResource(R.string.ui_website_language_subtitle),
@@ -366,9 +370,8 @@ fun AppearanceLanguagePage(
                             .putBoolean("sp_match_website_language", checked)
                             .apply()
                     },
-                    position = com.petal.browser.ui.containment.PetalGroupPosition.BOTTOM
+                    position = com.petal.browser.ui.containment.PetalGroupPosition.SINGLE
                 )
-            }
         }
     }
 }

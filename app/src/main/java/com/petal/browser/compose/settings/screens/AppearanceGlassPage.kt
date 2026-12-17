@@ -246,20 +246,28 @@ fun AppearanceGlassPage(
             }
         }
     ) {
-        // Section 5: Liquid Glass UI & Surfaces.
-        run {
-            PetalSettingsSection(
-                title = "Liquid Glass UI & Surfaces",
-                icon = Icons.Rounded.AutoAwesome,
-                cardId = "appearance_liquid_glass",
-                targetHighlightId = targetHighlightItemId
-            ) {
-                Text(
-                    text = "Stride and Vyxel-style glass with a shared frosted wallpaper, refracted edges and soft highlights.",
-                    style = PetalText.caption,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+        // Tuning state is hoisted so the preview, sliders and reset share it.
+                        // Real-time local state so sliding immediately updates on this screen and system-wide without lag
+                        val sp = remember(context) { PreferenceManager.getDefaultSharedPreferences(context) }
+                        var liveAlpha by remember { mutableFloatStateOf(liquidGlassAlpha) }
+                        var liveSheen by remember { mutableFloatStateOf(liquidGlassSheen) }
+                        var liveRefraction by remember { mutableFloatStateOf(liquidGlassRefraction) }
+                        var liveRefractionWidth by remember { mutableFloatStateOf(liquidGlassRefractionWidth) }
 
+                        LaunchedEffect(liquidGlassAlpha) { liveAlpha = liquidGlassAlpha }
+                        LaunchedEffect(liquidGlassSheen) { liveSheen = liquidGlassSheen }
+                        LaunchedEffect(liquidGlassRefraction) { liveRefraction = liquidGlassRefraction }
+                        LaunchedEffect(liquidGlassRefractionWidth) { liveRefractionWidth = liquidGlassRefractionWidth }
+
+                        val lensSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+
+                        var liveBlur by remember(sp) { mutableFloatStateOf(sp.getFloat("sp_liquid_glass_blur", -1f)) }
+
+        PetalSettingsSection(
+            title = "Liquid Glass",
+            cardId = "appearance_liquid_glass",
+            targetHighlightId = targetHighlightItemId
+        ) {
                 // Master Toggle
                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                     title = "Liquid Glass UI",
@@ -276,27 +284,9 @@ fun AppearanceGlassPage(
                     }
                 )
 
-                if (liquidGlassEnabled) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        // Real-time local state so sliding immediately updates on this screen and system-wide without lag
-                        val sp = remember(context) { PreferenceManager.getDefaultSharedPreferences(context) }
-                        var liveAlpha by remember { mutableFloatStateOf(liquidGlassAlpha) }
-                        var liveSheen by remember { mutableFloatStateOf(liquidGlassSheen) }
-                        var liveRefraction by remember { mutableFloatStateOf(liquidGlassRefraction) }
-                        var liveRefractionWidth by remember { mutableFloatStateOf(liquidGlassRefractionWidth) }
-
-                        LaunchedEffect(liquidGlassAlpha) { liveAlpha = liquidGlassAlpha }
-                        LaunchedEffect(liquidGlassSheen) { liveSheen = liquidGlassSheen }
-                        LaunchedEffect(liquidGlassRefraction) { liveRefraction = liquidGlassRefraction }
-                        LaunchedEffect(liquidGlassRefractionWidth) { liveRefractionWidth = liquidGlassRefractionWidth }
-
-                        val lensSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-
+            if (liquidGlassEnabled) {
+                com.petal.browser.ui.containment.PetalHeroCard {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         // Live preview: authentic Liquid Glass AGSL over moving colour. Every slider below
                         // drives it frame by frame (the values are the unsaved live ones) with zero lag.
                         com.petal.browser.ui.glass.PetalGlassLab(
@@ -337,163 +327,74 @@ fun AppearanceGlassPage(
                             }
                         }
 
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "Surface Translucency / Opacity",
-                                    style = PetalText.sectionHeader,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    text = "${Math.round(liveAlpha * 100)}%",
-                                    style = PetalText.value,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                            PetalSlider(
-                                value = liveAlpha,
-                                onValueChange = {
-                                    liveAlpha = it
-                                    sp.edit().putFloat("sp_liquid_glass_alpha", it).apply()
-                                },
-                                onValueChangeFinished = { onLiquidGlassAlphaChange(liveAlpha) },
-                                valueRange = 0.10f..0.95f,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
+                    }
+                }
+            }
+        }
 
-                        // Blur Strength Slider (Gaussian radius). -1 = Auto, each surface's own tuned blur.
-                        var liveBlur by remember(sp) { mutableFloatStateOf(sp.getFloat("sp_liquid_glass_blur", -1f)) }
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "Blur Strength",
-                                    style = PetalText.sectionHeader,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    text = if (liveBlur < 0f) "Auto" else "${Math.round(liveBlur)} dp",
-                                    style = PetalText.value,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                            PetalSlider(
-                                value = if (liveBlur < 0f) 12f else liveBlur,
-                                onValueChange = {
-                                    liveBlur = it
-                                    sp.edit().putFloat("sp_liquid_glass_blur", it).apply()
-                                },
-                                valueRange = 0f..32f,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-
-                        // Specular Sheen Intensity Slider
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "Specular Sheen & Border Reflection",
-                                    style = PetalText.sectionHeader,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    text = "${Math.round(liveSheen * 100)}%",
-                                    style = PetalText.value,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                            PetalSlider(
-                                value = liveSheen,
-                                onValueChange = {
-                                    liveSheen = it
-                                    sp.edit().putFloat("sp_liquid_glass_sheen", it).apply()
-                                },
-                                onValueChangeFinished = { onLiquidGlassSheenChange(liveSheen) },
-                                valueRange = 0f..1f,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-
-                        // Refraction Strength Slider
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "Refraction Strength",
-                                    style = PetalText.sectionHeader,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    text = if (lensSupported) "${Math.round(liveRefraction * 100)}%" else "Android 13+",
-                                    style = PetalText.value,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                            PetalSlider(
-                                value = liveRefraction,
-                                onValueChange = {
-                                    liveRefraction = it
-                                    sp.edit().putFloat("sp_liquid_glass_refraction", it).apply()
-                                },
-                                onValueChangeFinished = { onLiquidGlassRefractionChange(liveRefraction) },
-                                valueRange = 0f..2f,
-                                enabled = lensSupported,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            Text(
-                                text = if (lensSupported) "How strongly the rim bends what is behind the glass. 0% turns the lens off."
-                                else "Edge refraction needs Android 13 or newer. Your device shows blur only.",
-                                style = PetalText.caption,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-
-                        // Refraction Width Slider
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "Refraction Width",
-                                    style = PetalText.sectionHeader,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    text = if (lensSupported) "${Math.round(liveRefractionWidth * 100)}%" else "Android 13+",
-                                    style = PetalText.value,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                            PetalSlider(
-                                value = liveRefractionWidth,
-                                onValueChange = {
-                                    liveRefractionWidth = it
-                                    sp.edit().putFloat("sp_liquid_glass_refraction_width", it).apply()
-                                },
-                                onValueChangeFinished = { onLiquidGlassRefractionWidthChange(liveRefractionWidth) },
-                                valueRange = 0f..2f,
-                                enabled = lensSupported,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-
+        if (liquidGlassEnabled) {
+            PetalSettingsSection(title = "Tuning") {
+                com.petal.browser.ui.components.EnhancedSliderItem(
+                    value = liveAlpha,
+                    title = "Opacity",
+                    valueText = "${Math.round(liveAlpha * 100)}%",
+                    valueRange = 0.10f..0.95f,
+                    position = com.petal.browser.ui.containment.PetalGroupPosition.TOP,
+                    onValueChange = {
+                        liveAlpha = it
+                        sp.edit().putFloat("sp_liquid_glass_alpha", it).apply()
+                    },
+                    onValueChangeFinished = { onLiquidGlassAlphaChange(liveAlpha) }
+                )
+                com.petal.browser.ui.components.EnhancedSliderItem(
+                    value = if (liveBlur < 0f) 12f else liveBlur,
+                    title = "Blur strength",
+                    valueText = if (liveBlur < 0f) "Auto" else "${Math.round(liveBlur)} dp",
+                    valueRange = 0f..32f,
+                    position = com.petal.browser.ui.containment.PetalGroupPosition.MIDDLE,
+                    onValueChange = {
+                        liveBlur = it
+                        sp.edit().putFloat("sp_liquid_glass_blur", it).apply()
+                    }
+                )
+                com.petal.browser.ui.components.EnhancedSliderItem(
+                    value = liveSheen,
+                    title = "Specular sheen",
+                    valueText = "${Math.round(liveSheen * 100)}%",
+                    valueRange = 0f..1f,
+                    position = com.petal.browser.ui.containment.PetalGroupPosition.MIDDLE,
+                    onValueChange = {
+                        liveSheen = it
+                        sp.edit().putFloat("sp_liquid_glass_sheen", it).apply()
+                    },
+                    onValueChangeFinished = { onLiquidGlassSheenChange(liveSheen) }
+                )
+                com.petal.browser.ui.components.EnhancedSliderItem(
+                    value = liveRefraction,
+                    title = "Refraction strength",
+                    valueText = if (lensSupported) "${Math.round(liveRefraction * 100)}%" else "Android 13+",
+                    valueRange = 0f..2f,
+                    position = com.petal.browser.ui.containment.PetalGroupPosition.MIDDLE,
+                    enabled = lensSupported,
+                    onValueChange = {
+                        liveRefraction = it
+                        sp.edit().putFloat("sp_liquid_glass_refraction", it).apply()
+                    },
+                    onValueChangeFinished = { onLiquidGlassRefractionChange(liveRefraction) }
+                )
+                com.petal.browser.ui.components.EnhancedSliderItem(
+                    value = liveRefractionWidth,
+                    title = "Refraction width",
+                    valueText = if (lensSupported) "${Math.round(liveRefractionWidth * 100)}%" else "Android 13+",
+                    valueRange = 0f..2f,
+                    position = com.petal.browser.ui.containment.PetalGroupPosition.BOTTOM,
+                    enabled = lensSupported,
+                    onValueChange = {
+                        liveRefractionWidth = it
+                        sp.edit().putFloat("sp_liquid_glass_refraction_width", it).apply()
+                    },
+                    onValueChangeFinished = { onLiquidGlassRefractionWidthChange(liveRefractionWidth) }
+                )
                         com.petal.browser.ui.kit.TextButton(
                             onClick = {
                                 liveAlpha = 0.70f
@@ -516,24 +417,10 @@ fun AppearanceGlassPage(
                             modifier = Modifier.align(Alignment.End)
                         ) { Text("Reset glass tuning") }
 
-                        com.petal.browser.ui.glass.GlassEffectsSettings()
+                com.petal.browser.ui.glass.GlassEffectsSettings()
+            }
 
-                        Divider(
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                            modifier = Modifier.padding(vertical = 4.dp)
-                        )
-
-                        // Component Level Tweaks (Stride custom components)
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(
-                                text = "Component Surfaces",
-                                style = PetalText.sectionHeader,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(3.dp)
-                            ) {
+            PetalSettingsSection(title = "Surfaces") {
                                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                     title = "Cards & Containments",
                                     subtitle = "Apply liquid glass material to cards, list groups & dialogs",
@@ -587,31 +474,11 @@ fun AppearanceGlassPage(
                                         sp.edit().putBoolean("sp_liquid_glass_progressive_blur", it).apply()
                                     }
                                 )
-                                com.petal.browser.ui.kit.FilledTonalButton(
-                                    onClick = {
-                                        context.startActivity(Intent(context, com.petal.browser.widget.liquidglass.PetalLiquidGlassSettingsActivity::class.java))
-                                    },
-                                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
-                                ) {
-                                    Icon(Icons.Rounded.Widgets, contentDescription = null, modifier = Modifier.size(18.dp))
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text("Configure Liquid Glass Widgets")
-                                }
-                            }
-                        }
+            }
 
-                        Divider(
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                            modifier = Modifier.padding(vertical = 4.dp)
-                        )
-
-                        // Background Mode Selector
-                        Text(
-                            text = "Liquid Glass Background Layer",
-                            style = PetalText.sectionHeader,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-
+            PetalSettingsSection(title = "Glass background") {
+                com.petal.browser.ui.containment.PetalHeroCard {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         ExpressiveButtonGroup(
                             items = listOf(
                                 ExpressiveSegmentItem(id = "BLOOM_GLASS", label = "Bloom + glass", icon = Icons.Rounded.BubbleChart),

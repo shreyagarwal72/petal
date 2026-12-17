@@ -123,16 +123,8 @@ import kotlinx.coroutines.delay
 import java.util.Locale
 import androidx.compose.material3.Icon
 
-/**
- * Expressive Layout & Controls (ImageToolbox-style).
- *
- * Everything here is live: picking a switch / slider / shape / fling style, or moving a slider,
- * restyles the whole app on the spot - the picker sheets stay open so you can try each option and
- * see it applied behind the sheet. Liquid Glass needs no switch type: while it is active every
- * switch automatically becomes the glass toggle.
- */
 @Composable
-fun PetalLayoutSettingsSection(
+fun PetalControlStyleSection(
     targetHighlightItemId: String? = null,
     modifier: Modifier = Modifier
 ) {
@@ -141,23 +133,15 @@ fun PetalLayoutSettingsSection(
     val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
 
     var sheet by rememberSaveable { mutableStateOf<String?>(null) }
-    val total = 7
+    val total = 4
     fun pos(i: Int) = petalGroupPositionFor(i, total)
 
     PetalSettingsSection(
-        title = "Expressive Layout & Controls",
-        icon = Icons.Rounded.Gesture,
+        title = "Control style",
         cardId = "appearance_layout_controls",
         targetHighlightId = targetHighlightItemId,
         modifier = modifier
     ) {
-        Text(
-            text = "Switch, slider and shape styles from ImageToolbox - changes apply instantly across Petal.",
-            style = PetalText.caption,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 6.dp)
-        )
-
         PetalGroupRow(
             icon = ImageToolboxIcons.Rounded.ToggleOn,
             title = "Switch Type",
@@ -179,10 +163,157 @@ fun PetalLayoutSettingsSection(
             onClick = { sheet = SHEET_SLIDER }
         )
         PetalGroupRow(
+            icon = ImageToolboxIcons.Rounded.Animation,
+            title = "Fling Type",
+            subtitle = "${settings.flingType.title} · Applies to lists & app surfaces",
+            position = pos(2),
+            iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
+            iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
+            trailing = { EditGlyph() },
+            onClick = { sheet = SHEET_FLING }
+        )
+
+        PetalGroupRow(
+            icon = Icons.Rounded.Refresh,
+            title = "Pull to Refresh",
+            subtitle = "${settings.pullRefreshStyle.title} · Pull-down indicator style",
+            position = pos(3),
+            iconContainer = MaterialTheme.colorScheme.secondaryContainer,
+            iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
+            trailing = { EditGlyph() },
+            onClick = { sheet = SHEET_PULL_REFRESH }
+        )
+    }
+
+    if (sheet == SHEET_SWITCH) {
+        ChoiceSheet(
+            title = "Switch Type",
+            headerIcon = ImageToolboxIcons.Rounded.ToggleOff,
+            items = PetalSwitchType.entries,
+            selected = settings.switchType,
+            banner = if (isGlass) "Liquid Glass is on, so every switch is the glass toggle automatically. " +
+                "Your choice below applies as soon as Liquid Glass is off." else null,
+            onSelect = { t -> PetalLayoutState.update(context) { it.copy(switchType = t) } },
+            onDismiss = { sheet = null }
+        ) { item, selected, position, onClick ->
+            val demo = rememberDemoToggle()
+            ChoiceCard(
+                selected = selected,
+                title = item.title,
+                subtitle = item.subtitle,
+                icon = item.icon(),
+                position = position,
+                onClick = onClick,
+                trailingPreview = {
+                    // Always shows the real style (glassOverride = false) even while glass is active.
+                    PetalSwitch(
+                        checked = demo.value,
+                        onCheckedChange = { demo.value = it },
+                        thumbIcon = Icons.Rounded.Info,
+                        typeOverride = item,
+                        glassOverride = false
+                    )
+                }
+            )
+        }
+    }
+
+    if (sheet == SHEET_SLIDER) {
+        ChoiceSheet(
+            title = "Slider Type",
+            headerIcon = ImageToolboxIcons.Rounded.Slider,
+            items = PetalSliderType.entries,
+            selected = settings.sliderType,
+            banner = null,
+            onSelect = { t -> PetalLayoutState.update(context) { it.copy(sliderType = t) } },
+            onDismiss = { sheet = null }
+        ) { item, selected, position, onClick ->
+            ChoiceCard(
+                selected = selected,
+                title = item.title,
+                subtitle = item.subtitle,
+                icon = item.icon(),
+                position = position,
+                onClick = onClick,
+                bottomPreview = { SliderDemo(item) }
+            )
+        }
+    }
+
+    if (sheet == SHEET_FLING) {
+        ChoiceSheet(
+            title = "Fling Type",
+            headerIcon = ImageToolboxIcons.Rounded.Animation,
+            items = PetalFlingType.entries,
+            selected = settings.flingType,
+            banner = null,
+            onSelect = { t -> PetalLayoutState.update(context) { it.copy(flingType = t) } },
+            onDismiss = { sheet = null }
+        ) { item, selected, position, onClick ->
+            ChoiceCard(
+                selected = selected,
+                title = item.title,
+                subtitle = item.subtitle,
+                icon = item.icon(),
+                position = position,
+                onClick = onClick,
+                trailingPreview = { FlingDemo(item) }
+            )
+        }
+    }
+
+    if (sheet == SHEET_PULL_REFRESH) {
+        ChoiceSheet(
+            title = "Pull to Refresh",
+            headerIcon = Icons.Rounded.Refresh,
+            items = PetalPullRefreshStyle.entries,
+            selected = settings.pullRefreshStyle,
+            banner = "Each preview loops a simulated pull and is the same indicator the browser draws - " +
+                "drag on a preview to scrub it yourself. Only the look changes; the gesture is Firefox's.",
+            onSelect = { t -> PetalLayoutState.update(context) { it.copy(pullRefreshStyle = t) } },
+            onDismiss = { sheet = null }
+        ) { item, selected, position, onClick ->
+            ChoiceCard(
+                selected = selected,
+                title = item.title,
+                subtitle = item.subtitle,
+                icon = item.icon(),
+                position = position,
+                onClick = onClick,
+                bottomPreview = { PullRefreshStylePreview(item) }
+            )
+        }
+    }
+
+}
+
+@Composable
+fun PetalShapeStyleSection(
+    targetHighlightItemId: String? = null,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val settings = rememberPetalLayoutSettings()
+    val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
+
+    var sheet by rememberSaveable { mutableStateOf<String?>(null) }
+    val total = 2
+    fun pos(i: Int) = petalGroupPositionFor(i, total)
+    val totalContainment = 4
+    fun cpos(i: Int) = petalGroupPositionFor(i, totalContainment)
+
+
+    PetalSettingsSection(
+        title = "App shapes",
+        cardId = "appearance_shapes",
+        targetHighlightId = targetHighlightItemId,
+        modifier = modifier
+    ) {
+        PetalGroupRow(
             icon = ImageToolboxIcons.Rounded.RoundedCorner,
             title = "Shapes Type",
             subtitle = settings.shapeType.title,
-            position = pos(2),
+            position = pos(0),
             iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
             iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
             trailing = { EditGlyph() },
@@ -196,48 +327,10 @@ fun PetalLayoutSettingsSection(
             valueText = String.format(Locale.US, "%.2f", settings.cornersSize),
             defaultValue = 1f,
             valueRange = 0f..2f,
-            position = pos(3),
+            position = pos(1),
             onValueChange = { v -> PetalLayoutState.update(context) { it.copy(cornersSize = v) } }
         )
-
-        PetalGroupRow(
-            icon = ImageToolboxIcons.Rounded.Animation,
-            title = "Fling Type",
-            subtitle = "${settings.flingType.title} · Applies to lists & app surfaces",
-            position = pos(4),
-            iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
-            iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
-            trailing = { EditGlyph() },
-            onClick = { sheet = SHEET_FLING }
-        )
-
-        PetalGroupRow(
-            icon = Icons.Rounded.Refresh,
-            title = "Pull to Refresh",
-            subtitle = "${settings.pullRefreshStyle.title} · Pull-down indicator style",
-            position = pos(5),
-            iconContainer = MaterialTheme.colorScheme.secondaryContainer,
-            iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
-            trailing = { EditGlyph() },
-            onClick = { sheet = SHEET_PULL_REFRESH }
-        )
-
-        EnhancedSliderItem(
-            value = settings.motionDurationScale,
-            title = "Motion Duration Scale",
-            icon = Icons.Rounded.FastForward,
-            valueText = String.format(Locale.US, "%.2fx", settings.motionDurationScale),
-            defaultValue = 1f,
-            valueRange = 0.25f..3f,
-            steps = 10,
-            position = pos(6),
-            onValueChange = { v -> PetalLayoutState.update(context) { it.copy(motionDurationScale = v) } }
-        )
     }
-
-    // Containment shapes  containment's own shape style, corner size and icon container shape.
-    val totalContainment = 4
-    fun cpos(i: Int) = petalGroupPositionFor(i, totalContainment)
 
     PetalSettingsSection(
         title = "Containment Shapes",
@@ -293,63 +386,6 @@ fun PetalLayoutSettingsSection(
             trailing = { EditGlyph() },
             onClick = { sheet = SHEET_BADGE_SHAPE }
         )
-    }
-
-    // Pickers  selection applies immediately; the sheet stays open to compare styles.
-
-    if (sheet == SHEET_SWITCH) {
-        ChoiceSheet(
-            title = "Switch Type",
-            headerIcon = ImageToolboxIcons.Rounded.ToggleOff,
-            items = PetalSwitchType.entries,
-            selected = settings.switchType,
-            banner = if (isGlass) "Liquid Glass is on, so every switch is the glass toggle automatically. " +
-                "Your choice below applies as soon as Liquid Glass is off." else null,
-            onSelect = { t -> PetalLayoutState.update(context) { it.copy(switchType = t) } },
-            onDismiss = { sheet = null }
-        ) { item, selected, position, onClick ->
-            val demo = rememberDemoToggle()
-            ChoiceCard(
-                selected = selected,
-                title = item.title,
-                subtitle = item.subtitle,
-                icon = item.icon(),
-                position = position,
-                onClick = onClick,
-                trailingPreview = {
-                    // Always shows the real style (glassOverride = false) even while glass is active.
-                    PetalSwitch(
-                        checked = demo.value,
-                        onCheckedChange = { demo.value = it },
-                        thumbIcon = Icons.Rounded.Info,
-                        typeOverride = item,
-                        glassOverride = false
-                    )
-                }
-            )
-        }
-    }
-
-    if (sheet == SHEET_SLIDER) {
-        ChoiceSheet(
-            title = "Slider Type",
-            headerIcon = ImageToolboxIcons.Rounded.Slider,
-            items = PetalSliderType.entries,
-            selected = settings.sliderType,
-            banner = null,
-            onSelect = { t -> PetalLayoutState.update(context) { it.copy(sliderType = t) } },
-            onDismiss = { sheet = null }
-        ) { item, selected, position, onClick ->
-            ChoiceCard(
-                selected = selected,
-                title = item.title,
-                subtitle = item.subtitle,
-                icon = item.icon(),
-                position = position,
-                onClick = onClick,
-                bottomPreview = { SliderDemo(item) }
-            )
-        }
     }
 
     if (sheet == SHEET_SHAPE) {
@@ -456,50 +492,6 @@ fun PetalLayoutSettingsSection(
         }
     }
 
-    if (sheet == SHEET_FLING) {
-        ChoiceSheet(
-            title = "Fling Type",
-            headerIcon = ImageToolboxIcons.Rounded.Animation,
-            items = PetalFlingType.entries,
-            selected = settings.flingType,
-            banner = null,
-            onSelect = { t -> PetalLayoutState.update(context) { it.copy(flingType = t) } },
-            onDismiss = { sheet = null }
-        ) { item, selected, position, onClick ->
-            ChoiceCard(
-                selected = selected,
-                title = item.title,
-                subtitle = item.subtitle,
-                icon = item.icon(),
-                position = position,
-                onClick = onClick,
-                trailingPreview = { FlingDemo(item) }
-            )
-        }
-    }
-
-    if (sheet == SHEET_PULL_REFRESH) {
-        ChoiceSheet(
-            title = "Pull to Refresh",
-            headerIcon = Icons.Rounded.Refresh,
-            items = PetalPullRefreshStyle.entries,
-            selected = settings.pullRefreshStyle,
-            banner = "Each preview loops a simulated pull and is the same indicator the browser draws - " +
-                "drag on a preview to scrub it yourself. Only the look changes; the gesture is Firefox's.",
-            onSelect = { t -> PetalLayoutState.update(context) { it.copy(pullRefreshStyle = t) } },
-            onDismiss = { sheet = null }
-        ) { item, selected, position, onClick ->
-            ChoiceCard(
-                selected = selected,
-                title = item.title,
-                subtitle = item.subtitle,
-                icon = item.icon(),
-                position = position,
-                onClick = onClick,
-                bottomPreview = { PullRefreshStylePreview(item) }
-            )
-        }
-    }
 }
 
 private const val SHEET_SWITCH = "switch"
