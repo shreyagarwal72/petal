@@ -29,9 +29,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
-import com.petal.browser.ui.kit.FilledTonalButton
 import com.petal.browser.ui.kit.FilledTonalButton
 import com.petal.browser.ui.kit.Button
 import androidx.compose.runtime.*
@@ -303,7 +302,7 @@ private fun BrowserPermissionSheet(
             PermissionEntry(
                 title = "Default Browser",
                 description = "Open links and in-app browsing with Petal first",
-                icon = Icons.Filled.Language,
+                icon = Icons.Rounded.Language,
                 isGranted = isDefault,
                 actionText = "Set",
                 onGrant = { activity?.let { PetalBrowserPermissionDialog.requestSetDefaultBrowser(it) } }
@@ -313,7 +312,7 @@ private fun BrowserPermissionSheet(
             PermissionEntry(
                 title = "Camera",
                 description = "Video calls, QR scanning, and camera websites",
-                icon = Icons.Filled.Videocam,
+                icon = Icons.Rounded.Videocam,
                 isGranted = camera,
                 actionText = "Grant",
                 onGrant = { activity?.let { request.launch(arrayOf(Manifest.permission.CAMERA)) } }
@@ -323,7 +322,7 @@ private fun BrowserPermissionSheet(
             PermissionEntry(
                 title = "Microphone",
                 description = "Voice search, audio notes, and media calls",
-                icon = Icons.Filled.Mic,
+                icon = Icons.Rounded.Mic,
                 isGranted = microphone,
                 actionText = "Grant",
                 onGrant = { activity?.let { request.launch(arrayOf(Manifest.permission.RECORD_AUDIO)) } }
@@ -333,7 +332,7 @@ private fun BrowserPermissionSheet(
             PermissionEntry(
                 title = "Location",
                 description = "Maps and location-aware web experiences",
-                icon = Icons.Filled.LocationOn,
+                icon = Icons.Rounded.LocationOn,
                 isGranted = location,
                 actionText = "Grant",
                 onGrant = {
@@ -348,7 +347,7 @@ private fun BrowserPermissionSheet(
                 PermissionEntry(
                     title = "Notifications",
                     description = "Download progress, alerts, and web updates",
-                    icon = Icons.Filled.Notifications,
+                    icon = Icons.Rounded.Notifications,
                     isGranted = notifications,
                     actionText = "Grant",
                     onGrant = { activity?.let { request.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS)) } }
@@ -358,7 +357,7 @@ private fun BrowserPermissionSheet(
                 PermissionEntry(
                     title = "Photos and videos",
                     description = "Media picker, file uploads, and attachment selection",
-                    icon = Icons.Filled.PhotoLibrary,
+                    icon = Icons.Rounded.PhotoLibrary,
                     isGranted = media,
                     actionText = "Grant",
                     onGrant = { activity?.let { request.launch(arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO)) } }
@@ -369,7 +368,7 @@ private fun BrowserPermissionSheet(
                 PermissionEntry(
                     title = "Storage & Media",
                     description = "File uploads, image previews, and web downloads",
-                    icon = Icons.Filled.Folder,
+                    icon = Icons.Rounded.Folder,
                     isGranted = media,
                     actionText = "Grant",
                     onGrant = { activity?.let { request.launch(arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)) } }
@@ -425,7 +424,7 @@ private fun BrowserPermissionSheet(
                         .background(MaterialTheme.colorScheme.primaryContainer)
                 )
                 Icon(
-                    imageVector = Icons.Filled.Security,
+                    imageVector = Icons.Rounded.Security,
                     contentDescription = null,
                     modifier = Modifier.size(36.dp),
                     tint = MaterialTheme.colorScheme.onPrimaryContainer
@@ -520,7 +519,7 @@ private fun BrowserPermissionSheet(
                     .heightIn(min = 48.dp)
             ) {
                 Icon(
-                    imageVector = if (allGranted) Icons.Filled.CheckCircle else Icons.Filled.Check,
+                    imageVector = if (allGranted) Icons.Rounded.CheckCircle else Icons.Rounded.Check,
                     contentDescription = null,
                     modifier = Modifier.size(20.dp)
                 )
@@ -579,7 +578,7 @@ private fun ZenithPermissionItemRow(
         },
         trailing = {
             if (isGranted) {
-                Icon(Icons.Filled.CheckCircle, contentDescription = stringResource(R.string.ui_granted), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+                Icon(Icons.Rounded.CheckCircle, contentDescription = stringResource(R.string.ui_granted), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
             } else {
                 FilledTonalButton(onClick = onGrant, shape = ExpressiveButtonShape, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)) {
                     Text(actionText, style = PetalText.button)

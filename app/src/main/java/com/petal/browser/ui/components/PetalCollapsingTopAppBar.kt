@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
@@ -139,11 +139,11 @@ fun PetalCollapsingTopAppBar(
                 }
                 if (scrolled) {
                     FilledIconButton(shape = com.petal.browser.ui.theme.ExpressiveButtonShape,onClick = onNavigateBack, modifier = btnModifier) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.Rounded.ArrowBack, contentDescription = "Back")
                     }
                 } else {
                     FilledTonalIconButton(shape = com.petal.browser.ui.theme.ExpressiveButtonShape,onClick = onNavigateBack, modifier = btnModifier) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.Rounded.ArrowBack, contentDescription = "Back")
                     }
                 }
             }

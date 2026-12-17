@@ -46,7 +46,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.Card
 import com.petal.browser.ui.kit.TextField
@@ -134,11 +134,11 @@ fun AppearanceLanguagePage(
                                 .fillMaxWidth()
                                 .liquidGlassChrome(shape = langSearchShape, enabled = isSheetGlass, sheenIntensity = 0.45f),
                             placeholder = { Text("Search language...") },
-                            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                             trailingIcon = {
                                 if (languageSearchQuery.isNotEmpty()) {
                                     IconButton(onClick = { languageSearchQuery = "" }) {
-                                        Icon(Icons.Filled.Clear, contentDescription = "Clear")
+                                        Icon(Icons.Rounded.Clear, contentDescription = "Clear")
                                     }
                                 }
                             },
@@ -191,7 +191,7 @@ fun AppearanceLanguagePage(
                                         val badgeContainer = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest
                                         val badgeTint = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
                                         com.petal.browser.ui.containment.PetalGroupIconBadge(
-                                            icon = Icons.Filled.Translate,
+                                            icon = Icons.Rounded.Translate,
                                             container = badgeContainer,
                                             tint = badgeTint
                                         )
@@ -213,7 +213,7 @@ fun AppearanceLanguagePage(
                                     trailing = {
                                         if (isSelected) {
                                             Icon(
-                                                imageVector = Icons.Filled.CheckCircle,
+                                                imageVector = Icons.Rounded.CheckCircle,
                                                 contentDescription = "Selected",
                                                 tint = MaterialTheme.colorScheme.primary,
                                                 modifier = Modifier.size(22.dp)
@@ -276,7 +276,7 @@ fun AppearanceLanguagePage(
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             com.petal.browser.ui.containment.PetalGroupIconBadge(
-                                icon = Icons.Filled.Language,
+                                icon = Icons.Rounded.Language,
                                 container = MaterialTheme.colorScheme.secondaryContainer,
                                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                 size = 38.dp,
@@ -330,7 +330,7 @@ fun AppearanceLanguagePage(
                                         },
                                         label = { Text(lang.nativeName) },
                                         leadingIcon = if (isSelected) {
-                                            { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                                            { Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
                                         } else null
                                     )
                                 }
@@ -341,7 +341,7 @@ fun AppearanceLanguagePage(
 
                 // Middle item: Action row to open All Languages modal sheet
                 com.petal.browser.ui.containment.PetalGroupRow(
-                    icon = Icons.Filled.TravelExplore,
+                    icon = Icons.Rounded.TravelExplore,
                     title = stringResource(R.string.ui_all_languages),
                     subtitle = "${PetalLanguages.ALL_LANGUAGES.size} languages supported",
                     position = com.petal.browser.ui.containment.PetalGroupPosition.BOTTOM,
@@ -361,7 +361,7 @@ fun AppearanceLanguagePage(
                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                     title = stringResource(R.string.ui_website_language_title),
                     subtitle = stringResource(R.string.ui_website_language_subtitle),
-                    icon = Icons.Filled.Http,
+                    icon = Icons.Rounded.Http,
                     checked = matchWebsiteLanguage,
                     onCheckedChange = { checked ->
                         onMatchWebsiteLanguageChange(checked)

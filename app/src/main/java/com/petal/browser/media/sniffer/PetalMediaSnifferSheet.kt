@@ -29,15 +29,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Public
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.VideoLibrary
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material3.AssistChip
 import com.petal.browser.ui.kit.Button
 import com.petal.browser.compose.composable.PetalContainedLoadingIndicator
@@ -46,8 +46,8 @@ import androidx.compose.material3.DropdownMenuItem
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import androidx.compose.material.icons.filled.Audiotrack
-import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.rounded.Audiotrack
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material3.ButtonDefaults
 import com.petal.browser.ui.kit.FilledTonalButton
 import com.petal.browser.ui.containment.PetalSheetPill
@@ -157,7 +157,7 @@ fun PetalMediaSnifferOverlay(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.VideoLibrary,
+                        imageVector = Icons.Rounded.VideoLibrary,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(22.dp)
@@ -193,7 +193,7 @@ fun PetalMediaSnifferOverlay(
                         .clip(ExpressiveButtonShape)
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Close,
+                        imageVector = Icons.Rounded.Close,
                         contentDescription = "Dismiss",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp)
@@ -285,7 +285,7 @@ private fun PetalMediaSheet(
                         if (directItems.size > 1) {
                             PetalSheetPill(
                                 text = stringResource(R.string.ui_all, directItems.size),
-                                icon = Icons.Filled.Download,
+                                icon = Icons.Rounded.Download,
                                 tone = PetalSheetTone.Primary,
                                 minHeight = 44.dp,
                                 onClick = {
@@ -330,7 +330,7 @@ private fun PetalMediaSheet(
                                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
                                         com.petal.browser.ui.containment.PetalGroupIconBadge(
-                                            icon = if (isAudio) Icons.Filled.Audiotrack else Icons.Filled.VideoLibrary,
+                                            icon = if (isAudio) Icons.Rounded.Audiotrack else Icons.Rounded.VideoLibrary,
                                             container = if (isAudio) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer,
                                             tint = if (isAudio) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onPrimaryContainer,
                                             size = 42.dp,
@@ -381,7 +381,7 @@ private fun PetalMediaSheet(
                                     ) {
                                         PetalSheetPill(
                                             text = stringResource(R.string.ui_play),
-                                            icon = Icons.Filled.PlayArrow,
+                                            icon = Icons.Rounded.PlayArrow,
                                             tone = PetalSheetTone.Primary,
                                             minHeight = 52.dp,
                                             modifier = Modifier.weight(1f),
@@ -391,7 +391,7 @@ private fun PetalMediaSheet(
                                         if (!isStream) {
                                             PetalSheetPill(
                                                 text = stringResource(R.string.ui_download),
-                                                icon = Icons.Filled.Download,
+                                                icon = Icons.Rounded.Download,
                                                 tone = PetalSheetTone.Tertiary,
                                                 minHeight = 52.dp,
                                                 modifier = Modifier.weight(1f),
@@ -402,7 +402,7 @@ private fun PetalMediaSheet(
                                         }
 
                                         PetalSheetIconPill(
-                                            icon = Icons.Filled.ContentCopy,
+                                            icon = Icons.Rounded.ContentCopy,
                                             contentDescription = stringResource(R.string.ui_copy),
                                             minHeight = 52.dp,
                                             modifier = Modifier.size(52.dp),

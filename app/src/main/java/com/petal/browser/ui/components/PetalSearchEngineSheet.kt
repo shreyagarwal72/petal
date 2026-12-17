@@ -7,7 +7,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextField
 import com.petal.browser.ui.kit.IconButton
@@ -327,7 +327,7 @@ fun PetalSearchEngineSheetContent(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                PetalGroupIconBadge(Icons.Filled.Search, size = 48.dp)
+                PetalGroupIconBadge(Icons.Rounded.Search, size = 48.dp)
                 Column {
                     Text(stringResource(R.string.ui_choose_default_search_engine), style = PetalText.sheetTitle)
                     Text(stringResource(R.string.ui_built_in_and_unlimited_custom), style = PetalText.rowSubtitle)
@@ -338,16 +338,16 @@ fun PetalSearchEngineSheetContent(
                 val engine = engines[index]
                 val isSelected = engine.index == selectedIndex
                 val badgeIcon = when (engine.name.lowercase()) {
-                    "google" -> Icons.Filled.Search
-                    "duckduckgo" -> Icons.Filled.Shield
-                    "startpage" -> Icons.Filled.VpnKey
-                    "brave search", "brave" -> Icons.Filled.Security
-                    "bing" -> Icons.Filled.Search
-                    "searxng", "searx" -> Icons.Filled.ManageSearch
-                    "qwant" -> Icons.Filled.TravelExplore
-                    "ecosia" -> Icons.Filled.Eco
-                    "torrays" -> Icons.Filled.CloudDownload
-                    else -> if (engine.custom) Icons.Filled.Tune else Icons.Filled.Search
+                    "google" -> Icons.Rounded.Search
+                    "duckduckgo" -> Icons.Rounded.Shield
+                    "startpage" -> Icons.Rounded.VpnKey
+                    "brave search", "brave" -> Icons.Rounded.Security
+                    "bing" -> Icons.Rounded.Search
+                    "searxng", "searx" -> Icons.Rounded.ManageSearch
+                    "qwant" -> Icons.Rounded.TravelExplore
+                    "ecosia" -> Icons.Rounded.Eco
+                    "torrays" -> Icons.Rounded.CloudDownload
+                    else -> if (engine.custom) Icons.Rounded.Tune else Icons.Rounded.Search
                 }
                 PetalGroupListRow(
                     position = position,
@@ -361,12 +361,12 @@ fun PetalSearchEngineSheetContent(
                     trailing = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (engine.custom) {
-                        IconButton(onClick = { editingEngine = engine }) { Icon(Icons.Filled.Edit, stringResource(R.string.ui_edit)) }
+                        IconButton(onClick = { editingEngine = engine }) { Icon(Icons.Rounded.Edit, stringResource(R.string.ui_edit)) }
                         IconButton(onClick = {
                             customEngines = customEngines.filterNot { it.index == engine.index }
                             saveCustomSearchEngines(context, customEngines)
                             if (selectedIndex == engine.index) selectedIndex = 0
-                        }) { Icon(Icons.Filled.DeleteOutline, stringResource(R.string.ui_delete)) }
+                        }) { Icon(Icons.Rounded.DeleteOutline, stringResource(R.string.ui_delete)) }
                             }
                             RadioButton(selected = isSelected, onClick = { selectedIndex = engine.index })
                         }
@@ -383,7 +383,7 @@ fun PetalSearchEngineSheetContent(
                     contentColor = MaterialTheme.colorScheme.onSurface
                 )
             ) {
-                Icon(Icons.Filled.Add, null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.Add, null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.ui_add_custom_search_engine), style = PetalText.button)
             }

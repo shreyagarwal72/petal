@@ -26,7 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.Card
 import com.petal.browser.ui.kit.IconButton
@@ -470,7 +470,7 @@ fun PetalUpdateSheetContent(
                         .size(36.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Close,
+                        imageVector = Icons.Rounded.Close,
                         contentDescription = "Dismiss",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp)
@@ -481,22 +481,22 @@ fun PetalUpdateSheetContent(
             // Status-driven Hero styling (Petal Expressive style)
             val (heroTint, heroIcon, eyebrowText) = when (val state = liveUpdateState) {
                 is PetalUpdateManager.UpdateDownloadState.Downloading -> {
-                    Triple(MaterialTheme.colorScheme.primary, Icons.Filled.Downloading, "Update Downloading")
+                    Triple(MaterialTheme.colorScheme.primary, Icons.Rounded.Downloading, "Update Downloading")
                 }
                 is PetalUpdateManager.UpdateDownloadState.Paused -> {
-                    Triple(MaterialTheme.colorScheme.tertiary, Icons.Filled.PauseCircle, "Download Paused")
+                    Triple(MaterialTheme.colorScheme.tertiary, Icons.Rounded.PauseCircle, "Download Paused")
                 }
                 is PetalUpdateManager.UpdateDownloadState.Completed -> {
-                    Triple(MaterialTheme.colorScheme.primary, Icons.Filled.CheckCircle, "Ready to Install")
+                    Triple(MaterialTheme.colorScheme.primary, Icons.Rounded.CheckCircle, "Ready to Install")
                 }
                 is PetalUpdateManager.UpdateDownloadState.Failed -> {
-                    Triple(MaterialTheme.colorScheme.error, Icons.Filled.ErrorOutline, "Download Failed")
+                    Triple(MaterialTheme.colorScheme.error, Icons.Rounded.ErrorOutline, "Download Failed")
                 }
                 else -> {
                     if (updateInfo.isUpdateAvailable) {
-                        Triple(MaterialTheme.colorScheme.primary, Icons.Filled.SystemUpdate, "New Update Available")
+                        Triple(MaterialTheme.colorScheme.primary, Icons.Rounded.SystemUpdate, "New Update Available")
                     } else {
-                        Triple(MaterialTheme.colorScheme.secondary, Icons.Filled.Verified, "All Caught Up")
+                        Triple(MaterialTheme.colorScheme.secondary, Icons.Rounded.Verified, "All Caught Up")
                     }
                 }
             }
@@ -562,7 +562,7 @@ fun PetalUpdateSheetContent(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Icon(
-                                imageVector = Icons.Filled.ArrowForward,
+                                imageVector = Icons.Rounded.ArrowForward,
                                 contentDescription = null,
                                 modifier = Modifier.size(14.dp),
                                 tint = MaterialTheme.colorScheme.primary
@@ -688,7 +688,7 @@ fun PetalUpdateSheetContent(
                                         contentColor = MaterialTheme.colorScheme.onSurface
                                     )
                                 ) {
-                                    Icon(Icons.Filled.PauseCircle, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Rounded.PauseCircle, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(6.dp))
                                     Text("Pause", style = PetalText.button)
                                 }
@@ -799,7 +799,7 @@ fun PetalUpdateSheetContent(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
-                                        Icons.Filled.CheckCircle,
+                                        Icons.Rounded.CheckCircle,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                         modifier = Modifier.size(20.dp)
@@ -826,7 +826,7 @@ fun PetalUpdateSheetContent(
                                     .fillMaxWidth()
                                     .heightIn(min = 52.dp)
                             ) {
-                                Icon(Icons.Filled.DownloadDone, contentDescription = null, modifier = Modifier.size(20.dp))
+                                Icon(Icons.Rounded.DownloadDone, contentDescription = null, modifier = Modifier.size(20.dp))
                                 Spacer(Modifier.width(8.dp))
                                 Text("Install Update", style = PetalText.button)
                             }
@@ -848,7 +848,7 @@ fun PetalUpdateSheetContent(
                                 .fillMaxWidth()
                                 .height(52.dp)
                         ) {
-                            Icon(Icons.Filled.FileDownload, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Rounded.FileDownload, contentDescription = null, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 text = "Download & Install Update",
@@ -870,7 +870,7 @@ fun PetalUpdateSheetContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            Icons.Filled.Warning,
+                            Icons.Rounded.Warning,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.size(22.dp)
@@ -956,7 +956,7 @@ fun PetalUpdateSheetContent(
                         .fillMaxWidth()
                         .height(48.dp)
                 ) {
-                    Icon(Icons.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.ui_view_release_notes_on_github), style = PetalText.button)
                 }
@@ -1034,7 +1034,7 @@ fun PetalChangelogHistorySheetContent(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Filled.History,
+                    imageVector = Icons.Rounded.History,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(34.dp)
@@ -1161,7 +1161,7 @@ fun PetalChangelogHistorySheetContent(
                                             )
                                         ) {
                                             Icon(
-                                                Icons.Filled.OpenInNew,
+                                                Icons.Rounded.OpenInNew,
                                                 contentDescription = stringResource(R.string.ui_view_on_github),
                                                 modifier = Modifier.size(18.dp)
                                             )

@@ -14,7 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextField
 import androidx.compose.runtime.*
@@ -152,14 +152,14 @@ fun SearchHomeSettingsScreenContent(
                         when (index) {
                             0 -> {
                                 com.petal.browser.ui.containment.PetalGroupRow(
-                                    icon = Icons.Filled.Search,
+                                    icon = Icons.Rounded.Search,
                                     title = stringResource(R.string.ui_default_search_provider),
                                     subtitle = currentEngineName,
                                     position = position,
                                     onClick = { showEngineSheet = true },
                                     trailing = {
                                         Icon(
-                                            Icons.Filled.ChevronRight,
+                                            Icons.Rounded.ChevronRight,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -170,7 +170,7 @@ fun SearchHomeSettingsScreenContent(
                                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                     title = stringResource(R.string.ui_engine_selector_in_search_box),
                                     subtitle = stringResource(R.string.ui_show_search_engine_icon_on),
-                                    icon = Icons.Filled.ManageSearch,
+                                    icon = Icons.Rounded.ManageSearch,
                                     checked = showSearchEngineSelectorInOmnibox,
                                     position = position,
                                     onCheckedChange = onShowSearchEngineSelectorInOmniboxChange
@@ -180,7 +180,7 @@ fun SearchHomeSettingsScreenContent(
                                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                     title = stringResource(R.string.ui_show_search_suggestions),
                                     subtitle = stringResource(R.string.ui_show_search_suggestions_summary),
-                                    icon = Icons.Filled.TravelExplore,
+                                    icon = Icons.Rounded.TravelExplore,
                                     checked = enableLiveSuggestions,
                                     position = position,
                                     onCheckedChange = onEnableLiveSuggestionsChange
@@ -190,7 +190,7 @@ fun SearchHomeSettingsScreenContent(
                                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
                                     title = stringResource(R.string.ui_search_suggestions_in_private),
                                     subtitle = stringResource(R.string.ui_search_suggestions_in_private_summary),
-                                    icon = Icons.Filled.VpnLock,
+                                    icon = Icons.Rounded.VpnLock,
                                     checked = searchSuggestionsPrivate && enableLiveSuggestions,
                                     enabled = enableLiveSuggestions,
                                     position = position,

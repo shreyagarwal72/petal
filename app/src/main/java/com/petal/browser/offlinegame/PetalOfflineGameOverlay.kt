@@ -50,9 +50,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.WifiOff
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -289,7 +289,7 @@ private fun PetalOfflineGameScreen(
 
                 HopButton(
                     text = stringResource(R.string.offline_game_try_again),
-                    icon = Icons.Filled.Refresh,
+                    icon = Icons.Rounded.Refresh,
                     container = cs.primary,
                     content = cs.onPrimary,
                     modifier = Modifier.fillMaxWidth(),
@@ -318,7 +318,7 @@ private fun ErrorHeader(hostError: Boolean, url: String?, reduceMotion: Boolean)
                     .background(cs.primaryContainer, PetalMaterialShapes.Cookie9Sided.toShape())
             )
             Icon(
-                imageVector = Icons.Filled.WifiOff,
+                imageVector = Icons.Rounded.WifiOff,
                 contentDescription = null,
                 tint = cs.onPrimaryContainer,
                 modifier = Modifier.size(28.dp)
@@ -412,7 +412,7 @@ private fun GameCard(
             ) {
                 HopButton(
                     text = stringResource(R.string.offline_game_play),
-                    icon = Icons.Filled.PlayArrow,
+                    icon = Icons.Rounded.PlayArrow,
                     container = cs.tertiaryContainer,
                     content = cs.onTertiaryContainer,
                     onClick = onStart
@@ -510,7 +510,7 @@ private fun GameOverCard(state: PetalHopState) {
             Spacer(Modifier.height(10.dp))
             HopButton(
                 text = stringResource(R.string.offline_game_play_again),
-                icon = Icons.Filled.Refresh,
+                icon = Icons.Rounded.Refresh,
                 container = cs.primary,
                 content = cs.onPrimary,
                 onClick = { state.restart() }

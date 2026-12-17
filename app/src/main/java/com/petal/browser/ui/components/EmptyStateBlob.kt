@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.Button
 import androidx.compose.runtime.Composable
@@ -66,7 +66,7 @@ fun DownloadsEmptyIllustration(
                 verticalArrangement = Arrangement.Center
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Download,
+                    imageVector = Icons.Rounded.Download,
                     contentDescription = null,
                     tint = contentColor,
                     modifier = Modifier.size(26.dp)
@@ -115,7 +115,7 @@ fun BookmarksEmptyIllustration(
                 verticalArrangement = Arrangement.Center
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Star,
+                    imageVector = Icons.Rounded.Star,
                     contentDescription = null,
                     tint = contentColor,
                     modifier = Modifier.size(24.dp)
@@ -167,7 +167,7 @@ fun HistoryEmptyIllustration(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = Icons.Filled.HistoryToggleOff,
+                imageVector = Icons.Rounded.HistoryToggleOff,
                 contentDescription = null,
                 tint = contentColor,
                 modifier = Modifier.size(28.dp)

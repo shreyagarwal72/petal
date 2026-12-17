@@ -7,7 +7,7 @@ import androidx.compose.material3.*
 import com.petal.browser.ui.kit.IconButton
 import com.petal.browser.ui.kit.TextButton
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -105,7 +105,7 @@ fun PetalThemedSnackbar(
                     modifier = Modifier.size(28.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Close,
+                        imageVector = Icons.Rounded.Close,
                         contentDescription = stringResource(R.string.ui_dismiss),
                         tint = dismissActionColor,
                         modifier = Modifier.size(18.dp)

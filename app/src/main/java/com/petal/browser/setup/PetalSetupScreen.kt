@@ -40,9 +40,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -319,7 +319,7 @@ private fun SetupScaffold(
                                 contentColor = MaterialTheme.colorScheme.onSurface
                             )
                         ) {
-                            Icon(Icons.Filled.Restore, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                            Icon(Icons.Rounded.Restore, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
                             Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.petal_setup_restore_button), fontWeight = FontWeight.SemiBold)
                         }
@@ -335,7 +335,7 @@ private fun SetupScaffold(
                                     contentColor = MaterialTheme.colorScheme.onSurface
                                 )
                             ) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.petal_setup_back))
+                                Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.petal_setup_back))
                             }
                             PrimaryAction(
                                 label = stringResource(if (isLast) R.string.petal_setup_start_browsing else R.string.petal_setup_next),
@@ -383,6 +383,6 @@ private fun PrimaryAction(label: String, modifier: Modifier = Modifier, onClick:
     ) {
         Text(label, style = PetalText.button, maxLines = 1)
         Spacer(Modifier.width(8.dp))
-        Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.size(20.dp))
+        Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(20.dp))
     }
 }

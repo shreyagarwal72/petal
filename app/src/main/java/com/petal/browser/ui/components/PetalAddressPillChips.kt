@@ -18,9 +18,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Extension
-import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -214,7 +214,7 @@ private fun ExtensionChip(
         ) {
             Box(contentAlignment = Alignment.Center) {
                 if (icon != null) icon() else Icon(
-                    imageVector = Icons.Filled.Extension,
+                    imageVector = Icons.Rounded.Extension,
                     contentDescription = label,
                     tint = MaterialTheme.colorScheme.onSecondaryContainer,
                     modifier = Modifier.size(18.dp)
@@ -297,7 +297,7 @@ fun TranslateChipButton(
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
-                    imageVector = Icons.Filled.Translate,
+                    imageVector = Icons.Rounded.Translate,
                     contentDescription = "Translate page",
                     tint = if (isTranslated) MaterialTheme.colorScheme.onPrimary
                     else MaterialTheme.colorScheme.onSecondaryContainer,
@@ -372,7 +372,7 @@ fun PetalTranslateSheet(tabId: String, onDismiss: () -> Unit) {
                                     style = PetalText.rowTitle,
                                     modifier = Modifier.weight(1f)
                                 )
-                                if (selected) Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                if (selected) Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             }
                         }
                     }

@@ -36,11 +36,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Fingerprint
-import androidx.compose.material.icons.filled.Key
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Fingerprint
+import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextButton
 import com.petal.browser.ui.kit.FilledTonalButton
@@ -193,9 +193,9 @@ fun PetalBiometricExpressiveSheet(
                     ) {
                         Icon(
                             imageVector = when {
-                                isSuccess -> Icons.Filled.CheckCircle
-                                errorMessage != null -> Icons.Filled.Warning
-                                else -> Icons.Filled.Fingerprint
+                                isSuccess -> Icons.Rounded.CheckCircle
+                                errorMessage != null -> Icons.Rounded.Warning
+                                else -> Icons.Rounded.Fingerprint
                             },
                             contentDescription = stringResource(R.string.ui_biometric_icon),
                             tint = when {
@@ -267,7 +267,7 @@ fun PetalBiometricExpressiveSheet(
                             ),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Icon(Icons.Filled.Key, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.Key, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(stringResource(R.string.ui_use_password), fontWeight = FontWeight.SemiBold)
                         }
@@ -285,7 +285,7 @@ fun PetalBiometricExpressiveSheet(
                         ),
                         modifier = Modifier.weight(1f)
                     ) {
-                        Icon(Icons.Filled.Fingerprint, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Fingerprint, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(if (errorMessage != null) "Retry" else "Authenticate", fontWeight = FontWeight.Bold)
                     }

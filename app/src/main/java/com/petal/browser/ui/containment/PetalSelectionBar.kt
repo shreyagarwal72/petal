@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -73,7 +73,7 @@ fun PetalSelectionBar(
         inline.forEach { SelectionBarItem(it) }
         if (needsOverflow) {
             SelectionBarItem(
-                SelectionAction(Icons.Filled.MoreHoriz, stringResource(R.string.ui_more)) { showMore = true }
+                SelectionAction(Icons.Rounded.MoreHoriz, stringResource(R.string.ui_more)) { showMore = true }
             )
         }
         destructive.forEach { SelectionBarItem(it) }

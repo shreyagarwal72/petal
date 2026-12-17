@@ -7,9 +7,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.EnhancedEncryption
-import androidx.compose.material.icons.filled.FileDownload
-import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.rounded.EnhancedEncryption
+import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextField
 import com.petal.browser.ui.kit.FilledTonalButton
@@ -84,7 +84,7 @@ fun PetalPasswordExportDialog(
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(
-                        if (exportEncrypted) Icons.Filled.EnhancedEncryption else Icons.Filled.Lock,
+                        if (exportEncrypted) Icons.Rounded.EnhancedEncryption else Icons.Rounded.Lock,
                         contentDescription = null,
                         tint = if (exportEncrypted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(24.dp)
@@ -105,7 +105,7 @@ fun PetalPasswordExportDialog(
                 }
                 com.petal.browser.ui.components.IconSwitch(
                     checked = exportEncrypted,
-                    icon = if (exportEncrypted) Icons.Filled.EnhancedEncryption else Icons.Filled.Lock,
+                    icon = if (exportEncrypted) Icons.Rounded.EnhancedEncryption else Icons.Rounded.Lock,
                     onCheckedChange = { exportEncrypted = it }
                 )
             }
@@ -211,7 +211,7 @@ fun PetalPasswordExportDialog(
                 )
             ) {
                 Icon(
-                    if (exportEncrypted) Icons.Filled.EnhancedEncryption else Icons.Filled.FileDownload,
+                    if (exportEncrypted) Icons.Rounded.EnhancedEncryption else Icons.Rounded.FileDownload,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp)
                 )

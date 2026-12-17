@@ -24,7 +24,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.Card
 import com.petal.browser.ui.kit.TextField
@@ -153,9 +153,9 @@ fun PetalBrowserStoreScreen(
 
     val tabItems = remember {
         listOf(
-            com.petal.browser.ui.components.PetalButtonGroupItem(0, "Add-ons", icon = Icons.Filled.Extension),
-            com.petal.browser.ui.components.PetalButtonGroupItem(1, "Scripts", icon = Icons.Filled.Code),
-            com.petal.browser.ui.components.PetalButtonGroupItem(2, "Filters", icon = Icons.Filled.Shield)
+            com.petal.browser.ui.components.PetalButtonGroupItem(0, "Add-ons", icon = Icons.Rounded.Extension),
+            com.petal.browser.ui.components.PetalButtonGroupItem(1, "Scripts", icon = Icons.Rounded.Code),
+            com.petal.browser.ui.components.PetalButtonGroupItem(2, "Filters", icon = Icons.Rounded.Shield)
         )
     }
 
@@ -203,11 +203,11 @@ fun PetalBrowserStoreScreen(
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
                             placeholder = { Text(stringResource(R.string.ui_store_search_hint)) },
-                            leadingIcon = { Icon(Icons.Filled.Search, null, tint = MaterialTheme.colorScheme.primary) },
+                            leadingIcon = { Icon(Icons.Rounded.Search, null, tint = MaterialTheme.colorScheme.primary) },
                             trailingIcon = {
                                 if (searchQuery.isNotEmpty()) {
                                     IconButton(onClick = { searchQuery = "" }) {
-                                        Icon(Icons.Filled.Close, stringResource(R.string.ui_close))
+                                        Icon(Icons.Rounded.Close, stringResource(R.string.ui_close))
                                     }
                                 }
                             },
@@ -348,10 +348,10 @@ private fun StoreExtensionsPage(
     // Group addons by category for structured sections
     val categorySections = remember(allAddons) {
         listOf(
-            Triple(PetalStoreCatalog.AddonCategory.BLOCKERS, "Ad Blockers & Filters", Icons.Filled.Shield),
-            Triple(PetalStoreCatalog.AddonCategory.PRIVACY, "Privacy & Security", Icons.Filled.Security),
-            Triple(PetalStoreCatalog.AddonCategory.MEDIA, "Media & Streaming", Icons.Filled.PlayCircle),
-            Triple(PetalStoreCatalog.AddonCategory.TOOLS, "Utilities & Productivity", Icons.Filled.Construction)
+            Triple(PetalStoreCatalog.AddonCategory.BLOCKERS, "Ad Blockers & Filters", Icons.Rounded.Shield),
+            Triple(PetalStoreCatalog.AddonCategory.PRIVACY, "Privacy & Security", Icons.Rounded.Security),
+            Triple(PetalStoreCatalog.AddonCategory.MEDIA, "Media & Streaming", Icons.Rounded.PlayCircle),
+            Triple(PetalStoreCatalog.AddonCategory.TOOLS, "Utilities & Productivity", Icons.Rounded.Construction)
         )
     }
 
@@ -416,7 +416,7 @@ private fun StoreExtensionsPage(
                             horizontalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
                             PetalGroupIconBadge(
-                                icon = Icons.Filled.Extension,
+                                icon = Icons.Rounded.Extension,
                                 variant = PetalBadgeVariant.PRIMARY,
                                 size = 48.dp,
                                 iconSize = 26.dp,
@@ -476,12 +476,12 @@ private fun StoreExtensionsPage(
                 item {
                     PetalSettingsSection(
                         title = if (isSearching) "Search Results (${filteredAddons.size})" else selectedCategory.displayName,
-                        icon = if (isSearching) Icons.Filled.Search else Icons.Filled.Extension
+                        icon = if (isSearching) Icons.Rounded.Search else Icons.Rounded.Extension
                     ) {
                         if (filteredAddons.isEmpty()) {
                             StoreEmptyStateCard(
                                 message = "No matching add-ons found",
-                                icon = Icons.Filled.ExtensionOff
+                                icon = Icons.Rounded.ExtensionOff
                             )
                         } else {
                             filteredAddons.forEachIndexed { index, addon ->
@@ -566,7 +566,7 @@ private fun FeaturedAddonsRow(
                                 modifier = Modifier.size(32.dp)
                             )
                         } else {
-                            Icon(visual?.icon ?: Icons.Filled.Extension, null, tint = visual?.accentColor ?: MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
+                            Icon(visual?.icon ?: Icons.Rounded.Extension, null, tint = visual?.accentColor ?: MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
                         }
                     }
                     Column {
@@ -616,7 +616,7 @@ private fun StoreAddonRow(
                     )
                 } else {
                     Icon(
-                        imageVector = visual?.icon ?: Icons.Filled.Extension,
+                        imageVector = visual?.icon ?: Icons.Rounded.Extension,
                         contentDescription = null,
                         tint = visual?.accentColor ?: MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(24.dp)
@@ -645,7 +645,7 @@ private fun StoreAddonRow(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
-                        Icon(Icons.Filled.Star, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(11.dp))
+                        Icon(Icons.Rounded.Star, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(11.dp))
                         Text(addon.rating.toString(), style = PetalText.badge, color = MaterialTheme.colorScheme.onTertiaryContainer)
                     }
                 }
@@ -665,7 +665,7 @@ private fun StoreAddonRow(
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
                     modifier = Modifier.height(36.dp)
                 ) {
-                    Icon(Icons.Filled.Check, null, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.Check, null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text(stringResource(R.string.ui_store_installed), fontWeight = FontWeight.SemiBold)
                 }
@@ -727,7 +727,7 @@ private fun StoreScriptsPage(
                     horizontalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     PetalGroupIconBadge(
-                        icon = Icons.Filled.Verified,
+                        icon = Icons.Rounded.Verified,
                         variant = PetalBadgeVariant.SECONDARY,
                         size = 48.dp,
                         iconSize = 26.dp,
@@ -752,12 +752,12 @@ private fun StoreScriptsPage(
         item {
             PetalSettingsSection(
                 title = "Verified Userscripts (${filteredScripts.size})",
-                icon = Icons.Filled.Code
+                icon = Icons.Rounded.Code
             ) {
                 if (filteredScripts.isEmpty()) {
                     StoreEmptyStateCard(
                         message = "No matching scripts found",
-                        icon = Icons.Filled.CodeOff
+                        icon = Icons.Rounded.CodeOff
                     )
                 } else {
                     filteredScripts.forEachIndexed { index, script ->
@@ -777,7 +777,7 @@ private fun StoreScriptsPage(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
-                                        Icons.Filled.Javascript,
+                                        Icons.Rounded.Javascript,
                                         contentDescription = null,
                                         tint = if (isInstalled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSecondaryContainer,
                                         modifier = Modifier.size(26.dp)
@@ -819,7 +819,7 @@ private fun StoreScriptsPage(
                             trailing = {
                                 IconSwitch(
                                     checked = isInstalled,
-                                    icon = Icons.Filled.Code,
+                                    icon = Icons.Rounded.Code,
                                     onCheckedChange = { onToggleScript(script, it) }
                                 )
                             }
@@ -885,7 +885,7 @@ private fun StoreFilterListsPage(
                     horizontalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     PetalGroupIconBadge(
-                        icon = Icons.Filled.Shield,
+                        icon = Icons.Rounded.Shield,
                         variant = PetalBadgeVariant.SURFACE_TONAL,
                         size = 48.dp,
                         iconSize = 26.dp,
@@ -910,12 +910,12 @@ private fun StoreFilterListsPage(
         item {
             PetalSettingsSection(
                 title = "Blocklist Subscriptions (${filteredLists.size})",
-                icon = Icons.Filled.FilterList
+                icon = Icons.Rounded.FilterList
             ) {
                 if (filteredLists.isEmpty()) {
                     StoreEmptyStateCard(
                         message = "No matching filter lists found",
-                        icon = Icons.Filled.FilterListOff
+                        icon = Icons.Rounded.FilterListOff
                     )
                 } else {
                     filteredLists.forEachIndexed { index, filter ->
@@ -934,7 +934,7 @@ private fun StoreFilterListsPage(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
-                                        Icons.Filled.FilterList,
+                                        Icons.Rounded.FilterList,
                                         contentDescription = null,
                                         tint = if (isSubscribed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(24.dp)
@@ -974,7 +974,7 @@ private fun StoreFilterListsPage(
                             trailing = {
                                 IconSwitch(
                                     checked = isSubscribed,
-                                    icon = Icons.Filled.Shield,
+                                    icon = Icons.Rounded.Shield,
                                     onCheckedChange = { onToggleFilterList(filter, it) }
                                 )
                             }

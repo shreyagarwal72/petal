@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.FolderShared
+import androidx.compose.material.icons.rounded.FolderShared
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,7 +49,7 @@ fun PetalProfileAvatar(
                 )
             } else {
                 Icon(
-                    imageVector = Icons.Filled.FolderShared,
+                    imageVector = Icons.Rounded.FolderShared,
                     contentDescription = null,
                     tint = profile.getComposeColor(),
                     modifier = Modifier.size(size * 0.55f),

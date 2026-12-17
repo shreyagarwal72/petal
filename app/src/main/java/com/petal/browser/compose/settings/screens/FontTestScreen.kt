@@ -13,10 +13,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -102,7 +102,7 @@ fun FontTestScreen(
                     onValueChange = { customText = it },
                     label = { Text("Interactive Text") },
                     modifier = Modifier.fillMaxWidth(),
-                    leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
+                    leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null) },
                     shape = RoundedCornerShape(16.dp)
                 )
 
@@ -183,7 +183,7 @@ fun FontTestScreen(
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = colorScheme.primary)
+                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = colorScheme.primary)
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 sandboxSettings.preset.label,
@@ -253,7 +253,7 @@ fun FontTestScreen(
                 },
                 modifier = Modifier.weight(1f)
             ) {
-                Icon(Icons.Filled.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
                 Text("Reset Sandbox")
             }
@@ -264,7 +264,7 @@ fun FontTestScreen(
                 },
                 modifier = Modifier.weight(1f)
             ) {
-                Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
                 Text("Apply to Petal")
             }

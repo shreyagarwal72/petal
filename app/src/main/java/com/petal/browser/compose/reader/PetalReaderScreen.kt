@@ -26,7 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.FilterChip
 import androidx.compose.runtime.*
@@ -179,7 +179,7 @@ fun PetalReaderScreen(
                                         com.petal.browser.ui.components.PetalOverflowAction(
                                             id = "listen",
                                             label = "Listen Aloud",
-                                            icon = if (isTtsActive && ttsEngine.isSpeaking) Icons.Filled.VolumeUp else Icons.Filled.Headphones,
+                                            icon = if (isTtsActive && ttsEngine.isSpeaking) Icons.Rounded.VolumeUp else Icons.Rounded.Headphones,
                                             onClick = {
                                                 if (!isTtsActive) {
                                                     ttsEngine.loadText("${article.title}. ${article.contentText}")
@@ -193,7 +193,7 @@ fun PetalReaderScreen(
                                         com.petal.browser.ui.components.PetalOverflowAction(
                                             id = "appearance",
                                             label = "Format Appearance",
-                                            icon = Icons.Filled.FormatSize,
+                                            icon = Icons.Rounded.FormatSize,
                                             onClick = { showAppearanceSheet = true }
                                         ),
                                     )
@@ -245,7 +245,7 @@ fun PetalReaderScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Filled.PersonOutline,
+                                        imageVector = Icons.Rounded.PersonOutline,
                                         contentDescription = null,
                                         tint = subtitleTextColor,
                                         modifier = Modifier.size(16.dp)
@@ -379,7 +379,7 @@ fun PetalReaderScreen(
                                                     ) {
                                                         if (isSelected) {
                                                             Icon(
-                                                                imageVector = Icons.Filled.Check,
+                                                                imageVector = Icons.Rounded.Check,
                                                                 contentDescription = null,
                                                                 tint = contentColor,
                                                                 modifier = Modifier.size(14.dp)

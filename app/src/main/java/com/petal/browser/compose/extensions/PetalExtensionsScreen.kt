@@ -38,8 +38,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextField
 import com.petal.browser.ui.kit.IconButton
@@ -272,7 +272,7 @@ fun PetalExtensionsScreen(
                                 shape = RoundedCornerShape(20.dp),
                                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
                             ) {
-                                Icon(Icons.Filled.Add, contentDescription = null)
+                                Icon(Icons.Rounded.Add, contentDescription = null)
                                 Spacer(Modifier.width(8.dp))
                                 Text(stringResource(R.string.ui_install_from_amo_xpi))
                             }
@@ -297,7 +297,7 @@ fun PetalExtensionsScreen(
                                         selectedTabIndex = 0
                                     },
                                     text = { Text("Installed (${firefoxExtensions.size})", fontWeight = FontWeight.SemiBold) },
-                                    icon = { Icon(Icons.Filled.Extension, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                                    icon = { Icon(Icons.Rounded.Extension, contentDescription = null, modifier = Modifier.size(18.dp)) }
                                 )
                                 Tab(
                                     selected = selectedTabIndex == 1,
@@ -315,7 +315,7 @@ fun PetalExtensionsScreen(
                                         selectedTabIndex = 2
                                     },
                                     text = { Text("Tweaks", fontWeight = FontWeight.SemiBold) },
-                                    icon = { Icon(Icons.Filled.Tune, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                                    icon = { Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(18.dp)) }
                                 )
                             }
                         }
@@ -562,7 +562,7 @@ private fun InstalledExtensionsTab(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    imageVector = Icons.Filled.ExtensionOff,
+                                    imageVector = Icons.Rounded.ExtensionOff,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(28.dp)
@@ -678,7 +678,7 @@ private fun ExtensionRow(
                     )
                 } else {
                     Icon(
-                        Icons.Filled.Extension,
+                        Icons.Rounded.Extension,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(22.dp)
@@ -721,7 +721,7 @@ private fun ExtensionRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconSwitch(
                     checked = extension.enabled,
-                    icon = Icons.Filled.Check,
+                    icon = Icons.Rounded.Check,
                     onCheckedChange = onToggleEnabled
                 )
 
@@ -732,13 +732,13 @@ private fun ExtensionRow(
                             showMenu = true
                         }
                     ) {
-                        Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.ui_more_options))
+                        Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.ui_more_options))
                     }
                     PetalPopupMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
                         if (extension.optionsPageUrl != null) {
                             PetalPopupMenuItem(
                                 text = stringResource(R.string.ui_settings),
-                                leadingIcon = { Icon(Icons.Filled.Settings, contentDescription = null) },
+                                leadingIcon = { Icon(Icons.Rounded.Settings, contentDescription = null) },
                                 onClick = {
                                     showMenu = false
                                     onOpenSettings()
@@ -748,7 +748,7 @@ private fun ExtensionRow(
                         if (extension.supportsPopup) {
                             PetalPopupMenuItem(
                                 text = stringResource(R.string.ui_open_extension),
-                                leadingIcon = { Icon(Icons.Filled.OpenInBrowser, contentDescription = null) },
+                                leadingIcon = { Icon(Icons.Rounded.OpenInBrowser, contentDescription = null) },
                                 onClick = {
                                     showMenu = false
                                     onOpen()
@@ -757,7 +757,7 @@ private fun ExtensionRow(
                         }
                         PetalPopupMenuItem(
                             text = stringResource(R.string.ui_details),
-                            leadingIcon = { Icon(Icons.Filled.Info, contentDescription = null) },
+                            leadingIcon = { Icon(Icons.Rounded.Info, contentDescription = null) },
                             onClick = {
                                 showMenu = false
                                 onShowDetails()
@@ -765,7 +765,7 @@ private fun ExtensionRow(
                         )
                         PetalPopupMenuItem(
                             text = stringResource(R.string.ui_remove_extension),
-                            leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+                            leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
                             onClick = {
                                 showMenu = false
                                 onUninstall()
@@ -817,11 +817,11 @@ private fun ExploreExtensionsTab(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     placeholder = { Text("Search verified Firefox add-ons...") },
-                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                     trailingIcon = {
                         if (searchQuery.isNotBlank()) {
                             IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Filled.Clear, contentDescription = "Clear search")
+                                Icon(Icons.Rounded.Clear, contentDescription = "Clear search")
                             }
                         }
                     },
@@ -867,13 +867,13 @@ private fun ExploreExtensionsTab(
                                 .background(MaterialTheme.colorScheme.primaryContainer),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Filled.Public, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                            Icon(Icons.Rounded.Public, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text("Browse Mozilla Add-ons (AMO)", style = PetalText.rowTitle)
                             Text("Explore thousands of extensions on addons.mozilla.org", style = PetalText.rowSubtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Icon(Icons.Filled.OpenInNew, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.OpenInNew, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                     }
                 }
             }
@@ -923,7 +923,7 @@ private fun ExploreExtensionsTab(
                                 )
                             } else {
                                 Icon(
-                                    imageVector = visual?.icon ?: Icons.Filled.Extension,
+                                    imageVector = visual?.icon ?: Icons.Rounded.Extension,
                                     contentDescription = null,
                                     tint = visual?.accentColor ?: MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(24.dp)
@@ -966,7 +966,7 @@ private fun ExploreExtensionsTab(
                     },
                     trailing = {
                         if (isInstalled) {
-                            Icon(Icons.Filled.CheckCircle, "Installed", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                            Icon(Icons.Rounded.CheckCircle, "Installed", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                         } else {
                             FilledTonalIconButton(
                                 shape = ExpressiveButtonShape,
@@ -976,7 +976,7 @@ private fun ExploreExtensionsTab(
                                 },
                                 modifier = Modifier.size(36.dp)
                             ) {
-                                Icon(Icons.Filled.Download, "Install", modifier = Modifier.size(18.dp))
+                                Icon(Icons.Rounded.Download, "Install", modifier = Modifier.size(18.dp))
                             }
                         }
                     }
@@ -1047,7 +1047,7 @@ private fun TweaksExtensionsTab(
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Filled.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text("Select .XPI File")
                     }
@@ -1115,7 +1115,7 @@ private fun TweaksExtensionsTab(
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Filled.CollectionsBookmark, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.CollectionsBookmark, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text("Configure Custom Collection")
                     }
@@ -1149,7 +1149,7 @@ private fun TweaksExtensionsTab(
                         }
                         IconSwitch(
                             checked = isDevMode,
-                            icon = Icons.Filled.Code,
+                            icon = Icons.Rounded.Code,
                             onCheckedChange = { checked ->
                                 isDevMode = checked
                                 sp.edit().putBoolean("sp_extension_developer_mode", checked).apply()
@@ -1179,7 +1179,7 @@ private fun TweaksExtensionsTab(
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Text(ext.name, style = PetalText.listItemTitle, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                                    Icon(Icons.Filled.Code, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Rounded.Code, contentDescription = null, modifier = Modifier.size(18.dp))
                                 }
                             }
                         }
@@ -1202,7 +1202,7 @@ private fun TweaksExtensionsTab(
             onDismissRequest = { showCustomCollectionDialog = false },
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.CollectionsBookmark, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Icon(Icons.Rounded.CollectionsBookmark, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(8.dp))
                     Text("AMO Add-on Collection", style = PetalText.dialogTitle)
                 }
@@ -1359,7 +1359,7 @@ private fun TweaksExtensionsTab(
 data class PermissionItem(
     val title: String,
     val description: String,
-    val icon: ImageVector = Icons.Filled.Security
+    val icon: ImageVector = Icons.Rounded.Security
 )
 
 private fun extractExtensionPermissions(extension: WebExtension): List<PermissionItem> {
@@ -1393,41 +1393,41 @@ private fun extractExtensionPermissions(extension: WebExtension): List<Permissio
     for (perm in rawList.distinct()) {
         when {
             perm == "<all_urls>" || perm == "*://*/*" || perm == "http://*/*" || perm == "https://*/*" ->
-                add("Access all website data", "Can access, read, and modify content on all websites you visit", Icons.Filled.Language)
+                add("Access all website data", "Can access, read, and modify content on all websites you visit", Icons.Rounded.Language)
             perm.startsWith("*://*.") || perm.startsWith("https://*.") || perm.startsWith("http://*.") -> {
                 val domain = perm.substringAfter("://*.").substringBefore("/*")
-                add("Website data for $domain", "Can access and modify content on $domain and subdomains", Icons.Filled.Public)
+                add("Website data for $domain", "Can access and modify content on $domain and subdomains", Icons.Rounded.Public)
             }
             perm.startsWith("*://") || perm.startsWith("https://") || perm.startsWith("http://") -> {
                 val domain = perm.substringAfter("://").substringBefore("/*")
-                add("Website data for $domain", "Can access content on $domain", Icons.Filled.Public)
+                add("Website data for $domain", "Can access content on $domain", Icons.Rounded.Public)
             }
             perm == "webRequest" || perm == "webRequestBlocking" ->
-                add("Web requests", "Can intercept, filter, or block network traffic", Icons.Filled.AltRoute)
+                add("Web requests", "Can intercept, filter, or block network traffic", Icons.Rounded.AltRoute)
             perm == "tabs" ->
-                add("Browser tabs", "Can access tab URLs, titles, and track tab switching", Icons.Filled.Tab)
+                add("Browser tabs", "Can access tab URLs, titles, and track tab switching", Icons.Rounded.Tab)
             perm == "storage" || perm == "unlimitedStorage" ->
-                add("Local storage", "Can store client-side settings, rules, and cache locally", Icons.Filled.Storage)
+                add("Local storage", "Can store client-side settings, rules, and cache locally", Icons.Rounded.Storage)
             perm == "cookies" ->
-                add("Cookies", "Can read, set, or modify website cookies", Icons.Filled.Cookie)
+                add("Cookies", "Can read, set, or modify website cookies", Icons.Rounded.Cookie)
             perm == "notifications" ->
-                add("Notifications", "Can display system alerts and push notifications", Icons.Filled.Notifications)
+                add("Notifications", "Can display system alerts and push notifications", Icons.Rounded.Notifications)
             perm == "downloads" || perm == "downloads.open" ->
-                add("Downloads", "Can manage and trigger file downloads", Icons.Filled.Download)
+                add("Downloads", "Can manage and trigger file downloads", Icons.Rounded.Download)
             perm == "contextMenus" ->
-                add("Context menus", "Can add custom items to link and selection menus", Icons.Filled.MenuOpen)
+                add("Context menus", "Can add custom items to link and selection menus", Icons.Rounded.MenuOpen)
             perm == "activeTab" || perm == "scripting" ->
-                add("Active tab content", "Can run scripts and modify elements on the currently active tab", Icons.Filled.Code)
+                add("Active tab content", "Can run scripts and modify elements on the currently active tab", Icons.Rounded.Code)
             perm == "alarms" ->
-                add("Background alarms", "Can run periodic tasks in the background", Icons.Filled.Alarm)
+                add("Background alarms", "Can run periodic tasks in the background", Icons.Rounded.Alarm)
             perm == "clipboardRead" || perm == "clipboardWrite" ->
-                add("Clipboard", "Can read from or write to your system clipboard", Icons.Filled.ContentPaste)
+                add("Clipboard", "Can read from or write to your system clipboard", Icons.Rounded.ContentPaste)
             perm == "privacy" ->
-                add("Privacy settings", "Can control browser privacy protections", Icons.Filled.Shield)
+                add("Privacy settings", "Can control browser privacy protections", Icons.Rounded.Shield)
             perm == "proxy" ->
-                add("Proxy management", "Can route connections through a custom proxy", Icons.Filled.VpnLock)
+                add("Proxy management", "Can route connections through a custom proxy", Icons.Rounded.VpnLock)
             perm.isNotBlank() && !perm.startsWith("moz-") ->
-                add(perm, "Feature permission declared in extension manifest", Icons.Filled.Security)
+                add(perm, "Feature permission declared in extension manifest", Icons.Rounded.Security)
         }
     }
     return result
@@ -1483,7 +1483,7 @@ private fun ExtensionDetailSheet(
                         )
                     } else {
                         Icon(
-                            imageVector = Icons.Filled.Extension,
+                            imageVector = Icons.Rounded.Extension,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(28.dp)
@@ -1507,7 +1507,7 @@ private fun ExtensionDetailSheet(
 
                 IconSwitch(
                     checked = extension.enabled,
-                    icon = Icons.Filled.Check,
+                    icon = Icons.Rounded.Check,
                     onCheckedChange = onToggleEnabled
                 )
             }
@@ -1535,7 +1535,7 @@ private fun ExtensionDetailSheet(
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f)
                     ) {
-                        Icon(Icons.Filled.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.ui_settings))
                     }
@@ -1551,7 +1551,7 @@ private fun ExtensionDetailSheet(
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f)
                     ) {
-                        Icon(Icons.Filled.OpenInBrowser, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.OpenInBrowser, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text("Open Popup")
                     }
@@ -1577,7 +1577,7 @@ private fun ExtensionDetailSheet(
                                 .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Filled.VisibilityOff, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Rounded.VisibilityOff, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                         }
                         Column {
                             Text(
@@ -1593,7 +1593,7 @@ private fun ExtensionDetailSheet(
                     }
                     IconSwitch(
                         checked = extension.allowedInPrivateBrowsing,
-                        icon = Icons.Filled.Check,
+                        icon = Icons.Rounded.Check,
                         onCheckedChange = onTogglePrivate
                     )
                 }
@@ -1606,7 +1606,7 @@ private fun ExtensionDetailSheet(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Filled.Security, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Rounded.Security, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                         Text(
                             text = "Granted Permissions (${permissions.size})",
                             style = PetalText.sectionHeader
@@ -1663,7 +1663,7 @@ private fun ExtensionDetailSheet(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text("View on addons.mozilla.org", style = PetalText.button, color = MaterialTheme.colorScheme.primary)
-                            Icon(Icons.Filled.OpenInNew, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.OpenInNew, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                         }
                     }
                 }
@@ -1681,7 +1681,7 @@ private fun ExtensionDetailSheet(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text("Visit Official Homepage", style = PetalText.button, color = MaterialTheme.colorScheme.onSurface)
-                            Icon(Icons.Filled.Language, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.Language, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                         }
                     }
                 }
@@ -1694,7 +1694,7 @@ private fun ExtensionDetailSheet(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp)
             ) {
-                Icon(Icons.Filled.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.ui_remove_extension))
             }
@@ -1704,7 +1704,7 @@ private fun ExtensionDetailSheet(
     if (showUninstallConfirm) {
         PetalMaterialAlertDialog(
             onDismissRequest = { showUninstallConfirm = false },
-            icon = { Icon(Icons.Filled.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+            icon = { Icon(Icons.Rounded.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
             title = { Text("Remove ${extension.name}?") },
             text = { Text("This will completely remove the add-on and all its saved settings from Petal Browser.") },
             confirmButton = {
@@ -1784,7 +1784,7 @@ private fun AddExtensionSheet(
                 shape = btnShape,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Icon(Icons.Filled.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.ui_import_local_xpi_file))
             }
@@ -1831,7 +1831,7 @@ internal fun InstallPermissionDialog(prompt: PetalExtensionManager.PendingPrompt
     val displayName = prompt.displayName
     PetalMaterialAlertDialog(
         onDismissRequest = { prompt.respond(false) },
-        icon = { Icon(Icons.Filled.Extension, contentDescription = null) },
+        icon = { Icon(Icons.Rounded.Extension, contentDescription = null) },
         title = { Text(if (prompt.isUpdate) "Update $displayName?" else "Add $displayName?") },
         text = {
             Column {
@@ -1971,7 +1971,7 @@ fun PetalExtensionPopupScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         PetalGroupIconBadge(
-                            Icons.Filled.Extension, PetalBadgeVariant.PRIMARY, size = 44.dp, iconSize = 22.dp
+                            Icons.Rounded.Extension, PetalBadgeVariant.PRIMARY, size = 44.dp, iconSize = 22.dp
                         )
                         Column(Modifier.weight(1f)) {
                             Text(
@@ -1988,14 +1988,14 @@ fun PetalExtensionPopupScreen(
                             )
                         }
                         PopupHeaderButton(
-                            icon = Icons.Filled.Refresh,
+                            icon = Icons.Rounded.Refresh,
                             description = stringResource(R.string.ui_refresh),
                             shapeKey = "popup_refresh",
                             onClick = { try { popup.session.reload() } catch (_: Throwable) {} }
                         )
                         if (PetalExtensionManager.findInstalledExtension(popup.extensionId)?.optionsPageUrl != null) {
                             PopupHeaderButton(
-                                icon = Icons.Filled.Settings,
+                                icon = Icons.Rounded.Settings,
                                 description = stringResource(R.string.ui_extension_settings),
                                 shapeKey = "popup_settings",
                                 onClick = {
@@ -2005,7 +2005,7 @@ fun PetalExtensionPopupScreen(
                             )
                         }
                         PopupHeaderButton(
-                            icon = Icons.Filled.Close,
+                            icon = Icons.Rounded.Close,
                             description = stringResource(R.string.ui_close),
                             shapeKey = "popup_close",
                             accent = PetalIconAccent.ERROR,

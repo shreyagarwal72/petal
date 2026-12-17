@@ -3,7 +3,7 @@ package com.petal.browser.ui.components
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.GetApp
+import androidx.compose.material.icons.rounded.GetApp
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextButton
 import com.petal.browser.ui.kit.Button
@@ -52,7 +52,7 @@ fun PetalPwaInstallBanner(
                 modifier = Modifier.weight(1f)
             ) {
                 Icon(
-                    imageVector = Icons.Filled.GetApp,
+                    imageVector = Icons.Rounded.GetApp,
                     contentDescription = stringResource(R.string.ui_install_pwa_app),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(28.dp)

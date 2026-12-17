@@ -41,9 +41,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.InsertDriveFile
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextField
 import com.petal.browser.ui.kit.FilterChip
@@ -54,7 +54,6 @@ import com.petal.browser.compose.composable.PetalContainedLoadingIndicator
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -409,7 +408,7 @@ private fun PetalFileViewerTopBar(
                 contentDescription = stringResource(R.string.ui_back),
             ) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
@@ -439,7 +438,7 @@ private fun PetalFileViewerTopBar(
                         contentDescription = stringResource(R.string.ui_save_file),
                     ) {
                         Icon(
-                            imageVector = Icons.Filled.Save,
+                            imageVector = Icons.Rounded.Save,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                         )
@@ -450,7 +449,7 @@ private fun PetalFileViewerTopBar(
                         contentDescription = if (isWordWrap) "Disable word wrap" else "Enable word wrap",
                     ) {
                         Icon(
-                            imageVector = Icons.Filled.WrapText,
+                            imageVector = Icons.Rounded.WrapText,
                             contentDescription = null,
                             tint = if (isWordWrap) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                         )
@@ -462,7 +461,7 @@ private fun PetalFileViewerTopBar(
                     contentDescription = if (isEditing) "View mode" else "Edit mode",
                 ) {
                     Icon(
-                        imageVector = if (isEditing) Icons.Filled.Visibility else Icons.Filled.Edit,
+                        imageVector = if (isEditing) Icons.Rounded.Visibility else Icons.Rounded.Edit,
                         contentDescription = null,
                         tint = if (isEditing) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                     )
@@ -475,7 +474,7 @@ private fun PetalFileViewerTopBar(
                 contentDescription = stringResource(R.string.ui_share_file),
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Share,
+                    imageVector = Icons.Rounded.Share,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
@@ -487,7 +486,7 @@ private fun PetalFileViewerTopBar(
                 contentDescription = stringResource(R.string.ui_open_with_external_app),
             ) {
                 Icon(
-                    imageVector = Icons.Filled.OpenInNew,
+                    imageVector = Icons.Rounded.OpenInNew,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
@@ -658,7 +657,7 @@ private fun ArchiveViewerContent(
                                         contentDescription = "Up",
                                     ) {
                                         Icon(
-                                            Icons.AutoMirrored.Filled.ArrowBack,
+                                            Icons.AutoMirrored.Rounded.ArrowBack,
                                             contentDescription = null,
                                             modifier = Modifier.size(20.dp)
                                         )
@@ -666,7 +665,7 @@ private fun ArchiveViewerContent(
                                     Spacer(Modifier.width(8.dp))
                                 } else {
                                     PetalGroupIconBadge(
-                                        icon = Icons.Filled.FolderZip,
+                                        icon = Icons.Rounded.FolderZip,
                                         container = MaterialTheme.colorScheme.primaryContainer,
                                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                         size = 36.dp,
@@ -711,14 +710,14 @@ private fun ArchiveViewerContent(
                                         selected = false,
                                         onClick = { currentPath = "" },
                                         label = { Text(displayName, maxLines = 1) },
-                                        leadingIcon = { Icon(Icons.Filled.Home, null, Modifier.size(14.dp)) },
+                                        leadingIcon = { Icon(Icons.Rounded.Home, null, Modifier.size(14.dp)) },
                                         shape = RoundedCornerShape(12.dp),
                                         colors = chipColors,
                                         border = null
                                     )
                                     pathSegments.forEachIndexed { idx, segment ->
                                         Icon(
-                                            Icons.Filled.ChevronRight,
+                                            Icons.Rounded.ChevronRight,
                                             null,
                                             modifier = Modifier.size(16.dp),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -756,7 +755,7 @@ private fun ArchiveViewerContent(
                                 ) {
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                         Icon(
-                                            Icons.Filled.FolderOpen,
+                                            Icons.Rounded.FolderOpen,
                                             null,
                                             modifier = Modifier.size(48.dp),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
@@ -827,18 +826,18 @@ private fun ArchiveEntryRow(
 
     val (iconVector, badgeContainer, badgeTint) = remember(isFolder, ext) {
         when {
-            isFolder -> Triple(Icons.Filled.Folder, null, null)
+            isFolder -> Triple(Icons.Rounded.Folder, null, null)
             ext in listOf("png", "jpg", "jpeg", "webp", "gif", "bmp", "svg") ->
-                Triple(Icons.Filled.Image, null, null)
+                Triple(Icons.Rounded.Image, null, null)
             ext in listOf("mp3", "wav", "ogg", "m4a", "flac", "aac", "mp4", "mkv", "webm") ->
-                Triple(Icons.Filled.Audiotrack, null, null)
+                Triple(Icons.Rounded.Audiotrack, null, null)
             ext in listOf("pdf") ->
-                Triple(Icons.Filled.PictureAsPdf, null, null)
+                Triple(Icons.Rounded.PictureAsPdf, null, null)
             ext in listOf("zip", "rar", "7z", "tar", "gz") ->
-                Triple(Icons.Filled.FolderZip, null, null)
+                Triple(Icons.Rounded.FolderZip, null, null)
             ext in listOf("txt", "md", "json", "xml", "html", "kt", "java", "py", "js", "ts", "css", "c", "cpp") ->
-                Triple(Icons.Filled.Code, null, null)
-            else -> Triple(Icons.AutoMirrored.Filled.InsertDriveFile, null, null)
+                Triple(Icons.Rounded.Code, null, null)
+            else -> Triple(Icons.AutoMirrored.Rounded.InsertDriveFile, null, null)
         }
     }
 
@@ -866,7 +865,7 @@ private fun ArchiveEntryRow(
         },
         trailing = {
             Icon(
-                imageVector = if (isFolder) Icons.Filled.ChevronRight else Icons.Filled.OpenInNew,
+                imageVector = if (isFolder) Icons.Rounded.ChevronRight else Icons.Rounded.OpenInNew,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -927,7 +926,7 @@ private fun ArchiveEntryPreview(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.ui_back))
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.ui_back))
                 }
                 Text(
                     entry.path.substringAfterLast('/'),
@@ -988,7 +987,7 @@ private fun ArchiveEntryPreview(
                         Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 PetalGroupIconBadge(
-                                    icon = Icons.Filled.InsertDriveFile,
+                                    icon = Icons.Rounded.InsertDriveFile,
                                     container = MaterialTheme.colorScheme.primaryContainer,
                                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                     size = 64.dp,
@@ -1067,7 +1066,7 @@ private fun MediaViewerContent(fileUri: Uri, displayName: String, extension: Str
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             PetalGroupIconBadge(
-                icon = Icons.Filled.PlayCircle,
+                icon = Icons.Rounded.PlayCircle,
                 container = MaterialTheme.colorScheme.primaryContainer,
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 size = 80.dp,
@@ -1082,7 +1081,7 @@ private fun MediaViewerContent(fileUri: Uri, displayName: String, extension: Str
                 onClick = { openExternal(context, fileUri) },
                 shape = RoundedCornerShape(20.dp)
             ) {
-                Icon(Icons.Filled.PlayArrow, null)
+                Icon(Icons.Rounded.PlayArrow, null)
                 Spacer(Modifier.width(8.dp))
                 Text("Play in Media Player")
             }
@@ -1583,7 +1582,7 @@ private fun GenericBinaryContent(fileUri: Uri, displayName: String, extension: S
             iconSize = 40.dp,
         ) {
             Icon(
-                imageVector = Icons.Filled.InsertDriveFile,
+                imageVector = Icons.Rounded.InsertDriveFile,
                 contentDescription = null,
             )
         }
@@ -1607,7 +1606,7 @@ private fun GenericBinaryContent(fileUri: Uri, displayName: String, extension: S
             variant = PetalButtonVariant.Tonal,
             shape = RoundedCornerShape(20.dp),
         ) {
-            Icon(Icons.Filled.OpenInNew, contentDescription = null)
+            Icon(Icons.Rounded.OpenInNew, contentDescription = null)
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.ui_open_with_external_application))
         }
@@ -1639,7 +1638,7 @@ private fun ErrorDisplayBox(error: String) {
                     iconSize = 36.dp,
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.ErrorOutline,
+                        imageVector = Icons.Rounded.ErrorOutline,
                         contentDescription = null,
                     )
                 }

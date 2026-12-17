@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -175,7 +175,7 @@ fun PetalPlayUpdatePopupContent(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = if (isDownloaded) Icons.Filled.CheckCircle else Icons.Filled.SystemUpdate,
+                        imageVector = if (isDownloaded) Icons.Rounded.CheckCircle else Icons.Rounded.SystemUpdate,
                         contentDescription = null,
                         tint = if (isDownloaded) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onTertiaryContainer,
                         modifier = Modifier.size(36.dp)
@@ -196,7 +196,7 @@ fun PetalPlayUpdatePopupContent(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.PlayArrow,
+                        imageVector = Icons.Rounded.PlayArrow,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(14.dp)
@@ -245,17 +245,17 @@ fun PetalPlayUpdatePopupContent(
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         UpdateFeatureRow(
-                            icon = Icons.Filled.Speed,
+                            icon = Icons.Rounded.Speed,
                             title = "Performance & Engine",
                             description = "GeckoView engine optimization, smooth scrolling & fast tab loads"
                         )
                         UpdateFeatureRow(
-                            icon = Icons.Filled.Security,
+                            icon = Icons.Rounded.Security,
                             title = "Privacy & Blockers",
                             description = "Updated tracking protection rules and secure browsing patches"
                         )
                         UpdateFeatureRow(
-                            icon = Icons.Filled.AutoAwesome,
+                            icon = Icons.Rounded.AutoAwesome,
                             title = "Material 3 Expressive UI",
                             description = "Polished animations, responsive layouts & stability fixes"
                         )
@@ -279,7 +279,7 @@ fun PetalPlayUpdatePopupContent(
                             .height(52.dp),
                         shape = RoundedCornerShape(16.dp)
                     ) {
-                        Icon(Icons.Filled.RestartAlt, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Rounded.RestartAlt, contentDescription = null, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "Restart Petal",
@@ -306,7 +306,7 @@ fun PetalPlayUpdatePopupContent(
                             .height(52.dp),
                         shape = RoundedCornerShape(16.dp)
                     ) {
-                        Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "Update on Google Play",

@@ -58,7 +58,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextField
 import com.petal.browser.ui.kit.IconButton
@@ -890,7 +890,7 @@ fun PetalTabGridSwitcher(
                             val allSelected = filteredTabs.isNotEmpty() &&
                                 filteredTabs.all { selectedTabIds.contains(it.id) }
                             HeaderActionIcon(
-                                icon = if (allSelected) Icons.Filled.Deselect else Icons.Filled.SelectAll,
+                                icon = if (allSelected) Icons.Rounded.Deselect else Icons.Rounded.SelectAll,
                                 contentDescription = if (allSelected) "Deselect all" else "Select all",
                                 onClick = {
                                     if (allSelected) leaveSelectionMode()
@@ -898,7 +898,7 @@ fun PetalTabGridSwitcher(
                                 }
                             )
                             HeaderActionIcon(
-                                icon = Icons.Filled.Close,
+                                icon = Icons.Rounded.Close,
                                 contentDescription = stringResource(R.string.ui_close_selected_tabs),
                                 onClick = {
                                     val selected = filteredTabs.filter { selectedTabIds.contains(it.id) }
@@ -907,14 +907,14 @@ fun PetalTabGridSwitcher(
                                 }
                             )
                             HeaderActionIcon(
-                                icon = Icons.Filled.Done,
+                                icon = Icons.Rounded.Done,
                                 contentDescription = stringResource(R.string.ui_finish_selection),
                                 onClick = { leaveSelectionMode() }
                             )
                         }
 
                         HeaderActionIcon(
-                            icon = if (displayMode == TabDisplayMode.GRID) Icons.Filled.ViewList else Icons.Filled.GridView,
+                            icon = if (displayMode == TabDisplayMode.GRID) Icons.Rounded.ViewList else Icons.Rounded.GridView,
                             contentDescription = stringResource(R.string.ui_toggle_layout),
                             onClick = {
                                 val nextMode = if (displayMode == TabDisplayMode.GRID) TabDisplayMode.LIST else TabDisplayMode.GRID
@@ -934,7 +934,7 @@ fun PetalTabGridSwitcher(
                                 modifier = Modifier.graphicsLayer { rotationZ = headerMenuRotation }
                             ) {
                                 Icon(
-                                    imageVector = Icons.Filled.MoreVert,
+                                    imageVector = Icons.Rounded.MoreVert,
                                     contentDescription = stringResource(R.string.ui_more_options),
                                     tint = MaterialTheme.colorScheme.onSurface
                                 )
@@ -946,7 +946,7 @@ fun PetalTabGridSwitcher(
                             ) {
                                 PetalExpressiveMenuItem(
                                     text = stringResource(R.string.ui_new_tab),
-                                    leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null, tint = accentColor) },
+                                    leadingIcon = { Icon(Icons.Rounded.Add, contentDescription = null, tint = accentColor) },
                                     onClick = {
                                         isOverflowMenuExpanded = false
                                         selectedCategory = TabCategory.REGULAR
@@ -955,7 +955,7 @@ fun PetalTabGridSwitcher(
                                 )
                                 PetalExpressiveMenuItem(
                                     text = stringResource(R.string.ui_new_incognito_tab),
-                                    leadingIcon = { Icon(Icons.Filled.VisibilityOff, contentDescription = null, tint = accentColor) },
+                                    leadingIcon = { Icon(Icons.Rounded.VisibilityOff, contentDescription = null, tint = accentColor) },
                                     onClick = {
                                         isOverflowMenuExpanded = false
                                         withIncognitoAccess {
@@ -976,7 +976,7 @@ fun PetalTabGridSwitcher(
                                 if (duplicateIds.isNotEmpty()) {
                                     PetalExpressiveMenuItem(
                                         text = stringResource(R.string.ui_close_duplicate_tabs_count, duplicateIds.size),
-                                        leadingIcon = { Icon(Icons.Filled.ContentCopy, contentDescription = null, tint = accentColor) },
+                                        leadingIcon = { Icon(Icons.Rounded.ContentCopy, contentDescription = null, tint = accentColor) },
                                         onClick = {
                                             isOverflowMenuExpanded = false
                                             val idSet = duplicateIds.toSet()
@@ -987,7 +987,7 @@ fun PetalTabGridSwitcher(
                                 }
                                 PetalExpressiveMenuItem(
                                     text = stringResource(R.string.ui_tab_manager_settings),
-                                    leadingIcon = { Icon(Icons.Filled.Settings, contentDescription = null, tint = accentColor) },
+                                    leadingIcon = { Icon(Icons.Rounded.Settings, contentDescription = null, tint = accentColor) },
                                     onClick = {
                                         isOverflowMenuExpanded = false
                                         onOpenSettings()
@@ -996,7 +996,7 @@ fun PetalTabGridSwitcher(
                                 com.petal.browser.ui.containment.PetalMenuDivider()
                                 PetalExpressiveMenuItem(
                                     text = if (selectedCategory == TabCategory.INCOGNITO) "Close all Incognito tabs" else stringResource(R.string.ui_close_all_tabs),
-                                    leadingIcon = { Icon(Icons.Filled.Close, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+                                    leadingIcon = { Icon(Icons.Rounded.Close, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
                                     destructive = true,
                                     onClick = {
                                         isOverflowMenuExpanded = false
@@ -1072,7 +1072,7 @@ fun PetalTabGridSwitcher(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                             ) {
-                                Icon(Icons.Filled.Memory, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                                Icon(Icons.Rounded.Memory, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
                                 Spacer(Modifier.width(6.dp))
                                 Text(
                                     stringResource(R.string.ui_sleeping_tabs_badge, sleepingCount),
@@ -1097,7 +1097,7 @@ fun PetalTabGridSwitcher(
                         },
                         leadingIcon = {
                             Icon(
-                                Icons.Filled.Search,
+                                Icons.Rounded.Search,
                                 contentDescription = stringResource(R.string.ui_search),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(20.dp)
@@ -1107,7 +1107,7 @@ fun PetalTabGridSwitcher(
                             if (searchQuery.isNotEmpty()) {
                                 IconButton(onClick = { searchQuery = "" }) {
                                     Icon(
-                                        Icons.Filled.Close,
+                                        Icons.Rounded.Close,
                                         contentDescription = stringResource(R.string.ui_clear_search),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(18.dp)
@@ -1190,7 +1190,7 @@ fun PetalTabGridSwitcher(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Icon(
-                                    imageVector = if (isThresholdReached) Icons.Filled.LockOpen else Icons.Filled.Lock,
+                                    imageVector = if (isThresholdReached) Icons.Rounded.LockOpen else Icons.Rounded.Lock,
                                     contentDescription = stringResource(R.string.ui_closed_tabs_vault_lock),
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -1734,7 +1734,7 @@ fun PetalTabGridSwitcher(
                 Box {
                     com.petal.browser.ui.components.ExpressiveSplitButton(
                         label = stringResource(if (inIncognito) R.string.ui_new_incognito_tab else R.string.ui_new_tab),
-                        icon = Icons.Filled.Add,
+                        icon = Icons.Rounded.Add,
                         onPrimaryClick = {
                             newTabMenuExpanded = false
                             if (inIncognito) {
@@ -1756,7 +1756,7 @@ fun PetalTabGridSwitcher(
                         if (inIncognito) {
                             PetalExpressiveMenuItem(
                                 text = stringResource(R.string.ui_new_tab),
-                                leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null, tint = accentColor) },
+                                leadingIcon = { Icon(Icons.Rounded.Add, contentDescription = null, tint = accentColor) },
                                 onClick = {
                                     newTabMenuExpanded = false
                                     selectedCategory = TabCategory.REGULAR
@@ -1766,7 +1766,7 @@ fun PetalTabGridSwitcher(
                         } else {
                             PetalExpressiveMenuItem(
                                 text = stringResource(R.string.ui_new_incognito_tab),
-                                leadingIcon = { Icon(Icons.Filled.VisibilityOff, contentDescription = null, tint = accentColor) },
+                                leadingIcon = { Icon(Icons.Rounded.VisibilityOff, contentDescription = null, tint = accentColor) },
                                 onClick = {
                                     newTabMenuExpanded = false
                                     withIncognitoAccess {
@@ -1798,15 +1798,15 @@ fun PetalTabGridSwitcher(
                     modifier = Modifier.fillMaxWidth(),
                     actions = listOfNotNull(
                         if (selectedCategory != TabCategory.INCOGNITO) {
-                            com.petal.browser.ui.containment.SelectionAction(Icons.Filled.FolderCopy, groupLabel) {
+                            com.petal.browser.ui.containment.SelectionAction(Icons.Rounded.FolderCopy, groupLabel) {
                                 showAddToGroupDialog = true
                             }
                         } else null,
-                        com.petal.browser.ui.containment.SelectionAction(Icons.Filled.BookmarkAdd, bookmarkLabel) {
+                        com.petal.browser.ui.containment.SelectionAction(Icons.Rounded.BookmarkAdd, bookmarkLabel) {
                             selectedTabs.forEach { onBookmarkTab(it) }
                             leaveSelectionMode()
                         },
-                        com.petal.browser.ui.containment.SelectionAction(Icons.Filled.Share, shareLabel) {
+                        com.petal.browser.ui.containment.SelectionAction(Icons.Rounded.Share, shareLabel) {
                             val shareText = selectedTabs.joinToString("\n") { it.url }
                             val sendIntent = android.content.Intent().apply {
                                 action = android.content.Intent.ACTION_SEND
@@ -1816,7 +1816,7 @@ fun PetalTabGridSwitcher(
                             context.startActivity(android.content.Intent.createChooser(sendIntent, "Share ${selectedTabs.size} Tabs"))
                             leaveSelectionMode()
                         },
-                        com.petal.browser.ui.containment.SelectionAction(Icons.Filled.Close, closeLabel, destructive = true) {
+                        com.petal.browser.ui.containment.SelectionAction(Icons.Rounded.Close, closeLabel, destructive = true) {
                             requestBatchClose(selectedTabs)
                             leaveSelectionMode()
                         },
@@ -1973,7 +1973,7 @@ fun PetalTabGridSwitcher(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     IconButton(onClick = { showAddToGroupDialog = false }) {
-                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ui_close))
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_close))
                     }
                 }
 
@@ -2004,7 +2004,7 @@ fun PetalTabGridSwitcher(
                                     },
                                 leading = {
                                     PetalGroupIconBadge(
-                                        Icons.Filled.FolderCopy,
+                                        Icons.Rounded.FolderCopy,
                                         container = gColor.copy(alpha = 0.2f),
                                         tint = gColor,
                                     )
@@ -2035,7 +2035,7 @@ fun PetalTabGridSwitcher(
                         colors = ButtonDefaults.buttonColors(containerColor = accentColor),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.ui_new_group))
                     }
@@ -2108,7 +2108,7 @@ fun PetalTabGridSwitcher(
             onDismissRequest = { showCloseAllConfirmDialog = false },
             title = if (isIncognitoCategory) "Close all Incognito tabs?" else stringResource(R.string.ui_close_all_tabs_2),
             message = if (isIncognitoCategory) "This will close all open incognito tabs and clear private session data." else stringResource(R.string.ui_are_you_sure_you_want, closeCount),
-            icon = Icons.Filled.LayersClear,
+            icon = Icons.Rounded.LayersClear,
             destructive = true,
             confirmText = stringResource(R.string.ui_close_all_2),
             onConfirm = {
@@ -2192,9 +2192,9 @@ private fun TabCategorySwitcher(
 ) {
     com.petal.browser.ui.components.PetalChoiceButtonGroup(
         options = listOf(
-            com.petal.browser.ui.components.PetalButtonGroupItem(TabCategory.REGULAR, "Regular", icon = Icons.Filled.Public),
-            com.petal.browser.ui.components.PetalButtonGroupItem(TabCategory.GROUPS, "Groups", icon = Icons.Filled.FolderCopy),
-            com.petal.browser.ui.components.PetalButtonGroupItem(TabCategory.INCOGNITO, "Incognito", icon = Icons.Filled.VisibilityOff),
+            com.petal.browser.ui.components.PetalButtonGroupItem(TabCategory.REGULAR, "Regular", icon = Icons.Rounded.Public),
+            com.petal.browser.ui.components.PetalButtonGroupItem(TabCategory.GROUPS, "Groups", icon = Icons.Rounded.FolderCopy),
+            com.petal.browser.ui.components.PetalButtonGroupItem(TabCategory.INCOGNITO, "Incognito", icon = Icons.Rounded.VisibilityOff),
         ),
         selected = selected,
         onSelect = onSelect,
@@ -2225,7 +2225,7 @@ private fun SwipeToCloseBackground(
     ) {
         if (isActive) {
             Icon(
-                imageVector = Icons.Filled.Close,
+                imageVector = Icons.Rounded.Close,
                 contentDescription = stringResource(R.string.ui_swipe_to_close_tab),
                 tint = MaterialTheme.colorScheme.onErrorContainer
             )
@@ -2271,21 +2271,21 @@ private fun TabManagerEmptyState(
             ) {
                 if (isIncognito) {
                     Icon(
-                        imageVector = Icons.Filled.VisibilityOff,
+                        imageVector = Icons.Rounded.VisibilityOff,
                         contentDescription = stringResource(R.string.ui_incognito),
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(48.dp)
                     )
                 } else if (title.contains("group", ignoreCase = true)) {
                     Icon(
-                        imageVector = Icons.Filled.FolderCopy,
+                        imageVector = Icons.Rounded.FolderCopy,
                         contentDescription = stringResource(R.string.ui_tab_groups),
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(48.dp)
                     )
                 } else {
                     Icon(
-                        imageVector = Icons.Filled.Layers,
+                        imageVector = Icons.Rounded.Layers,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(52.dp)
@@ -2329,7 +2329,7 @@ private fun TabManagerEmptyState(
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 )
             ) {
-                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(if (isIncognito) "New Incognito Tab" else "New Tab", fontWeight = FontWeight.Bold)
             }
@@ -2533,7 +2533,7 @@ private fun PetalTabCard(
                 ) {
                     AnimatedVisibility(visible = isPinned, enter = androidx.compose.animation.fadeIn(PetalSpring.calm()) + androidx.compose.animation.expandIn(PetalSpring.calm()), exit = androidx.compose.animation.fadeOut(PetalSpring.calm()) + androidx.compose.animation.shrinkOut(PetalSpring.calm())) {
                         Icon(
-                            Icons.Filled.PushPin,
+                            Icons.Rounded.PushPin,
                             contentDescription = stringResource(R.string.ui_pinned),
                             tint = accentColor,
                             modifier = Modifier.size(15.dp)
@@ -2541,7 +2541,7 @@ private fun PetalTabCard(
                     }
                     if (tab.isMuted) {
                         Icon(
-                            Icons.Filled.VolumeOff,
+                            Icons.Rounded.VolumeOff,
                             contentDescription = "Muted",
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(15.dp)
@@ -2549,7 +2549,7 @@ private fun PetalTabCard(
                     }
                     if (tab.isSleeping) {
                         Icon(
-                            Icons.Filled.Bedtime,
+                            Icons.Rounded.Bedtime,
                             contentDescription = stringResource(R.string.ui_tab_sleeping),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(15.dp)
@@ -2561,7 +2561,7 @@ private fun PetalTabCard(
                             color = accentColor,
                             modifier = Modifier.size(18.dp)
                         ) {
-                            Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.ui_selected), tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.padding(3.dp))
+                            Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.ui_selected), tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.padding(3.dp))
                         }
                     }
                     if (!isSelectionMode) {
@@ -2570,7 +2570,7 @@ private fun PetalTabCard(
                             modifier = Modifier.size(24.dp)
                         ) {
                             Icon(
-                                Icons.Filled.Close,
+                                Icons.Rounded.Close,
                                 contentDescription = stringResource(R.string.ui_close_tab),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(16.dp)
@@ -2645,23 +2645,23 @@ private fun PetalTabCard(
             expanded = contextMenuExpanded,
             onDismissRequest = onDismissContextMenu
         ) {
-            PetalExpressiveMenuItem(text = stringResource(R.string.ui_add_tab_to_new_group), leadingIcon = { Icon(Icons.Filled.CreateNewFolder, null) }, onClick = { onDismissContextMenu(); onCreateGroup() })
-            PetalExpressiveMenuItem(text = stringResource(R.string.ui_duplicate_tab), leadingIcon = { Icon(Icons.Filled.ContentCopy, null) }, onClick = { onDismissContextMenu(); onDuplicateTab() })
-            PetalExpressiveMenuItem(text = stringResource(R.string.ui_add_to_bookmarks), leadingIcon = { Icon(Icons.Filled.BookmarkAdd, null) }, onClick = { onDismissContextMenu(); onBookmark() })
-            PetalExpressiveMenuItem(text = stringResource(R.string.ui_share), leadingIcon = { Icon(Icons.Filled.Share, null) }, onClick = { onDismissContextMenu(); onShare() })
-            PetalExpressiveMenuItem(text = if (isPinned) "Unpin tab" else "Pin tab", leadingIcon = { Icon(Icons.Filled.PushPin, null) }, onClick = { onDismissContextMenu(); onTogglePin() })
+            PetalExpressiveMenuItem(text = stringResource(R.string.ui_add_tab_to_new_group), leadingIcon = { Icon(Icons.Rounded.CreateNewFolder, null) }, onClick = { onDismissContextMenu(); onCreateGroup() })
+            PetalExpressiveMenuItem(text = stringResource(R.string.ui_duplicate_tab), leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) }, onClick = { onDismissContextMenu(); onDuplicateTab() })
+            PetalExpressiveMenuItem(text = stringResource(R.string.ui_add_to_bookmarks), leadingIcon = { Icon(Icons.Rounded.BookmarkAdd, null) }, onClick = { onDismissContextMenu(); onBookmark() })
+            PetalExpressiveMenuItem(text = stringResource(R.string.ui_share), leadingIcon = { Icon(Icons.Rounded.Share, null) }, onClick = { onDismissContextMenu(); onShare() })
+            PetalExpressiveMenuItem(text = if (isPinned) "Unpin tab" else "Pin tab", leadingIcon = { Icon(Icons.Rounded.PushPin, null) }, onClick = { onDismissContextMenu(); onTogglePin() })
             PetalExpressiveMenuItem(
                 text = if (tab.isMuted) "Unmute Site" else "Mute Site",
-                leadingIcon = { Icon(if (tab.isMuted) Icons.Filled.VolumeUp else Icons.Filled.VolumeOff, null) },
+                leadingIcon = { Icon(if (tab.isMuted) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff, null) },
                 onClick = {
                     onDismissContextMenu()
                     onMute(!tab.isMuted)
                 }
             )
-            PetalExpressiveMenuItem(text = stringResource(R.string.ui_select_tab), leadingIcon = { Icon(Icons.Filled.CheckBoxOutlineBlank, null) }, onClick = { onDismissContextMenu(); onSelectForSelection() })
+            PetalExpressiveMenuItem(text = stringResource(R.string.ui_select_tab), leadingIcon = { Icon(Icons.Rounded.CheckBoxOutlineBlank, null) }, onClick = { onDismissContextMenu(); onSelectForSelection() })
             com.petal.browser.ui.containment.PetalMenuDivider()
-            PetalExpressiveMenuItem(text = stringResource(R.string.ui_close_other_tabs), leadingIcon = { Icon(Icons.Filled.CloseFullscreen, null, tint = MaterialTheme.colorScheme.error) }, destructive = true, onClick = { onDismissContextMenu(); onCloseOtherTabs() })
-            PetalExpressiveMenuItem(text = stringResource(R.string.ui_close_tab_2), leadingIcon = { Icon(Icons.Filled.Close, null, tint = MaterialTheme.colorScheme.error) }, destructive = true, onClick = { onDismissContextMenu(); onTabClose() })
+            PetalExpressiveMenuItem(text = stringResource(R.string.ui_close_other_tabs), leadingIcon = { Icon(Icons.Rounded.CloseFullscreen, null, tint = MaterialTheme.colorScheme.error) }, destructive = true, onClick = { onDismissContextMenu(); onCloseOtherTabs() })
+            PetalExpressiveMenuItem(text = stringResource(R.string.ui_close_tab_2), leadingIcon = { Icon(Icons.Rounded.Close, null, tint = MaterialTheme.colorScheme.error) }, destructive = true, onClick = { onDismissContextMenu(); onTabClose() })
         }
     }
 }
@@ -2738,7 +2738,7 @@ private fun PetalHomePreviewCard(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = if (tab.isIncognito) Icons.Filled.VisibilityOff else Icons.Filled.Explore,
+                        imageVector = if (tab.isIncognito) Icons.Rounded.VisibilityOff else Icons.Rounded.Explore,
                         contentDescription = null,
                         tint = accentColor,
                         modifier = Modifier.size(18.dp)
@@ -2757,7 +2757,7 @@ private fun PetalHomePreviewCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            imageVector = Icons.Filled.Search,
+                            imageVector = Icons.Rounded.Search,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                             modifier = Modifier.size(12.dp)
@@ -2877,7 +2877,7 @@ private fun PetalTabListItem(
                             modifier = Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))
                         )
                     } else {
-                        PetalGroupIconBadge(icon = Icons.Filled.Public, size = 44.dp)
+                        PetalGroupIconBadge(icon = Icons.Rounded.Public, size = 44.dp)
                     }
         },
         content = {
@@ -2905,14 +2905,14 @@ private fun PetalTabListItem(
         trailing = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 if (tab.isMuted) {
-                    Icon(Icons.Filled.VolumeOff, contentDescription = "Muted", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.VolumeOff, contentDescription = "Muted", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
                 }
                 AnimatedVisibility(visible = isPinned, enter = androidx.compose.animation.fadeIn(PetalSpring.calm()) + androidx.compose.animation.expandIn(PetalSpring.calm()), exit = androidx.compose.animation.fadeOut(PetalSpring.calm()) + androidx.compose.animation.shrinkOut(PetalSpring.calm())) {
-                    Icon(Icons.Filled.PushPin, contentDescription = stringResource(R.string.ui_pinned), tint = accentColor, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.PushPin, contentDescription = stringResource(R.string.ui_pinned), tint = accentColor, modifier = Modifier.size(16.dp))
                 }
                 AnimatedVisibility(visible = isSelectionMode && isSelectedForSelection, enter = androidx.compose.animation.fadeIn(PetalSpring.calm()) + androidx.compose.animation.expandIn(PetalSpring.calm()), exit = androidx.compose.animation.fadeOut(PetalSpring.calm()) + androidx.compose.animation.shrinkOut(PetalSpring.calm())) {
                     Surface(shape = ExpressiveButtonShape, color = accentColor, modifier = Modifier.size(20.dp)) {
-                        Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.ui_selected), tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.padding(3.dp))
+                        Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.ui_selected), tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.padding(3.dp))
                     }
                 }
                 if (!isSelectionMode) {
@@ -2921,7 +2921,7 @@ private fun PetalTabListItem(
                         modifier = Modifier.size(24.dp)
                     ) {
                         Icon(
-                            Icons.Filled.Close,
+                            Icons.Rounded.Close,
                             contentDescription = stringResource(R.string.ui_close_tab),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(16.dp)
@@ -2936,20 +2936,20 @@ private fun PetalTabListItem(
             expanded = contextMenuExpanded,
             onDismissRequest = onDismissContextMenu
         ) {
-            PetalExpressiveMenuItem(text = stringResource(R.string.ui_add_tab_to_new_group), leadingIcon = { Icon(Icons.Filled.CreateNewFolder, null) }, onClick = { onDismissContextMenu(); onCreateGroup() })
-            PetalExpressiveMenuItem(text = stringResource(R.string.ui_duplicate_tab), leadingIcon = { Icon(Icons.Filled.ContentCopy, null) }, onClick = { onDismissContextMenu(); onDuplicateTab() })
-            PetalExpressiveMenuItem(text = stringResource(R.string.ui_add_to_bookmarks), leadingIcon = { Icon(Icons.Filled.BookmarkAdd, null) }, onClick = { onDismissContextMenu(); onBookmark() })
-            PetalExpressiveMenuItem(text = stringResource(R.string.ui_share), leadingIcon = { Icon(Icons.Filled.Share, null) }, onClick = { onDismissContextMenu(); onShare() })
-            PetalExpressiveMenuItem(text = if (isPinned) "Unpin tab" else "Pin tab", leadingIcon = { Icon(Icons.Filled.PushPin, null) }, onClick = { onDismissContextMenu(); onTogglePin() })
+            PetalExpressiveMenuItem(text = stringResource(R.string.ui_add_tab_to_new_group), leadingIcon = { Icon(Icons.Rounded.CreateNewFolder, null) }, onClick = { onDismissContextMenu(); onCreateGroup() })
+            PetalExpressiveMenuItem(text = stringResource(R.string.ui_duplicate_tab), leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) }, onClick = { onDismissContextMenu(); onDuplicateTab() })
+            PetalExpressiveMenuItem(text = stringResource(R.string.ui_add_to_bookmarks), leadingIcon = { Icon(Icons.Rounded.BookmarkAdd, null) }, onClick = { onDismissContextMenu(); onBookmark() })
+            PetalExpressiveMenuItem(text = stringResource(R.string.ui_share), leadingIcon = { Icon(Icons.Rounded.Share, null) }, onClick = { onDismissContextMenu(); onShare() })
+            PetalExpressiveMenuItem(text = if (isPinned) "Unpin tab" else "Pin tab", leadingIcon = { Icon(Icons.Rounded.PushPin, null) }, onClick = { onDismissContextMenu(); onTogglePin() })
             PetalExpressiveMenuItem(
                 text = if (tab.isMuted) "Unmute Site" else "Mute Site",
-                leadingIcon = { Icon(if (tab.isMuted) Icons.Filled.VolumeUp else Icons.Filled.VolumeOff, null) },
+                leadingIcon = { Icon(if (tab.isMuted) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff, null) },
                 onClick = { onDismissContextMenu(); onMute(!tab.isMuted) }
             )
-            PetalExpressiveMenuItem(text = stringResource(R.string.ui_select_tab), leadingIcon = { Icon(Icons.Filled.CheckBoxOutlineBlank, null) }, onClick = { onDismissContextMenu(); onSelectForSelection() })
+            PetalExpressiveMenuItem(text = stringResource(R.string.ui_select_tab), leadingIcon = { Icon(Icons.Rounded.CheckBoxOutlineBlank, null) }, onClick = { onDismissContextMenu(); onSelectForSelection() })
             HorizontalDivider()
-            PetalExpressiveMenuItem(text = stringResource(R.string.ui_close_other_tabs), leadingIcon = { Icon(Icons.Filled.CloseFullscreen, null) }, onClick = { onDismissContextMenu(); onCloseOtherTabs() })
-            PetalExpressiveMenuItem(text = stringResource(R.string.ui_close_tab_2), leadingIcon = { Icon(Icons.Filled.Close, null) }, onClick = { onDismissContextMenu(); onTabClose() })
+            PetalExpressiveMenuItem(text = stringResource(R.string.ui_close_other_tabs), leadingIcon = { Icon(Icons.Rounded.CloseFullscreen, null) }, onClick = { onDismissContextMenu(); onCloseOtherTabs() })
+            PetalExpressiveMenuItem(text = stringResource(R.string.ui_close_tab_2), leadingIcon = { Icon(Icons.Rounded.Close, null) }, onClick = { onDismissContextMenu(); onTabClose() })
         }
 }
 
@@ -3005,7 +3005,7 @@ private fun PetalTabGroupCard(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = Icons.Filled.Close,
+                            imageVector = Icons.Rounded.Close,
                             contentDescription = stringResource(R.string.ui_dissolve_group),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(14.dp)
@@ -3138,7 +3138,7 @@ private fun PetalTabGroupInspectionDialog(
                                     onRenameGroup(groupNameInput)
                                     isEditingName = false
                                 }) {
-                                    Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.ui_save), tint = accentColor)
+                                    Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.ui_save), tint = accentColor)
                                 }
                             },
                             modifier = Modifier.weight(1f)
@@ -3156,12 +3156,12 @@ private fun PetalTabGroupInspectionDialog(
                                 containerColor = groupColor,
                                 contentColor = Color.White
                             )
-                            Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.ui_rename), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.ui_rename), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
                         }
                     }
 
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ui_close_dialog))
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_close_dialog))
                     }
                 }
 
@@ -3188,7 +3188,7 @@ private fun PetalTabGroupInspectionDialog(
                             if (isSelectedColor) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
-                                        Icons.Filled.Check,
+                                        Icons.Rounded.Check,
                                         contentDescription = stringResource(R.string.ui_selected_color),
                                         tint = Color.White,
                                         modifier = Modifier.size(16.dp)
@@ -3230,10 +3230,10 @@ private fun PetalTabGroupInspectionDialog(
                             trailing = {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     IconButton(onClick = { onUngroupTab(tab) }) {
-                                        Icon(Icons.Filled.FolderOff, contentDescription = stringResource(R.string.ui_ungroup_tab), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                                        Icon(Icons.Rounded.FolderOff, contentDescription = stringResource(R.string.ui_ungroup_tab), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                                     }
                                     IconButton(onClick = { onTabClose(tab) }) {
-                                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ui_close_tab_2), tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
+                                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_close_tab_2), tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
                                     }
                                 }
                             },

@@ -18,7 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextButton
 import com.petal.browser.ui.kit.Button
@@ -96,7 +96,7 @@ fun PetalSubtitleConfigSheet(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Subtitles,
+                        imageVector = Icons.Rounded.Subtitles,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(24.dp)
@@ -147,7 +147,7 @@ fun PetalSubtitleConfigSheet(
 
                     PetalSheetPill(
                         text = "Import",
-                        icon = Icons.Filled.FileUpload,
+                        icon = Icons.Rounded.FileUpload,
                         tone = PetalSheetTone.Primary,
                         minHeight = 48.dp,
                         onClick = {
@@ -241,7 +241,7 @@ fun PetalSubtitleConfigSheet(
                         ) {
                             if (isSelected) {
                                 Icon(
-                                    imageVector = Icons.Filled.Check,
+                                    imageVector = Icons.Rounded.Check,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.size(20.dp)

@@ -12,7 +12,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -304,7 +304,7 @@ fun PetalScanResultSheet(
                     Column(modifier = Modifier.padding(14.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                imageVector = if (isHighRisk) Icons.Filled.Warning else Icons.Filled.Info,
+                                imageVector = if (isHighRisk) Icons.Rounded.Warning else Icons.Rounded.Info,
                                 contentDescription = null,
                                 tint = bannerOnColor,
                                 modifier = Modifier.size(20.dp)
@@ -370,7 +370,7 @@ private fun ActionButtonsLayout(
                     modifier = Modifier.fillMaxWidth().height(48.dp),
                     shape = ExpressiveButtonShape
                 ) {
-                    Icon(Icons.Filled.OpenInBrowser, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.OpenInBrowser, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.ui_open))
                 }
@@ -384,7 +384,7 @@ private fun ActionButtonsLayout(
                         modifier = Modifier.weight(1f).height(44.dp),
                         shape = ExpressiveButtonShape
                     ) {
-                        Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("New Tab")
                     }
@@ -396,7 +396,7 @@ private fun ActionButtonsLayout(
                         modifier = Modifier.weight(1f).height(44.dp),
                         shape = ExpressiveButtonShape
                     ) {
-                        Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("Copy")
                     }
@@ -411,7 +411,7 @@ private fun ActionButtonsLayout(
                     modifier = Modifier.fillMaxWidth().height(48.dp),
                     shape = ExpressiveButtonShape
                 ) {
-                    Icon(Icons.Filled.Wifi, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Wifi, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("Connect to Network")
                 }
@@ -424,7 +424,7 @@ private fun ActionButtonsLayout(
                         modifier = Modifier.fillMaxWidth().height(44.dp),
                         shape = ExpressiveButtonShape
                     ) {
-                        Icon(Icons.Filled.Key, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.Key, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(8.dp))
                         Text("Copy Password")
                     }
@@ -439,7 +439,7 @@ private fun ActionButtonsLayout(
                     modifier = Modifier.fillMaxWidth().height(48.dp),
                     shape = ExpressiveButtonShape
                 ) {
-                    Icon(Icons.Filled.PersonAdd, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.PersonAdd, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("Add to Contacts")
                 }
@@ -453,7 +453,7 @@ private fun ActionButtonsLayout(
                         modifier = Modifier.fillMaxWidth().height(44.dp),
                         shape = ExpressiveButtonShape
                     ) {
-                        Icon(Icons.Filled.Call, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.Call, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(8.dp))
                         Text("Call ${payload.phone}")
                     }
@@ -468,7 +468,7 @@ private fun ActionButtonsLayout(
                     modifier = Modifier.fillMaxWidth().height(48.dp),
                     shape = ExpressiveButtonShape
                 ) {
-                    Icon(Icons.Filled.Email, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Email, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("Send Email")
                 }
@@ -482,7 +482,7 @@ private fun ActionButtonsLayout(
                     modifier = Modifier.fillMaxWidth().height(48.dp),
                     shape = ExpressiveButtonShape
                 ) {
-                    Icon(Icons.Filled.Call, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Call, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("Call Number")
                 }
@@ -496,7 +496,7 @@ private fun ActionButtonsLayout(
                     modifier = Modifier.fillMaxWidth().height(48.dp),
                     shape = ExpressiveButtonShape
                 ) {
-                    Icon(Icons.Filled.Sms, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Sms, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("Send SMS")
                 }
@@ -510,7 +510,7 @@ private fun ActionButtonsLayout(
                     modifier = Modifier.fillMaxWidth().height(48.dp),
                     shape = ExpressiveButtonShape
                 ) {
-                    Icon(Icons.Filled.Map, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Map, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("Open in Maps")
                 }
@@ -524,7 +524,7 @@ private fun ActionButtonsLayout(
                     modifier = Modifier.fillMaxWidth().height(48.dp),
                     shape = ExpressiveButtonShape
                 ) {
-                    Icon(Icons.Filled.Event, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Event, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("Add to Calendar")
                 }
@@ -537,7 +537,7 @@ private fun ActionButtonsLayout(
                     modifier = Modifier.fillMaxWidth().height(48.dp),
                     shape = ExpressiveButtonShape
                 ) {
-                    Icon(Icons.Filled.Key, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Key, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("Copy Secret Key")
                 }
@@ -551,7 +551,7 @@ private fun ActionButtonsLayout(
                     modifier = Modifier.fillMaxWidth().height(48.dp),
                     shape = ExpressiveButtonShape
                 ) {
-                    Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("Search Product")
                 }
@@ -564,7 +564,7 @@ private fun ActionButtonsLayout(
                     modifier = Modifier.fillMaxWidth().height(48.dp),
                     shape = ExpressiveButtonShape
                 ) {
-                    Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("Copy Text")
                 }
@@ -583,7 +583,7 @@ private fun ActionButtonsLayout(
                 modifier = Modifier.weight(1f).height(44.dp),
                 shape = ExpressiveButtonShape
             ) {
-                Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
                 Text("Share")
             }
@@ -593,7 +593,7 @@ private fun ActionButtonsLayout(
                 modifier = Modifier.weight(1f).height(44.dp),
                 shape = ExpressiveButtonShape
             ) {
-                Icon(Icons.Filled.QrCode2, contentDescription = null, modifier = Modifier.size(16.dp))
+                Icon(Icons.Rounded.QrCode2, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
                 Text("QR Code")
             }
@@ -603,16 +603,16 @@ private fun ActionButtonsLayout(
 
 private fun getPayloadMeta(payload: ScanPayload): Pair<ImageVector, String> {
     return when (payload) {
-        is ScanPayload.Url -> Pair(Icons.Filled.Language, "Website Link")
-        is ScanPayload.Email -> Pair(Icons.Filled.Email, "Email Address")
-        is ScanPayload.Phone -> Pair(Icons.Filled.Phone, "Phone Number")
-        is ScanPayload.Sms -> Pair(Icons.Filled.Sms, "SMS Message")
-        is ScanPayload.Wifi -> Pair(Icons.Filled.Wifi, "Wi-Fi Network")
-        is ScanPayload.Contact -> Pair(Icons.Filled.Contacts, "Contact Card")
-        is ScanPayload.Calendar -> Pair(Icons.Filled.Event, "Calendar Event")
-        is ScanPayload.Otp -> Pair(Icons.Filled.VpnKey, "Two-Factor Auth")
-        is ScanPayload.Product -> Pair(Icons.Filled.ShoppingBag, "Product Barcode")
-        is ScanPayload.Geo -> Pair(Icons.Filled.LocationOn, "Geographic Coordinates")
-        is ScanPayload.Text -> Pair(Icons.Filled.Article, "Plain Text")
+        is ScanPayload.Url -> Pair(Icons.Rounded.Language, "Website Link")
+        is ScanPayload.Email -> Pair(Icons.Rounded.Email, "Email Address")
+        is ScanPayload.Phone -> Pair(Icons.Rounded.Phone, "Phone Number")
+        is ScanPayload.Sms -> Pair(Icons.Rounded.Sms, "SMS Message")
+        is ScanPayload.Wifi -> Pair(Icons.Rounded.Wifi, "Wi-Fi Network")
+        is ScanPayload.Contact -> Pair(Icons.Rounded.Contacts, "Contact Card")
+        is ScanPayload.Calendar -> Pair(Icons.Rounded.Event, "Calendar Event")
+        is ScanPayload.Otp -> Pair(Icons.Rounded.VpnKey, "Two-Factor Auth")
+        is ScanPayload.Product -> Pair(Icons.Rounded.ShoppingBag, "Product Barcode")
+        is ScanPayload.Geo -> Pair(Icons.Rounded.LocationOn, "Geographic Coordinates")
+        is ScanPayload.Text -> Pair(Icons.Rounded.Article, "Plain Text")
     }
 }

@@ -46,7 +46,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.Card
 import com.petal.browser.ui.kit.TextField
@@ -106,7 +106,7 @@ fun AppearanceLayoutPage(
             com.petal.browser.ui.containment.PetalSettingsToggleRow(
                 title = stringResource(R.string.ui_floating_tab_bar),
                 subtitle = stringResource(R.string.ui_show_the_bottom_bar_as),
-                icon = Icons.Filled.SpaceBar,
+                icon = Icons.Rounded.SpaceBar,
                 checked = floatingTabBar,
                 position = com.petal.browser.ui.containment.PetalGroupPosition.SINGLE,
                 onCheckedChange = onFloatingTabBarChange

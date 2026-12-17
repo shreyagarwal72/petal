@@ -57,7 +57,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextField
 import com.petal.browser.ui.kit.IconButton
@@ -277,16 +277,16 @@ private fun isSameDay(c1: Calendar, c2: Calendar): Boolean {
 fun getFileTypeIcon(fileName: String): ImageVector {
     val ext = fileName.substringAfterLast('.', "").lowercase()
     return when (ext) {
-        "jpg", "jpeg", "png", "webp", "gif", "svg", "bmp", "ico", "heic" -> Icons.Filled.Image
-        "mp4", "mkv", "webm", "avi", "mov", "flv", "3gp", "m4v" -> Icons.Filled.MovieFilter
-        "mp3", "wav", "aac", "flac", "ogg", "m4a", "opus" -> Icons.Filled.GraphicEq
-        "apk", "xapk", "apks" -> Icons.Filled.Android
-        "pdf" -> Icons.Filled.PictureAsPdf
-        "doc", "docx", "txt", "rtf", "odt" -> Icons.Filled.Article
-        "zip", "tar", "gz", "rar", "7z", "bz2", "xz" -> Icons.Filled.FolderZip
-        "html", "htm", "xml", "json", "js", "css", "py", "kt", "java", "c", "cpp", "sh" -> Icons.Filled.Code
-        "ttf", "otf", "woff", "woff2" -> Icons.Filled.FontDownload
-        else -> Icons.Filled.InsertDriveFile
+        "jpg", "jpeg", "png", "webp", "gif", "svg", "bmp", "ico", "heic" -> Icons.Rounded.Image
+        "mp4", "mkv", "webm", "avi", "mov", "flv", "3gp", "m4v" -> Icons.Rounded.MovieFilter
+        "mp3", "wav", "aac", "flac", "ogg", "m4a", "opus" -> Icons.Rounded.GraphicEq
+        "apk", "xapk", "apks" -> Icons.Rounded.Android
+        "pdf" -> Icons.Rounded.PictureAsPdf
+        "doc", "docx", "txt", "rtf", "odt" -> Icons.Rounded.Article
+        "zip", "tar", "gz", "rar", "7z", "bz2", "xz" -> Icons.Rounded.FolderZip
+        "html", "htm", "xml", "json", "js", "css", "py", "kt", "java", "c", "cpp", "sh" -> Icons.Rounded.Code
+        "ttf", "otf", "woff", "woff2" -> Icons.Rounded.FontDownload
+        else -> Icons.Rounded.InsertDriveFile
     }
 }
 
@@ -386,7 +386,7 @@ fun PetalDownloadManagerScreen(
     if (showBatteryDialog) {
         com.petal.browser.ui.containment.PetalMaterialAlertDialog(
             onDismissRequest = { showBatteryDialog = false },
-            icon = { Icon(Icons.Filled.BatteryAlert, contentDescription = null) },
+            icon = { Icon(Icons.Rounded.BatteryAlert, contentDescription = null) },
             title = { Text(stringResource(R.string.ui_keep_downloads_running)) },
             text = {
                 Text(stringResource(R.string.ui_keep_downloads_desc))
@@ -403,7 +403,7 @@ fun PetalDownloadManagerScreen(
     if (showNotificationPermissionDialog) {
         com.petal.browser.ui.containment.PetalMaterialAlertDialog(
             onDismissRequest = { showNotificationPermissionDialog = false; maybePromptBattery() },
-            icon = { Icon(Icons.Filled.NotificationsActive, contentDescription = null) },
+            icon = { Icon(Icons.Rounded.NotificationsActive, contentDescription = null) },
             title = { Text(stringResource(R.string.ui_enable_download_tracking)) },
             text = { Text(stringResource(R.string.ui_allow_notifications_to_see_live)) },
             confirmButton = {
@@ -497,7 +497,7 @@ fun PetalDownloadManagerScreen(
             onDismissRequest = { pendingDeleteItems = emptyList() },
             shape = RoundedCornerShape(28.dp),
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            icon = { Icon(Icons.Filled.DeleteForever, null, tint = MaterialTheme.colorScheme.error) },
+            icon = { Icon(Icons.Rounded.DeleteForever, null, tint = MaterialTheme.colorScheme.error) },
             title = { Text(stringResource(R.string.ui_delete_downloads), fontWeight = FontWeight.Bold) },
             text = { Column { Text(stringResource(R.string.ui_remove_downloads_from_the_list, pendingDeleteItems.size)); Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.ui_also_delete_files_from_device), modifier = Modifier.weight(1f)); androidx.compose.material3.Switch(checked = deleteSelectedFiles, onCheckedChange = { deleteSelectedFiles = it; androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).edit().putBoolean("sp_delete_download_file", it).apply() }) } } },
             dismissButton = { TextButton(onClick = { pendingDeleteItems = emptyList() }) { Text(stringResource(R.string.ui_cancel)) } },
@@ -631,14 +631,14 @@ fun PetalDownloadManagerScreen(
                 actions = {
                     if (isSelectionMode) {
                         HeaderActionIcon(
-                            icon = if (selectedIds.size == downloadList.size) Icons.Filled.Deselect else Icons.Filled.SelectAll,
+                            icon = if (selectedIds.size == downloadList.size) Icons.Rounded.Deselect else Icons.Rounded.SelectAll,
                             contentDescription = "Select All",
                             onClick = { toggleSelectAll() }
                         )
                     } else {
                         Box {
                             HeaderActionIcon(
-                                icon = Icons.Filled.Sort,
+                                icon = Icons.Rounded.Sort,
                                 contentDescription = "Sort Downloads",
                                 onClick = { sortMenuExpanded = true }
                             )
@@ -665,7 +665,7 @@ fun PetalDownloadManagerScreen(
                                         trailingIcon = {
                                             if (sortOption == option) {
                                                 Icon(
-                                                    Icons.Filled.Check,
+                                                    Icons.Rounded.Check,
                                                     contentDescription = null,
                                                     tint = MaterialTheme.colorScheme.primary
                                                 )
@@ -680,7 +680,7 @@ fun PetalDownloadManagerScreen(
                                 if (downloadList.any { it.status == DownloadStatus.STATUS_SUCCESSFUL }) {
                                     com.petal.browser.ui.containment.PetalPopupMenuItem(
                                         text = "Clear completed",
-                                        leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+                                        leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = null) },
                                         onClick = {
                                             sortMenuExpanded = false
                                             // Removes the finished rows from the list; files stay on disk.
@@ -691,7 +691,7 @@ fun PetalDownloadManagerScreen(
                             }
                         }
                         HeaderActionIcon(
-                            icon = Icons.Filled.Settings,
+                            icon = Icons.Rounded.Settings,
                             contentDescription = stringResource(R.string.ui_download_settings),
                             onClick = { isSettingsOpen = true }
                         )
@@ -728,10 +728,10 @@ fun PetalDownloadManagerScreen(
                                     value = f,
                                     label = f.label,
                                     icon = when (f) {
-                                        DownloadStatusFilter.ALL -> Icons.Filled.Download
-                                        DownloadStatusFilter.ACTIVE -> Icons.Filled.Downloading
-                                        DownloadStatusFilter.DONE -> Icons.Filled.CheckCircle
-                                        DownloadStatusFilter.FAILED -> Icons.Filled.Error
+                                        DownloadStatusFilter.ALL -> Icons.Rounded.Download
+                                        DownloadStatusFilter.ACTIVE -> Icons.Rounded.Downloading
+                                        DownloadStatusFilter.DONE -> Icons.Rounded.CheckCircle
+                                        DownloadStatusFilter.FAILED -> Icons.Rounded.Error
                                     }
                                 )
                             },
@@ -806,7 +806,7 @@ fun PetalDownloadManagerScreen(
                             val onErrorContainer = MaterialTheme.colorScheme.onErrorContainer
                             val swipeDelete = remember(item.id, confirmDelete, errorContainer, onErrorContainer) {
                                 PetalSwipeAction(
-                                    icon = Icons.Filled.DeleteForever,
+                                    icon = Icons.Rounded.DeleteForever,
                                     label = "Delete",
                                     container = errorContainer,
                                     content = onErrorContainer,
@@ -827,7 +827,7 @@ fun PetalDownloadManagerScreen(
                             val swipeShare = remember(item.id, item.status, shareRole, shareLabel) {
                                 if (item.status == DownloadStatus.STATUS_SUCCESSFUL && !item.localUri.isNullOrBlank()) {
                                     PetalSwipeAction(
-                                        icon = Icons.Filled.Share,
+                                        icon = Icons.Rounded.Share,
                                         label = shareLabel,
                                         container = shareRole.container,
                                         content = shareRole.onContainer,
@@ -954,7 +954,7 @@ fun PetalDownloadManagerScreen(
             Box {
                 com.petal.browser.ui.components.ExpressiveSplitButton(
                     label = "Paste links",
-                    icon = Icons.Filled.ContentPaste,
+                    icon = Icons.Rounded.ContentPaste,
                     onPrimaryClick = { importMenuExpanded = false; importFromClipboard() },
                     onMenuClick = { importMenuExpanded = !importMenuExpanded },
                     isMenuExpanded = importMenuExpanded,
@@ -1023,24 +1023,24 @@ fun PetalDownloadManagerScreen(
             val labelMove = stringResource(R.string.ui_move_files)
             val labelDelete = stringResource(R.string.ui_delete)
             val selectionActions = buildList {
-                if (pausable.isNotEmpty()) add(com.petal.browser.ui.containment.SelectionAction(Icons.Filled.Pause, labelPause) {
+                if (pausable.isNotEmpty()) add(com.petal.browser.ui.containment.SelectionAction(Icons.Rounded.Pause, labelPause) {
                     pausable.forEach { PetalFetchDownloadBridge.pause(context, it.id) }
                     selectedIds = emptySet()
                 })
-                if (resumable.isNotEmpty()) add(com.petal.browser.ui.containment.SelectionAction(Icons.Filled.PlayArrow, labelResume) {
+                if (resumable.isNotEmpty()) add(com.petal.browser.ui.containment.SelectionAction(Icons.Rounded.PlayArrow, labelResume) {
                     resumable.forEach { PetalFetchDownloadBridge.resume(context, it.id) }
                     selectedIds = emptySet()
                 })
-                if (retryable.isNotEmpty()) add(com.petal.browser.ui.containment.SelectionAction(Icons.Filled.Refresh, labelRetry) {
+                if (retryable.isNotEmpty()) add(com.petal.browser.ui.containment.SelectionAction(Icons.Rounded.Refresh, labelRetry) {
                     retryable.forEach { PetalFetchDownloadBridge.retry(context, it.id) }
                     selectedIds = emptySet()
                 })
                 if (finished.isNotEmpty()) {
-                    add(com.petal.browser.ui.containment.SelectionAction(Icons.Filled.Share, labelShare) {
+                    add(com.petal.browser.ui.containment.SelectionAction(Icons.Rounded.Share, labelShare) {
                         shareMultipleFiles(context, finished)
                         selectedIds = emptySet()
                     })
-                    add(com.petal.browser.ui.containment.SelectionAction(Icons.Filled.DriveFileMove, labelMove) {
+                    add(com.petal.browser.ui.containment.SelectionAction(Icons.Rounded.DriveFileMove, labelMove) {
                         // Moves finished files into their category folder (Android 10+: MediaStore row update).
                         val moved = finished.count { item ->
                             com.petal.browser.download.PetalDownloadStorage.relocateCompleted(
@@ -1051,7 +1051,7 @@ fun PetalDownloadManagerScreen(
                         selectedIds = emptySet()
                     })
                 }
-                add(com.petal.browser.ui.containment.SelectionAction(Icons.Filled.Delete, labelDelete, destructive = true) {
+                add(com.petal.browser.ui.containment.SelectionAction(Icons.Rounded.Delete, labelDelete, destructive = true) {
                     val deletePrefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
                     deleteSelectedFiles = deletePrefs.getBoolean("sp_delete_download_file", false)
                     if (deletePrefs.getBoolean("sp_confirm_download_delete", true)) pendingDeleteItems = picked
@@ -1132,7 +1132,7 @@ private fun DownloadedImagePreviewStrip(
                             onLongClick = { com.petal.browser.haptics.PetalHapticEngine.getInstance(context).thresholdCrossed(context); menuItem = item }
                         )) {
                         if (bitmap != null) Image(bitmap!!.asImageBitmap(), contentDescription = item.fileName, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                        else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Icon(Icons.Filled.Image, null) }
+                        else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Image, null) }
                     }
                     if (menuItem?.id == item.id) {
                         val openViewer: () -> Unit = {
@@ -1150,12 +1150,12 @@ private fun DownloadedImagePreviewStrip(
                         DownloadActionsSheet(
                             title = item.fileName,
                             subtitle = "",
-                            icon = Icons.Filled.Image,
+                            icon = Icons.Rounded.Image,
                             actions = listOf(
-                                DlAction(stringResource(R.string.ui_view_image), Icons.Filled.Image, PetalSheetTone.Primary, openViewer),
-                                DlAction(stringResource(R.string.ui_open_in_app), Icons.Filled.OpenInNew, PetalSheetTone.Secondary) { openDownloadedFile(context, item) },
-                                DlAction(stringResource(R.string.ui_share), Icons.Filled.Share, PetalSheetTone.TertiaryStrong) { shareDownloadedFile(context, item) },
-                                DlAction(stringResource(R.string.ui_delete), Icons.Filled.Delete, PetalSheetTone.Danger) {
+                                DlAction(stringResource(R.string.ui_view_image), Icons.Rounded.Image, PetalSheetTone.Primary, openViewer),
+                                DlAction(stringResource(R.string.ui_open_in_app), Icons.Rounded.OpenInNew, PetalSheetTone.Secondary) { openDownloadedFile(context, item) },
+                                DlAction(stringResource(R.string.ui_share), Icons.Rounded.Share, PetalSheetTone.TertiaryStrong) { shareDownloadedFile(context, item) },
+                                DlAction(stringResource(R.string.ui_delete), Icons.Rounded.Delete, PetalSheetTone.Danger) {
                                     val targetItem = item
                                     onDeleteItem(targetItem)
                                 },
@@ -1244,7 +1244,7 @@ private fun DownloadRowItem(
             onDismissRequest = { showDeleteDialog = false },
             shape = RoundedCornerShape(28.dp),
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            icon = { Icon(Icons.Filled.DeleteForever, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+            icon = { Icon(Icons.Rounded.DeleteForever, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
             title = { Text(stringResource(R.string.ui_delete_download), fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1447,7 +1447,7 @@ private fun DownloadRowItem(
                             .graphicsLayer { rotationZ = menuRotation }
                     ) {
                         Icon(
-                            imageVector = Icons.Filled.MoreVert,
+                            imageVector = Icons.Rounded.MoreVert,
                             contentDescription = stringResource(R.string.ui_more_options),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1456,18 +1456,18 @@ private fun DownloadRowItem(
                     if (menuExpanded) {
                         val acts = buildList {
                             if (item.status == DownloadStatus.STATUS_RUNNING && item.source.isMozillaOwned)
-                                add(DlAction(stringResource(R.string.ui_pause), Icons.Filled.Pause, PetalSheetTone.Primary) { PetalLiveAlertManager.pauseDownload(context, item.id) })
+                                add(DlAction(stringResource(R.string.ui_pause), Icons.Rounded.Pause, PetalSheetTone.Primary) { PetalLiveAlertManager.pauseDownload(context, item.id) })
                             if (item.status == DownloadStatus.STATUS_PAUSED)
-                                add(DlAction(stringResource(R.string.ui_resume), Icons.Filled.PlayArrow, PetalSheetTone.Primary) { PetalLiveAlertManager.resumeDownload(context, item.id) })
+                                add(DlAction(stringResource(R.string.ui_resume), Icons.Rounded.PlayArrow, PetalSheetTone.Primary) { PetalLiveAlertManager.resumeDownload(context, item.id) })
                             if (item.status == DownloadStatus.STATUS_FAILED && item.source != com.petal.browser.download.DownloadSource.BLOB)
-                                add(DlAction(stringResource(R.string.ui_retry), Icons.Filled.Refresh, PetalSheetTone.Primary) { PetalLiveAlertManager.retryDownload(context, item.id) })
+                                add(DlAction(stringResource(R.string.ui_retry), Icons.Rounded.Refresh, PetalSheetTone.Primary) { PetalLiveAlertManager.retryDownload(context, item.id) })
                             if (item.status == DownloadStatus.STATUS_SUCCESSFUL) {
-                                add(DlAction(stringResource(R.string.ui_open), Icons.Filled.OpenInNew, PetalSheetTone.Primary) { onOpenFile() })
-                                add(DlAction(stringResource(R.string.ui_share), Icons.Filled.Share, PetalSheetTone.TertiaryStrong) { shareDownloadedFile(context, item) })
-                                add(DlAction(stringResource(R.string.ui_rename), Icons.Filled.Edit, PetalSheetTone.Secondary) { showRenameDialog = true })
+                                add(DlAction(stringResource(R.string.ui_open), Icons.Rounded.OpenInNew, PetalSheetTone.Primary) { onOpenFile() })
+                                add(DlAction(stringResource(R.string.ui_share), Icons.Rounded.Share, PetalSheetTone.TertiaryStrong) { shareDownloadedFile(context, item) })
+                                add(DlAction(stringResource(R.string.ui_rename), Icons.Rounded.Edit, PetalSheetTone.Secondary) { showRenameDialog = true })
                             }
-                            add(DlAction(stringResource(R.string.ui_copy_link_2), Icons.Filled.ContentCopy, PetalSheetTone.Tertiary) { copyDownloadLink(context, item.fileUrl) })
-                            add(DlAction(stringResource(R.string.ui_delete), Icons.Filled.Delete, PetalSheetTone.Danger) {
+                            add(DlAction(stringResource(R.string.ui_copy_link_2), Icons.Rounded.ContentCopy, PetalSheetTone.Tertiary) { copyDownloadLink(context, item.fileUrl) })
+                            add(DlAction(stringResource(R.string.ui_delete), Icons.Rounded.Delete, PetalSheetTone.Danger) {
                                 if (androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getBoolean("sp_confirm_download_delete", true)) {
                                     showDeleteDialog = true
                                 } else {
@@ -1478,7 +1478,7 @@ private fun DownloadRowItem(
                         DownloadActionsSheet(
                             title = item.fileName,
                             subtitle = item.fileUrl,
-                            icon = Icons.Filled.Download,
+                            icon = Icons.Rounded.Download,
                             actions = acts,
                             onDismiss = { menuExpanded = false }
                         )
@@ -1524,7 +1524,7 @@ private fun ActiveDownloadsSummary(items: List<DownloadItem>, modifier: Modifier
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Filled.Speed,
+                    imageVector = Icons.Rounded.Speed,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSecondaryContainer
                 )
@@ -1578,7 +1578,7 @@ private fun BackgroundDownloadWarning(onFix: () -> Unit, modifier: Modifier = Mo
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                imageVector = Icons.Filled.BatteryAlert,
+                imageVector = Icons.Rounded.BatteryAlert,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onTertiaryContainer
             )
@@ -1670,11 +1670,11 @@ private fun DownloadProgressRing(
             }
 
             val glyph: ImageVector = when {
-                isSelected -> Icons.Filled.Check
-                isRunning -> Icons.Filled.Pause
-                isPaused -> Icons.Filled.PlayArrow
-                isPending -> Icons.Filled.Schedule
-                isFailed -> Icons.Filled.ErrorOutline
+                isSelected -> Icons.Rounded.Check
+                isRunning -> Icons.Rounded.Pause
+                isPaused -> Icons.Rounded.PlayArrow
+                isPending -> Icons.Rounded.Schedule
+                isFailed -> Icons.Rounded.ErrorOutline
                 else -> getFileTypeIcon(item.fileName)
             }
 

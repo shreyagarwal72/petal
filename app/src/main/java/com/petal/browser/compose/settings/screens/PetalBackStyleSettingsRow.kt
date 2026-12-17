@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Animation
+import androidx.compose.material.icons.rounded.Animation
 import com.petal.browser.ui.kit.Card
 import androidx.compose.material3.CardDefaults
 import com.petal.browser.ui.kit.FilterChip
@@ -110,7 +110,7 @@ fun PetalBackStyleSettingsRow(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PetalGroupIconBadge(
-                    Icons.Filled.Animation,
+                    Icons.Rounded.Animation,
                     MaterialTheme.colorScheme.primaryContainer,
                     MaterialTheme.colorScheme.onPrimaryContainer,
                 )

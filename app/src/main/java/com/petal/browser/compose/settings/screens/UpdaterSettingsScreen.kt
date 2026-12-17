@@ -15,7 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.FilledTonalButton
 import com.petal.browser.ui.kit.Button
@@ -168,7 +168,7 @@ fun UpdaterSettingsScreenContent(
                         position = com.petal.browser.ui.containment.PetalGroupPosition.TOP,
                         title = stringResource(R.string.ui_check_for_updates_on_launch),
                         subtitle = stringResource(R.string.ui_automatically_check_for_new_browser),
-                        icon = Icons.Filled.SystemUpdate,
+                        icon = Icons.Rounded.SystemUpdate,
                         checked = checkUpdateOnLaunch,
                         onCheckedChange = onCheckUpdateOnLaunchChange
                     )
@@ -177,7 +177,7 @@ fun UpdaterSettingsScreenContent(
                             position = com.petal.browser.ui.containment.PetalGroupPosition.MIDDLE,
                             title = stringResource(R.string.ui_check_prereleases),
                             subtitle = stringResource(R.string.ui_check_prereleases_desc),
-                            icon = Icons.Filled.Science,
+                            icon = Icons.Rounded.Science,
                             checked = preReleaseEnabled,
                             onCheckedChange = { pendingPreRelease = it }
                         )
@@ -211,7 +211,7 @@ fun UpdaterSettingsScreenContent(
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
-                                            Icons.Filled.RocketLaunch,
+                                            Icons.Rounded.RocketLaunch,
                                             contentDescription = null,
                                             modifier = Modifier.size(20.dp)
                                         )
@@ -323,7 +323,7 @@ fun UpdaterSettingsScreenContent(
                                                             contentColor = MaterialTheme.colorScheme.onSurface
                                                         )
                                                     ) {
-                                                        Icon(Icons.Filled.PauseCircle, contentDescription = null, modifier = Modifier.size(16.dp))
+                                                        Icon(Icons.Rounded.PauseCircle, contentDescription = null, modifier = Modifier.size(16.dp))
                                                         Spacer(Modifier.width(6.dp))
                                                         Text("Pause")
                                                     }
@@ -369,7 +369,7 @@ fun UpdaterSettingsScreenContent(
                                                             },
                                                             shape = RoundedCornerShape(topStart = 50.dp, bottomStart = 50.dp, topEnd = 6.dp, bottomEnd = 6.dp)
                                                         ) {
-                                                            Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
+                                                            Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
                                                             Spacer(Modifier.width(4.dp))
                                                             Text("Resume")
                                                         }
@@ -421,7 +421,7 @@ fun UpdaterSettingsScreenContent(
                                                         contentAlignment = Alignment.Center
                                                     ) {
                                                         Icon(
-                                                            Icons.Filled.CheckCircle,
+                                                            Icons.Rounded.CheckCircle,
                                                             contentDescription = null,
                                                             tint = Color(0xFF2E7D32),
                                                             modifier = Modifier.size(18.dp)
@@ -446,7 +446,7 @@ fun UpdaterSettingsScreenContent(
                                                     },
                                                     shape = RoundedCornerShape(12.dp)
                                                 ) {
-                                                    Icon(Icons.Filled.DownloadDone, contentDescription = null, modifier = Modifier.size(16.dp))
+                                                    Icon(Icons.Rounded.DownloadDone, contentDescription = null, modifier = Modifier.size(16.dp))
                                                     Spacer(Modifier.width(6.dp))
                                                     Text("Install")
                                                 }
@@ -497,7 +497,7 @@ fun UpdaterSettingsScreenContent(
                                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
                                         shape = RoundedCornerShape(topStart = 50.dp, bottomStart = 50.dp, topEnd = 6.dp, bottomEnd = 6.dp)
                                     ) {
-                                        Icon(Icons.Filled.CloudSync, contentDescription = null, modifier = Modifier.size(17.dp))
+                                        Icon(Icons.Rounded.CloudSync, contentDescription = null, modifier = Modifier.size(17.dp))
                                         Spacer(Modifier.width(5.dp))
                                         Text(stringResource(R.string.ui_check_now), style = PetalText.button, maxLines = 1, softWrap = false)
                                     }
@@ -525,7 +525,7 @@ fun UpdaterSettingsScreenContent(
                                             contentColor = MaterialTheme.colorScheme.onSurface
                                         )
                                     ) {
-                                        Icon(Icons.Filled.History, contentDescription = null, modifier = Modifier.size(17.dp))
+                                        Icon(Icons.Rounded.History, contentDescription = null, modifier = Modifier.size(17.dp))
                                         Spacer(Modifier.width(5.dp))
                                         Text(stringResource(R.string.ui_changelog), style = PetalText.button, maxLines = 1, softWrap = false)
                                     }
@@ -538,7 +538,7 @@ fun UpdaterSettingsScreenContent(
                 // Section 2: Crash Reporting & Diagnostic Tracker (Inspired by Essentials)
                 PetalSettingsSection(
                     title = stringResource(R.string.ui_crash_reporting_diagnostics),
-                    icon = Icons.Filled.BugReport,
+                    icon = Icons.Rounded.BugReport,
                     cardId = "updater_crash_reporting",
                     targetHighlightId = targetHighlightItemId
                 ) {
@@ -552,7 +552,7 @@ fun UpdaterSettingsScreenContent(
                     )
                     // Diagnostic Actions: Export ZIP Logs
                     com.petal.browser.ui.containment.PetalGroupRow(
-                        icon = Icons.Filled.FolderZip,
+                        icon = Icons.Rounded.FolderZip,
                         title = stringResource(R.string.ui_export_logs_zip),
                         position = com.petal.browser.ui.containment.PetalGroupPosition.BOTTOM,
                         onClick = {

@@ -52,13 +52,13 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.FileOpen
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material.icons.rounded.FileOpen
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.petal.browser.ui.glass.PetalGlassContainer
@@ -256,7 +256,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                         modifier = Modifier.size(38.dp)
                     ) {
                         Icon(
-                            Icons.Filled.FileOpen,
+                            Icons.Rounded.FileOpen,
                             contentDescription = "Import LRC",
                             modifier = Modifier.size(18.dp)
                         )
@@ -272,7 +272,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                         modifier = Modifier.size(38.dp)
                     ) {
                         Icon(
-                            Icons.Filled.KeyboardArrowDown,
+                            Icons.Rounded.KeyboardArrowDown,
                             contentDescription = "Dismiss",
                             modifier = Modifier.size(24.dp)
                         )
@@ -366,7 +366,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                         verticalArrangement = Arrangement.Center
                     ) {
                         Icon(
-                            Icons.Filled.MusicNote,
+                            Icons.Rounded.MusicNote,
                             contentDescription = null,
                             tint = audioPalette.seed.copy(alpha = 0.4f),
                             modifier = Modifier.size(54.dp)
@@ -387,7 +387,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                         FilledTonalButton(
                             onClick = { lrcPickerLauncher.launch(arrayOf("*/*")) }
                         ) {
-                            Icon(Icons.Filled.FileOpen, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.FileOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text("Select .lrc File")
                         }
@@ -433,7 +433,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                         } else {
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                 Icon(
-                                    Icons.Filled.MusicNote,
+                                    Icons.Rounded.MusicNote,
                                     contentDescription = null,
                                     tint = audioPalette.seed,
                                     modifier = Modifier.size(20.dp)
@@ -474,7 +474,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                             },
                             modifier = Modifier.size(36.dp)
                         ) {
-                            Icon(Icons.Filled.SkipPrevious, contentDescription = "Previous", tint = audioPalette.onSurface)
+                            Icon(Icons.Rounded.SkipPrevious, contentDescription = "Previous", tint = audioPalette.onSurface)
                         }
 
                         FilledTonalIconButton(
@@ -489,7 +489,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                             modifier = Modifier.size(42.dp)
                         ) {
                             Icon(
-                                if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                                if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                                 contentDescription = if (isPlaying) "Pause" else "Play",
                                 modifier = Modifier.size(22.dp)
                             )
@@ -501,7 +501,7 @@ androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.Loc
                             },
                             modifier = Modifier.size(36.dp)
                         ) {
-                            Icon(Icons.Filled.SkipNext, contentDescription = "Next", tint = audioPalette.onSurface)
+                            Icon(Icons.Rounded.SkipNext, contentDescription = "Next", tint = audioPalette.onSurface)
                         }
                     }
                 }

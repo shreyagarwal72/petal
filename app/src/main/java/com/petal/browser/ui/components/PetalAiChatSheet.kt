@@ -34,7 +34,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -438,7 +438,7 @@ fun PetalAiChatSheet(
                                 iconSize = 20.dp
                             ) {
                                 Icon(
-                                    Icons.Filled.AutoAwesome,
+                                    Icons.Rounded.AutoAwesome,
                                     contentDescription = null,
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -474,7 +474,7 @@ fun PetalAiChatSheet(
                                 modifier = Modifier.size(36.dp)
                             ) {
                                 Icon(
-                                    Icons.Filled.Psychology,
+                                    Icons.Rounded.Psychology,
                                     contentDescription = stringResource(R.string.ui_petal_ai_think_harder),
                                     tint = if (thinkHarder) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -486,7 +486,7 @@ fun PetalAiChatSheet(
                                 modifier = Modifier.size(36.dp)
                             ) {
                                 Icon(
-                                    Icons.Filled.Add,
+                                    Icons.Rounded.Add,
                                     contentDescription = stringResource(R.string.ui_petal_ai_new_chat),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -500,7 +500,7 @@ fun PetalAiChatSheet(
                                     modifier = Modifier.size(36.dp)
                                 ) {
                                     Icon(
-                                        Icons.Filled.MoreVert,
+                                        Icons.Rounded.MoreVert,
                                         contentDescription = "Menu",
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -513,7 +513,7 @@ fun PetalAiChatSheet(
                                         text = { Text(stringResource(R.string.ui_petal_ai_page_research)) },
                                         leadingIcon = {
                                             Icon(
-                                                Icons.Filled.AutoAwesome,
+                                                Icons.Rounded.AutoAwesome,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.primary
                                             )
@@ -527,7 +527,7 @@ fun PetalAiChatSheet(
                                         text = { Text(stringResource(R.string.ui_petal_ai_translate_page)) },
                                         leadingIcon = {
                                             Icon(
-                                                Icons.Filled.Translate,
+                                                Icons.Rounded.Translate,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -541,7 +541,7 @@ fun PetalAiChatSheet(
                                         text = { Text(stringResource(R.string.ui_petal_ai_chat_history)) },
                                         leadingIcon = {
                                             Icon(
-                                                Icons.Filled.History,
+                                                Icons.Rounded.History,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -555,7 +555,7 @@ fun PetalAiChatSheet(
                                         text = { Text(stringResource(R.string.ui_petal_ai_clear_chat)) },
                                         leadingIcon = {
                                             Icon(
-                                                Icons.Filled.Refresh,
+                                                Icons.Rounded.Refresh,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -569,7 +569,7 @@ fun PetalAiChatSheet(
                                         text = { Text(stringResource(R.string.ui_petal_ai_ai_settings)) },
                                         leadingIcon = {
                                             Icon(
-                                                Icons.Filled.Settings,
+                                                Icons.Rounded.Settings,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -588,7 +588,7 @@ fun PetalAiChatSheet(
                                 modifier = Modifier.size(36.dp)
                             ) {
                                 Icon(
-                                    Icons.Filled.Close,
+                                    Icons.Rounded.Close,
                                     contentDescription = stringResource(R.string.about_close),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -649,7 +649,7 @@ fun PetalAiChatSheet(
 
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 SuggestionPromptRow(
-                                    icon = if (hasPageChip) Icons.Filled.Summarize else Icons.Filled.Lightbulb,
+                                    icon = if (hasPageChip) Icons.Rounded.Summarize else Icons.Rounded.Lightbulb,
                                     label = chip1Text
                                 ) {
                                     val prompt = if (hasPageChip) "Summarize this page concisely." else "Brainstorm creative ideas for a new project."
@@ -657,7 +657,7 @@ fun PetalAiChatSheet(
                                 }
 
                                 SuggestionPromptRow(
-                                    icon = if (hasPageChip) Icons.Filled.FactCheck else Icons.Filled.Edit,
+                                    icon = if (hasPageChip) Icons.Rounded.FactCheck else Icons.Rounded.Edit,
                                     label = chip2Text
                                 ) {
                                     val prompt = if (hasPageChip) "List the key points and conclusions." else "Help me write a concise and polite message."
@@ -665,7 +665,7 @@ fun PetalAiChatSheet(
                                 }
 
                                 SuggestionPromptRow(
-                                    icon = if (hasPageChip) Icons.Filled.HelpOutline else Icons.Filled.Psychology,
+                                    icon = if (hasPageChip) Icons.Rounded.HelpOutline else Icons.Rounded.Psychology,
                                     label = chip3Text
                                 ) {
                                     val prompt = if (hasPageChip) "Explain this simply, as if to a beginner." else "Explain a complex concept in everyday terms."
@@ -775,7 +775,7 @@ fun PetalAiChatSheet(
                                                         modifier = Modifier.size(32.dp)
                                                     ) {
                                                         Icon(
-                                                            Icons.Filled.ContentCopy,
+                                                            Icons.Rounded.ContentCopy,
                                                             contentDescription = stringResource(R.string.ui_copy),
                                                             modifier = Modifier.size(16.dp),
                                                             tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -792,7 +792,7 @@ fun PetalAiChatSheet(
                                                         modifier = Modifier.size(32.dp)
                                                     ) {
                                                         Icon(
-                                                            Icons.Filled.Description,
+                                                            Icons.Rounded.Description,
                                                             contentDescription = stringResource(R.string.ui_petal_ai_copy_markdown),
                                                             modifier = Modifier.size(16.dp),
                                                             tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -815,7 +815,7 @@ fun PetalAiChatSheet(
                                                         modifier = Modifier.size(32.dp)
                                                     ) {
                                                         Icon(
-                                                            if (isThisPlaying) Icons.Filled.Stop else Icons.Filled.VolumeUp,
+                                                            if (isThisPlaying) Icons.Rounded.Stop else Icons.Rounded.VolumeUp,
                                                             contentDescription = stringResource(R.string.ui_petal_ai_read_aloud),
                                                             modifier = Modifier.size(16.dp),
                                                             tint = if (isThisPlaying) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
@@ -844,7 +844,7 @@ fun PetalAiChatSheet(
                                                         modifier = Modifier.size(32.dp)
                                                     ) {
                                                         Icon(
-                                                            Icons.Filled.BookmarkAdd,
+                                                            Icons.Rounded.BookmarkAdd,
                                                             contentDescription = stringResource(R.string.ui_petal_ai_save_to_collection),
                                                             modifier = Modifier.size(16.dp),
                                                             tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -865,7 +865,7 @@ fun PetalAiChatSheet(
                                                         modifier = Modifier.size(32.dp)
                                                     ) {
                                                         Icon(
-                                                            Icons.Filled.Refresh,
+                                                            Icons.Rounded.Refresh,
                                                             contentDescription = stringResource(R.string.ui_regenerate),
                                                             modifier = Modifier.size(16.dp),
                                                             tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -884,7 +884,7 @@ fun PetalAiChatSheet(
                                                         modifier = Modifier.size(32.dp)
                                                     ) {
                                                         Icon(
-                                                            Icons.Filled.Share,
+                                                            Icons.Rounded.Share,
                                                             contentDescription = "Share",
                                                             modifier = Modifier.size(16.dp),
                                                             tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -916,7 +916,7 @@ fun PetalAiChatSheet(
                                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                                         ) {
                                             Icon(
-                                                Icons.Filled.ErrorOutline,
+                                                Icons.Rounded.ErrorOutline,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.error
                                             )
@@ -955,7 +955,7 @@ fun PetalAiChatSheet(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            Icons.Filled.Shield,
+                            Icons.Rounded.Shield,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(14.dp)
@@ -975,7 +975,7 @@ fun PetalAiChatSheet(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            Icons.Filled.Lock,
+                            Icons.Rounded.Lock,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(14.dp)
@@ -1028,7 +1028,7 @@ fun PetalAiChatSheet(
                                             .padding(start = 8.dp, end = 4.dp, top = 3.dp, bottom = 3.dp)
                                     ) {
                                         Icon(
-                                            Icons.Filled.Language,
+                                            Icons.Rounded.Language,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                             modifier = Modifier.size(14.dp)
@@ -1056,7 +1056,7 @@ fun PetalAiChatSheet(
                                             modifier = Modifier.size(18.dp)
                                         ) {
                                             Icon(
-                                                Icons.Filled.Close,
+                                                Icons.Rounded.Close,
                                                 contentDescription = stringResource(R.string.ui_petal_ai_remove_page_chip),
                                                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                                 modifier = Modifier.size(12.dp)
@@ -1075,7 +1075,7 @@ fun PetalAiChatSheet(
                                             .padding(start = 8.dp, end = 4.dp, top = 3.dp, bottom = 3.dp)
                                     ) {
                                         Icon(
-                                            Icons.Filled.FormatQuote,
+                                            Icons.Rounded.FormatQuote,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.onTertiaryContainer,
                                             modifier = Modifier.size(14.dp)
@@ -1094,7 +1094,7 @@ fun PetalAiChatSheet(
                                             modifier = Modifier.size(18.dp)
                                         ) {
                                             Icon(
-                                                Icons.Filled.Close,
+                                                Icons.Rounded.Close,
                                                 contentDescription = stringResource(R.string.ui_petal_ai_quote_chip_remove),
                                                 tint = MaterialTheme.colorScheme.onTertiaryContainer,
                                                 modifier = Modifier.size(12.dp)
@@ -1113,7 +1113,7 @@ fun PetalAiChatSheet(
                                             .padding(start = 8.dp, end = 4.dp, top = 3.dp, bottom = 3.dp)
                                     ) {
                                         Icon(
-                                            Icons.Filled.Tab,
+                                            Icons.Rounded.Tab,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.size(14.dp)
@@ -1134,7 +1134,7 @@ fun PetalAiChatSheet(
                                             modifier = Modifier.size(18.dp)
                                         ) {
                                             Icon(
-                                                Icons.Filled.Close,
+                                                Icons.Rounded.Close,
                                                 contentDescription = "Remove tab chip",
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.size(12.dp)
@@ -1174,7 +1174,7 @@ fun PetalAiChatSheet(
                                             modifier = Modifier.size(18.dp)
                                         ) {
                                             Icon(
-                                                Icons.Filled.Close,
+                                                Icons.Rounded.Close,
                                                 contentDescription = "Remove image",
                                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                                 modifier = Modifier.size(12.dp)
@@ -1193,7 +1193,7 @@ fun PetalAiChatSheet(
                                             .padding(start = 8.dp, end = 4.dp, top = 3.dp, bottom = 3.dp)
                                     ) {
                                         Icon(
-                                            Icons.Filled.Subtitles,
+                                            Icons.Rounded.Subtitles,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                             modifier = Modifier.size(14.dp)
@@ -1210,7 +1210,7 @@ fun PetalAiChatSheet(
                                             modifier = Modifier.size(18.dp)
                                         ) {
                                             Icon(
-                                                Icons.Filled.Close,
+                                                Icons.Rounded.Close,
                                                 contentDescription = "Remove transcript",
                                                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                                 modifier = Modifier.size(12.dp)
@@ -1246,7 +1246,7 @@ fun PetalAiChatSheet(
                                     modifier = Modifier.size(32.dp)
                                 ) {
                                     Icon(
-                                        Icons.Filled.AddCircleOutline,
+                                        Icons.Rounded.AddCircleOutline,
                                         contentDescription = stringResource(R.string.ui_petal_ai_attach_menu),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -1260,7 +1260,7 @@ fun PetalAiChatSheet(
                                     com.petal.browser.ui.containment.PetalPopupMenuItem(
                                         text = { Text(stringResource(R.string.ui_petal_ai_attach_open_tab)) },
                                         leadingIcon = {
-                                            Icon(Icons.Filled.Tab, contentDescription = null)
+                                            Icon(Icons.Rounded.Tab, contentDescription = null)
                                         },
                                         onClick = {
                                             showAttachMenu = false
@@ -1272,7 +1272,7 @@ fun PetalAiChatSheet(
                                     com.petal.browser.ui.containment.PetalPopupMenuItem(
                                         text = { Text(stringResource(R.string.ui_petal_ai_attach_image)) },
                                         leadingIcon = {
-                                            Icon(Icons.Filled.Image, contentDescription = null)
+                                            Icon(Icons.Rounded.Image, contentDescription = null)
                                         },
                                         onClick = {
                                             showAttachMenu = false
@@ -1297,7 +1297,7 @@ fun PetalAiChatSheet(
                                         },
                                         leadingIcon = {
                                             Icon(
-                                                Icons.Filled.Screenshot,
+                                                Icons.Rounded.Screenshot,
                                                 contentDescription = null,
                                                 tint = if (canCaptureScreenshot) {
                                                     MaterialTheme.colorScheme.onSurfaceVariant
@@ -1359,7 +1359,7 @@ fun PetalAiChatSheet(
                                         com.petal.browser.ui.containment.PetalPopupMenuItem(
                                             text = { Text(stringResource(R.string.ui_petal_ai_attach_transcript)) },
                                             leadingIcon = {
-                                                Icon(Icons.Filled.Subtitles, contentDescription = null)
+                                                Icon(Icons.Rounded.Subtitles, contentDescription = null)
                                             },
                                             onClick = {
                                                 showAttachMenu = false
@@ -1434,7 +1434,7 @@ fun PetalAiChatSheet(
                                     modifier = Modifier.size(36.dp)
                                 ) {
                                     Icon(
-                                        Icons.Filled.Mic,
+                                        Icons.Rounded.Mic,
                                         contentDescription = stringResource(R.string.ui_petal_ai_speech_mic),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -1452,7 +1452,7 @@ fun PetalAiChatSheet(
                                     modifier = Modifier.size(36.dp)
                                 ) {
                                     Icon(
-                                        Icons.Filled.Stop,
+                                        Icons.Rounded.Stop,
                                         contentDescription = stringResource(R.string.ui_petal_ai_stop),
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -1475,7 +1475,7 @@ fun PetalAiChatSheet(
                                     modifier = Modifier.size(36.dp)
                                 ) {
                                     Icon(
-                                        Icons.Filled.ArrowUpward,
+                                        Icons.Rounded.ArrowUpward,
                                         contentDescription = stringResource(R.string.ui_petal_ai_send),
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -1598,7 +1598,7 @@ fun PetalAiChatSheet(
                                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
                                         Icon(
-                                            Icons.Filled.Tab,
+                                            Icons.Rounded.Tab,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(20.dp)
@@ -1724,7 +1724,7 @@ fun PetalAiChatSheet(
                             value = historySearchQuery,
                             onValueChange = { historySearchQuery = it },
                             placeholder = { Text(stringResource(R.string.ui_petal_ai_history_search_hint)) },
-                            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -1780,7 +1780,7 @@ fun PetalAiChatSheet(
                                                 modifier = Modifier.size(28.dp)
                                             ) {
                                                 Icon(
-                                                    Icons.Filled.DeleteOutline,
+                                                    Icons.Rounded.DeleteOutline,
                                                     contentDescription = stringResource(R.string.ui_petal_ai_history_delete_one),
                                                     modifier = Modifier.size(16.dp),
                                                     tint = MaterialTheme.colorScheme.error

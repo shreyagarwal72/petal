@@ -9,10 +9,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -59,7 +59,7 @@ fun PetalButtonShapePicker() {
                 val selected = option == preset
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     ExpressiveIconButton(
-                        icon = if (selected) Icons.Filled.Check else Icons.Filled.Settings,
+                        icon = if (selected) Icons.Rounded.Check else Icons.Rounded.Settings,
                         contentDescription = option.title,
                         onClick = {
                             preset = option
@@ -108,8 +108,8 @@ fun PetalButtonShapePicker() {
 
         // Live preview row: header-style buttons using the icons from the home and tab screens.
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            ExpressiveIconButton(Icons.Filled.Palette, "Preview palette", onClick = {})
-            ExpressiveIconButton(Icons.Filled.Search, "Preview search", onClick = {})
+            ExpressiveIconButton(Icons.Rounded.Palette, "Preview palette", onClick = {})
+            ExpressiveIconButton(Icons.Rounded.Search, "Preview search", onClick = {})
         }
     }
 }

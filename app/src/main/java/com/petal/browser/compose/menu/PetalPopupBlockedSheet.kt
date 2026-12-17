@@ -12,7 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -104,11 +104,11 @@ fun PetalPopupBlockedSheet(
 
     val actions = remember(targetUrl, onAlwaysAllow, onAllowOnce, onOpenInBackground, onOpenInIncognito) {
         listOf(
-            PopupAction("always_allow", "Always allow pop-ups from this site", Icons.Filled.CheckCircle, PetalBadgeVariant.PRIMARY, onAlwaysAllow),
-            PopupAction("open_new_tab", "Open in new tab", Icons.Filled.Tab, PetalBadgeVariant.SECONDARY, onAllowOnce),
-            PopupAction("open_bg_tab", "Open in background tab", Icons.Filled.OpenInBrowser, PetalBadgeVariant.SECONDARY, onOpenInBackground),
-            PopupAction("open_incognito_tab", "Open in private tab", Icons.Filled.VisibilityOff, PetalBadgeVariant.TERTIARY, onOpenInIncognito),
-            PopupAction("copy_url", "Copy link address", Icons.Filled.Link, PetalBadgeVariant.SURFACE_TONAL) {
+            PopupAction("always_allow", "Always allow pop-ups from this site", Icons.Rounded.CheckCircle, PetalBadgeVariant.PRIMARY, onAlwaysAllow),
+            PopupAction("open_new_tab", "Open in new tab", Icons.Rounded.Tab, PetalBadgeVariant.SECONDARY, onAllowOnce),
+            PopupAction("open_bg_tab", "Open in background tab", Icons.Rounded.OpenInBrowser, PetalBadgeVariant.SECONDARY, onOpenInBackground),
+            PopupAction("open_incognito_tab", "Open in private tab", Icons.Rounded.VisibilityOff, PetalBadgeVariant.TERTIARY, onOpenInIncognito),
+            PopupAction("copy_url", "Copy link address", Icons.Rounded.Link, PetalBadgeVariant.SURFACE_TONAL) {
                 PetalAndroidUtils.copy(context, targetUrl)
                 PetalToast.show(context, "Pop-up link copied")
             },
@@ -148,7 +148,7 @@ fun PetalPopupBlockedSheet(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     PetalGroupIconBadge(
-                        icon = Icons.Filled.Security,
+                        icon = Icons.Rounded.Security,
                         variant = PetalBadgeVariant.PRIMARY,
                     )
                     Spacer(modifier = Modifier.width(14.dp))
@@ -198,7 +198,7 @@ fun PetalPopupBlockedSheet(
                         action = PopupAction(
                             id = "dismiss",
                             label = "Keep blocking",
-                            icon = Icons.Filled.Close,
+                            icon = Icons.Rounded.Close,
                             variant = PetalBadgeVariant.SURFACE_TONAL,
                             onClick = {}
                         ),

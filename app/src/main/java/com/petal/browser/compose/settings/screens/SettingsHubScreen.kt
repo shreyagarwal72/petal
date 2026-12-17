@@ -14,10 +14,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoFixHigh
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.rounded.AutoFixHigh
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextField
 import com.petal.browser.ui.kit.IconButton
@@ -119,11 +119,11 @@ fun SettingsHubScreen(
                         .liquidGlassChrome(shape = searchShape, enabled = isGlass, sheenIntensity = 0.45f)
                         .focusRequester(focusRequester),
                     placeholder = { Text(stringResource(R.string.ui_search_settings)) },
-                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
                             IconButton(onClick = { onSearchQueryChange("") }) {
-                                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ui_clear))
+                                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_clear))
                             }
                         }
                     },
@@ -160,7 +160,7 @@ fun SettingsHubScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Filled.AutoFixHigh,
+                            imageVector = Icons.Rounded.AutoFixHigh,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onTertiaryContainer,
                             modifier = Modifier.size(20.dp)
@@ -199,7 +199,7 @@ fun SettingsHubScreen(
                 onBack = onNavigateBack,
                 actions = {
                     HeaderActionIcon(
-                        icon = if (effectiveSearchOpen) Icons.Filled.Close else Icons.Filled.Search,
+                        icon = if (effectiveSearchOpen) Icons.Rounded.Close else Icons.Rounded.Search,
                         contentDescription = if (effectiveSearchOpen) "Close search" else "Search settings",
                         onClick = {
                             if (effectiveSearchOpen) {
@@ -255,7 +255,7 @@ fun SettingsHubScreen(
                         PetalGroupListRow(
                             position = petalGroupPositionFor(index, matchingItems.size),
                             onClick = { onCategoryClick(item.category, item.id) },
-                            leading = { PetalGroupIconBadge(Icons.Filled.Search) },
+                            leading = { PetalGroupIconBadge(Icons.Rounded.Search) },
                             content = {
                                 Text(
                                     item.title,
@@ -275,7 +275,7 @@ fun SettingsHubScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             },
-                            trailing = { Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            trailing = { Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                         )
                     }
 
@@ -323,7 +323,7 @@ fun SettingsHubScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             },
-                            trailing = { Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            trailing = { Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                         )
                     }
                 } else if (isSearching && matchingItems.isEmpty()) {
@@ -339,7 +339,7 @@ fun SettingsHubScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Filled.Search,
+                                    imageVector = Icons.Rounded.Search,
                                     contentDescription = null,
                                     modifier = Modifier.size(48.dp),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)

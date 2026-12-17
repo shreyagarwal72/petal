@@ -25,7 +25,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridLayoutInfo
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.UnfoldMore
+import androidx.compose.material.icons.rounded.UnfoldMore
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -265,7 +265,7 @@ fun PetalExpressiveScrollBar(
     val displayedProgress = remember { Animatable(0f) }
     var hasSyncedDisplayedProgress by remember { mutableStateOf(false) }
 
-    val innerIcon = Icons.Filled.UnfoldMore
+    val innerIcon = Icons.Rounded.UnfoldMore
     val expandedIndicatorWidth = (indicatorExpandedWidth + indicatorExpandedWidthBoost).coerceAtLeast(thickness)
     val indicatorRightCornerRadiusPx = with(LocalDensity.current) { indicatorRightCornerRadius.toPx() }
 

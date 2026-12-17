@@ -37,8 +37,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -232,10 +232,10 @@ internal fun NavGlyph(
     }
     val painter = when (tab) {
         PetalNavTab.HOME -> painterResource(if (selected) R.drawable.home_filled else R.drawable.home)
-        PetalNavTab.AI -> rememberVectorPainter(Icons.Filled.AutoAwesome)
+        PetalNavTab.AI -> rememberVectorPainter(Icons.Rounded.AutoAwesome)
         PetalNavTab.NEW_TAB -> rememberVectorPainter(resolveNavMidSlot(midSlot, {}, {}, {}, {}).icon)
         PetalNavTab.SEARCH -> painterResource(R.drawable.ic_petal_search)
-        else -> rememberVectorPainter(Icons.Filled.MoreVert)
+        else -> rememberVectorPainter(Icons.Rounded.MoreVert)
     }
     Box(
         Modifier

@@ -13,7 +13,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.IconButton
 import com.petal.browser.ui.kit.TextButton
@@ -116,7 +116,7 @@ fun AddressBarSettingsScreen(
                 "Merge Bar: Combines URL and navigation controls into a single streamlined row.",
                 "Chrome-Style Pill: Shrinks to a small URL chip on scroll down."
             ),
-            icon = Icons.Filled.SwapVert,
+            icon = Icons.Rounded.SwapVert,
             iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
             iconTint = MaterialTheme.colorScheme.primary
         )
@@ -147,7 +147,7 @@ fun AddressBarSettingsScreen(
                 // Live Interactive Stage Preview (Address Bar + Bottom Navbar)
                 PetalSettingsSection(
                     title = "Live Interactive Preview",
-                    icon = Icons.Filled.Preview,
+                    icon = Icons.Rounded.Preview,
                     cardId = "address_bar_preview"
                 ) {
                     Text(
@@ -171,7 +171,7 @@ fun AddressBarSettingsScreen(
                             label = { Text(if (previewIsHome) "Surface: Home" else "Surface: Web") },
                             leadingIcon = {
                                 Icon(
-                                    imageVector = if (previewIsHome) Icons.Filled.Home else Icons.Filled.Language,
+                                    imageVector = if (previewIsHome) Icons.Rounded.Home else Icons.Rounded.Language,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp)
                                 )
@@ -183,7 +183,7 @@ fun AddressBarSettingsScreen(
                             label = { Text(if (previewIncognito) "Incognito" else "Normal") },
                             leadingIcon = {
                                 Icon(
-                                    imageVector = if (previewIncognito) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                    imageVector = if (previewIncognito) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp)
                                 )
@@ -195,7 +195,7 @@ fun AddressBarSettingsScreen(
                             label = { Text("Loading") },
                             leadingIcon = {
                                 Icon(
-                                    imageVector = Icons.Filled.Refresh,
+                                    imageVector = Icons.Rounded.Refresh,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp)
                                 )
@@ -208,7 +208,7 @@ fun AddressBarSettingsScreen(
                             label = { Text(if (collapseStyle == BarCollapseStyle.PILL) "Scrolled Pill" else "Scrolled Hidden") },
                             leadingIcon = {
                                 Icon(
-                                    imageVector = Icons.Filled.SwapVert,
+                                    imageVector = Icons.Rounded.SwapVert,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp)
                                 )
@@ -410,7 +410,7 @@ fun AddressBarSettingsScreen(
                 // Bar Style Selection (Classic vs Merge)
                 PetalSettingsSection(
                     title = "Bar Style & URL Display",
-                    icon = Icons.Filled.DashboardCustomize,
+                    icon = Icons.Rounded.DashboardCustomize,
                     cardId = "address_bar_style",
                     highlightIds = listOf("address_bar"),
                     targetHighlightId = targetHighlightItemId
@@ -496,7 +496,7 @@ fun AddressBarSettingsScreen(
                 // Position: Top or Bottom
                 PetalSettingsSection(
                     title = "Position",
-                    icon = Icons.Filled.SwapVert,
+                    icon = Icons.Rounded.SwapVert,
                     cardId = "address_bar_position",
                     targetHighlightId = targetHighlightItemId,
                     onInfoClick = { showPositionExplainer = true }
@@ -519,7 +519,7 @@ fun AddressBarSettingsScreen(
                 if (isMerge) {
                     PetalSettingsSection(
                         title = "Merge Layout",
-                        icon = Icons.Filled.TableRows,
+                        icon = Icons.Rounded.TableRows,
                         cardId = "merge_layout"
                     ) {
                         Text(
@@ -543,7 +543,7 @@ fun AddressBarSettingsScreen(
                     // Button Customizer: Leading & Trailing Lists
                     PetalSettingsSection(
                         title = "Toolbar Buttons ($totalButtons / ${BarPrefs.MAX_MERGE_ACTIONS_TOTAL})",
-                        icon = Icons.Filled.Tune,
+                        icon = Icons.Rounded.Tune,
                         cardId = "merge_buttons"
                     ) {
                         Text(
@@ -606,7 +606,7 @@ fun AddressBarSettingsScreen(
                                 ),
                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), glass = false
                             ) {
-                                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text("Add Leading", style = PetalText.button)
                             }
@@ -662,7 +662,7 @@ fun AddressBarSettingsScreen(
                                 },
                                 shape = RoundedCornerShape(14.dp)
                             ) {
-                                Icon(Icons.Filled.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Rounded.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(4.dp))
                                 Text("Reset Defaults")
                             }
@@ -683,7 +683,7 @@ fun AddressBarSettingsScreen(
                                 ),
                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), glass = false
                             ) {
-                                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text("Add Trailing", fontWeight = FontWeight.SemiBold)
                             }
@@ -693,7 +693,7 @@ fun AddressBarSettingsScreen(
 
                 // Classic Toolbar Buttons (Classic bar only)
                 if (!isMerge) {
-                    PetalSettingsSection("Classic Toolbar Buttons", icon = Icons.Filled.AutoAwesome, cardId = "address_bar_action", targetHighlightId = targetHighlightItemId) {
+                    PetalSettingsSection("Classic Toolbar Buttons", icon = Icons.Rounded.AutoAwesome, cardId = "address_bar_action", targetHighlightId = targetHighlightItemId) {
                         Text("Pill Right Action", style = PetalText.sectionHeader, color = MaterialTheme.colorScheme.onSurface)
                         Text(stringResource(R.string.ui_choose_the_optional_action_shown), style = PetalText.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(4.dp))
@@ -738,7 +738,7 @@ fun AddressBarSettingsScreen(
                             PetalSettingsToggleRow(
                                 title = "Show Reload / Stop button",
                                 subtitle = "Show refresh and stop button beside the outer action button",
-                                icon = Icons.Filled.Refresh,
+                                icon = Icons.Rounded.Refresh,
                                 checked = classicShowReload,
                                 position = groupPos,
                                 onCheckedChange = viewModel::setClassicShowReload
@@ -750,7 +750,7 @@ fun AddressBarSettingsScreen(
                 // Bottom Navbar Customization
                 PetalSettingsSection(
                     title = "Bottom Navbar",
-                    icon = Icons.Filled.SpaceBar,
+                    icon = Icons.Rounded.SpaceBar,
                     cardId = "bottom_navbar_custom",
                     targetHighlightId = targetHighlightItemId
                 ) {
@@ -767,7 +767,7 @@ fun AddressBarSettingsScreen(
                             0 -> PetalSettingsToggleRow(
                                 title = stringResource(R.string.ui_floating_tab_bar),
                                 subtitle = stringResource(R.string.ui_show_the_bottom_bar_as),
-                                icon = Icons.Filled.SpaceBar,
+                                icon = Icons.Rounded.SpaceBar,
                                 checked = floatingTabBar,
                                 position = groupPos,
                                 onCheckedChange = viewModel::setFloatingTabBar
@@ -775,7 +775,7 @@ fun AddressBarSettingsScreen(
                             1 -> PetalSettingsToggleRow(
                                 title = stringResource(R.string.ui_show_nav_labels),
                                 subtitle = stringResource(R.string.ui_show_nav_labels_desc),
-                                icon = Icons.Filled.Label,
+                                icon = Icons.Rounded.Label,
                                 checked = showNavLabels,
                                 position = groupPos,
                                 onCheckedChange = viewModel::setShowNavLabels
@@ -783,7 +783,7 @@ fun AddressBarSettingsScreen(
                             2 -> PetalSettingsToggleRow(
                                 title = "Show navbar on web pages",
                                 subtitle = "When off, classic mode shows the bottom navbar only on Home",
-                                icon = Icons.Filled.Layers,
+                                icon = Icons.Rounded.Layers,
                                 checked = navShowOnPages,
                                 position = groupPos,
                                 onCheckedChange = viewModel::setNavShowOnPages
@@ -791,7 +791,7 @@ fun AddressBarSettingsScreen(
                             3 -> PetalSettingsToggleRow(
                                 title = "Swipe navbar to switch tabs",
                                 subtitle = "Swipe horizontally across floating or docked bottom navbar",
-                                icon = Icons.Filled.Swipe,
+                                icon = Icons.Rounded.Swipe,
                                 checked = navSwipeTabs,
                                 position = groupPos,
                                 onCheckedChange = viewModel::setNavSwipeTabs
@@ -840,7 +840,7 @@ fun AddressBarSettingsScreen(
                 // Minimize on Scroll & Gestures
                 PetalSettingsSection(
                     title = "Gestures & Minimization",
-                    icon = Icons.Filled.TouchApp,
+                    icon = Icons.Rounded.TouchApp,
                     cardId = "address_bar_gestures",
                     targetHighlightId = targetHighlightItemId
                 ) {
@@ -849,7 +849,7 @@ fun AddressBarSettingsScreen(
                             0 -> PetalSettingsToggleRow(
                                 title = stringResource(R.string.ui_address_bar_horizontal_swipe_to),
                                 subtitle = stringResource(R.string.ui_swipe_left_or_right_across),
-                                icon = Icons.Filled.Swipe,
+                                icon = Icons.Rounded.Swipe,
                                 checked = swipeTabs,
                                 position = groupPos,
                                 onCheckedChange = viewModel::setSwipeTabs
@@ -857,7 +857,7 @@ fun AddressBarSettingsScreen(
                             1 -> PetalSettingsToggleRow(
                                 title = stringResource(R.string.ui_address_bar_long_press_quick),
                                 subtitle = stringResource(R.string.ui_long_press_the_address_bar),
-                                icon = Icons.Filled.TouchApp,
+                                icon = Icons.Rounded.TouchApp,
                                 checked = quickActions,
                                 position = groupPos,
                                 onCheckedChange = viewModel::setQuickActions
@@ -865,7 +865,7 @@ fun AddressBarSettingsScreen(
                             2 -> PetalSettingsToggleRow(
                                 title = "Minimize bars on scroll",
                                 subtitle = "Shrink or hide toolbar while scrolling down on websites.",
-                                icon = Icons.Filled.SwapVert,
+                                icon = Icons.Rounded.SwapVert,
                                 checked = hideBarsOnScroll,
                                 position = groupPos,
                                 onCheckedChange = { on ->
@@ -876,7 +876,7 @@ fun AddressBarSettingsScreen(
                             3 -> PetalSettingsToggleRow(
                                 title = "Extension buttons in address bar",
                                 subtitle = "Show extension actions for the current page next to the address.",
-                                icon = Icons.Filled.Extension,
+                                icon = Icons.Rounded.Extension,
                                 checked = extensionChips,
                                 position = groupPos,
                                 onCheckedChange = viewModel::setExtensionChips
@@ -954,7 +954,7 @@ fun AddressBarSettingsScreen(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = Icons.Filled.AddCircleOutline,
+                                    imageVector = Icons.Rounded.AddCircleOutline,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                     modifier = Modifier.size(20.dp)
@@ -1089,7 +1089,7 @@ fun AddressBarSettingsScreen(
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Filled.Add,
+                                            imageVector = Icons.Rounded.Add,
                                             contentDescription = "Add",
                                             tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                             modifier = Modifier.size(18.dp)
@@ -1200,7 +1200,7 @@ private fun ActionsEditorList(
                         enabled = index > 0,
                         modifier = Modifier.size(32.dp)
                     ) {
-                        Icon(Icons.Filled.ArrowUpward, contentDescription = "Move Up", modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.ArrowUpward, contentDescription = "Move Up", modifier = Modifier.size(16.dp))
                     }
 
                     // Move Down
@@ -1209,7 +1209,7 @@ private fun ActionsEditorList(
                         enabled = index < actions.size - 1,
                         modifier = Modifier.size(32.dp)
                     ) {
-                        Icon(Icons.Filled.ArrowDownward, contentDescription = "Move Down", modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.ArrowDownward, contentDescription = "Move Down", modifier = Modifier.size(16.dp))
                     }
 
                     // Remove
@@ -1232,7 +1232,7 @@ private fun ActionsEditorList(
                             modifier = Modifier.size(32.dp)
                         ) {
                             Icon(
-                                Icons.Filled.DeleteOutline,
+                                Icons.Rounded.DeleteOutline,
                                 contentDescription = "Remove",
                                 tint = MaterialTheme.colorScheme.error,
                                 modifier = Modifier.size(18.dp)

@@ -36,7 +36,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChipDefaults
@@ -133,9 +133,9 @@ internal fun WelcomePage(language: String, onLanguage: (String) -> Unit) {
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-            FeatureTile(Modifier.weight(1f), Icons.Filled.Shield, PetalMaterialShapes.Sunny.toShape(), stringResource(R.string.petal_setup_feat_private))
-            FeatureTile(Modifier.weight(1f), Icons.Filled.Palette, PetalMaterialShapes.Flower.toShape(), stringResource(R.string.petal_setup_feat_yours))
-            FeatureTile(Modifier.weight(1f), Icons.Filled.Bolt, PetalMaterialShapes.Cookie6Sided.toShape(), stringResource(R.string.petal_setup_feat_tools))
+            FeatureTile(Modifier.weight(1f), Icons.Rounded.Shield, PetalMaterialShapes.Sunny.toShape(), stringResource(R.string.petal_setup_feat_private))
+            FeatureTile(Modifier.weight(1f), Icons.Rounded.Palette, PetalMaterialShapes.Flower.toShape(), stringResource(R.string.petal_setup_feat_yours))
+            FeatureTile(Modifier.weight(1f), Icons.Rounded.Bolt, PetalMaterialShapes.Cookie6Sided.toShape(), stringResource(R.string.petal_setup_feat_tools))
         }
 
         SetupSectionLabel(stringResource(R.string.ui_app_language))
@@ -192,7 +192,7 @@ private fun LanguagePicker(language: String, onLanguage: (String) -> Unit) {
                 onClick = { onLanguage(lang.tag) },
                 label = { Text(lang.nativeName, maxLines = 1) },
                 leadingIcon = if (selected) {
-                    { Icon(Icons.Filled.Check, null, Modifier.size(16.dp)) }
+                    { Icon(Icons.Rounded.Check, null, Modifier.size(16.dp)) }
                 } else null,
                 shape = RoundedCornerShape(14.dp),
                 colors = chipColors,
@@ -204,7 +204,7 @@ private fun LanguagePicker(language: String, onLanguage: (String) -> Unit) {
             onClick = { showSheet = true },
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
         ) {
-            Icon(Icons.Filled.Translate, null, Modifier.size(16.dp))
+            Icon(Icons.Rounded.Translate, null, Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
             Text(
                 if (customSelected) PetalLanguages.findLanguage(language).nativeName
@@ -244,9 +244,9 @@ private fun LanguageSheet(language: String, onLanguage: (String) -> Unit, onDism
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = { Text(stringResource(R.string.petal_setup_language_search)) },
-                leadingIcon = { Icon(Icons.Filled.Search, null) },
+                leadingIcon = { Icon(Icons.Rounded.Search, null) },
                 trailingIcon = {
-                    if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Clear, null) }
+                    if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Clear, null) }
                 },
                 singleLine = true,
                 shape = RoundedCornerShape(16.dp),
@@ -298,7 +298,7 @@ internal fun LookPage(
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SetupPageHeader(
-            icon = Icons.Filled.Palette,
+            icon = Icons.Rounded.Palette,
             badgeShape = PetalMaterialShapes.Flower.toShape(),
             title = stringResource(R.string.petal_setup_look_title),
             body = stringResource(R.string.petal_setup_look_body)
@@ -319,9 +319,9 @@ internal fun LookPage(
         // Appearance (system / light / dark)
         SetupSectionLabel(stringResource(R.string.petal_setup_mode_label))
         val modes = listOf(
-            ThemeConfig.FOLLOW_SYSTEM to (stringResource(R.string.petal_setup_mode_system) to Icons.Filled.BrightnessAuto),
-            ThemeConfig.LIGHT to (stringResource(R.string.petal_setup_mode_light) to Icons.Filled.LightMode),
-            ThemeConfig.DARK to (stringResource(R.string.petal_setup_mode_dark) to Icons.Filled.DarkMode)
+            ThemeConfig.FOLLOW_SYSTEM to (stringResource(R.string.petal_setup_mode_system) to Icons.Rounded.BrightnessAuto),
+            ThemeConfig.LIGHT to (stringResource(R.string.petal_setup_mode_light) to Icons.Rounded.LightMode),
+            ThemeConfig.DARK to (stringResource(R.string.petal_setup_mode_dark) to Icons.Rounded.DarkMode)
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             modes.forEachIndexed { index, (mode, labelIcon) ->
@@ -374,7 +374,7 @@ internal fun LookPage(
                 PetalSettingsToggleRow(
                     title = stringResource(R.string.petal_setup_dynamic_color),
                     subtitle = stringResource(R.string.pref_summary_dynamic_colors),
-                    icon = Icons.Filled.AutoAwesome,
+                    icon = Icons.Rounded.AutoAwesome,
                     checked = theme.dynamicColor,
                     onCheckedChange = {
                         sp.edit().putBoolean("useDynamicColor", it).apply()
@@ -386,7 +386,7 @@ internal fun LookPage(
                 PetalSettingsToggleRow(
                     title = stringResource(R.string.petal_setup_amoled),
                     subtitle = stringResource(R.string.pref_summary_amoled),
-                    icon = Icons.Filled.Contrast,
+                    icon = Icons.Rounded.Contrast,
                     checked = theme.amoled,
                     onCheckedChange = {
                         sp.edit().putBoolean("sp_amoled", it).apply()
@@ -434,7 +434,7 @@ internal fun LookPage(
             PetalSettingsToggleRow(
                 title = stringResource(R.string.petal_setup_floating_tabs),
                 subtitle = stringResource(R.string.pref_summary_floating_tab_bar),
-                icon = Icons.Filled.Tab,
+                icon = Icons.Rounded.Tab,
                 checked = floating,
                 onCheckedChange = {
                     sp.edit().putBoolean("sp_floating_tab_bar", it).apply()
@@ -468,11 +468,11 @@ private fun paletteLabel(id: String, fallback: String): String =
 private data class SetupExtension(val prefKey: String, val title: Int?, val reason: Int?, val icon: androidx.compose.ui.graphics.vector.ImageVector)
 
 private val setupExtensions = listOf(
-    SetupExtension("petal_builtin_webcompat", R.string.petal_setup_ext_webcompat, R.string.petal_setup_ext_webcompat_reason, Icons.Filled.Build),
-    SetupExtension("petal_builtin_consent_manager", null, null, Icons.Filled.Cookie),
-    SetupExtension("petal_builtin_scriptlet_defuser", null, null, Icons.Filled.Security),
-    SetupExtension("petal_builtin_google_search_fixer", R.string.petal_setup_ext_search_fixer, R.string.petal_setup_ext_search_fixer_reason, Icons.Filled.Search),
-    SetupExtension("petal_builtin_media_grabber", R.string.petal_setup_ext_media, R.string.petal_setup_ext_media_reason, Icons.Filled.Download)
+    SetupExtension("petal_builtin_webcompat", R.string.petal_setup_ext_webcompat, R.string.petal_setup_ext_webcompat_reason, Icons.Rounded.Build),
+    SetupExtension("petal_builtin_consent_manager", null, null, Icons.Rounded.Cookie),
+    SetupExtension("petal_builtin_scriptlet_defuser", null, null, Icons.Rounded.Security),
+    SetupExtension("petal_builtin_google_search_fixer", R.string.petal_setup_ext_search_fixer, R.string.petal_setup_ext_search_fixer_reason, Icons.Rounded.Search),
+    SetupExtension("petal_builtin_media_grabber", R.string.petal_setup_ext_media, R.string.petal_setup_ext_media_reason, Icons.Rounded.Download)
 )
 
 @Composable
@@ -486,7 +486,7 @@ internal fun PrivacyPage(sp: SharedPreferences, adBlock: Boolean, onAdBlock: (Bo
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SetupPageHeader(
-            icon = Icons.Filled.Shield,
+            icon = Icons.Rounded.Shield,
             badgeShape = PetalMaterialShapes.Sunny.toShape(),
             title = stringResource(R.string.petal_setup_power_title),
             body = stringResource(R.string.petal_setup_power_body)
@@ -511,7 +511,7 @@ internal fun PrivacyPage(sp: SharedPreferences, adBlock: Boolean, onAdBlock: (Bo
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        if (adBlock) Icons.Filled.GppGood else Icons.Filled.GppMaybe,
+                        if (adBlock) Icons.Rounded.GppGood else Icons.Rounded.GppMaybe,
                         null,
                         Modifier.size(30.dp),
                         tint = if (adBlock) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
@@ -535,7 +535,7 @@ internal fun PrivacyPage(sp: SharedPreferences, adBlock: Boolean, onAdBlock: (Bo
                 PetalSettingsToggleRow(
                     title = stringResource(R.string.petal_setup_ext_dark),
                     subtitle = stringResource(R.string.petal_setup_ext_dark_reason),
-                    icon = Icons.Filled.DarkMode,
+                    icon = Icons.Rounded.DarkMode,
                     checked = darkWebpages,
                     onCheckedChange = {
                         darkWebpages = it
@@ -582,11 +582,11 @@ internal fun setupPermissions(): List<SetupPermission> {
         Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED
     ) else listOf(Manifest.permission.READ_EXTERNAL_STORAGE)
     return buildList {
-        if (Build.VERSION.SDK_INT >= 33) add(SetupPermission("notifications", R.string.petal_setup_notifications, R.string.petal_setup_notifications_reason, listOf(Manifest.permission.POST_NOTIFICATIONS), Icons.Filled.Notifications))
-        add(SetupPermission("camera", R.string.petal_setup_camera, R.string.petal_setup_camera_reason, listOf(Manifest.permission.CAMERA), Icons.Filled.CameraAlt))
-        add(SetupPermission("media", R.string.petal_setup_media, R.string.petal_setup_media_reason, media, Icons.Filled.PhotoLibrary))
-        add(SetupPermission("microphone", R.string.petal_setup_microphone, R.string.petal_setup_microphone_reason, listOf(Manifest.permission.RECORD_AUDIO), Icons.Filled.Mic))
-        add(SetupPermission("location", R.string.petal_setup_location, R.string.petal_setup_location_reason, listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), Icons.Filled.LocationOn, optional = true))
+        if (Build.VERSION.SDK_INT >= 33) add(SetupPermission("notifications", R.string.petal_setup_notifications, R.string.petal_setup_notifications_reason, listOf(Manifest.permission.POST_NOTIFICATIONS), Icons.Rounded.Notifications))
+        add(SetupPermission("camera", R.string.petal_setup_camera, R.string.petal_setup_camera_reason, listOf(Manifest.permission.CAMERA), Icons.Rounded.CameraAlt))
+        add(SetupPermission("media", R.string.petal_setup_media, R.string.petal_setup_media_reason, media, Icons.Rounded.PhotoLibrary))
+        add(SetupPermission("microphone", R.string.petal_setup_microphone, R.string.petal_setup_microphone_reason, listOf(Manifest.permission.RECORD_AUDIO), Icons.Rounded.Mic))
+        add(SetupPermission("location", R.string.petal_setup_location, R.string.petal_setup_location_reason, listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), Icons.Rounded.LocationOn, optional = true))
     }
 }
 
@@ -631,7 +631,7 @@ internal fun AccessPage(activity: ComponentActivity, sp: SharedPreferences, item
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SetupPageHeader(
-            icon = Icons.Filled.Security,
+            icon = Icons.Rounded.Security,
             badgeShape = PetalMaterialShapes.Clover4Leaf.toShape(),
             title = stringResource(R.string.petal_setup_access_title),
             body = stringResource(R.string.petal_setup_access_body)
@@ -650,7 +650,7 @@ internal fun AccessPage(activity: ComponentActivity, sp: SharedPreferences, item
                 )
                 AnimatedVisibility(visible = recommended.isNotEmpty(), enter = androidx.compose.animation.fadeIn(PetalSpring.calm()) + androidx.compose.animation.expandIn(PetalSpring.calm()), exit = androidx.compose.animation.fadeOut(PetalSpring.calm()) + androidx.compose.animation.shrinkOut(PetalSpring.calm())) {
                     Button(onClick = { request(*recommended.toTypedArray()) }, modifier = Modifier.fillMaxWidth()) {
-                        Icon(Icons.Filled.DoneAll, null, Modifier.size(18.dp))
+                        Icon(Icons.Rounded.DoneAll, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.petal_setup_grant_recommended), fontWeight = FontWeight.Bold)
                     }
@@ -696,7 +696,7 @@ internal fun AccessPage(activity: ComponentActivity, sp: SharedPreferences, item
                         Text(stringResource(item.reason), style = PetalText.rowSubtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     when {
-                        isGranted -> Icon(Icons.Filled.CheckCircle, stringResource(R.string.petal_setup_granted), tint = MaterialTheme.colorScheme.primary)
+                        isGranted -> Icon(Icons.Rounded.CheckCircle, stringResource(R.string.petal_setup_granted), tint = MaterialTheme.colorScheme.primary)
                         blocked -> FilledTonalButton(onClick = { openAppSettings() }, shape = RoundedCornerShape(14.dp), contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) {
                             Text(stringResource(R.string.petal_setup_open_settings), style = PetalText.button)
                         }
@@ -727,7 +727,7 @@ internal fun SearchPage(
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SetupPageHeader(
-            icon = Icons.Filled.Search,
+            icon = Icons.Rounded.Search,
             badgeShape = PetalMaterialShapes.SoftBurst.toShape(),
             title = stringResource(R.string.petal_setup_you_title),
             body = stringResource(R.string.petal_setup_you_body)
@@ -778,7 +778,7 @@ internal fun SearchPage(
             PetalSettingsToggleRow(
                 title = stringResource(R.string.petal_setup_ai_optional),
                 subtitle = stringResource(R.string.petal_setup_ai_reason),
-                icon = Icons.Filled.AutoAwesome,
+                icon = Icons.Rounded.AutoAwesome,
                 checked = aiOn,
                 onCheckedChange = {
                     aiOn = it
@@ -805,7 +805,7 @@ internal fun SearchPage(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 trailingIcon = {
                     IconButton(onClick = { reveal = !reveal }) {
-                        Icon(if (reveal) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, null)
+                        Icon(if (reveal) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, null)
                     }
                 },
                 colors = TextFieldDefaults.colors(
@@ -847,7 +847,7 @@ internal fun ReadyPage(activity: ComponentActivity, summary: SetupSummary) {
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SetupPageHeader(
-            icon = Icons.Filled.Favorite,
+            icon = Icons.Rounded.Favorite,
             badgeShape = PetalMaterialShapes.Heart.toShape(),
             title = stringResource(R.string.petal_setup_ready_title),
             body = stringResource(R.string.petal_setup_ready_body)
@@ -855,19 +855,19 @@ internal fun ReadyPage(activity: ComponentActivity, summary: SetupSummary) {
 
         SetupSectionLabel(stringResource(R.string.petal_setup_ready_summary_label))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SummaryChip(Icons.Filled.Translate, summary.language)
-            SummaryChip(Icons.Filled.Palette, summary.colors)
-            SummaryChip(Icons.Filled.Search, summary.engine)
+            SummaryChip(Icons.Rounded.Translate, summary.language)
+            SummaryChip(Icons.Rounded.Palette, summary.colors)
+            SummaryChip(Icons.Rounded.Search, summary.engine)
             SummaryChip(
-                if (summary.adBlock) Icons.Filled.GppGood else Icons.Filled.GppMaybe,
+                if (summary.adBlock) Icons.Rounded.GppGood else Icons.Rounded.GppMaybe,
                 stringResource(if (summary.adBlock) R.string.petal_setup_ready_chip_shield_on else R.string.petal_setup_ready_chip_shield_off)
             )
-            SummaryChip(Icons.Filled.Security, stringResource(R.string.petal_setup_ready_chip_perms, summary.permissionsGranted))
+            SummaryChip(Icons.Rounded.Security, stringResource(R.string.petal_setup_ready_chip_perms, summary.permissionsGranted))
         }
 
         PetalGroup(rowCount = 1) { _, position ->
             PetalGroupRow(
-                icon = if (isDefault) Icons.Filled.CheckCircle else Icons.Filled.Public,
+                icon = if (isDefault) Icons.Rounded.CheckCircle else Icons.Rounded.Public,
                 title = stringResource(if (isDefault) R.string.petal_setup_ready_default_done else R.string.petal_setup_ready_default_title),
                 subtitle = stringResource(R.string.petal_setup_ready_default_reason),
                 position = position,
@@ -884,7 +884,7 @@ internal fun ReadyPage(activity: ComponentActivity, summary: SetupSummary) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Icon(Icons.Filled.EmojiEvents, null, tint = MaterialTheme.colorScheme.onTertiaryContainer)
+                    Icon(Icons.Rounded.EmojiEvents, null, tint = MaterialTheme.colorScheme.onTertiaryContainer)
                     Text(
                         stringResource(R.string.petal_setup_ready_xp, PetalSetupGate.WELCOME_XP.toInt()),
                         style = PetalText.cardTitle,

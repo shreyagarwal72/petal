@@ -19,7 +19,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextField
 import com.petal.browser.ui.kit.IconButton
@@ -334,7 +334,7 @@ fun PetalAiSearchResultSheet(
                         size = 48.dp,
                         iconSize = 24.dp
                     ) {
-                        Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(24.dp))
+                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(24.dp))
                     }
 
                     Column {
@@ -362,7 +362,7 @@ fun PetalAiSearchResultSheet(
                     )
                 ) {
                     Icon(
-                        Icons.Filled.Close,
+                        Icons.Rounded.Close,
                         contentDescription = stringResource(R.string.ui_close),
                         modifier = Modifier.size(20.dp)
                     )
@@ -385,7 +385,7 @@ fun PetalAiSearchResultSheet(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        Icons.Filled.Search,
+                        Icons.Rounded.Search,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(22.dp)
@@ -432,7 +432,7 @@ fun PetalAiSearchResultSheet(
                             modifier = Modifier.size(36.dp)
                         ) {
                             Icon(
-                                Icons.Filled.Close,
+                                Icons.Rounded.Close,
                                 contentDescription = stringResource(R.string.ui_clear_query),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(18.dp)
@@ -454,7 +454,7 @@ fun PetalAiSearchResultSheet(
                         modifier = Modifier.size(42.dp)
                     ) {
                         Icon(
-                            Icons.Filled.ArrowForward,
+                            Icons.Rounded.ArrowForward,
                             contentDescription = stringResource(R.string.ui_submit_query),
                             modifier = Modifier.size(20.dp)
                         )
@@ -463,13 +463,13 @@ fun PetalAiSearchResultSheet(
             }
 
             // Search settings
-            PetalSettingsSection(title = "Search settings", icon = Icons.Filled.Tune) {
+            PetalSettingsSection(title = "Search settings", icon = Icons.Rounded.Tune) {
                 PetalGroup(rowCount = 3) { index, position ->
                     when (index) {
                         0 -> PetalGroupListRow(
                             position = position,
                             onClick = { providerMenuExpanded = true },
-                            leading = { PetalGroupIconBadge(Icons.Filled.Psychology) },
+                            leading = { PetalGroupIconBadge(Icons.Rounded.Psychology) },
                             content = {
                                 Text("AI provider", style = PetalText.rowTitle)
                                 Text(
@@ -479,7 +479,7 @@ fun PetalAiSearchResultSheet(
                             },
                             trailing = {
                                 Box {
-                                    Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Icon(Icons.Rounded.ArrowDropDown, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                     com.petal.browser.ui.containment.PetalPopupMenu(
                                         expanded = providerMenuExpanded,
                                         onDismissRequest = { providerMenuExpanded = false }
@@ -494,7 +494,7 @@ fun PetalAiSearchResultSheet(
                                                 },
                                                 leadingIcon = {
                                                     Icon(
-                                                        if (provider == selectedProvider) Icons.Filled.CheckCircle else Icons.Filled.SmartToy,
+                                                        if (provider == selectedProvider) Icons.Rounded.CheckCircle else Icons.Rounded.SmartToy,
                                                         contentDescription = null,
                                                         tint = if (provider == selectedProvider) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                                                     )
@@ -518,7 +518,7 @@ fun PetalAiSearchResultSheet(
                         1 -> com.petal.browser.ui.containment.PetalSettingsToggleRow(
                             title = "Web grounding",
                             subtitle = "Back answers with live web results",
-                            icon = Icons.Filled.Public,
+                            icon = Icons.Rounded.Public,
                             checked = groundingOn,
                             onCheckedChange = {
                                 groundingOn = it
@@ -532,7 +532,7 @@ fun PetalAiSearchResultSheet(
                             subtitle = "API keys, models and providers",
                             position = position,
                             onClick = { openAiHub() },
-                            leadingIcon = { Icon(Icons.Filled.Settings, contentDescription = null) }
+                            leadingIcon = { Icon(Icons.Rounded.Settings, contentDescription = null) }
                         )
                     }
                 }
@@ -611,7 +611,7 @@ fun PetalAiSearchResultSheet(
                                         size = 44.dp,
                                         iconSize = 22.dp
                                     ) {
-                                        Icon(Icons.Filled.WarningAmber, contentDescription = null)
+                                        Icon(Icons.Rounded.WarningAmber, contentDescription = null)
                                     }
 
                                     Column(modifier = Modifier.weight(1f)) {
@@ -640,7 +640,7 @@ fun PetalAiSearchResultSheet(
                                         ),
                                         modifier = Modifier.weight(1f)
                                     ) {
-                                        Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                                         Spacer(Modifier.width(6.dp))
                                         Text(stringResource(R.string.ui_retry))
                                     }
@@ -649,7 +649,7 @@ fun PetalAiSearchResultSheet(
                                         onClick = { openAiHub() },
                                         modifier = Modifier.weight(1f)
                                     ) {
-                                        Icon(Icons.Filled.VpnKey, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        Icon(Icons.Rounded.VpnKey, contentDescription = null, modifier = Modifier.size(18.dp))
                                         Spacer(Modifier.width(6.dp))
                                         Text(stringResource(R.string.ui_configure_key))
                                     }
@@ -681,7 +681,7 @@ fun PetalAiSearchResultSheet(
                                             size = 36.dp,
                                             iconSize = 18.dp
                                         ) {
-                                            Icon(Icons.Filled.AutoAwesome, contentDescription = null)
+                                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null)
                                         }
                                         Text(
                                             text = stringResource(R.string.ui_synthesized_answer),
@@ -724,7 +724,7 @@ fun PetalAiSearchResultSheet(
                                         )
                                     ) {
                                         Icon(
-                                            Icons.Filled.Refresh,
+                                            Icons.Rounded.Refresh,
                                             contentDescription = stringResource(R.string.ui_regenerate),
                                             modifier = Modifier.size(18.dp)
                                         )
@@ -746,7 +746,7 @@ fun PetalAiSearchResultSheet(
                                         )
                                     ) {
                                         Icon(
-                                            Icons.Filled.ContentCopy,
+                                            Icons.Rounded.ContentCopy,
                                             contentDescription = stringResource(R.string.ui_copy_answer),
                                             modifier = Modifier.size(18.dp)
                                         )
@@ -769,7 +769,7 @@ fun PetalAiSearchResultSheet(
                                         )
                                     ) {
                                         Icon(
-                                            Icons.Filled.Share,
+                                            Icons.Rounded.Share,
                                             contentDescription = stringResource(R.string.ui_share_answer),
                                             modifier = Modifier.size(18.dp)
                                         )
@@ -799,7 +799,7 @@ fun PetalAiSearchResultSheet(
 
                         PetalSettingsSection(
                             title = stringResource(R.string.ui_suggested_questions),
-                            icon = Icons.Filled.Lightbulb
+                            icon = Icons.Rounded.Lightbulb
                         ) {
                             PetalGroup(rowCount = samplePrompts.size) { index, position ->
                                 val item = samplePrompts[index]
@@ -817,7 +817,7 @@ fun PetalAiSearchResultSheet(
                                             size = 44.dp,
                                             iconSize = 22.dp
                                         ) {
-                                            Icon(if (item.isDev) Icons.Filled.Code else Icons.Filled.AutoAwesome, contentDescription = null)
+                                            Icon(if (item.isDev) Icons.Rounded.Code else Icons.Rounded.AutoAwesome, contentDescription = null)
                                         }
                                     },
                                     content = {
@@ -844,7 +844,7 @@ fun PetalAiSearchResultSheet(
                                     },
                                     trailing = {
                                         Icon(
-                                            Icons.Filled.ArrowOutward,
+                                            Icons.Rounded.ArrowOutward,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                                             modifier = Modifier.size(20.dp)

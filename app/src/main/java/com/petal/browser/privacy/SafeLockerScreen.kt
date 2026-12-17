@@ -38,7 +38,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextField
 import com.petal.browser.ui.kit.FilterChip
@@ -127,13 +127,13 @@ object SafeLockerBridge {
 }
 
 enum class SafeLockerCategory(val label: String, val icon: ImageVector) {
-    ALL("All", Icons.Filled.AllInclusive),
-    IMAGES("Images", Icons.Filled.Image),
-    VIDEOS("Videos", Icons.Filled.Movie),
-    AUDIO("Audio", Icons.Filled.GraphicEq),
-    DOCS("Docs", Icons.Filled.Description),
-    ARCHIVES("Archives", Icons.Filled.FolderZip),
-    OTHER("Other", Icons.Filled.InsertDriveFile)
+    ALL("All", Icons.Rounded.AllInclusive),
+    IMAGES("Images", Icons.Rounded.Image),
+    VIDEOS("Videos", Icons.Rounded.Movie),
+    AUDIO("Audio", Icons.Rounded.GraphicEq),
+    DOCS("Docs", Icons.Rounded.Description),
+    ARCHIVES("Archives", Icons.Rounded.FolderZip),
+    OTHER("Other", Icons.Rounded.InsertDriveFile)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -279,7 +279,7 @@ fun SafeLockerScreen(
                                 onBack = { selectedFileIds = emptySet() },
                                 actions = {
                                     HeaderActionIcon(
-                                        icon = if (selectedFileIds.size == filteredFiles.size) Icons.Filled.Deselect else Icons.Filled.SelectAll,
+                                        icon = if (selectedFileIds.size == filteredFiles.size) Icons.Rounded.Deselect else Icons.Rounded.SelectAll,
                                         contentDescription = "Select All",
                                         onClick = {
                                             selectedFileIds = if (selectedFileIds.size == filteredFiles.size) {
@@ -290,7 +290,7 @@ fun SafeLockerScreen(
                                         }
                                     )
                                     HeaderActionIcon(
-                                        icon = Icons.Filled.Delete,
+                                        icon = Icons.Rounded.Delete,
                                         contentDescription = "Delete",
                                         onClick = { deleteSelected() }
                                     )
@@ -306,7 +306,7 @@ fun SafeLockerScreen(
                                 actions = {
                                     if (isUnlocked) {
                                         HeaderActionIcon(
-                                            icon = if (isSearchActive) Icons.Filled.Close else Icons.Filled.Search,
+                                            icon = if (isSearchActive) Icons.Rounded.Close else Icons.Rounded.Search,
                                             contentDescription = "Search",
                                             onClick = {
                                                 isSearchActive = !isSearchActive
@@ -314,12 +314,12 @@ fun SafeLockerScreen(
                                             }
                                         )
                                         HeaderActionIcon(
-                                            icon = Icons.Filled.Add,
+                                            icon = Icons.Rounded.Add,
                                             contentDescription = stringResource(R.string.ui_import_file),
                                             onClick = { showSafeLockerPicker = true }
                                         )
                                         HeaderActionIcon(
-                                            icon = Icons.Filled.Lock,
+                                            icon = Icons.Rounded.Lock,
                                             contentDescription = stringResource(R.string.ui_lock_vault),
                                             onClick = {
                                                 isUnlocked = false
@@ -342,7 +342,7 @@ fun SafeLockerScreen(
                                 value = searchQuery,
                                 onValueChange = { searchQuery = it },
                                 placeholder = { Text(stringResource(R.string.ui_search_encrypted_files)) },
-                                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                                 singleLine = true,
                                 shape = lockerSearchShape,
                                 colors = TextFieldDefaults.colors(
@@ -371,7 +371,7 @@ fun SafeLockerScreen(
                                     verticalArrangement = Arrangement.spacedBy(16.dp)
                                 ) {
                                     PetalGroupIconBadge(
-                                        icon = Icons.Filled.Fingerprint,
+                                        icon = Icons.Rounded.Fingerprint,
                                         container = MaterialTheme.colorScheme.primaryContainer,
                                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                         size = 96.dp,
@@ -408,7 +408,7 @@ fun SafeLockerScreen(
                                         shape = RoundedCornerShape(20.dp),
                                         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
                                     ) {
-                                        Icon(Icons.Filled.LockOpen, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        Icon(Icons.Rounded.LockOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                                         Spacer(Modifier.width(8.dp))
                                         Text(stringResource(R.string.ui_unlock_vault))
                                     }
@@ -461,7 +461,7 @@ fun SafeLockerScreen(
                                         verticalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
                                         PetalGroupIconBadge(
-                                            icon = if (searchQuery.isNotEmpty()) Icons.Filled.SearchOff else Icons.Filled.FolderOff,
+                                            icon = if (searchQuery.isNotEmpty()) Icons.Rounded.SearchOff else Icons.Rounded.FolderOff,
                                             container = MaterialTheme.colorScheme.surfaceContainerHighest,
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             size = 72.dp,
@@ -484,7 +484,7 @@ fun SafeLockerScreen(
                                                 onClick = { showSafeLockerPicker = true },
                                                 shape = RoundedCornerShape(20.dp)
                                             ) {
-                                                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                                Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                                                 Spacer(Modifier.width(8.dp))
                                                 Text(stringResource(R.string.ui_import_file))
                                             }
@@ -528,19 +528,19 @@ fun SafeLockerScreen(
                                                 // Icon or selection indicator
                                                 if (isSelectionMode && isSelected) {
                                                     PetalGroupIconBadge(
-                                                        icon = Icons.Filled.Check,
+                                                        icon = Icons.Rounded.Check,
                                                         variant = PetalBadgeVariant.PRIMARY,
                                                         size = 46.dp,
                                                         iconSize = 22.dp
                                                     )
                                                 } else {
                                                 val (variant, icon) = when {
-                                                    item.mimeType.startsWith("image/") -> PetalBadgeVariant.PRIMARY to Icons.Filled.Image
-                                                    item.mimeType.startsWith("video/") -> PetalBadgeVariant.SECONDARY to Icons.Filled.Movie
-                                                    item.mimeType.startsWith("audio/") -> PetalBadgeVariant.TERTIARY to Icons.Filled.GraphicEq
-                                                    item.mimeType.contains("pdf") -> PetalBadgeVariant.ERROR to Icons.Filled.PictureAsPdf
-                                                    item.mimeType.contains("zip") || item.mimeType.contains("tar") -> PetalBadgeVariant.SURFACE_TONAL to Icons.Filled.FolderZip
-                                                    else -> PetalBadgeVariant.SURFACE_TONAL to Icons.Filled.Description
+                                                    item.mimeType.startsWith("image/") -> PetalBadgeVariant.PRIMARY to Icons.Rounded.Image
+                                                    item.mimeType.startsWith("video/") -> PetalBadgeVariant.SECONDARY to Icons.Rounded.Movie
+                                                    item.mimeType.startsWith("audio/") -> PetalBadgeVariant.TERTIARY to Icons.Rounded.GraphicEq
+                                                    item.mimeType.contains("pdf") -> PetalBadgeVariant.ERROR to Icons.Rounded.PictureAsPdf
+                                                    item.mimeType.contains("zip") || item.mimeType.contains("tar") -> PetalBadgeVariant.SURFACE_TONAL to Icons.Rounded.FolderZip
+                                                    else -> PetalBadgeVariant.SURFACE_TONAL to Icons.Rounded.Description
                                                 }
                                                 PetalGroupIconBadge(
                                                     icon = icon,
@@ -578,7 +578,7 @@ fun SafeLockerScreen(
                                                         }
                                                     }) {
                                                         Icon(
-                                                            Icons.Filled.DeleteOutline,
+                                                            Icons.Rounded.DeleteOutline,
                                                             contentDescription = stringResource(R.string.ui_delete),
                                                             tint = MaterialTheme.colorScheme.error.copy(alpha = 0.8f)
                                                         )

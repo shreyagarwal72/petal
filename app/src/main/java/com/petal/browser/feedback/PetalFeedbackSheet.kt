@@ -15,7 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -126,7 +126,7 @@ fun PetalFeedbackSheet(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = if (selectedStars >= 4) Icons.Filled.AutoAwesome else Icons.Filled.Star,
+                            imageVector = if (selectedStars >= 4) Icons.Rounded.AutoAwesome else Icons.Rounded.Star,
                             contentDescription = null,
                             tint = cs.onPrimaryContainer,
                             modifier = Modifier.size(34.dp)
@@ -147,7 +147,7 @@ fun PetalFeedbackSheet(
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Filled.Star,
+                                imageVector = Icons.Rounded.Star,
                                 contentDescription = null,
                                 tint = cs.onTertiaryContainer,
                                 modifier = Modifier.size(14.dp)
@@ -237,7 +237,7 @@ fun PetalFeedbackSheet(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = if (active) Icons.Filled.Star else Icons.Filled.StarOutline,
+                                imageVector = if (active) Icons.Rounded.Star else Icons.Rounded.StarOutline,
                                 contentDescription = "$star stars",
                                 tint = starTint,
                                 modifier = Modifier.size(26.dp)
@@ -310,7 +310,7 @@ fun PetalFeedbackSheet(
                         modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
                     )
                     com.petal.browser.ui.kit.FilledTonalButton(onClick = onOpenReviews) {
-                        Icon(Icons.Filled.Reviews, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Reviews, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text("Read & write reviews", style = PetalText.button)
                     }
@@ -349,7 +349,7 @@ fun PetalFeedbackSheet(
                     val isLowStar = selectedStars in 1..3
                     ExpressiveSplitButton(
                         label = if (isLowStar) "Send Private Feedback" else "Rate on Play Store",
-                        icon = if (isLowStar) Icons.Filled.Mail else Icons.Filled.Star,
+                        icon = if (isLowStar) Icons.Rounded.Mail else Icons.Rounded.Star,
                         variant = SplitButtonVariant.FILLED,
                         isMenuExpanded = playMenuExpanded,
                         onPrimaryClick = {
@@ -381,7 +381,7 @@ fun PetalFeedbackSheet(
                     ) {
                         PetalPopupMenuItem(
                             text = { Text("Open Play Store Listing", style = PetalText.button) },
-                            leadingIcon = { Icon(Icons.Filled.OpenInNew, contentDescription = null) },
+                            leadingIcon = { Icon(Icons.Rounded.OpenInNew, contentDescription = null) },
                             onClick = {
                                 playMenuExpanded = false
                                 PetalFeedbackManager.markPlayRated(sp, if (selectedStars in 1..5) selectedStars else 5)
@@ -392,7 +392,7 @@ fun PetalFeedbackSheet(
                         )
                         PetalPopupMenuItem(
                             text = { Text("Send Feedback & Diagnostics", style = PetalText.button) },
-                            leadingIcon = { Icon(Icons.Filled.Mail, contentDescription = null) },
+                            leadingIcon = { Icon(Icons.Rounded.Mail, contentDescription = null) },
                             onClick = {
                                 playMenuExpanded = false
                                 PetalFeedbackManager.sendFeedbackReport(context, selectedStars, feedbackNote)
@@ -403,7 +403,7 @@ fun PetalFeedbackSheet(
                             PetalMenuDivider()
                             PetalPopupMenuItem(
                                 text = { Text("Don't ask again", style = PetalText.button) },
-                                leadingIcon = { Icon(Icons.Filled.NotificationsOff, contentDescription = null) },
+                                leadingIcon = { Icon(Icons.Rounded.NotificationsOff, contentDescription = null) },
                                 destructive = true,
                                 onClick = {
                                     playMenuExpanded = false
@@ -443,7 +443,7 @@ fun PetalFeedbackSheet(
                             githubStarsCount != null -> "Star on GitHub (★ $githubStarsCount)"
                             else -> "Star on GitHub"
                         },
-                        icon = if (githubStarred) Icons.Filled.Verified else Icons.Filled.Code,
+                        icon = if (githubStarred) Icons.Rounded.Verified else Icons.Rounded.Code,
                         variant = SplitButtonVariant.TONAL,
                         isMenuExpanded = githubMenuExpanded,
                         onPrimaryClick = {
@@ -463,7 +463,7 @@ fun PetalFeedbackSheet(
                     ) {
                         PetalPopupMenuItem(
                             text = { Text("Open Repository", style = PetalText.button) },
-                            leadingIcon = { Icon(Icons.Filled.OpenInNew, contentDescription = null) },
+                            leadingIcon = { Icon(Icons.Rounded.OpenInNew, contentDescription = null) },
                             onClick = {
                                 githubMenuExpanded = false
                                 PetalFeedbackManager.openGitHubRepo(context)
@@ -472,7 +472,7 @@ fun PetalFeedbackSheet(
                         )
                         PetalPopupMenuItem(
                             text = { Text("View Releases", style = PetalText.button) },
-                            leadingIcon = { Icon(Icons.Filled.RocketLaunch, contentDescription = null) },
+                            leadingIcon = { Icon(Icons.Rounded.RocketLaunch, contentDescription = null) },
                             onClick = {
                                 githubMenuExpanded = false
                                 PetalFeedbackManager.openGitHubReleases(context)
@@ -481,7 +481,7 @@ fun PetalFeedbackSheet(
                         )
                         PetalPopupMenuItem(
                             text = { Text("Open Issue Tracker", style = PetalText.button) },
-                            leadingIcon = { Icon(Icons.Filled.BugReport, contentDescription = null) },
+                            leadingIcon = { Icon(Icons.Rounded.BugReport, contentDescription = null) },
                             onClick = {
                                 githubMenuExpanded = false
                                 PetalFeedbackManager.openGitHubIssues(context)
@@ -491,7 +491,7 @@ fun PetalFeedbackSheet(
                         PetalMenuDivider()
                         PetalPopupMenuItem(
                             text = { Text("Copy GitHub URL", style = PetalText.button) },
-                            leadingIcon = { Icon(Icons.Filled.ContentCopy, contentDescription = null) },
+                            leadingIcon = { Icon(Icons.Rounded.ContentCopy, contentDescription = null) },
                             onClick = {
                                 githubMenuExpanded = false
                                 PetalFeedbackManager.copyGitHubUrl(context)

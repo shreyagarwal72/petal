@@ -11,7 +11,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextButton
 import androidx.compose.runtime.*
@@ -53,7 +53,7 @@ fun PetalClearBrowsingDataDialog(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = Icons.Filled.DeleteSweep,
+                        imageVector = Icons.Rounded.DeleteSweep,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onErrorContainer,
                         modifier = Modifier.size(28.dp)
@@ -96,7 +96,7 @@ fun PetalClearBrowsingDataDialog(
                             .padding(vertical = 4.dp)
                     ) {
                         ExpressiveClearOptionRow(
-                            icon = Icons.Filled.Image,
+                            icon = Icons.Rounded.Image,
                             label = stringResource(R.string.ui_cached_images_and_files),
                             checked = clearCache,
                             onCheckedChange = { clearCache = it }
@@ -106,7 +106,7 @@ fun PetalClearBrowsingDataDialog(
                             modifier = Modifier.padding(horizontal = 16.dp)
                         )
                         ExpressiveClearOptionRow(
-                            icon = Icons.Filled.Cookie,
+                            icon = Icons.Rounded.Cookie,
                             label = stringResource(R.string.ui_cookies_and_site_data),
                             checked = clearCookies,
                             onCheckedChange = { clearCookies = it }
@@ -116,7 +116,7 @@ fun PetalClearBrowsingDataDialog(
                             modifier = Modifier.padding(horizontal = 16.dp)
                         )
                         ExpressiveClearOptionRow(
-                            icon = Icons.Filled.Storage,
+                            icon = Icons.Rounded.Storage,
                             label = stringResource(R.string.ui_site_databases_webstorage),
                             checked = clearStorage,
                             onCheckedChange = { clearStorage = it }
@@ -126,7 +126,7 @@ fun PetalClearBrowsingDataDialog(
                             modifier = Modifier.padding(horizontal = 16.dp)
                         )
                         ExpressiveClearOptionRow(
-                            icon = Icons.Filled.Password,
+                            icon = Icons.Rounded.Password,
                             label = stringResource(R.string.ui_autofill_passwords_logins),
                             checked = clearAutofill,
                             onCheckedChange = { clearAutofill = it }
@@ -136,7 +136,7 @@ fun PetalClearBrowsingDataDialog(
                             modifier = Modifier.padding(horizontal = 16.dp)
                         )
                         ExpressiveClearOptionRow(
-                            icon = Icons.Filled.Security,
+                            icon = Icons.Rounded.Security,
                             label = stringResource(R.string.ui_site_permissions_location_etc),
                             checked = clearPermissions,
                             onCheckedChange = { clearPermissions = it }
@@ -153,7 +153,7 @@ fun PetalClearBrowsingDataDialog(
                         onPerformClear(clearCache, clearCookies, clearStorage, clearAutofill, clearPermissions)
                     },
                     onMenuClick = { splitMenuExpanded = !splitMenuExpanded },
-                    icon = Icons.Filled.DeleteSweep,
+                    icon = Icons.Rounded.DeleteSweep,
                     isMenuExpanded = splitMenuExpanded,
                     variant = SplitButtonVariant.FILLED,
                     height = 44.dp
@@ -166,7 +166,7 @@ fun PetalClearBrowsingDataDialog(
                     PetalExpressiveMenuItem(
                         text = stringResource(R.string.ui_clear_all_time),
                         leadingIcon = {
-                            Icon(Icons.Filled.History, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                            Icon(Icons.Rounded.History, contentDescription = null, tint = MaterialTheme.colorScheme.error)
                         },
                         onClick = {
                             splitMenuExpanded = false
@@ -176,7 +176,7 @@ fun PetalClearBrowsingDataDialog(
                     PetalExpressiveMenuItem(
                         text = stringResource(R.string.ui_clear_cache_only),
                         leadingIcon = {
-                            Icon(Icons.Filled.Cached, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Icon(Icons.Rounded.Cached, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         },
                         onClick = {
                             splitMenuExpanded = false
@@ -186,7 +186,7 @@ fun PetalClearBrowsingDataDialog(
                     PetalExpressiveMenuItem(
                         text = stringResource(R.string.ui_clear_cookies_cache),
                         leadingIcon = {
-                            Icon(Icons.Filled.CleaningServices, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Icon(Icons.Rounded.CleaningServices, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         },
                         onClick = {
                             splitMenuExpanded = false

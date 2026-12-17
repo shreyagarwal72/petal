@@ -45,7 +45,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextField
 import com.petal.browser.ui.kit.IconButton
@@ -721,7 +721,7 @@ fun PetalHomeScreen(
                         actions = {
                                 // Wallpaper Customizer Action Button (expressive cookie)
                                 com.petal.browser.ui.components.HeaderActionIcon(
-                                    icon = Icons.Filled.Palette,
+                                    icon = Icons.Rounded.Palette,
                                     contentDescription = stringResource(R.string.ui_customize_wallpaper),
                                     onClick = { showWallpaperSheet = true },
                                     emphasized = true,
@@ -914,7 +914,7 @@ fun PetalHomeScreen(
                                                                 modifier = Modifier.size(32.dp)
                                                             ) {
                                                                 Icon(
-                                                                    Icons.Filled.OpenInNew,
+                                                                    Icons.Rounded.OpenInNew,
                                                                     contentDescription = stringResource(R.string.ui_open_all),
                                                                     tint = MaterialTheme.colorScheme.primary,
                                                                     modifier = Modifier.size(18.dp)
@@ -927,7 +927,7 @@ fun PetalHomeScreen(
                                                                 modifier = Modifier.size(32.dp)
                                                             ) {
                                                                 Icon(
-                                                                    Icons.Filled.DeleteOutline,
+                                                                    Icons.Rounded.DeleteOutline,
                                                                     contentDescription = stringResource(R.string.ui_delete_collection),
                                                                     tint = MaterialTheme.colorScheme.error,
                                                                     modifier = Modifier.size(18.dp)
@@ -972,7 +972,7 @@ fun PetalHomeScreen(
                                                                         )
                                                                     }
                                                                     Icon(
-                                                                        Icons.Filled.ChevronRight,
+                                                                        Icons.Rounded.ChevronRight,
                                                                         contentDescription = null,
                                                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                                         modifier = Modifier.size(18.dp)
@@ -1257,7 +1257,7 @@ private fun AddShortcutTile(index: Int = 0, onClick: () -> Unit) {
                 .background(if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerLow)
         ) {
             Icon(
-                imageVector = Icons.Filled.Add,
+                imageVector = Icons.Rounded.Add,
                 contentDescription = stringResource(R.string.ui_add_shortcut),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(26.dp)
@@ -1328,7 +1328,7 @@ private fun PetalSearchBar(onSearch: (String) -> Unit) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Search,
+                    imageVector = Icons.Rounded.Search,
                     contentDescription = stringResource(R.string.ui_search),
                     tint = MaterialTheme.colorScheme.primary,
                 )
@@ -1352,7 +1352,7 @@ private fun PetalSearchBar(onSearch: (String) -> Unit) {
                     modifier = Modifier.size(36.dp)
                 ) {
                     Icon(
-                        Icons.Filled.AutoAwesome,
+                        Icons.Rounded.AutoAwesome,
                         contentDescription = stringResource(R.string.ui_petal_ai),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1369,7 +1369,7 @@ private fun PetalSearchBar(onSearch: (String) -> Unit) {
                     modifier = Modifier.size(36.dp)
                 ) {
                     Icon(
-                        Icons.Filled.Mic,
+                        Icons.Rounded.Mic,
                         contentDescription = stringResource(R.string.ui_voice_search_2),
                         tint = MaterialTheme.colorScheme.primary
                     )
@@ -1479,7 +1479,7 @@ private fun PetalGreetingTagline(profile: com.petal.browser.account.PetalUserPro
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
-            PetalGroupIconBadge(Icons.Filled.AutoAwesome, modifier = Modifier.size(36.dp), size = 36.dp, iconSize = 20.dp)
+            PetalGroupIconBadge(Icons.Rounded.AutoAwesome, modifier = Modifier.size(36.dp), size = 36.dp, iconSize = 20.dp)
 
             Spacer(Modifier.width(14.dp))
 
@@ -1501,10 +1501,10 @@ private fun PetalGreetingTagline(profile: com.petal.browser.account.PetalUserPro
 private fun SiteBrandIconTinted(siteId: String, label: String, tint: Color) {
     when (siteId) {
         "youtube" -> {
-            Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.ui_youtube), tint = tint, modifier = Modifier.size(26.dp))
+            Icon(Icons.Rounded.PlayArrow, contentDescription = stringResource(R.string.ui_youtube), tint = tint, modifier = Modifier.size(26.dp))
         }
         "google", "search" -> {
-            Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.ui_google), tint = tint, modifier = Modifier.size(24.dp))
+            Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.ui_google), tint = tint, modifier = Modifier.size(24.dp))
         }
         "github" -> {
             androidx.compose.foundation.Image(
@@ -1528,22 +1528,22 @@ private fun SiteBrandIconTinted(siteId: String, label: String, tint: Color) {
             )
         }
         "weather" -> {
-            Icon(Icons.Filled.WbSunny, contentDescription = stringResource(R.string.ui_google_weather), tint = Color(0xFFFFD54F), modifier = Modifier.size(24.dp))
+            Icon(Icons.Rounded.WbSunny, contentDescription = stringResource(R.string.ui_google_weather), tint = Color(0xFFFFD54F), modifier = Modifier.size(24.dp))
         }
         "globe" -> {
-            Icon(Icons.Filled.Public, contentDescription = stringResource(R.string.ui_web), tint = tint, modifier = Modifier.size(24.dp))
+            Icon(Icons.Rounded.Public, contentDescription = stringResource(R.string.ui_web), tint = tint, modifier = Modifier.size(24.dp))
         }
         "star" -> {
-            Icon(Icons.Filled.Star, contentDescription = stringResource(R.string.ui_star), tint = tint, modifier = Modifier.size(24.dp))
+            Icon(Icons.Rounded.Star, contentDescription = stringResource(R.string.ui_star), tint = tint, modifier = Modifier.size(24.dp))
         }
         "heart" -> {
-            Icon(Icons.Filled.Favorite, contentDescription = stringResource(R.string.ui_heart), tint = tint, modifier = Modifier.size(24.dp))
+            Icon(Icons.Rounded.Favorite, contentDescription = stringResource(R.string.ui_heart), tint = tint, modifier = Modifier.size(24.dp))
         }
         "bookmark" -> {
-            Icon(Icons.Filled.Bookmark, contentDescription = stringResource(R.string.ui_bookmark), tint = tint, modifier = Modifier.size(24.dp))
+            Icon(Icons.Rounded.Bookmark, contentDescription = stringResource(R.string.ui_bookmark), tint = tint, modifier = Modifier.size(24.dp))
         }
         "lock" -> {
-            Icon(Icons.Filled.Lock, contentDescription = stringResource(R.string.ui_lock), tint = tint, modifier = Modifier.size(24.dp))
+            Icon(Icons.Rounded.Lock, contentDescription = stringResource(R.string.ui_lock), tint = tint, modifier = Modifier.size(24.dp))
         }
         else -> {
             Text(
@@ -1560,10 +1560,10 @@ private fun SiteBrandIconTinted(siteId: String, label: String, tint: Color) {
 private fun SiteBrandIcon(siteId: String, label: String) {
     when (siteId) {
         "youtube" -> {
-            Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.ui_youtube), tint = Color.White, modifier = Modifier.size(28.dp))
+            Icon(Icons.Rounded.PlayArrow, contentDescription = stringResource(R.string.ui_youtube), tint = Color.White, modifier = Modifier.size(28.dp))
         }
         "google", "search" -> {
-            Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.ui_google), tint = Color.White, modifier = Modifier.size(26.dp))
+            Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.ui_google), tint = Color.White, modifier = Modifier.size(26.dp))
         }
         "github" -> {
             androidx.compose.foundation.Image(
@@ -1587,22 +1587,22 @@ private fun SiteBrandIcon(siteId: String, label: String) {
             )
         }
         "weather" -> {
-            Icon(Icons.Filled.WbSunny, contentDescription = stringResource(R.string.ui_google_weather), tint = Color(0xFFFFD54F), modifier = Modifier.size(26.dp))
+            Icon(Icons.Rounded.WbSunny, contentDescription = stringResource(R.string.ui_google_weather), tint = Color(0xFFFFD54F), modifier = Modifier.size(26.dp))
         }
         "globe" -> {
-            Icon(Icons.Filled.Public, contentDescription = stringResource(R.string.ui_web), tint = Color.White, modifier = Modifier.size(26.dp))
+            Icon(Icons.Rounded.Public, contentDescription = stringResource(R.string.ui_web), tint = Color.White, modifier = Modifier.size(26.dp))
         }
         "star" -> {
-            Icon(Icons.Filled.Star, contentDescription = stringResource(R.string.ui_star), tint = Color.White, modifier = Modifier.size(26.dp))
+            Icon(Icons.Rounded.Star, contentDescription = stringResource(R.string.ui_star), tint = Color.White, modifier = Modifier.size(26.dp))
         }
         "heart" -> {
-            Icon(Icons.Filled.Favorite, contentDescription = stringResource(R.string.ui_heart), tint = Color.White, modifier = Modifier.size(26.dp))
+            Icon(Icons.Rounded.Favorite, contentDescription = stringResource(R.string.ui_heart), tint = Color.White, modifier = Modifier.size(26.dp))
         }
         "bookmark" -> {
-            Icon(Icons.Filled.Bookmark, contentDescription = stringResource(R.string.ui_bookmark), tint = Color.White, modifier = Modifier.size(26.dp))
+            Icon(Icons.Rounded.Bookmark, contentDescription = stringResource(R.string.ui_bookmark), tint = Color.White, modifier = Modifier.size(26.dp))
         }
         "lock" -> {
-            Icon(Icons.Filled.Lock, contentDescription = stringResource(R.string.ui_lock), tint = Color.White, modifier = Modifier.size(26.dp))
+            Icon(Icons.Rounded.Lock, contentDescription = stringResource(R.string.ui_lock), tint = Color.White, modifier = Modifier.size(26.dp))
         }
         else -> {
             Text(
@@ -1835,7 +1835,7 @@ private fun EditShortcutDialog(
                         ) {
                             if (checkScale > 0.05f) {
                                 Icon(
-                                    imageVector = Icons.Filled.Check,
+                                    imageVector = Icons.Rounded.Check,
                                     contentDescription = null,
                                     tint = Color.White,
                                     modifier = Modifier
@@ -1972,7 +1972,7 @@ private fun EditShortcutDialog(
                         ) {
                             if (checkAlpha > 0.05f) {
                                 Icon(
-                                    imageVector = Icons.Filled.Check,
+                                    imageVector = Icons.Rounded.Check,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onPrimary,
                                     modifier = Modifier

@@ -60,10 +60,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
-import androidx.compose.material.icons.automirrored.filled.Sort
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.InsertDriveFile
+import androidx.compose.material.icons.automirrored.rounded.Sort
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextField
 import com.petal.browser.ui.kit.IconButton
@@ -290,7 +290,7 @@ private fun StoragePermissionRequestState(
         ) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Icon(
-                    imageVector = Icons.Filled.FolderOpen,
+                    imageVector = Icons.Rounded.FolderOpen,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(40.dp)
@@ -316,7 +316,7 @@ private fun StoragePermissionRequestState(
             onClick = onGrant,
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
         ) {
-            Icon(Icons.Filled.LockOpen, contentDescription = null, modifier = Modifier.size(20.dp))
+            Icon(Icons.Rounded.LockOpen, contentDescription = null, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.file_picker_grant_button), style = PetalText.button)
         }
@@ -458,13 +458,13 @@ private fun FilePickerBrowserContent(
         val volumeOptions = remember(roots, downloadsDir, downloadsLabel) {
             buildList {
                 if (downloadsDir != null && downloadsDir.exists()) {
-                    add(PetalButtonGroupItem(downloadsDir.absolutePath, downloadsLabel, icon = Icons.Filled.Download))
+                    add(PetalButtonGroupItem(downloadsDir.absolutePath, downloadsLabel, icon = Icons.Rounded.Download))
                 }
                 roots.forEach { (label, rootDir) ->
                     val icon = when {
-                        label.contains("SD", true) -> Icons.Filled.SdCard
-                        rootDir.absolutePath == "/" -> Icons.Filled.DeveloperMode
-                        else -> Icons.Filled.Storage
+                        label.contains("SD", true) -> Icons.Rounded.SdCard
+                        rootDir.absolutePath == "/" -> Icons.Rounded.DeveloperMode
+                        else -> Icons.Rounded.Storage
                     }
                     add(PetalButtonGroupItem(rootDir.absolutePath, label, icon = icon))
                 }
@@ -529,7 +529,7 @@ private fun FilePickerBrowserContent(
                 // Only two header actions so the title keeps its width ("Select File" no longer
                 // truncates). The system picker moved into the sort/options menu.
                 HeaderActionIcon(
-                    icon = if (isSearching) Icons.Filled.Close else Icons.Filled.Search,
+                    icon = if (isSearching) Icons.Rounded.Close else Icons.Rounded.Search,
                     contentDescription = stringResource(R.string.ui_search),
                     onClick = {
                         isSearching = !isSearching
@@ -540,7 +540,7 @@ private fun FilePickerBrowserContent(
 
                 Box {
                     HeaderActionIcon(
-                        icon = Icons.AutoMirrored.Filled.Sort,
+                        icon = Icons.AutoMirrored.Rounded.Sort,
                         contentDescription = stringResource(R.string.ui_sort),
                         onClick = {
                             showSortMenu = true
@@ -556,7 +556,7 @@ private fun FilePickerBrowserContent(
                         fun SortItem(mode: FileSortMode, labelRes: Int) {
                             com.petal.browser.ui.containment.PetalPopupMenuItem(
                                 text = stringResource(labelRes),
-                                leadingIcon = { if (sortMode == mode) Icon(Icons.Filled.Check, null) },
+                                leadingIcon = { if (sortMode == mode) Icon(Icons.Rounded.Check, null) },
                                 onClick = { sortMode = mode; showSortMenu = false }
                             )
                         }
@@ -574,7 +574,7 @@ private fun FilePickerBrowserContent(
                             trailingIcon = {
                                 IconSwitch(
                                     checked = showHiddenFiles,
-                                    icon = Icons.Filled.Check,
+                                    icon = Icons.Rounded.Check,
                                     onCheckedChange = null,
                                     modifier = Modifier.scale(0.8f)
                                 )
@@ -585,7 +585,7 @@ private fun FilePickerBrowserContent(
                             com.petal.browser.ui.containment.PetalMenuDivider()
                             com.petal.browser.ui.containment.PetalPopupMenuItem(
                                 text = stringResource(R.string.ui_system_picker),
-                                leadingIcon = { Icon(Icons.Filled.OpenInBrowser, null) },
+                                leadingIcon = { Icon(Icons.Rounded.OpenInBrowser, null) },
                                 onClick = { showSortMenu = false; onBrowseSystemFallback() }
                             )
                         }
@@ -608,7 +608,7 @@ private fun FilePickerBrowserContent(
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(
-                            imageVector = Icons.Filled.FolderOff,
+                            imageVector = Icons.Rounded.FolderOff,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.outline,
                             modifier = Modifier.size(48.dp)
@@ -643,7 +643,7 @@ private fun FilePickerBrowserContent(
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 1.5.dp),
                                 leading = {
                                     PetalGroupIconBadge(
-                                        Icons.AutoMirrored.Filled.ArrowBack,
+                                        Icons.AutoMirrored.Rounded.ArrowBack,
                                         container = MaterialTheme.colorScheme.secondaryContainer,
                                         tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                     )
@@ -729,7 +729,7 @@ private fun FilePickerBrowserContent(
                             },
                             modifier = Modifier.heightIn(min = 48.dp)
                         ) {
-                            Icon(Icons.Filled.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.file_picker_select_folder))
                         }
@@ -799,7 +799,7 @@ private fun PickerBreadcrumbs(
                 )
                 if (!isLast) {
                     Icon(
-                        imageVector = Icons.Filled.ChevronRight,
+                        imageVector = Icons.Rounded.ChevronRight,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.outline,
                         modifier = Modifier.size(16.dp)
@@ -879,11 +879,11 @@ private fun FilePickerRowItem(
         leading = {
             when {
                 allowMultiple && isSelected -> PetalGroupIconBadge(
-                    Icons.Filled.Check,
+                    Icons.Rounded.Check,
                     variant = PetalBadgeVariant.PRIMARY
                 )
                 isDir -> PetalGroupIconBadge(
-                    Icons.Filled.Folder,
+                    Icons.Rounded.Folder,
                     variant = PetalBadgeVariant.SECONDARY
                 )
                 thumbnail != null -> Image(
@@ -894,7 +894,7 @@ private fun FilePickerRowItem(
                 )
                 packageInfo != null -> {
                     PetalGroupIconBadge(
-                        Icons.Filled.Android,
+                        Icons.Rounded.Android,
                         variant = PetalBadgeVariant.PRIMARY
                     )
                 }
@@ -915,7 +915,7 @@ private fun FilePickerRowItem(
         trailing = {
             if (!allowMultiple && !isDir) {
                 IconButton(onClick = onPreview, modifier = Modifier.size(36.dp)) {
-                    Icon(Icons.Filled.Visibility, contentDescription = stringResource(R.string.file_picker_preview), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Rounded.Visibility, contentDescription = stringResource(R.string.file_picker_preview), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                 }
             }
         },
@@ -924,14 +924,14 @@ private fun FilePickerRowItem(
 
 private fun getFileIcon(ext: String): ImageVector {
     return when {
-        ext in APK_EXTENSIONS -> Icons.Filled.Android
-        ext in IMAGE_EXTENSIONS -> Icons.Filled.Image
-        ext in VIDEO_EXTENSIONS -> Icons.Filled.VideoFile
-        ext in AUDIO_EXTENSIONS -> Icons.Filled.AudioFile
-        ext in CODE_EXTENSIONS -> Icons.Filled.Code
-        ext in ARCHIVE_EXTENSIONS -> Icons.Filled.FolderZip
-        ext in DOC_EXTENSIONS -> Icons.Filled.Description
-        else -> Icons.AutoMirrored.Filled.InsertDriveFile
+        ext in APK_EXTENSIONS -> Icons.Rounded.Android
+        ext in IMAGE_EXTENSIONS -> Icons.Rounded.Image
+        ext in VIDEO_EXTENSIONS -> Icons.Rounded.VideoFile
+        ext in AUDIO_EXTENSIONS -> Icons.Rounded.AudioFile
+        ext in CODE_EXTENSIONS -> Icons.Rounded.Code
+        ext in ARCHIVE_EXTENSIONS -> Icons.Rounded.FolderZip
+        ext in DOC_EXTENSIONS -> Icons.Rounded.Description
+        else -> Icons.AutoMirrored.Rounded.InsertDriveFile
     }
 }
 

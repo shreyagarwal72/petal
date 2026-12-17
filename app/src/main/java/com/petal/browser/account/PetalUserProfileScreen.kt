@@ -16,8 +16,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
@@ -151,14 +151,14 @@ fun ProfileAvatarDisplay(
 
 fun getPresetMaterialIcon(presetId: String): androidx.compose.ui.graphics.vector.ImageVector? {
     return when (presetId) {
-        "petal_flower" -> Icons.Filled.LocalFlorist
-        "cosmic_star" -> Icons.Filled.Star
-        "cyber_shield" -> Icons.Filled.Shield
-        "rocket_boost" -> Icons.Filled.RocketLaunch
-        "ocean_wave" -> Icons.Filled.Water
-        "ninja_cat" -> Icons.Filled.Pets
-        "sparkle" -> Icons.Filled.AutoAwesome
-        "bot_avatar" -> Icons.Filled.SmartToy
+        "petal_flower" -> Icons.Rounded.LocalFlorist
+        "cosmic_star" -> Icons.Rounded.Star
+        "cyber_shield" -> Icons.Rounded.Shield
+        "rocket_boost" -> Icons.Rounded.RocketLaunch
+        "ocean_wave" -> Icons.Rounded.Water
+        "ninja_cat" -> Icons.Rounded.Pets
+        "sparkle" -> Icons.Rounded.AutoAwesome
+        "bot_avatar" -> Icons.Rounded.SmartToy
         else -> null
     }
 }

@@ -24,7 +24,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextField
 import com.petal.browser.ui.kit.IconButton
@@ -128,7 +128,7 @@ fun PetalProfileSwitchSheet(
                     }
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.ManageAccounts,
+                        imageVector = Icons.Rounded.ManageAccounts,
                         contentDescription = stringResource(R.string.ui_manage_account),
                         tint = MaterialTheme.colorScheme.primary
                     )
@@ -198,7 +198,7 @@ fun PetalProfileSwitchSheet(
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
-                                            Icons.Filled.PhotoCamera,
+                                            Icons.Rounded.PhotoCamera,
                                             contentDescription = stringResource(R.string.ui_change_profile_picture),
                                             tint = MaterialTheme.colorScheme.onPrimary,
                                             modifier = Modifier.size(11.dp)
@@ -225,7 +225,7 @@ fun PetalProfileSwitchSheet(
 
                                 if (isSelected) {
                                     Icon(
-                                        imageVector = Icons.Filled.CheckCircle,
+                                        imageVector = Icons.Rounded.CheckCircle,
                                         contentDescription = stringResource(R.string.ui_active),
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(22.dp)
@@ -238,7 +238,7 @@ fun PetalProfileSwitchSheet(
                                         modifier = Modifier.size(32.dp)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Filled.DeleteOutline,
+                                            imageVector = Icons.Rounded.DeleteOutline,
                                             contentDescription = stringResource(R.string.ui_delete),
                                             tint = MaterialTheme.colorScheme.error,
                                             modifier = Modifier.size(18.dp)
@@ -255,7 +255,7 @@ fun PetalProfileSwitchSheet(
                 // Add Profile Button
                 com.petal.browser.ui.containment.PetalSheetPill(
                     text = stringResource(R.string.ui_add_new_profile),
-                    icon = Icons.Filled.Add,
+                    icon = Icons.Rounded.Add,
                     tone = com.petal.browser.ui.containment.PetalSheetTone.Primary,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
@@ -300,7 +300,7 @@ fun PetalProfileSwitchSheet(
                                 )
                             } else {
                                 Icon(
-                                    imageVector = Icons.Filled.Person,
+                                    imageVector = Icons.Rounded.Person,
                                     contentDescription = stringResource(R.string.ui_profile_picture),
                                     tint = Color(android.graphics.Color.parseColor(selectedColorHex)),
                                     modifier = Modifier.size(34.dp)
@@ -317,7 +317,7 @@ fun PetalProfileSwitchSheet(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    imageVector = Icons.Filled.PhotoCamera,
+                                    imageVector = Icons.Rounded.PhotoCamera,
                                     contentDescription = stringResource(R.string.ui_change_profile_picture),
                                     tint = MaterialTheme.colorScheme.onPrimary,
                                     modifier = Modifier.size(13.dp)
@@ -364,7 +364,7 @@ fun PetalProfileSwitchSheet(
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (isColorSelected) {
-                                    Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
                                 }
                             }
                         }
