@@ -1,5 +1,8 @@
 package com.petal.browser.offlinegame
 
+import com.petal.browser.ui.components.PetalSpring
+import com.petal.browser.ui.theme.PetalText
+
 import android.content.Context
 import android.content.ContextWrapper
 import android.net.ConnectivityManager
@@ -50,7 +53,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.WifiOff
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -88,8 +90,9 @@ import com.petal.browser.ui.theme.PetalExpressiveTheme
 import com.petal.browser.ui.theme.PetalMaterialShapes
 import com.petal.browser.ui.theme.toShape
 import org.mozilla.geckoview.WebRequestError
+import androidx.compose.material3.Icon
 
-/** Mutable details of the failed load, shared between the tab view and the Compose overlay. */
+// Mutable details of the failed load, shared between the tab view and the Compose overlay.
 @Stable
 class PetalOfflineGameModel(url: String?, hostError: Boolean) {
     var url by mutableStateOf(url)
@@ -126,14 +129,14 @@ object PetalOfflineGameOverlay {
         "ERROR_PROXY_CONNECTION_REFUSED"
     )
 
-    /** Errors where "you are offline / the network is flaky" is a plausible explanation. */
+    // Errors where "you are offline / the network is flaky" is a plausible explanation.
     @JvmStatic
     fun isConnectivityErrorName(name: String): Boolean = name in CONNECTIVITY_ERRORS
 
     @JvmStatic
     fun isHostErrorName(name: String): Boolean = name == "ERROR_UNKNOWN_HOST"
 
-    /** Maps a raw GeckoView error code to the same names Mozilla's ErrorType enum uses. */
+    // Maps a raw GeckoView error code to the same names Mozilla's ErrorType enum uses.
     @JvmStatic
     fun nameForWebRequestCode(code: Int): String? = when (code) {
         WebRequestError.ERROR_UNKNOWN_HOST -> "ERROR_UNKNOWN_HOST"
@@ -255,8 +258,8 @@ private fun PetalOfflineGameScreen(
         AnimatedVisibility(
             visible = shown,
             enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
-                scaleIn(MaterialTheme.motionScheme.defaultSpatialSpec(), initialScale = 0.94f)
-        ) {
+                scaleIn(MaterialTheme.motionScheme.defaultSpatialSpec(), initialScale = 0.94f), exit = androidx.compose.animation.fadeOut(PetalSpring.calm()) + androidx.compose.animation.shrinkOut(PetalSpring.calm())
+) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -326,21 +329,20 @@ private fun ErrorHeader(hostError: Boolean, url: String?, reduceMotion: Boolean)
                 text = stringResource(
                     if (hostError) R.string.offline_game_error_host_title else R.string.offline_game_error_no_internet_title
                 ),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.SemiBold,
+                style = PetalText.pageTitle,
                 color = cs.onSurface
             )
             Text(
                 text = stringResource(
                     if (hostError) R.string.offline_game_error_host_desc else R.string.offline_game_error_no_internet_desc
                 ),
-                style = MaterialTheme.typography.bodyMedium,
+                style = PetalText.pageSubtitle,
                 color = cs.onSurfaceVariant
             )
             if (!url.isNullOrBlank()) {
                 Text(
                     text = url,
-                    style = MaterialTheme.typography.labelMedium,
+                    style = PetalText.caption,
                     color = cs.outline,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -376,8 +378,8 @@ private fun GameCard(
                 visible = started,
                 modifier = Modifier.align(Alignment.TopCenter),
                 enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
-                    slideInVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) { -it }
-            ) {
+                    slideInVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) { -it }, exit = androidx.compose.animation.fadeOut(PetalSpring.calm()) + androidx.compose.animation.shrinkOut(PetalSpring.calm())
+) {
                 ScoreRow(state)
             }
 
@@ -393,7 +395,7 @@ private fun GameCard(
                 Surface(shape = CircleShape, color = cs.secondaryContainer) {
                     Text(
                         text = stringResource(R.string.offline_game_tap_to_hop),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = PetalText.cardTitle,
                         color = cs.onSecondaryContainer,
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp)
                     )
@@ -439,7 +441,7 @@ private fun ScoreRow(state: PetalHopState) {
     LaunchedEffect(state.milestoneToken) {
         if (state.milestoneToken > 0) {
             bump.snapTo(1.28f)
-            bump.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = Spring.StiffnessMediumLow))
+            bump.animateTo(1f, PetalSpring.bouncy())
         }
     }
     Row(
@@ -458,8 +460,7 @@ private fun ScoreRow(state: PetalHopState) {
         ) {
             Text(
                 text = stringResource(R.string.offline_game_score, state.score),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                style = PetalText.value,
                 color = cs.onPrimaryContainer,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
             )
@@ -467,7 +468,7 @@ private fun ScoreRow(state: PetalHopState) {
         Surface(shape = CircleShape, color = cs.surfaceContainerHighest) {
             Text(
                 text = stringResource(R.string.offline_game_best, maxOf(state.best, state.engine.best)),
-                style = MaterialTheme.typography.labelLarge,
+                style = PetalText.chip,
                 color = cs.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
             )
@@ -492,19 +493,18 @@ private fun GameOverCard(state: PetalHopState) {
                 text = stringResource(
                     if (state.newBest) R.string.offline_game_new_best else R.string.offline_game_oops
                 ),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
+                style = PetalText.pageTitle,
                 color = if (state.newBest) cs.tertiary else cs.onSurface,
                 textAlign = TextAlign.Center
             )
             Text(
                 text = stringResource(R.string.offline_game_score, state.score),
-                style = MaterialTheme.typography.titleMedium,
+                style = PetalText.cardTitle,
                 color = cs.onSurface
             )
             Text(
                 text = stringResource(R.string.offline_game_best, maxOf(state.best, state.engine.best)),
-                style = MaterialTheme.typography.bodyMedium,
+                style = PetalText.pageSubtitle,
                 color = cs.onSurfaceVariant
             )
             Spacer(Modifier.height(10.dp))
@@ -535,7 +535,7 @@ private fun BackOnlinePill(onReload: () -> Unit) {
         ) {
             Text(
                 text = stringResource(R.string.offline_game_back_online),
-                style = MaterialTheme.typography.titleSmall,
+                style = PetalText.cardTitle,
                 color = cs.onTertiaryContainer,
                 modifier = Modifier.weight(1f)
             )
@@ -598,7 +598,7 @@ private fun HopButton(
                 Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
             }
-            Text(text = text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(text = text, style = PetalText.button)
         }
     }
 }

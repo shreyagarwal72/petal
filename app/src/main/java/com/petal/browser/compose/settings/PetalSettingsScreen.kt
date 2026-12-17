@@ -1,6 +1,5 @@
 /*
  * PetalSettingsScreen.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Main Material 3 Settings Screen for Petal Browser.
  * Fully migrated to Hilt ViewModel architecture & RvSystem-Monitor visual style.
  */
@@ -49,6 +48,7 @@ import com.petal.browser.predictive.PetalPredictiveJunction
 import com.petal.browser.predictive.PetalContentSnapshot
 import com.petal.browser.predictive.PetalPredictiveBackSurface
 import com.petal.browser.predictive.PetalScreenWrapper
+import com.petal.browser.predictive.PetalSubPageHost
 import com.petal.browser.ui.components.ExpressiveHeader
 import com.petal.browser.ui.components.HeaderActionIcon
 import com.petal.browser.ui.theme.*
@@ -57,20 +57,73 @@ enum class SettingsCategory(val title: String, val subtitle: String, val iconRes
     OVERVIEW("Settings", "Browse all settings categories", com.petal.browser.R.drawable.settings_filled),
     API_INTEGRATIONS("API & Integrations Hub", "AndroidX WebKit, Google Credential Manager & Palette APIs", com.petal.browser.R.drawable.ic_ai_stars),
     APPEARANCE("Appearance & Theme", "Fonts, theme modes, color palettes, AMOLED & Material You", com.petal.browser.R.drawable.brightness_medium_filled),
+    APP_ICON("App Icon & Intro", "Pick your Petal icon, launch style & ripple effect", com.petal.browser.R.drawable.ic_petal_filled),
     PRIVACY("Privacy & Security", "AdBlock, HTTPS-only, Private DNS & cookies", com.petal.browser.R.drawable.layers_filled),
-    APP_LOCK("App Lock", "Fingerprint or passcode protection for Petal", com.petal.browser.R.drawable.layers_filled),
+    APP_LOCK("App Lock", "Fingerprint or passcode protection for Petal", com.petal.browser.R.drawable.lock_filled),
     SEARCH_HOMEPAGE("Search Engine & Home", "Default search engine and custom homepage", com.petal.browser.R.drawable.home_filled),
-    DISPLAY_ZOOM("Accessibility", "Touch haptics, text font scaling and page zoom preview", com.petal.browser.R.drawable.mobile_vibrate_filled),
+    DISPLAY_ZOOM("Accessibility", "Haptics, text font scaling, page zoom & experimental", com.petal.browser.R.drawable.mobile_vibrate_filled),
     ADDRESS_BAR("Address Bar", "Position, size, gestures and toolbar actions", com.petal.browser.R.drawable.ic_search),
-    MEDIA("Media", "Video player, media sniffer & background detection", com.petal.browser.R.drawable.video_filled),
+    MEDIA("Media", "Video player, media sniffer & picture-in-picture", com.petal.browser.R.drawable.video_filled),
     DOWNLOADS("Downloads", "Download engine, external downloaders & storage management", com.petal.browser.R.drawable.icon_download),
     TABS("Tabs", "Tab groups, startup restore and tab cleanup", com.petal.browser.R.drawable.icon_tab),
-    ACCOUNT_SYNC("Sync & Account", "Sync bookmarks, history & tabs with Firefox Account", com.petal.browser.R.drawable.layers_filled),
+    ACCOUNT_SYNC("Account & Sync", "Your profile and sync through storage you own", com.petal.browser.R.drawable.layers_filled),
     EXTENSIONS("Extensions & Add-ons", "Manage web extensions, ad blockers & custom scripts", com.petal.browser.R.drawable.app_registration),
-    MISCELLANEOUS("Miscellaneous", "Custom tabs, external apps and camera tools", com.petal.browser.R.drawable.app_registration),
+    MISCELLANEOUS("Miscellaneous", "Custom tabs, external apps, offline game and quick tiles", com.petal.browser.R.drawable.app_registration),
     DATA_STORAGE("Data & Backup", "Backup and restore history, bookmarks & settings", com.petal.browser.R.drawable.backup_filled),
     UPDATER("Updates & Diagnostics", "Release tracker, auto-updates & crash reporting", com.petal.browser.R.drawable.update_rounded),
     ABOUT("About & Developer", "App version, licenses, GitHub & developer", com.petal.browser.R.drawable.info_filled)
+}
+
+/**
+ * Petal's semantic icon accent mapping per Settings category:
+ * - Primary: Core navigation and browsing infrastructure.
+ * - Secondary: Supporting tools, media, extensions and downloads.
+ * - Tertiary: Expressive customization, privacy shields, AI and security.
+ * - Neutral: General info, updater and diagnostics.
+ */
+fun SettingsCategory.iconAccent(): com.petal.browser.ui.theme.PetalIconAccent = when (this) {
+    SettingsCategory.OVERVIEW,
+    SettingsCategory.SEARCH_HOMEPAGE,
+    SettingsCategory.ADDRESS_BAR,
+    SettingsCategory.TABS,
+    SettingsCategory.ACCOUNT_SYNC -> com.petal.browser.ui.theme.PetalIconAccent.PRIMARY
+
+    SettingsCategory.DOWNLOADS,
+    SettingsCategory.MEDIA,
+    SettingsCategory.EXTENSIONS,
+    SettingsCategory.DATA_STORAGE -> com.petal.browser.ui.theme.PetalIconAccent.SECONDARY
+
+    SettingsCategory.API_INTEGRATIONS,
+    SettingsCategory.APPEARANCE,
+    SettingsCategory.APP_ICON,
+    SettingsCategory.PRIVACY,
+    SettingsCategory.APP_LOCK,
+    SettingsCategory.DISPLAY_ZOOM -> com.petal.browser.ui.theme.PetalIconAccent.TERTIARY
+
+    SettingsCategory.UPDATER,
+    SettingsCategory.ABOUT,
+    SettingsCategory.MISCELLANEOUS -> com.petal.browser.ui.theme.PetalIconAccent.NEUTRAL
+}
+
+private val HUB_ICON_ACCENTS = arrayOf(
+    com.petal.browser.ui.theme.PetalIconAccent.PRIMARY,
+    com.petal.browser.ui.theme.PetalIconAccent.SECONDARY,
+    com.petal.browser.ui.theme.PetalIconAccent.TERTIARY,
+    com.petal.browser.ui.theme.PetalIconAccent.NEUTRAL
+)
+
+private val HUB_SETTINGS_CATEGORIES: List<SettingsCategory> by lazy {
+    SettingsCategory.entries.filter { it != SettingsCategory.OVERVIEW }
+}
+
+/**
+ * Fixed-position icon accent for the Settings Hub "Categories" list so adjacent rows never
+ * repeat the same color and each category keeps its color while filtering/searching.
+ */
+fun SettingsCategory.hubIconAccent(): com.petal.browser.ui.theme.PetalIconAccent {
+    val idx = HUB_SETTINGS_CATEGORIES.indexOf(this)
+    if (idx < 0) return com.petal.browser.ui.theme.PetalIconAccent.PRIMARY
+    return HUB_ICON_ACCENTS[idx % HUB_ICON_ACCENTS.size]
 }
 
 object PetalSettingsBridge {
@@ -94,36 +147,16 @@ object PetalSettingsBridge {
                 val context = LocalContext.current
                 val sp = remember { PreferenceManager.getDefaultSharedPreferences(context) }
 
-                var fontName by remember { mutableStateOf(sp.getString("sp_app_font", "PETAL") ?: "PETAL") }
-                var fontWidthVal by remember { mutableFloatStateOf(sp.getFloat("sp_font_width", 92f)) }
-                var fontWeightVal by remember { mutableIntStateOf(sp.getInt("sp_font_weight", 750)) }
-                var fontRoundnessVal by remember { mutableFloatStateOf(sp.getFloat("sp_font_roundness", 100f)) }
-                var presetName by remember { mutableStateOf(sp.getString("sp_gs_flex_preset", "PETAL_SIGNATURE") ?: "PETAL_SIGNATURE") }
-                var gsFlexSettingsState by remember { mutableStateOf(loadGSFlexSettings(sp)) }
                 var styleName by remember { mutableStateOf(sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT") }
                 var paletteId by remember { mutableStateOf(sp.getString("sp_palette_id", defaultPaletteId) ?: defaultPaletteId) }
                 var dynamicColor by remember { mutableStateOf(sp.getBoolean("useDynamicColor", isDynamicColorSupported)) }
                 var isAmoled by remember { mutableStateOf(sp.getBoolean("sp_amoled", false)) }
                 var isExpressiveColors by remember { mutableStateOf(sp.getBoolean("sp_expressive_colors", false)) }
                 var themeConfigName by remember { mutableStateOf(sp.getString("sp_theme_config", "FOLLOW_SYSTEM") ?: "FOLLOW_SYSTEM") }
-                var customFontSettingsState by remember { mutableStateOf(getCustomFontSettings(sp)) }
-                var customFontPathState by remember { mutableStateOf(sp.getString("sp_custom_font_path", null)) }
 
                 DisposableEffect(sp) {
                     val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-                        if (key != null && key.startsWith("sp_custom_")) {
-                            customFontSettingsState = getCustomFontSettings(sp)
-                            customFontPathState = sp.getString("sp_custom_font_path", null)
-                        }
-                        if (key != null && (key.startsWith("sp_gs_") || key == "sp_gs_flex_preset")) {
-                            gsFlexSettingsState = loadGSFlexSettings(sp)
-                        }
                         when (key) {
-                            "sp_app_font" -> fontName = sp.getString("sp_app_font", "PETAL") ?: "PETAL"
-                            "sp_font_width" -> fontWidthVal = sp.getFloat("sp_font_width", 92f)
-                            "sp_font_weight" -> fontWeightVal = sp.getInt("sp_font_weight", 750)
-                            "sp_font_roundness" -> fontRoundnessVal = sp.getFloat("sp_font_roundness", 100f)
-                            "sp_gs_flex_preset" -> presetName = sp.getString("sp_gs_flex_preset", "PETAL_SIGNATURE") ?: "PETAL_SIGNATURE"
                             "sp_color_style" -> styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                             "sp_palette_id" -> paletteId = sp.getString("sp_palette_id", defaultPaletteId) ?: defaultPaletteId
                             "useDynamicColor" -> dynamicColor = sp.getBoolean("useDynamicColor", isDynamicColorSupported)
@@ -136,10 +169,7 @@ object PetalSettingsBridge {
                     onDispose { sp.unregisterOnSharedPreferenceChangeListener(listener) }
                 }
 
-                val appFont = remember(fontName) {
-                    try { AppFont.valueOf(fontName) } catch (e: Exception) { AppFont.PETAL }
-                }
-                val gsFlexSettings = gsFlexSettingsState
+                val fontState = rememberFontState()
                 val colorStyle = remember(styleName) {
                     try { ColorStyle.valueOf(styleName) } catch (e: Exception) { ColorStyle.TONAL_SPOT }
                 }
@@ -159,13 +189,7 @@ object PetalSettingsBridge {
                     dynamicColor = dynamicColor,
                     useAmoled = isAmoled,
                     expressiveColors = isExpressiveColors,
-                    appFont = appFont,
-                    customFontPath = customFontPathState,
-                    customFontSettings = customFontSettingsState,
-                    fontWidth = fontWidthVal,
-                    fontWeight = fontWeightVal,
-                    fontRoundness = fontRoundnessVal,
-                    gsFlexSettings = gsFlexSettings,
+                    fontState = fontState,
                     colorStyle = colorStyle,
                     paletteId = paletteId
                 ) {
@@ -208,6 +232,9 @@ fun PetalSettingsScreen(
         mutableStateOf<SettingsCategory?>(initialCategory.takeIf { it != SettingsCategory.OVERVIEW })
     }
     var currentHighlightId by remember { mutableStateOf<String?>(null) }
+    // Set when a category is opened from inside another one (App Icon from Appearance, App Lock from
+    // Privacy, ...): back then returns to that page with the content crossfade instead of leaving.
+    var parentCategory by remember { mutableStateOf<SettingsCategory?>(null) }
     var searchQuery by remember { mutableStateOf("") }
     var isSearchOpen by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -233,6 +260,7 @@ fun PetalSettingsScreen(
         searchQuery = ""
         currentHighlightId = highlightId
         val wasOpen = pageCategory != null
+        parentCategory = if (wasOpen && pageCategory != category) pageCategory else null
         activeHeaderCategory = category
         pageCategory = category
         if (!wasOpen) {
@@ -245,20 +273,31 @@ fun PetalSettingsScreen(
                     kotlinx.coroutines.delay(16)
                 }
                 MotionGate.withMotionSuspend("settings_category_push") {
-                    push.animateTo(1f, PetalSpring.containerMorph())
+                    push.animateTo(1f, PetalSpring.calm())
                 }
             }
         }
     }
 
     // Arrow / in-page back: animate the page out, then drop it.
+    fun popToParent(): Boolean {
+        val parent = parentCategory ?: return false
+        parentCategory = null
+        currentHighlightId = null
+        activeHeaderCategory = parent
+        pageCategory = parent
+        return true
+    }
+
     fun closeCategory() {
+        if (popToParent()) return
         activeHeaderCategory = null
         scope.launch {
             MotionGate.withMotionSuspend("settings_category_pop") {
-                push.animateTo(0f, PetalSpring.containerMorph())
+                push.animateTo(0f, PetalSpring.calm())
             }
             pageCategory = null
+            parentCategory = null
             currentHighlightId = null
             categoryWallpaper.ready = false
             categoryWallpaper.hasRecorded = false
@@ -273,17 +312,26 @@ fun PetalSettingsScreen(
         }
     }
 
+    // Nested categories delegate back handling to Layer 2's PetalSubPageHost; the outer surface
+    // stays disabled while a nested sub-page is open so the inner surface wins cleanly.
     PetalPredictiveBackSurface(
-        enabled = !hasSearchOverlay,
+        enabled = !hasSearchOverlay && parentCategory == null,
+        // Popping a category keeps Settings on screen, so only park the pose when leaving Settings,
+        // and only let the root animate its live page behind when Settings itself is dismissed.
+        holdDismissedPose = pageCategory == null,
+        useLiveUnderlay = pageCategory == null,
         onBack = {
             if (pageCategory != null) {
                 // The gesture already slid the page away; remove it without a second animation.
                 activeHeaderCategory = null
                 pageCategory = null
+                parentCategory = null
                 currentHighlightId = null
                 categoryWallpaper.ready = false
                 categoryWallpaper.hasRecorded = false
-                scope.launch { push.snapTo(0f) }
+                // Run the snap immediately (not on the next dispatch) so the hub never re-applies its
+                // depth pose for a frame after the swipe finished.
+                scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { push.snapTo(0f) }
             } else {
                 onBackPress()
             }
@@ -335,15 +383,39 @@ fun PetalSettingsScreen(
                                 alpha = baseAlpha
                             }
                     ) {
-                        PetalSettingsAnimatedContent(targetKey = shown) { category ->
-                            RenderCategoryContent(
-                                category = category,
-                                targetHighlightItemId = currentHighlightId,
-                                onNavigateToAddressBar = { openCategory(SettingsCategory.ADDRESS_BAR, null) },
-                                onNavigateToDownloads = { openCategory(SettingsCategory.DOWNLOADS, null) },
-                                onNavigateBack = { closeCategory() }
-                            )
-                        }
+                        val baseCategory = parentCategory ?: shown
+                        PetalSubPageHost(
+                            visible = parentCategory != null,
+                            onBack = { popToParent() },
+                            parent = {
+                                CompositionLocalProvider(com.petal.browser.predictive.LocalBlockSubPageBack provides (parentCategory != null)) {
+                                    RenderCategoryContent(
+                                        category = baseCategory,
+                                        targetHighlightItemId = if (parentCategory == null) currentHighlightId else null,
+                                        onNavigateToAddressBar = { openCategory(SettingsCategory.ADDRESS_BAR, null) },
+                                        onNavigateToDownloads = { openCategory(SettingsCategory.DOWNLOADS, null) },
+                                        onNavigateToUpdater = { openCategory(SettingsCategory.UPDATER, null) },
+                                        onNavigateToAppIcon = { openCategory(SettingsCategory.APP_ICON, null) },
+                                        onNavigateToAppLock = { openCategory(SettingsCategory.APP_LOCK, null) },
+                                        onNavigateBack = { closeCategory() }
+                                    )
+                                }
+                            },
+                            subPage = {
+                                if (parentCategory != null) {
+                                    RenderCategoryContent(
+                                        category = shown,
+                                        targetHighlightItemId = currentHighlightId,
+                                        onNavigateToAddressBar = { openCategory(SettingsCategory.ADDRESS_BAR, null) },
+                                        onNavigateToDownloads = { openCategory(SettingsCategory.DOWNLOADS, null) },
+                                        onNavigateToUpdater = { openCategory(SettingsCategory.UPDATER, null) },
+                                        onNavigateToAppIcon = { openCategory(SettingsCategory.APP_ICON, null) },
+                                        onNavigateToAppLock = { openCategory(SettingsCategory.APP_LOCK, null) },
+                                        onNavigateBack = { closeCategory() }
+                                    )
+                                }
+                            }
+                        )
                     }
                 }
             }
@@ -357,18 +429,25 @@ private fun RenderCategoryContent(
     targetHighlightItemId: String? = null,
     onNavigateToAddressBar: () -> Unit = {},
     onNavigateToDownloads: () -> Unit = {},
+    onNavigateToUpdater: () -> Unit = {},
+    onNavigateToAppIcon: () -> Unit = {},
+    onNavigateToAppLock: () -> Unit = {},
     onNavigateBack: () -> Unit
 ) {
-    when (category) {
+    CompositionLocalProvider(com.petal.browser.ui.theme.LocalPetalIconAccent provides category.iconAccent()) {
+        when (category) {
         SettingsCategory.OVERVIEW -> {}
         SettingsCategory.API_INTEGRATIONS -> {
             ApiIntegrationsSettingsScreen(onNavigateBack = onNavigateBack, targetHighlightItemId = targetHighlightItemId)
         }
         SettingsCategory.APPEARANCE -> {
-            AppearanceSettingsScreen(onNavigateBack = onNavigateBack, targetHighlightItemId = targetHighlightItemId)
+            AppearanceSettingsScreen(onNavigateBack = onNavigateBack, targetHighlightItemId = targetHighlightItemId, onNavigateToAppIcon = onNavigateToAppIcon)
+        }
+        SettingsCategory.APP_ICON -> {
+            AppIconSettingsScreen(onNavigateBack = onNavigateBack, targetHighlightItemId = targetHighlightItemId)
         }
         SettingsCategory.PRIVACY -> {
-            PrivacySettingsScreen(onNavigateBack = onNavigateBack, targetHighlightItemId = targetHighlightItemId)
+            PrivacySettingsScreen(onNavigateBack = onNavigateBack, targetHighlightItemId = targetHighlightItemId, onNavigateToAppLock = onNavigateToAppLock)
         }
         SettingsCategory.APP_LOCK -> {
             // Rendered inline: the Settings container already owns the single predictive-back surface.
@@ -385,7 +464,10 @@ private fun RenderCategoryContent(
             )
         }
         SettingsCategory.DISPLAY_ZOOM -> {
-            DisplaySettingsScreen(onNavigateBack = onNavigateBack)
+            DisplaySettingsScreen(
+                onNavigateBack = onNavigateBack,
+                targetHighlightItemId = targetHighlightItemId
+            )
         }
         SettingsCategory.ADDRESS_BAR -> {
             AddressBarSettingsScreen(onNavigateBack = onNavigateBack, targetHighlightItemId = targetHighlightItemId)
@@ -407,13 +489,15 @@ private fun RenderCategoryContent(
             )
         }
         SettingsCategory.ACCOUNT_SYNC -> {
-            com.petal.browser.account.mozilla.FirefoxAccountSyncScreen(
-                onBack = onNavigateBack
+            com.petal.browser.account.PetalAccountScreen(
+                onBack = onNavigateBack,
+                wrapPredictive = false
             )
         }
         SettingsCategory.EXTENSIONS -> {
             com.petal.browser.compose.extensions.PetalExtensionsScreen(
-                onDismiss = onNavigateBack
+                onDismiss = onNavigateBack,
+                wrapPredictive = false
             )
         }
         SettingsCategory.MISCELLANEOUS -> {
@@ -423,36 +507,24 @@ private fun RenderCategoryContent(
             )
         }
         SettingsCategory.DATA_STORAGE -> {
-            DataBackupSettingsScreen(onNavigateBack = onNavigateBack)
+            DataBackupSettingsScreen(
+                onNavigateBack = onNavigateBack,
+                targetHighlightItemId = targetHighlightItemId
+            )
         }
         SettingsCategory.UPDATER -> {
-            UpdaterSettingsScreen(onNavigateBack = onNavigateBack)
+            UpdaterSettingsScreen(
+                onNavigateBack = onNavigateBack,
+                targetHighlightItemId = targetHighlightItemId
+            )
         }
         SettingsCategory.ABOUT -> {
-            AboutSettingsScreen(onNavigateBack = onNavigateBack)
+            AboutSettingsScreen(
+                onNavigateBack = onNavigateBack,
+                targetHighlightItemId = targetHighlightItemId,
+                onNavigateToUpdater = onNavigateToUpdater
+            )
         }
     }
-}
-
-
-/**
- * Crossfades between categories (e.g. Search -> Address Bar). The content lambda receives the
- * category it is rendering: previously it ignored the animated state and always drew the NEW
- * category, so the outgoing page visibly jumped to the incoming one before fading.
- */
-@Composable
-private fun PetalSettingsAnimatedContent(
-    targetKey: SettingsCategory,
-    content: @Composable (SettingsCategory) -> Unit
-) {
-    AnimatedContent(
-        targetState = targetKey,
-        transitionSpec = {
-            (fadeIn(animationSpec = tween(220)) togetherWith
-                fadeOut(animationSpec = tween(160)))
-        },
-        label = "petalSettingsContentTransition"
-    ) { category ->
-        content(category)
     }
 }

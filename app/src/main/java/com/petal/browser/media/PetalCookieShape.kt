@@ -1,6 +1,5 @@
 /*
  * PetalCookieShape.kt
- * ─────────────────────────────────────────────────────────────────────────
  * PixelPlayer-inspired scalloped cookie / rounded star shape for album artwork.
  * Renders an N-sided smooth scalloped cookie silhouette with continuous curves.
  *

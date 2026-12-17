@@ -85,9 +85,7 @@ object PetalNativeSnifferEngine {
         }
     }
 
-    /**
-     * Native registration of an intercepted URL from network or DOM inspection.
-     */
+    // Native registration of an intercepted URL from network or DOM inspection.
     fun registerResource(
         tabId: String,
         url: String,
@@ -168,10 +166,7 @@ object PetalNativeSnifferEngine {
                lower.contains("duckduckgo.com/?q=")
     }
 
-    /**
-     * JavaScript snippet executed directly on page load/stop to extract all DOM media elements,
-     * links, and images without any WebExtension overhead.
-     */
+    // JavaScript snippet executed directly on page load/stop to extract all DOM media elements, links, and images without any WebExtension overhead.
     const val DOM_SCAN_JS = """
         (function() {
             try {
@@ -271,9 +266,7 @@ object PetalNativeSnifferEngine {
         }
     }
 
-    /**
-     * Batch download a list of sniffed resources.
-     */
+    // Batch download a list of sniffed resources.
     fun downloadBatch(context: Context, resources: List<SniffedResource>) {
         resources.forEach { downloadResource(context, it) }
     }

@@ -23,6 +23,8 @@
 
 package com.petal.browser.predictive
 
+import com.petal.browser.ui.components.PetalSpring
+
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 import android.content.SharedPreferences
@@ -106,6 +108,21 @@ object PetalPredictiveJunction {
     private val _backExitDirection = MutableStateFlow(PetalBackExitDirection.AlwaysRight)
     val backExitDirection: StateFlow<PetalBackExitDirection> = _backExitDirection.asStateFlow()
 
+    /**
+     * Set immediately before calling `onBack()` on a committed predictive back dismissal so host
+     * containers (e.g. `PetalRootApp`'s `AnimatedVisibility`) skip their redundant exit animation.
+     */
+    var gestureDismissed by mutableStateOf(false)
+        private set
+
+    fun markGestureDismissed() {
+        gestureDismissed = true
+    }
+
+    fun clearGestureDismissed() {
+        gestureDismissed = false
+    }
+
     @JvmStatic
     fun setBackStyle(prefs: SharedPreferences, style: PetalBackStyle) {
         _backStyle.value = style
@@ -129,8 +146,7 @@ object PetalPredictiveJunction {
         _isLiveUnderlayEnabled.value = prefs.getBoolean(KEY_LIVE_UNDERLAY_ENABLED, true)
         _isPredictiveBackEnabled.value = prefs.getBoolean(KEY_PREDICTIVE_BACK_ENABLED, true)
         _isDepthBlurEnabled.value = prefs.getBoolean(KEY_DEPTH_BLUR_ENABLED, true)
-        val exp = prefs.getString("sp_ui_experience", null)
-        val defaultBackStyle = if (exp == "MIUIX") PetalBackStyle.Miuix else PetalBackStyle.Petal
+        val defaultBackStyle = PetalBackStyle.Petal
         _backStyle.value = PetalBackStyle.fromKey(prefs.getString(KEY_BACK_STYLE, defaultBackStyle.key))
         _backExitDirection.value = PetalBackExitDirection.fromKey(prefs.getString(KEY_BACK_EXIT_DIRECTION, null))
     }
@@ -165,9 +181,7 @@ object PetalPredictiveJunction {
         "INACTIVE_SETTINGS"
     )
 
-    /**
-     * Checks whether a given page or screen supports full-card predictive back gesture navigation.
-     */
+    // Checks whether a given page or screen supports full-card predictive back gesture navigation.
     @JvmStatic
     fun isPagePredictiveSupported(pageKey: String?): Boolean {
         if (pageKey == null) return false
@@ -186,8 +200,9 @@ object PetalPredictiveJunction {
         isPredictiveSettingEnabled: Boolean = _isPredictiveBackEnabled.value,
         pageKey: String? = null
     ): Boolean {
-        if (pageKey != null && !isPagePredictiveSupported(pageKey)) return false
-        return true
+        if (!isPredictiveSettingEnabled || !isDeviceSupported) return true
+        if (pageKey != null && !isPagePredictiveSupported(pageKey)) return true
+        return false
     }
 }
 
@@ -196,25 +211,32 @@ val LocalPetalDepthBlurJunctionState = compositionLocalOf { true }
 val LocalIsUnderlayPreview = compositionLocalOf { false }
 val LocalZenithHeaderActive = compositionLocalOf { false }
 val LocalZenithHeaderHoisted = compositionLocalOf { false }
+// Set to true by an outer nested sub-page host so deeper hosts defer Back to the topmost nested layer.
+val LocalBlockSubPageBack = compositionLocalOf { false }
 
-/**
- * Live state of an in-flight predictive back gesture.
- */
+// Live state of an in-flight predictive back gesture.
 data class PredictiveBackState(
     val isActive: Boolean = false,
     val progress: Float = 0f,
     val swipeEdge: Int = BackEventCompat.EDGE_LEFT,
-    /** True when the real surface behind the overlay is being animated instead of a snapshot. */
+    // True when the real surface behind the overlay is being animated instead of a snapshot.
     val liveUnderlay: Boolean = false,
     val touchY: Float = 0f,
     val initialTouchY: Float = 0f,
-    /** True once the finger lifted and the dismissal is settling to completion. */
+    // True once the finger lifted and the dismissal is settling to completion.
     val committing: Boolean = false,
     val releaseProgress: Float = 0f,
-    /** Progress units per second at the moment of release. */
+    // Progress units per second at the moment of release.
     val releaseVelocity: Float = 0f,
-    /** Linear 0..1 position inside the commit settle. */
+    // Linear 0..1 position inside the commit settle.
     val settleTime: Float = 0f,
+    /**
+     * True for a short window after a committed back: the dismissed screen stays parked in its
+     * final (invisible) pose instead of snapping back to full size while the host's own exit
+     * animation (AnimatedVisibility fade/slide, NavHost pop) catches up. Without this the screen
+     * popped back to 1.0 scale and then animated out a second time.
+     */
+    val dismissed: Boolean = false,
 ) {
     companion object {
         val Idle = PredictiveBackState()
@@ -222,6 +244,9 @@ data class PredictiveBackState(
 }
 
 val LocalPredictiveBackState = compositionLocalOf { PredictiveBackState.Idle }
+
+private const val DISMISS_SAFETY_CAP_MS = 650L
+private const val SNAPSHOT_DISSOLVE_MS = 90
 
 /**
  * Wraps [content] with a [PredictiveBackHandler] and republishes gesture progress
@@ -233,18 +258,38 @@ val LocalPredictiveBackState = compositionLocalOf { PredictiveBackState.Idle }
 @Composable
 fun PetalPredictiveBackSurface(
     enabled: Boolean = true,
+    // Park the dismissed screen in its final pose after commit. False when [onBack] only pops an inner page.
+    holdDismissedPose: Boolean = true,
+    // Let the host activity animate the real surface behind (parallax/dim/blur) during this gesture.
+    useLiveUnderlay: Boolean = true,
     onBack: () -> Unit,
     content: @Composable () -> Unit,
 ) {
     val junctionPredictiveEnabled by PetalPredictiveJunction.isPredictiveBackEnabled.collectAsStateWithLifecycle()
     val junctionBlurEnabled by PetalPredictiveJunction.isDepthBlurEnabled.collectAsStateWithLifecycle()
     val isUnderlayPreview = LocalIsUnderlayPreview.current
-    val progressAnim = remember { Animatable(0f) }
+    // Bounded to 0..1 so the commit / cancel springs END the moment they reach their target. Unbounded,
+    // the underdamped springs kept oscillating around 1 (or 0) for several hundred ms after the pose
+    // had already clamped, which delayed onBack() and made the dismissal feel like it hung or stuttered.
+    val progressAnim = remember { Animatable(0f).apply { updateBounds(0f, 1f) } }
     var backState by remember { mutableStateOf(PredictiveBackState.Idle) }
+    val disposedSignal = remember { kotlinx.coroutines.CompletableDeferred<Unit>() }
+    var activeLiveUnderlay by remember { mutableStateOf(false) }
+    var liveCommitSucceeded by remember { mutableStateOf(false) }
     val configuration = LocalConfiguration.current
     val density = LocalDensity.current.density
     val screenWidthPx = configuration.screenWidthDp * density
     val screenHeightPx = configuration.screenHeightDp * density
+
+    DisposableEffect(Unit) {
+        onDispose {
+            disposedSignal.complete(Unit)
+            if (activeLiveUnderlay) {
+                PetalLiveUnderlay.end(liveCommitSucceeded)
+                activeLiveUnderlay = false
+            }
+        }
+    }
 
     if (!isUnderlayPreview && enabled) {
         if (junctionPredictiveEnabled) {
@@ -252,12 +297,15 @@ fun PetalPredictiveBackSurface(
                 // The style is latched per gesture so changing it mid-swipe can't glitch the frame.
                 val style = PetalPredictiveJunction.backStyle.value
                 val exitDirection = PetalPredictiveJunction.backExitDirection.value
-                var gestureStarted = false
+                val holdPose = holdDismissedPose
+                val wantsLive = useLiveUnderlay
                 var liveUnderlay = false
+                var gestureStarted = false
                 var initialTouchY = 0f
                 var lastProgress = 0f
                 var lastNanos = 0L
                 var velocity = 0f
+                var cancelled = false
 
                 fun publishUnderlay(state: PredictiveBackState) {
                     if (!liveUnderlay) return
@@ -277,7 +325,9 @@ fun PetalPredictiveBackSurface(
                             initialTouchY = backEvent.touchY
                             lastProgress = backEvent.progress
                             lastNanos = now
-                            liveUnderlay = PetalLiveUnderlay.begin(backEvent.swipeEdge)
+                            liveUnderlay = wantsLive && PetalLiveUnderlay.begin(backEvent.swipeEdge)
+                            activeLiveUnderlay = liveUnderlay
+                            liveCommitSucceeded = false
                         } else {
                             val dt = (now - lastNanos) / 1_000_000_000f
                             if (dt > 0.001f) {
@@ -300,17 +350,16 @@ fun PetalPredictiveBackSurface(
                         publishUnderlay(backState)
                     }
 
-                    // Finger lifted and the system committed the back: settle the dismissal.
+                    // Finger lifted and the system committed the back: settle the dismissal to progress=1.
                     val release = backState.progress
                     backState = backState.copy(committing = true, releaseProgress = release, settleTime = 0f)
                     if (style.usesSpringCommit) {
                         progressAnim.snapTo(release)
                         progressAnim.animateTo(
                             targetValue = 1f,
-                            animationSpec = spring(
-                                stiffness = Spring.StiffnessMedium,
-                                dampingRatio = Spring.DampingRatioNoBouncy
-                            )
+                            animationSpec = PetalSpring.quick(),
+                            // Continue at the finger's speed instead of restarting from rest at release.
+                            initialVelocity = velocity.coerceIn(0f, 6f),
                         ) {
                             val settle = ((value - release) / (1f - release).coerceAtLeast(0.01f)).coerceIn(0f, 1f)
                             backState = backState.copy(progress = value, settleTime = settle)
@@ -332,33 +381,57 @@ fun PetalPredictiveBackSurface(
                     }
                     backState = backState.copy(progress = 1f, settleTime = 1f)
                     publishUnderlay(backState)
-                    try {
-                        onBack()
-                    } finally {
-                        if (liveUnderlay) PetalLiveUnderlay.end(true)
-                        progressAnim.snapTo(0f)
-                        backState = PredictiveBackState.Idle
-                    }
-                } catch (e: CancellationException) {
+                } catch (_: CancellationException) {
+                    cancelled = true
                     val from = backState.progress
                     backState = backState.copy(committing = false)
                     progressAnim.snapTo(from)
                     progressAnim.animateTo(
                         targetValue = 0f,
                         animationSpec = if (style.usesSpringCommit) {
-                            spring(
-                                stiffness = Spring.StiffnessMedium,
-                                dampingRatio = Spring.DampingRatioLowBouncy
-                            )
+                            PetalSpring.bouncy()
                         } else {
-                            spring(stiffness = 1500f, dampingRatio = Spring.DampingRatioNoBouncy)
+                            PetalSpring.quick()
                         }
                     ) {
                         backState = backState.copy(isActive = true, progress = value)
                         publishUnderlay(backState)
                     }
-                    if (liveUnderlay) PetalLiveUnderlay.end(false)
+                    if (liveUnderlay) {
+                        PetalLiveUnderlay.end(false)
+                        liveUnderlay = false
+                        activeLiveUnderlay = false
+                    }
                     backState = PredictiveBackState.Idle
+                }
+
+                if (!cancelled) {
+                    try {
+                        liveCommitSucceeded = true
+                        if (holdPose) {
+                            PetalPredictiveJunction.markGestureDismissed()
+                            backState = backState.copy(
+                                isActive = true,
+                                progress = 1f,
+                                settleTime = 1f,
+                                dismissed = true,
+                            )
+                        }
+                        onBack()
+                        if (holdPose) {
+                            kotlinx.coroutines.withTimeoutOrNull(DISMISS_SAFETY_CAP_MS) {
+                                disposedSignal.await()
+                            }
+                        }
+                    } finally {
+                        if (liveUnderlay && activeLiveUnderlay) {
+                            PetalLiveUnderlay.end(true)
+                            activeLiveUnderlay = false
+                        }
+                        liveUnderlay = false
+                        progressAnim.snapTo(0f)
+                        backState = PredictiveBackState.Idle
+                    }
                 }
             }
         } else {
@@ -381,7 +454,7 @@ fun PetalPredictiveBackSurface(
     }
 }
 
-/** Maps live gesture state onto the engine's input for a surface of the given size. */
+// Maps live gesture state onto the engine's input for a surface of the given size.
 fun PredictiveBackState.toInput(
     style: PetalBackStyle,
     exitDirection: PetalBackExitDirection,
@@ -428,6 +501,12 @@ fun PetalScreenWrapper(
      */
     behindFraction: (() -> Float)? = null,
     /**
+     * Gesture state to pose this wrapper with. Defaults to [LocalPredictiveBackState]; a sub-page host
+     * passes its own gesture here so the parent page behind it is posed by the sub-page's gesture
+     * while the parent's content still sees the outer page's state.
+     */
+    gestureState: PredictiveBackState? = null,
+    /**
      * Give this page its own liquid-glass wallpaper. The app theme provides ONE shared wallpaper;
      * while two pages exist at once (open, close, predictive back) both recorded into it and fought
      * over its position, so the glass showed the wrong patch. Pass false only for a screen that
@@ -458,7 +537,7 @@ fun PetalScreenWrapper(
 
     val predictiveEnabled = junctionPredictiveEnabled
     val blurEnabled = junctionBlurEnabled
-    val predictiveBackState = LocalPredictiveBackState.current
+    val predictiveBackState = gestureState ?: LocalPredictiveBackState.current
 
     val outerGlassWallpaper = com.petal.browser.ui.glass.LocalPetalGlassWallpaper.current
     val ownGlassWallpaper =
@@ -475,7 +554,7 @@ fun PetalScreenWrapper(
 
     val transitionCornerRadius = if (transition != null) {
         val animatedValue by transition.animateFloat(
-            transitionSpec = { tween(durationMillis = 350, easing = FastOutSlowInEasing) },
+            transitionSpec = { PetalSpring.calm() },
             label = "cornerRadius"
         ) { state ->
             if (state == EnterExitState.PostExit || state == EnterExitState.PreEnter) 32f else 0f
@@ -485,7 +564,7 @@ fun PetalScreenWrapper(
 
     val transitionDimAlpha = if (transition != null) {
         val animatedValue by transition.animateFloat(
-            transitionSpec = { tween(durationMillis = 350, easing = CubicBezierEasing(0.5f, 0f, 0.8f, 0.2f)) },
+            transitionSpec = { PetalSpring.calm() },
             label = "dimAlpha"
         ) { state ->
             if (isBehindTopScreen && (state == EnterExitState.PostExit || state == EnterExitState.PreEnter)) {
@@ -497,7 +576,7 @@ fun PetalScreenWrapper(
 
     val transitionBlurRadiusDp = if (transition != null) {
         val animatedValue by transition.animateDp(
-            transitionSpec = { tween(durationMillis = 350, easing = CubicBezierEasing(0.5f, 0f, 0.8f, 0.2f)) },
+            transitionSpec = { PetalSpring.calm() },
             label = "blurRadius"
         ) { state ->
             if (isBehindTopScreen && blurEnabled && (state == EnterExitState.PostExit || state == EnterExitState.PreEnter)) {
@@ -534,24 +613,43 @@ fun PetalScreenWrapper(
         } else if (transitionBlurRadiusDp > 0.dp) {
             transitionBlurRadiusDp
         } else if (behindFraction != null) {
-            // Item 4: Don't blur behind state during push/pop transition; prefer scrim/dim.
+            // Compute resting depth blur smoothly from behindFraction in the draw phase (RenderEffect)
+            // so frame 0 of a swipe does not pop abruptly from 0dp to 24dp.
             0.dp
         } else {
             24.dp
         }
     } else 0.dp
 
+    val snapshotDismissAlpha = remember { Animatable(1f) }
+    androidx.compose.runtime.LaunchedEffect(predictiveBackState.dismissed) {
+        if (predictiveBackState.dismissed) {
+            snapshotDismissAlpha.snapTo(1f)
+            snapshotDismissAlpha.animateTo(
+                targetValue = 0f,
+                animationSpec = tween(durationMillis = SNAPSHOT_DISSOLVE_MS, easing = LinearEasing),
+            )
+        } else {
+            snapshotDismissAlpha.snapTo(1f)
+        }
+    }
+
     CompositionLocalProvider(LocalIsUnderlayPreview provides (isBehindTopScreen || LocalIsUnderlayPreview.current)) {
         Box(
             modifier = modifier.fillMaxSize()
         ) {
-            // Layer 0: Background snapshot underlay (rendered when gesture is active or behind top screen)
-            if (backgroundSnapshot != null && (isActive || isBehindTopScreen) && !(isActive && predictiveBackState.liveUnderlay)) {
-                // At rest (not mid-gesture) the snapshot keeps the original Petal pose.
+            // Layer 0: Background snapshot underlay (stays at final settled pose after commit, dissolving smoothly <= 90ms)
+            if (backgroundSnapshot != null &&
+                (isActive || isBehindTopScreen || predictiveBackState.dismissed) &&
+                !(isActive && predictiveBackState.liveUnderlay) &&
+                snapshotDismissAlpha.value > 0.001f
+            ) {
+                // At rest (not mid-gesture) the snapshot uses the active style's resting behind pose
+                // so the first frame of a back swipe continues smoothly without style-geometry jumps.
                 val snapshotFrame = frame ?: PetalBackMotion.frame(
-                    PetalBackStyle.Petal,
+                    style,
                     PetalBackInput(
-                        progress = 0f,
+                        progress = if (predictiveBackState.dismissed) 1f else 0f,
                         swipeEdge = predictiveBackState.swipeEdge,
                         touchY = 0f,
                         initialTouchY = 0f,
@@ -559,6 +657,9 @@ fun PetalScreenWrapper(
                         heightPx = configuration.screenHeightDp * screenDensity,
                         density = screenDensity,
                         blurEnabled = blurEnabled,
+                        committing = predictiveBackState.dismissed,
+                        settleTime = if (predictiveBackState.dismissed) 1f else 0f,
+                        exitDirection = exitDirection,
                     ),
                 )
                 val snapshotBlurRadius = snapshotFrame.behindBlurDp.dp
@@ -577,7 +678,7 @@ fun PetalScreenWrapper(
                             scaleY = behindLayer.scale
                             translationX = behindLayer.translationX
                             translationY = behindLayer.translationY
-                            alpha = behindLayer.alpha
+                            alpha = (behindLayer.alpha * snapshotDismissAlpha.value).coerceIn(0f, 1f)
                         }
                 ) {
                     Image(
@@ -615,6 +716,8 @@ fun PetalScreenWrapper(
                                 translationY = layer.translationY
                                 alpha = layer.alpha
                             }
+                            // Dismissed by a committed gesture: stay parked (invisible) until the host removes us.
+                            if (predictiveEnabled && predictiveBackState.dismissed) alpha = 0f
                             val cornerRadius = maxOf(layer?.cornerDp ?: 0f, transitionCornerRadius)
                             compositingStrategy = if (layer != null || transitionCornerRadius > 0.5f) CompositingStrategy.Offscreen else CompositingStrategy.Auto
 
@@ -662,8 +765,7 @@ fun PetalScreenWrapper(
                                 translationY = pose.translationY * fr
                                 alpha = 1f + (pose.alpha - 1f) * fr
                                 restCorner = pose.cornerDp * fr
-                                // Item 4: Scrim/dim only for behind state during transition, no blur over glass panels
-                                blurDp = 0f
+                                blurDp = if (blurEnabled) rest.behindBlurDp * fr else 0f
                                 fractionActive = fr > 0.001f
                             } else {
                                 alpha = 1f
@@ -713,6 +815,97 @@ fun PetalScreenWrapper(
                             .background(Color.Black)
                     )
                 }
+            }
+        }
+    }
+}
+
+
+/**
+ * Predictive-back chrome for a page that may be hosted inside another page's surface. When
+ * [wrap] is false the host (e.g. the Settings container) already owns the single back handler and
+ * wrapper, so wrapping again would register a second handler and apply the dismiss transform twice.
+ */
+@Composable
+fun PetalPredictiveShell(
+    wrap: Boolean,
+    enabled: Boolean,
+    onBack: () -> Unit,
+    backgroundSnapshot: ImageBitmap? = null,
+    content: @Composable () -> Unit,
+) {
+    if (wrap) {
+        PetalPredictiveBackSurface(enabled = enabled, onBack = onBack) {
+            PetalScreenWrapper(backgroundSnapshot = backgroundSnapshot) { content() }
+        }
+    } else {
+        content()
+    }
+}
+
+/**
+ * A page with an in-page sub-page (a vault's settings page, a details/edit/import overlay...). The
+ * sub-page is a real foreground layer: it is posed by the selected [PetalBackStyle] through the same
+ * engine as full-screen pages, while [parent] stays composed (state preserved) and LIVE behind it,
+ * receiving the behind pose, dim and depth blur from the sub-page's own gesture. The sub-page has its
+ * own header, so there is no shared-header title crossfade to overlap or ghost.
+ *
+ * The sub-page layer leaves with [ExitTransition.None]: a committed back has already parked it in its
+ * final pose, so a host exit animation would only replay it (ghosting / double animation). With
+ * predictive back off or reduce-motion enabled this degrades to an instant swap. This surface never
+ * asks the root for a live underlay (the parent fully covers what is behind) and holds no dismissed
+ * pose (the layer is removed immediately).
+ */
+@Composable
+fun PetalSubPageHost(
+    visible: Boolean,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    parent: @Composable () -> Unit,
+    subPage: @Composable () -> Unit,
+) {
+    val reduceMotion = com.petal.browser.ui.components.rememberReduceMotion()
+    val blockedByOuterSubPage = LocalBlockSubPageBack.current
+    val outerState = LocalPredictiveBackState.current
+    // A committed gesture has already walked the parent from its depth pose to its resting pose, so
+    // the parent must stay at rest. Easing [fraction] down from 1 here re-applied the dim and 24dp
+    // blur for a moment after the swipe finished (blurred list lingering, black flash). Arrow / button
+    // back still eases normally.
+    var gestureCommitted by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(visible) { if (visible) gestureCommitted = false }
+    val fraction by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (visible) 1f else 0f,
+        animationSpec = if (!visible && gestureCommitted) androidx.compose.animation.core.snap() else PetalSpring.calm(),
+        label = "subPageBehindFraction",
+    )
+    PetalPredictiveBackSurface(
+        enabled = visible && !blockedByOuterSubPage,
+        onBack = {
+            gestureCommitted = true
+            onBack()
+        },
+        holdDismissedPose = false,
+        useLiveUnderlay = false,
+    ) {
+        val innerState = LocalPredictiveBackState.current
+        Box(modifier.fillMaxSize()) {
+            // One stable call site for the parent so its state survives the sub-page opening.
+            CompositionLocalProvider(LocalPredictiveBackState provides outerState) {
+                PetalScreenWrapper(
+                    isBehind = visible,
+                    behindFraction = { fraction },
+                    gestureState = innerState,
+                ) { parent() }
+            }
+            androidx.compose.animation.AnimatedVisibility(
+                visible = visible,
+                enter = if (reduceMotion) androidx.compose.animation.EnterTransition.None
+                else androidx.compose.animation.fadeIn(PetalSpring.calm()) +
+                    androidx.compose.animation.slideInHorizontally(PetalSpring.calm()) { it / 5 },
+                exit = androidx.compose.animation.ExitTransition.None,
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                PetalScreenWrapper(gestureState = innerState) { subPage() }
             }
         }
     }

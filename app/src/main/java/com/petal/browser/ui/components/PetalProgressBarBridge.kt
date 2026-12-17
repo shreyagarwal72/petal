@@ -99,19 +99,18 @@ object PetalProgressBarBridge {
             setTag(com.petal.browser.R.id.main_progress_bar_compose, state)
             setContent {
                 val sp = PreferenceManager.getDefaultSharedPreferences(activity)
-                val fontName = sp.getString("sp_app_font", "GS_FLEX") ?: "GS_FLEX"
+                val fontState = com.petal.browser.ui.theme.rememberFontState()
                 val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                 val paletteId = sp.getString("sp_palette_id", com.petal.browser.ui.theme.defaultPaletteId) ?: com.petal.browser.ui.theme.defaultPaletteId
                 val dynamicColor = sp.getBoolean("useDynamicColor", com.petal.browser.ui.theme.isDynamicColorSupported)
                 val isAmoled = sp.getBoolean("sp_amoled", false)
 
-                val appFont = AppFont.fromName(fontName)
                 val colorStyle = try { ColorStyle.valueOf(styleName) } catch (e: Exception) { ColorStyle.TONAL_SPOT }
 
                 PetalExpressiveTheme(
                     dynamicColor = dynamicColor,
                     useAmoled = isAmoled,
-                    appFont = appFont,
+                    fontState = fontState,
                     colorStyle = colorStyle,
                     paletteId = paletteId
                 ) {
@@ -149,17 +148,17 @@ fun Material3ExpressiveProgressIndicator(
     val animatedProgress by animateFloatAsState(
         targetValue = progress.coerceIn(0f, 1f),
         animationSpec = if (progress >= 1f) {
-            tween(durationMillis = 180, easing = LinearOutSlowInEasing)
+            PetalSpring.calm()
         } else {
-            tween(durationMillis = 300, easing = FastOutSlowInEasing)
+            PetalSpring.calm()
         },
         label = "m3eProgress"
     )
 
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn(animationSpec = PetalSpring.progressFade()),
-        exit = fadeOut(animationSpec = PetalSpring.progressFade()),
+        enter = fadeIn(animationSpec = PetalSpring.calm()),
+        exit = fadeOut(animationSpec = PetalSpring.calm()),
     ) {
         Canvas(
             modifier = modifier

@@ -8,7 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwitchColors
@@ -41,6 +40,8 @@ import com.petal.browser.ui.components.expressive.switches.OneUISwitch
 import com.petal.browser.ui.components.expressive.switches.PixelSwitch
 import com.petal.browser.ui.containment.isLiquidGlassEnabled
 import com.petal.browser.ui.theme.layout.PetalSwitchType
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Switch
 
 /**
  * Petal's switch. Renders whichever [PetalSwitchType] the user picked (live - changing the choice
@@ -67,10 +68,9 @@ fun PetalSwitch(
 ) {
     val settings = LocalSettingsState.current
     val isGlass = glassOverride ?: isLiquidGlassEnabled("sp_liquid_glass_containments")
-    val isMiuix = com.petal.browser.ui.containment.isMiuixEnabled()
-    val type = typeOverride ?: if (isMiuix) PetalSwitchType.HYPEROS else settings.switchType
+    val type = typeOverride ?: settings.switchType
     val scheme = MaterialTheme.colorScheme
-    val haptics = LocalHapticFeedback.current
+    val hapticContext = androidx.compose.ui.platform.LocalContext.current
     val focus = LocalFocusManager.current
 
     val switchColors = colors ?: SwitchDefaults.colors(
@@ -80,7 +80,7 @@ fun PetalSwitch(
     )
 
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-        val shadow by animateDpAsState(if (settings.drawSwitchShadows) 1.dp else 0.dp, label = "switchShadow")
+        val shadow by animateDpAsState(if (settings.drawSwitchShadows) 1.dp else 0.dp, animationSpec = PetalSpring.quick(), label = "switchShadow")
         val switchModifier = modifier
             .minimumInteractiveComponentSize()
             .container(
@@ -96,7 +96,7 @@ fun PetalSwitch(
         val onChange: ((Boolean) -> Unit)? = onCheckedChange?.let {
             { value ->
                 it(value)
-                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                com.petal.browser.haptics.PetalHapticEngine.getInstance(hapticContext).selectionChanged(hapticContext)
                 focus.clearFocus()
             }
         }
@@ -116,7 +116,7 @@ fun PetalSwitch(
         // One key drives the cross-fade: glass wins over the chosen type while Liquid Glass is on.
         AnimatedContent(
             targetState = if (isGlass) null else type,
-            transitionSpec = { fadeIn() togetherWith fadeOut() using SizeTransform(false) },
+            transitionSpec = { fadeIn(animationSpec = PetalSpring.calm()) togetherWith fadeOut(animationSpec = PetalSpring.calm()) using SizeTransform(false) },
             label = "switchType"
         ) { target ->
             when (target) {

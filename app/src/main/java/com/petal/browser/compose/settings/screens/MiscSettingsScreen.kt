@@ -1,5 +1,6 @@
 package com.petal.browser.compose.settings.screens
 import com.petal.browser.ui.components.scrollMotionBlur
+import com.petal.browser.ui.theme.PetalText
 
 import com.petal.browser.ui.containment.PetalSettingsSection
 
@@ -22,8 +23,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.petal.browser.compose.settings.viewmodel.MiscSettingsViewModel
 import com.petal.browser.ui.components.ExpressiveHeader
-import com.petal.browser.ui.components.M3ExpressiveVariableBackground
-import com.petal.browser.lens.PetalLensManager
 import com.petal.browser.ui.containment.PetalGroup
 import com.petal.browser.ui.containment.PetalGroupIconBadge
 import com.petal.browser.ui.containment.petalGroupShape
@@ -40,24 +39,17 @@ fun MiscSettingsScreen(
     targetHighlightItemId: String? = null,
     viewModel: MiscSettingsViewModel = hiltViewModel()
 ) {
-    val context = LocalContext.current
     val autoOpenApps by viewModel.autoOpenApps.collectAsStateWithLifecycle()
     val customTabsEnabled by viewModel.customTabsEnabled.collectAsStateWithLifecycle()
     val customTabsEtp by viewModel.customTabsEtp.collectAsStateWithLifecycle()
-    var snapProvider by remember { mutableStateOf(PetalLensManager.snapProvider(context)) }
 
     MiscSettingsScreenContent(
         autoOpenApps = autoOpenApps,
         customTabsEnabled = customTabsEnabled,
         customTabsEtp = customTabsEtp,
-        snapProvider = snapProvider,
         onAutoOpenAppsChange = viewModel::setAutoOpenApps,
         onCustomTabsEnabledChange = viewModel::setCustomTabsEnabled,
         onCustomTabsEtpChange = viewModel::setCustomTabsEtp,
-        onSnapProviderChange = {
-            PetalLensManager.setSnapProvider(context, it)
-            snapProvider = it
-        },
         onNavigateBack = onNavigateBack,
         targetHighlightItemId = targetHighlightItemId,
         modifier = modifier
@@ -69,115 +61,44 @@ fun MiscSettingsScreenContent(
     autoOpenApps: Boolean,
     customTabsEnabled: Boolean,
     customTabsEtp: Boolean,
-    snapProvider: PetalLensManager.SnapProvider,
     onAutoOpenAppsChange: (Boolean) -> Unit,
     onCustomTabsEnabledChange: (Boolean) -> Unit,
     onCustomTabsEtpChange: (Boolean) -> Unit,
-    onSnapProviderChange: (PetalLensManager.SnapProvider) -> Unit,
     onNavigateBack: () -> Unit,
     targetHighlightItemId: String? = null,
     modifier: Modifier = Modifier
 ) {
     Box(modifier = modifier.fillMaxSize()) {
-        M3ExpressiveVariableBackground(pageSeed = "misc_settings")
-
-        Column(modifier = Modifier.fillMaxSize()) {
-            ExpressiveHeader(
-                title = stringResource(R.string.ui_miscellaneous),
-                subtitle = stringResource(R.string.ui_custom_tabs_external_apps_and),
-                onBack = onNavigateBack
-            )
+        com.petal.browser.ui.components.PetalGlassHeaderLayout(
+            modifier = Modifier.fillMaxSize(),
+            pageBackground = { com.petal.browser.ui.components.PetalPageBackground(pageKey = "misc_settings", modifier = Modifier.fillMaxSize()) },
+            header = { headerModifier, headerBackdrop ->
+                ExpressiveHeader(
+                    modifier = headerModifier,
+                    backdrop = headerBackdrop,
+                    title = stringResource(R.string.ui_miscellaneous),
+                    subtitle = stringResource(R.string.ui_custom_tabs_external_apps_and),
+                    onBack = onNavigateBack
+                )
+            }
+        ) { topInset ->
 
             val scrollState = rememberScrollState()
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
+                    .fillMaxSize()
                     .scrollMotionBlur(scrollState)
                     .verticalScroll(scrollState, flingBehavior = com.petal.browser.ui.theme.layout.petalFlingBehavior())
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(start = 16.dp, end = 16.dp, top = topInset + 12.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // External Applications & Tools Card: Snap Photo Scanner
-                PetalSettingsSection(
-                    title = stringResource(R.string.ui_snap_photo_scanner),
-                    icon = Icons.Rounded.QrCodeScanner,
-                    cardId = "misc_snap_photo",
-                    targetHighlightId = targetHighlightItemId
-                ) {
-                    Text(
-                        text = stringResource(R.string.ui_choose_which_scanner_receives_photos),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
-                    )
-
-                    val snapOptions = listOf(
-                        Triple(PetalLensManager.SnapProvider.ASK, stringResource(R.string.ui_snap_provider_ask), Icons.Rounded.HelpOutline),
-                        Triple(PetalLensManager.SnapProvider.GOOGLE_LENS, stringResource(R.string.ui_snap_provider_google_lens), Icons.Rounded.Search),
-                        Triple(PetalLensManager.SnapProvider.PETAL_SCANNER, stringResource(R.string.ui_snap_provider_petal_scanner), Icons.Rounded.QrCodeScanner)
-                    )
-
-                    val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
-                    val ctx = LocalContext.current
-                    val sp = remember(ctx) { androidx.preference.PreferenceManager.getDefaultSharedPreferences(ctx) }
-                    val sheen = com.petal.browser.ui.glass.rememberGlassSheen(isGlass)
-
-                    PetalGroup(rowCount = snapOptions.size) { index, position ->
-                        val (provider, label, icon) = snapOptions[index]
-                        val isSelected = snapProvider == provider
-                        val rowShape = petalGroupShape(position)
-                        Card(
-                            onClick = { onSnapProviderChange(provider) },
-                            shape = rowShape,
-                            colors = CardDefaults.cardColors(
-                                containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (isGlass) 0.55f else 0.45f)
-                                else if (isGlass) petalGroupSurfaceColor()
-                                else MaterialTheme.colorScheme.surfaceContainerHigh
-                            ),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .liquidGlassChrome(
-                                    shape = rowShape,
-                                    enabled = isGlass,
-                                    sheenIntensity = sheen
-                                ), glass = false
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = 60.dp)
-                                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                PetalGroupIconBadge(
-                                    icon = icon,
-                                    container = if (isSelected) MaterialTheme.colorScheme.primaryContainer else if (isGlass) MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f) else MaterialTheme.colorScheme.surfaceContainerHighest,
-                                    tint = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    text = label,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                RadioButton(
-                                    selected = isSelected,
-                                    onClick = { onSnapProviderChange(provider) }
-                                )
-                            }
-                        }
-                    }
-                }
-
                 // External Applications & Custom Tabs Card
                 PetalSettingsSection(
                     title = stringResource(R.string.ui_custom_tabs_external_links),
                     icon = Icons.Rounded.OpenInBrowser,
                     cardId = "misc_apps",
+                    highlightIds = listOf("misc_custom_tabs", "misc_auto_open_apps"),
                     targetHighlightId = targetHighlightItemId
                 ) {
                     com.petal.browser.ui.containment.PetalSettingsToggleRow(
@@ -245,29 +166,96 @@ fun MiscSettingsScreenContent(
                     )
                 }
 
-                // Advanced Developer Tools (about:config)
-                val currentContext = androidx.compose.ui.platform.LocalContext.current
-                val developerPrefs = remember(currentContext) {
-                    androidx.preference.PreferenceManager.getDefaultSharedPreferences(currentContext)
-                }
-                var aboutConfigEnabled by remember {
-                    mutableStateOf(developerPrefs.getBoolean("sp_enable_about_config", com.petal.browser.BuildConfig.DEBUG))
-                }
+                // Quick Settings Tiles
+                var showQsDialog by remember { mutableStateOf(false) }
+                var showLegacyInstructionsDialog by remember { mutableStateOf(false) }
+
                 PetalSettingsSection(
-                    title = "Developer & Advanced",
-                    icon = Icons.Rounded.DeveloperMode,
-                    cardId = "misc_developer",
+                    title = stringResource(R.string.quick_settings_tiles_title),
+                    icon = Icons.Rounded.Widgets,
+                    cardId = "misc_quick_settings",
                     targetHighlightId = targetHighlightItemId
                 ) {
-                    com.petal.browser.ui.containment.PetalSettingsToggleRow(
+                    com.petal.browser.ui.containment.PetalGroupNavigationRow(
+                        title = stringResource(R.string.quick_settings_tiles_title),
+                        subtitle = stringResource(R.string.quick_settings_tiles_desc),
                         position = com.petal.browser.ui.containment.PetalGroupPosition.SINGLE,
-                        title = "Enable about:config",
-                        subtitle = "Allow viewing and modifying internal GeckoView preferences via about:config",
-                        icon = Icons.Rounded.Terminal,
-                        checked = aboutConfigEnabled,
-                        onCheckedChange = { enabled ->
-                            aboutConfigEnabled = enabled
-                            developerPrefs.edit().putBoolean("sp_enable_about_config", enabled).apply()
+                        leadingIcon = { Icon(Icons.Rounded.Widgets, contentDescription = null) },
+                        onClick = {
+                            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                                showQsDialog = true
+                            } else {
+                                showLegacyInstructionsDialog = true
+                            }
+                        }
+                    )
+                }
+
+                if (showLegacyInstructionsDialog) {
+                    com.petal.browser.ui.containment.PetalMaterialAlertDialog(
+                        onDismissRequest = { showLegacyInstructionsDialog = false },
+                        title = { Text(stringResource(R.string.quick_settings_dialog_title)) },
+                        text = { Text(stringResource(R.string.quick_settings_dialog_legacy_instructions)) },
+                        confirmButton = {
+                            com.petal.browser.ui.kit.TextButton(onClick = { showLegacyInstructionsDialog = false }) {
+                                Text(stringResource(R.string.ui_got_it))
+                            }
+                        }
+                    )
+                }
+
+                if (showQsDialog) {
+                    val qsContext = LocalContext.current
+                    com.petal.browser.ui.containment.PetalMaterialAlertDialog(
+                        onDismissRequest = { showQsDialog = false },
+                        title = { Text(stringResource(R.string.quick_settings_dialog_title)) },
+                        text = {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(max = 380.dp)
+                                    .verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                com.petal.browser.tiles.PetalQuickSettingsManager.TILES.forEach { tile ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = stringResource(tile.titleRes),
+                                                style = PetalText.rowTitle
+                                            )
+                                            Text(
+                                                text = stringResource(tile.subtitleRes),
+                                                style = PetalText.rowSubtitle,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                        com.petal.browser.ui.kit.FilledTonalButton(
+                                            onClick = {
+                                                com.petal.browser.tiles.PetalQuickSettingsManager.requestAddTile(
+                                                    context = qsContext,
+                                                    tile = tile,
+                                                    onShowLegacyInstructions = {
+                                                        showLegacyInstructionsDialog = true
+                                                    }
+                                                )
+                                            },
+                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                        ) {
+                                            Text(stringResource(R.string.quick_settings_add_tile_btn), style = PetalText.button)
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        confirmButton = {
+                            com.petal.browser.ui.kit.TextButton(onClick = { showQsDialog = false }) {
+                                Text(stringResource(R.string.ui_got_it))
+                            }
                         }
                     )
                 }

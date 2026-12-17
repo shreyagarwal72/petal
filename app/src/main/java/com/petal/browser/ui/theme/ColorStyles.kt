@@ -10,7 +10,7 @@ enum class ColorStyle(
     val storageKey: String,
     val label: String,
     val description: String,
-    /** True for styles that only exist for custom (seed-based) palettes. */
+    // True for styles that only exist for custom (seed-based) palettes.
     val customOnly: Boolean = false
 ) {
     TONAL_SPOT("tonal_spot", "Tonal Spot", "Default Material 3 palette with balanced saturation and contrast"),

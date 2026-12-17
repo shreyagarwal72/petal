@@ -1,5 +1,6 @@
 package com.petal.browser.compose.settings.screens
 import com.petal.browser.ui.theme.ExpressiveButtonShape
+import com.petal.browser.ui.theme.PetalText
 import com.petal.browser.ui.components.scrollMotionBlur
 import com.petal.browser.ui.containment.PetalSettingsSection
 import com.petal.browser.ui.containment.liquidGlassChrome
@@ -40,7 +41,6 @@ import com.petal.browser.compose.settings.viewmodel.MiscSettingsViewModel
 import com.petal.browser.haptics.PetalHapticEngine
 import com.petal.browser.logger.PetalAppLogger
 import com.petal.browser.ui.components.ExpressiveHeader
-import com.petal.browser.ui.components.M3ExpressiveVariableBackground
 import com.petal.browser.ui.components.PetalCrashReportingPicker
 import com.petal.browser.unit.PetalUpdateManager
 import com.petal.browser.unit.PetalUpdateUtils
@@ -55,6 +55,7 @@ import com.petal.browser.R
 fun UpdaterSettingsScreen(
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
+    targetHighlightItemId: String? = null,
     viewModel: MiscSettingsViewModel = hiltViewModel()
 ) {
     val checkUpdateOnLaunch by viewModel.checkUpdateOnLaunch.collectAsStateWithLifecycle()
@@ -63,6 +64,7 @@ fun UpdaterSettingsScreen(
         checkUpdateOnLaunch = checkUpdateOnLaunch,
         onCheckUpdateOnLaunchChange = viewModel::setCheckUpdateOnLaunch,
         onNavigateBack = onNavigateBack,
+        targetHighlightItemId = targetHighlightItemId,
         modifier = modifier
     )
 }
@@ -73,6 +75,7 @@ fun UpdaterSettingsScreenContent(
     checkUpdateOnLaunch: Boolean,
     onCheckUpdateOnLaunchChange: (Boolean) -> Unit,
     onNavigateBack: () -> Unit,
+    targetHighlightItemId: String? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -129,29 +132,37 @@ fun UpdaterSettingsScreenContent(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        M3ExpressiveVariableBackground(pageSeed = "updater_settings")
-
-        Column(modifier = Modifier.fillMaxSize()) {
-            ExpressiveHeader(
-                title = "Updates & Diagnostics",
-                subtitle = "Release tracker, automatic updates & crash reporting",
-                onBack = onNavigateBack
-            )
+        com.petal.browser.ui.components.PetalGlassHeaderLayout(
+            modifier = Modifier.fillMaxSize(),
+            pageBackground = { com.petal.browser.ui.components.PetalPageBackground(pageKey = "updater_settings", modifier = Modifier.fillMaxSize()) },
+            header = { headerModifier, headerBackdrop ->
+                ExpressiveHeader(
+                    modifier = headerModifier,
+                    backdrop = headerBackdrop,
+                    title = "Updates & Diagnostics",
+                    subtitle = "Release tracker, automatic updates & crash reporting",
+                    onBack = onNavigateBack
+                )
+            }
+        ) { topInset ->
 
             val scrollState = rememberScrollState()
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
+                    .fillMaxSize()
                     .scrollMotionBlur(scrollState)
                     .verticalScroll(scrollState, flingBehavior = com.petal.browser.ui.theme.layout.petalFlingBehavior())
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(start = 16.dp, end = 16.dp, top = topInset + 12.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // ── Section 1: Inbuilt Update Engine & Tracker ──
+                // Section 1: Inbuilt Update Engine & Tracker
                 PetalSettingsSection(
                     title = stringResource(R.string.ui_update_tracker_releases),
-                    iconRes = com.petal.browser.R.drawable.update_rounded
+                    iconRes = com.petal.browser.R.drawable.update_rounded,
+                    cardId = "updater_check_now",
+                    highlightIds = listOf("updater_check_launch", "misc_check_updates_launch"),
+                    targetHighlightId = targetHighlightItemId
                 ) {
                     com.petal.browser.ui.containment.PetalSettingsToggleRow(
                         position = com.petal.browser.ui.containment.PetalGroupPosition.TOP,
@@ -210,10 +221,8 @@ fun UpdaterSettingsScreenContent(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = stringResource(R.string.ui_petal_v, appVersionName, appVersionCode),
-                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                        style = PetalText.cardTitle,
                                         color = MaterialTheme.colorScheme.onSurface,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
                                     )
                                     val channelSubtitle = if (com.petal.browser.BuildConfig.IS_PLAY_STORE_BUILD) {
                                         "Channel: Google Play • Last Checked: $formattedLastCheck"
@@ -226,10 +235,8 @@ fun UpdaterSettingsScreenContent(
                                     }
                                     Text(
                                         text = channelSubtitle,
-                                        style = MaterialTheme.typography.bodySmall,
+                                        style = PetalText.cardBody,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
                             }
@@ -268,13 +275,13 @@ fun UpdaterSettingsScreenContent(
                                                         )
                                                         Text(
                                                             text = "Downloading v${state.version}",
-                                                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                                            style = PetalText.cardTitle,
                                                             color = MaterialTheme.colorScheme.onSurface
                                                         )
                                                     }
                                                     Text(
                                                         text = "${state.progress}%",
-                                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
+                                                        style = PetalText.value,
                                                         color = MaterialTheme.colorScheme.primary
                                                     )
                                                 }
@@ -293,12 +300,12 @@ fun UpdaterSettingsScreenContent(
                                                     val totalStr = if (state.totalBytes > 0) formatBytes(state.totalBytes) else "..."
                                                     Text(
                                                         text = "$downloadedStr / $totalStr",
-                                                        style = MaterialTheme.typography.bodySmall,
+                                                        style = PetalText.listItemMeta,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                                     )
                                                     Text(
                                                         text = if (state.bytesPerSecond > 0) formatSpeed(state.bytesPerSecond) else "Connecting...",
-                                                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                                                        style = PetalText.listItemMeta,
                                                         color = MaterialTheme.colorScheme.primary
                                                     )
                                                 }
@@ -308,7 +315,6 @@ fun UpdaterSettingsScreenContent(
                                                 ) {
                                                     FilledTonalButton(
                                                         onClick = {
-                                                            PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.4f)
                                                             PetalUpdateManager.pauseUpdateDownload(context)
                                                         },
                                                         shape = RoundedCornerShape(50.dp),
@@ -352,14 +358,13 @@ fun UpdaterSettingsScreenContent(
                                                         )
                                                         Text(
                                                             text = "Update Paused (${state.progress}%)",
-                                                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                                            style = PetalText.cardTitle,
                                                             color = MaterialTheme.colorScheme.onSurface
                                                         )
                                                     }
                                                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                                         Button(
                                                             onClick = {
-                                                                PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.5f)
                                                                 PetalUpdateManager.resumeUpdateDownload(context)
                                                             },
                                                             shape = RoundedCornerShape(topStart = 50.dp, bottomStart = 50.dp, topEnd = 6.dp, bottomEnd = 6.dp)
@@ -370,7 +375,6 @@ fun UpdaterSettingsScreenContent(
                                                         }
                                                         FilledTonalButton(
                                                             onClick = {
-                                                                PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.4f)
                                                                 PetalUpdateManager.cancelUpdateDownload(context)
                                                             },
                                                             shape = RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 50.dp, bottomEnd = 50.dp),
@@ -426,19 +430,18 @@ fun UpdaterSettingsScreenContent(
                                                     Column {
                                                         Text(
                                                             text = "Update Ready to Install",
-                                                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                                            style = PetalText.cardTitle,
                                                             color = MaterialTheme.colorScheme.onSecondaryContainer
                                                         )
                                                         Text(
                                                             text = "Petal v${state.version} downloaded",
-                                                            style = MaterialTheme.typography.bodySmall,
+                                                            style = PetalText.cardBody,
                                                             color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
                                                         )
                                                     }
                                                 }
                                                 Button(
                                                     onClick = {
-                                                        PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.HEAVY_CLICK, 0.9f)
                                                         PetalUpdateManager.installActiveUpdate(context)
                                                     },
                                                     shape = RoundedCornerShape(12.dp)
@@ -470,7 +473,6 @@ fun UpdaterSettingsScreenContent(
                                 } else {
                                     Button(
                                         onClick = {
-                                            PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.7f)
                                             isCheckingUpdate = true
                                             var act: Activity? = null
                                             var ctx = context
@@ -497,12 +499,11 @@ fun UpdaterSettingsScreenContent(
                                     ) {
                                         Icon(Icons.Rounded.CloudSync, contentDescription = null, modifier = Modifier.size(17.dp))
                                         Spacer(Modifier.width(5.dp))
-                                        Text(stringResource(R.string.ui_check_now), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                                        Text(stringResource(R.string.ui_check_now), style = PetalText.button, maxLines = 1, softWrap = false)
                                     }
 
                                     FilledTonalButton(
                                         onClick = {
-                                            PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.6f)
                                             var act: Activity? = null
                                             var ctx = context
                                             while (ctx is ContextWrapper) {
@@ -526,7 +527,7 @@ fun UpdaterSettingsScreenContent(
                                     ) {
                                         Icon(Icons.Rounded.History, contentDescription = null, modifier = Modifier.size(17.dp))
                                         Spacer(Modifier.width(5.dp))
-                                        Text(stringResource(R.string.ui_changelog), maxLines = 1, softWrap = false)
+                                        Text(stringResource(R.string.ui_changelog), style = PetalText.button, maxLines = 1, softWrap = false)
                                     }
                                 }
                             }
@@ -534,10 +535,12 @@ fun UpdaterSettingsScreenContent(
                     }
                 }
 
-                // ── Section 2: Crash Reporting & Diagnostic Tracker (Inspired by Essentials) ──
+                // Section 2: Crash Reporting & Diagnostic Tracker (Inspired by Essentials)
                 PetalSettingsSection(
                     title = stringResource(R.string.ui_crash_reporting_diagnostics),
-                    icon = Icons.Rounded.BugReport
+                    icon = Icons.Rounded.BugReport,
+                    cardId = "updater_crash_reporting",
+                    targetHighlightId = targetHighlightItemId
                 ) {
                     PetalCrashReportingPicker(
                         selectedMode = crashReportMode,
@@ -553,7 +556,6 @@ fun UpdaterSettingsScreenContent(
                         title = stringResource(R.string.ui_export_logs_zip),
                         position = com.petal.browser.ui.containment.PetalGroupPosition.BOTTOM,
                         onClick = {
-                            PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.6f)
                             PetalAppLogger.shareLogsZip(context)
                         }
                     )
@@ -574,7 +576,7 @@ private fun PetalPreReleaseSheet(
     onConfirm: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    com.petal.browser.ui.containment.PetalSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -587,7 +589,7 @@ private fun PetalPreReleaseSheet(
                 text = stringResource(
                     if (isEnabling) R.string.ui_prerelease_enable_title else R.string.ui_prerelease_disable_title
                 ),
-                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                style = PetalText.sheetTitle,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
@@ -596,18 +598,18 @@ private fun PetalPreReleaseSheet(
                 text = stringResource(
                     if (isEnabling) R.string.ui_prerelease_enable_desc else R.string.ui_prerelease_disable_desc
                 ),
-                style = MaterialTheme.typography.bodyLarge,
+                style = PetalText.dialogBody,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth()
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
+                FilledTonalButton(onClick = onDismiss, shape = com.petal.browser.ui.containment.petalConnectedShape(0, 2), modifier = Modifier.weight(1f)) {
                     Text(stringResource(R.string.ui_prerelease_abort))
                 }
-                androidx.compose.material3.Button(onClick = onConfirm, modifier = Modifier.weight(1f)) {
+                com.petal.browser.ui.kit.Button(onClick = onConfirm, shape = com.petal.browser.ui.containment.petalConnectedShape(1, 2), modifier = Modifier.weight(1f)) {
                     Text(stringResource(R.string.ui_prerelease_continue))
                 }
             }

@@ -1,12 +1,14 @@
 /*
  * PetalBookmarksScreen.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Chrome Android-inspired Material 3 Expressive Bookmarks Page for Petal Browser.
  * Features live search/filter, individual bookmark deletion, bookmark creation,
  * share actions, and 60fps smooth animations.
  */
 
 package com.petal.browser.compose.bookmarks
+
+import com.petal.browser.ui.components.PetalSpring
+import com.petal.browser.ui.theme.PetalText
 import com.petal.browser.ui.components.scrollMotionBlur
 import com.petal.browser.ui.components.PetalExpressiveScrollBar
 import com.petal.browser.ui.components.extractFastScrollGlyph
@@ -26,6 +28,11 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import com.petal.browser.ui.containment.PetalSheetHeader
+import com.petal.browser.ui.containment.PetalSheetPill
+import com.petal.browser.ui.containment.PetalSheetActionRow
+import com.petal.browser.ui.containment.PetalSheetTone
+import com.petal.browser.ui.containment.petalSheetSurface
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -63,8 +70,11 @@ import com.petal.browser.database.HistoryBookmarkRepository
 import com.petal.browser.database.Record
 import com.petal.browser.ui.components.ExpressiveHeader
 import com.petal.browser.ui.components.HeaderActionIcon
-import com.petal.browser.ui.components.M3ExpressiveVariableBackground
+import com.petal.browser.ui.components.PetalPageBackground
 import com.petal.browser.ui.containment.PetalGroupListRow
+import com.petal.browser.ui.components.PetalSwipeActionRow
+import com.petal.browser.ui.components.PetalRowSwipeAction
+import com.petal.browser.ui.components.PetalGroupRole
 import com.petal.browser.ui.containment.petalGroupPositionFor
 import com.petal.browser.ui.containment.liquidGlassChrome
 import com.petal.browser.ui.containment.petalGroupSurfaceColor
@@ -109,15 +119,12 @@ object PetalBookmarksBridge {
                     }
                 }
                 val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(activity)
-                val fontName = sp.getString("sp_app_font", "GS_FLEX") ?: "GS_FLEX"
                 val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                 val paletteId = sp.getString("sp_palette_id", com.petal.browser.ui.theme.defaultPaletteId) ?: com.petal.browser.ui.theme.defaultPaletteId
                 val dynamicColor = sp.getBoolean("useDynamicColor", com.petal.browser.ui.theme.isDynamicColorSupported)
                 val isAmoled = sp.getBoolean("sp_amoled", false)
 
-                val appFont = remember(fontName) {
-                    com.petal.browser.ui.theme.AppFont.fromName(fontName)
-                }
+                val fontState = com.petal.browser.ui.theme.rememberFontState()
                 val colorStyle = remember(styleName) {
                     try { com.petal.browser.ui.theme.ColorStyle.valueOf(styleName) } catch (e: Exception) { com.petal.browser.ui.theme.ColorStyle.TONAL_SPOT }
                 }
@@ -125,7 +132,7 @@ object PetalBookmarksBridge {
                 PetalExpressiveTheme(
                     dynamicColor = dynamicColor,
                     useAmoled = isAmoled,
-                    appFont = appFont,
+                    fontState = fontState,
                     colorStyle = colorStyle,
                     paletteId = paletteId
                 ) {
@@ -146,10 +153,14 @@ fun PetalBookmarksScreen(
     backgroundSnapshot: androidx.compose.ui.graphics.ImageBitmap? = null,
     onOpenUrl: (String) -> Unit = {},
     onBookmarksChanged: () -> Unit = {},
-    onDismiss: () -> Unit = {}
+    onDismiss: () -> Unit = {},
+    isIncognito: Boolean = false
 ) {
     val context = LocalContext.current
     var searchQuery by remember { mutableStateOf("") }
+    var searchExpanded by remember { mutableStateOf(false) }
+    val recentsKey = "bookmarks"
+    var recentSearches by remember { mutableStateOf(com.petal.browser.ui.components.PetalRecentSearches.load(context, recentsKey)) }
     var showClearConfirm by remember { mutableStateOf(false) }
     var showAddDialog by remember { mutableStateOf(false) }
     var showReadingListOnly by remember { mutableStateOf(false) }
@@ -218,9 +229,10 @@ fun PetalBookmarksScreen(
         }
     }
 
-    val hasSubOverlay = editingRecord != null || optionsRecord != null || showAddDialog || showClearConfirm || showReadingListOnly || searchQuery.isNotEmpty()
+    val hasSubOverlay = searchExpanded || editingRecord != null || optionsRecord != null || showAddDialog || showClearConfirm || showReadingListOnly || searchQuery.isNotEmpty()
     val handleDismiss: () -> Unit = {
         when {
+            searchExpanded -> searchExpanded = false
             optionsRecord != null -> optionsRecord = null
             editingRecord != null -> editingRecord = null
             showAddDialog -> showAddDialog = false
@@ -253,16 +265,47 @@ fun PetalBookmarksScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0)
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize()) {
-            M3ExpressiveVariableBackground(
-                modifier = Modifier.fillMaxSize(),
-                pageSeed = "bookmarks_page"
-            )
+            val headerGlassPaneB = com.petal.browser.ui.components.rememberHeaderGlassActive()
+            // Search Filter Bar
+                val isGlass = isLiquidGlassEnabled("sp_liquid_glass_address_bar") || isLiquidGlassEnabled("sp_liquid_glass_containments")
+                val searchShape = RoundedCornerShape(24.dp)
+            val headerExtrasB: @Composable () -> Unit = {
+                com.petal.browser.ui.components.PetalSearchPill(
+                    query = searchQuery,
+                    placeholder = stringResource(R.string.ui_search_bookmarks),
+                    onClick = { searchExpanded = true },
+                    onClear = { searchQuery = "" }
+                )
 
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-            ) {
-                ExpressiveHeader(
+                Spacer(Modifier.height(8.dp))
+
+                // All / Reading List: connected toggle group (secondary role, glass-aware).
+                val readingListCount = remember(rawBookmarks) {
+                    rawBookmarks?.count { it.isReadingList } ?: 0
+                }
+                com.petal.browser.ui.components.PetalChoiceButtonGroup(
+                    options = listOf(
+                        com.petal.browser.ui.components.PetalButtonGroupItem(false, "All", icon = Icons.Rounded.Bookmarks),
+                        com.petal.browser.ui.components.PetalButtonGroupItem(
+                            true,
+                            if (readingListCount > 0) "Reading List ($readingListCount)" else "Reading List",
+                            icon = Icons.Rounded.AutoStories
+                        ),
+                    ),
+                    selected = showReadingListOnly,
+                    onSelect = { showReadingListOnly = it },
+                    role = com.petal.browser.ui.components.PetalGroupRole.Secondary,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+            com.petal.browser.ui.components.PetalGlassHeaderLayout(
+                modifier = Modifier.fillMaxSize(),
+                pageBackground = { com.petal.browser.ui.components.PetalPageBackground("bookmarks_page") },
+                header = { headerModifier, headerBackdrop ->
+                    ExpressiveHeader(
+                        modifier = headerModifier,
+                        backdrop = headerBackdrop,
+
                     title = "Bookmarks",
                     subtitle = "${filteredBookmarks.size} saved items",
                     onBack = { if (hasSubOverlay) handleDismiss() else onDismiss() },
@@ -275,7 +318,7 @@ fun PetalBookmarksScreen(
                         if (!rawBookmarks.isNullOrEmpty()) {
                             val menuRotation by animateFloatAsState(
                                 targetValue = if (overflowMenuExpanded) 180f else 0f,
-                                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
+                                animationSpec = PetalSpring.calm(),
                                 label = "bookmark_menu_rot"
                             )
                             Box {
@@ -350,94 +393,28 @@ fun PetalBookmarksScreen(
                                 }
                             }
                         }
-                    }
-                )
-
-                // Search Filter Bar
-                val isGlass = isLiquidGlassEnabled("sp_liquid_glass_address_bar") || isLiquidGlassEnabled("sp_liquid_glass_containments")
-                val searchShape = RoundedCornerShape(24.dp)
-                TextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    placeholder = { Text(stringResource(R.string.ui_search_bookmarks)) },
-                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                    trailingIcon = {
-                        if (searchQuery.isNotEmpty()) {
-                            IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_clear_search))
-                            }
-                        }
                     },
-                    singleLine = true,
-                    shape = searchShape,
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHighest,
-                        unfocusedContainerColor = if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHighest,
-                        focusedIndicatorColor = MaterialTheme.colorScheme.primary,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        disabledIndicatorColor = Color.Transparent
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 6.dp)
-                        .liquidGlassChrome(shape = searchShape, enabled = isGlass, sheenIntensity = 0.45f), glass = false
-                )
-
-                Spacer(Modifier.height(8.dp))
-
-                // Reading List filter chip row - Material 3 Expressive FilterChip with a
-                // springy scale-in, matching the bouncy selection feel used elsewhere in
-                // Petal's Compose surfaces rather than a static Material 3 toggle.
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    val readingListCount = remember(rawBookmarks) {
-                        rawBookmarks?.count { it.isReadingList } ?: 0
-                    }
-                    val chipScale by animateFloatAsState(
-                        targetValue = if (showReadingListOnly) 1f else 0.96f,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessMedium
-                        ),
-                        label = "readingListChipScale"
-                    )
-                    FilterChip(
-                        selected = showReadingListOnly,
-                        onClick = { showReadingListOnly = !showReadingListOnly },
-                        label = { Text(if (readingListCount > 0) "Reading List ($readingListCount)" else "Reading List") },
-                        leadingIcon = {
-                            Icon(
-                                Icons.Rounded.AutoStories,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        },
-                        shape = RoundedCornerShape(14.dp),
-                        colors = FilterChipDefaults.filterChipColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            labelColor = MaterialTheme.colorScheme.onSurface,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                        ),
-                        border = null,
-                        modifier = Modifier.graphicsLayer(scaleX = chipScale, scaleY = chipScale)
+                        bottomContent = if (headerGlassPaneB) { { headerExtrasB() } } else null
                     )
                 }
+            ) { topInset ->
+                Column(Modifier.fillMaxSize()) {
+                    if (!headerGlassPaneB) headerExtrasB()
 
                 Spacer(Modifier.height(4.dp))
 
-                if (rawBookmarks == null) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        com.petal.browser.compose.composable.PetalContainedLoadingIndicator(size = 48.dp)
+                com.petal.browser.ui.components.PetalSkeletonSwitcher(
+                    isLoading = rawBookmarks == null,
+                    modifier = Modifier.fillMaxSize(),
+                    skeleton = {
+                        com.petal.browser.ui.components.PetalSkeletonList(
+                            modifier = Modifier.fillMaxSize(),
+                            rows = 9,
+                            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = topInset + 8.dp)
+                        )
                     }
-                } else if (filteredBookmarks.isEmpty()) {
+                ) {
+                if (filteredBookmarks.isEmpty()) {
                     com.petal.browser.ui.components.EmptyStateBlob(
                         illustrationType = com.petal.browser.ui.components.EmptyStateIllustrationType.BOOKMARKS,
                         title = if (searchQuery.isEmpty()) {
@@ -456,16 +433,65 @@ fun PetalBookmarksScreen(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .scrollMotionBlur(bookmarksListState),
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = topInset + 8.dp, bottom = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(3.dp)
                         ) {
                         itemsIndexed(filteredBookmarks, key = { index, record -> "${record.url}_${record.time}_${record.iconColor}_$index" }) { index, record ->
                             val faviconUrl = remember(record.url) { getFaviconUrl(record.url) }
                             var isFaviconError by remember(record.url) { mutableStateOf(false) }
+                            val deleteEntry: () -> Unit = {
+                                                val deletedRecord = record
+                                                try {
+                                                    val action = HistoryBookmarkRepository(context)
+                                                    action.open(true)
+                                                    action.deleteURL(deletedRecord.url, HistoryBookmarkContract.TABLE_BOOKMARK)
+                                                    action.close()
+                                                } catch (_: Exception) {}
+                                                reloadBookmarks()
+
+                                                com.petal.browser.haptics.PetalHapticEngine.getInstance(context).thresholdCrossed(context)
+                                                coroutineScope.launch {
+                                                    val displayTitle = deletedRecord.title?.takeIf { it.isNotBlank() } ?: deletedRecord.url ?: "Bookmark"
+                                                    val result = snackbarHostState.showSnackbar(
+                                                        message = "Deleted \"$displayTitle\"",
+                                                        actionLabel = "Undo",
+                                                        duration = SnackbarDuration.Short
+                                                    )
+                                                    if (result == SnackbarResult.ActionPerformed) {
+                                                        try {
+                                                            val action = HistoryBookmarkRepository(context)
+                                                            action.open(true)
+                                                            action.addBookmark(deletedRecord)
+                                                            action.close()
+                                                        } catch (_: Exception) {}
+                                                        reloadBookmarks()
+                                                    }
+                                                }
+                            }
+                            val swipeEditLabel = stringResource(R.string.ui_swipe_edit)
+                            val swipeDeleteLabel = stringResource(R.string.ui_delete)
+                            PetalSwipeActionRow(
+                                modifier = Modifier.animateItem().entrance(index = index, playKey = "${record.url}_${record.iconColor}"),
+                                startActions = listOf(
+                                    PetalRowSwipeAction(
+                                        label = swipeEditLabel,
+                                        icon = Icons.Rounded.Edit,
+                                        role = PetalGroupRole.Tertiary,
+                                        onTrigger = { optionsRecord = record }
+                                    )
+                                ),
+                                endActions = listOf(
+                                    PetalRowSwipeAction(
+                                        label = swipeDeleteLabel,
+                                        icon = Icons.Rounded.Close,
+                                        destructive = true,
+                                        onTrigger = deleteEntry
+                                    )
+                                )
+                            ) {
                             PetalGroupListRow(
                                 position = petalGroupPositionFor(index, filteredBookmarks.size),
                                 onClick = { onOpenUrl(record.url) },
-                                modifier = Modifier.animateItem().entrance(index = index, playKey = "${record.url}_${record.iconColor}"),
                                 leading = {
                                     Box(
                                         Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primaryContainer),
@@ -485,14 +511,18 @@ fun PetalBookmarksScreen(
                                     }
                                 },
                                 content = {
-                                    Text(record.title?.ifBlank { record.url } ?: "Bookmark", style = MaterialTheme.typography.bodyLarge,
-                                        fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(record.url ?: "", style = MaterialTheme.typography.bodySmall,
+                                    Text(
+                                        record.title?.ifBlank { record.url } ?: "Bookmark",
+                                        style = PetalText.listItemTitle,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(record.url ?: "", style = PetalText.listItemMeta,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     if (record.isReadingList) {
                                         Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.tertiaryContainer,
                                             contentColor = MaterialTheme.colorScheme.onTertiaryContainer) {
-                                            Text(stringResource(R.string.ui_reading_list), style = MaterialTheme.typography.labelSmall,
+                                            Text(stringResource(R.string.ui_reading_list), style = PetalText.badge,
                                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
                                         }
                                     }
@@ -510,37 +540,7 @@ fun PetalBookmarksScreen(
                                                 modifier = Modifier.size(18.dp)
                                             )
                                         }
-                                        IconButton(
-                                            onClick = {
-                                                val deletedRecord = record
-                                                try {
-                                                    val action = HistoryBookmarkRepository(context)
-                                                    action.open(true)
-                                                    action.deleteURL(deletedRecord.url, HistoryBookmarkContract.TABLE_BOOKMARK)
-                                                    action.close()
-                                                } catch (_: Exception) {}
-                                                reloadBookmarks()
-
-                                                coroutineScope.launch {
-                                                    val displayTitle = deletedRecord.title?.takeIf { it.isNotBlank() } ?: deletedRecord.url ?: "Bookmark"
-                                                    val result = snackbarHostState.showSnackbar(
-                                                        message = "Deleted \"$displayTitle\"",
-                                                        actionLabel = "Undo",
-                                                        duration = SnackbarDuration.Short
-                                                    )
-                                                    if (result == SnackbarResult.ActionPerformed) {
-                                                        try {
-                                                            val action = HistoryBookmarkRepository(context)
-                                                            action.open(true)
-                                                            action.addBookmark(deletedRecord)
-                                                            action.close()
-                                                        } catch (_: Exception) {}
-                                                        reloadBookmarks()
-                                                    }
-                                                }
-                                            },
-                                            modifier = Modifier.size(36.dp)
-                                        ) {
+                                        IconButton(onClick = deleteEntry, modifier = Modifier.size(36.dp)) {
                                             Icon(
                                                 Icons.Rounded.Close,
                                                 contentDescription = "Delete Bookmark",
@@ -551,6 +551,7 @@ fun PetalBookmarksScreen(
                                     }
                                 }
                             )
+                            }
                         }
                     }
 
@@ -563,7 +564,29 @@ fun PetalBookmarksScreen(
                     )
                 }
             }
-        }
+                }
+                }
+            }
+
+        com.petal.browser.ui.components.PetalSearchOverlay(
+            visible = searchExpanded,
+            query = searchQuery,
+            onQueryChange = { searchQuery = it },
+            placeholder = stringResource(R.string.ui_search_bookmarks),
+            recents = recentSearches,
+            resultCount = filteredBookmarks.size,
+            onSubmit = { q ->
+                recentSearches = com.petal.browser.ui.components.PetalRecentSearches.add(context, recentsKey, recentSearches, q, isIncognito)
+                searchExpanded = false
+            },
+            onRemoveRecent = { q -> recentSearches = com.petal.browser.ui.components.PetalRecentSearches.remove(context, recentsKey, recentSearches, q) },
+            onClearRecents = {
+                com.petal.browser.ui.components.PetalRecentSearches.clear(context, recentsKey)
+                recentSearches = emptyList()
+            },
+            onCollapse = { searchExpanded = false },
+            modifier = Modifier.fillMaxSize()
+        )
     }
 
     // Bookmark Item Options Sheet (Material 3 Expressive)
@@ -574,129 +597,113 @@ fun PetalBookmarksScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                        .padding(horizontal = 16.dp)
+                        .padding(bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.size(44.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
+                    PetalSheetHeader(
+                        title = rec.title?.ifBlank { rec.url } ?: "Bookmark",
+                        subtitle = rec.url ?: "",
+                        leading = {
+                            Box(
+                                Modifier
+                                    .size(80.dp)
+                                    .petalSheetSurface(
+                                        com.petal.browser.ui.theme.SmoothRoundedShape(24.dp),
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
                                 Icon(
                                     if (rec.isReadingList) Icons.Rounded.AutoStories else Icons.Rounded.Bookmark,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.size(24.dp)
+                                    modifier = Modifier.size(36.dp)
                                 )
                             }
                         }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = rec.title?.ifBlank { rec.url } ?: "Bookmark",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = rec.url ?: "",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                    )
+                    Spacer(Modifier.height(6.dp))
+
+                    PetalSheetPill(
+                        text = "Open in New Tab",
+                        icon = Icons.Rounded.OpenInNew,
+                        tone = PetalSheetTone.Primary,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = {
+                            val url = rec.url ?: ""
+                            optionsRecord = null
+                            (context as? com.petal.browser.activity.MainActivity)?.let { act ->
+                                act.addAlbum(rec.title ?: url, url, true)
+                                onDismiss()
+                            } ?: onOpenUrl(url)
                         }
+                    )
+
+                    PetalSheetActionRow {
+                        PetalSheetPill(
+                            text = "Edit",
+                            icon = Icons.Rounded.Edit,
+                            tone = PetalSheetTone.Secondary,
+                            modifier = Modifier.weight(0.5f),
+                            onClick = {
+                                editingRecord = rec
+                                optionsRecord = null
+                            }
+                        )
+                        PetalSheetPill(
+                            text = if (rec.isReadingList) "Unread" else "Read later",
+                            icon = if (rec.isReadingList) Icons.Rounded.BookmarkRemove else Icons.Rounded.AutoStories,
+                            tone = PetalSheetTone.Tertiary,
+                            modifier = Modifier.weight(0.5f),
+                            onClick = {
+                                optionsRecord = null
+                                val newReadingState = !rec.isReadingList
+                                try {
+                                    val action = HistoryBookmarkRepository(context)
+                                    action.open(true)
+                                    action.setBookmarkReadingList(rec.url, newReadingState)
+                                    action.close()
+                                    PetalToast.show(context, if (newReadingState) "Added to Reading List" else "Removed from Reading List")
+                                } catch (_: Exception) {}
+                                reloadBookmarks()
+                            }
+                        )
                     }
 
-                    com.petal.browser.ui.containment.PetalGroup(rowCount = 5) { index, position ->
-                        when (index) {
-                            0 -> {
-                                com.petal.browser.ui.containment.PetalGroupRow(
-                                    icon = Icons.Rounded.OpenInNew,
-                                    title = "Open in New Tab",
-                                    position = position,
-                                    onClick = {
-                                        val url = rec.url ?: ""
-                                        optionsRecord = null
-                                        (context as? com.petal.browser.activity.MainActivity)?.let { act ->
-                                            act.addAlbum(rec.title ?: url, url, true)
-                                            onDismiss()
-                                        } ?: onOpenUrl(url)
-                                    }
-                                )
+                    PetalSheetActionRow {
+                        PetalSheetPill(
+                            text = "Copy link",
+                            icon = Icons.Rounded.ContentCopy,
+                            tone = PetalSheetTone.Secondary,
+                            modifier = Modifier.weight(0.55f),
+                            onClick = {
+                                optionsRecord = null
+                                try {
+                                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("URL", rec.url))
+                                    PetalToast.show(context, "Link copied to clipboard")
+                                } catch (_: Exception) {}
                             }
-                            1 -> {
-                                com.petal.browser.ui.containment.PetalGroupRow(
-                                    icon = Icons.Rounded.Edit,
-                                    title = "Edit Bookmark",
-                                    position = position,
-                                    onClick = {
-                                        editingRecord = rec
-                                        optionsRecord = null
+                        )
+                        PetalSheetPill(
+                            text = "Share",
+                            icon = Icons.Rounded.Share,
+                            tone = PetalSheetTone.TertiaryStrong,
+                            modifier = Modifier.weight(0.45f),
+                            onClick = {
+                                optionsRecord = null
+                                try {
+                                    val intent = Intent(Intent.ACTION_SEND).apply {
+                                        type = "text/plain"
+                                        putExtra(Intent.EXTRA_TEXT, rec.url)
+                                        putExtra(Intent.EXTRA_SUBJECT, rec.title)
                                     }
-                                )
+                                    context.startActivity(Intent.createChooser(intent, "Share Bookmark"))
+                                } catch (_: Exception) {}
                             }
-                            2 -> {
-                                com.petal.browser.ui.containment.PetalGroupRow(
-                                    icon = if (rec.isReadingList) Icons.Rounded.BookmarkRemove else Icons.Rounded.AutoStories,
-                                    title = if (rec.isReadingList) "Remove from Reading List" else "Add to Reading List",
-                                    position = position,
-                                    onClick = {
-                                        optionsRecord = null
-                                        val newReadingState = !rec.isReadingList
-                                        try {
-                                            val action = HistoryBookmarkRepository(context)
-                                            action.open(true)
-                                            action.setBookmarkReadingList(rec.url, newReadingState)
-                                            action.close()
-                                            PetalToast.show(context, if (newReadingState) "Added to Reading List" else "Removed from Reading List")
-                                        } catch (_: Exception) {}
-                                        reloadBookmarks()
-                                    }
-                                )
-                            }
-                            3 -> {
-                                com.petal.browser.ui.containment.PetalGroupRow(
-                                    icon = Icons.Rounded.ContentCopy,
-                                    title = "Copy Link",
-                                    position = position,
-                                    onClick = {
-                                        optionsRecord = null
-                                        try {
-                                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("URL", rec.url))
-                                            PetalToast.show(context, "Link copied to clipboard")
-                                        } catch (_: Exception) {}
-                                    }
-                                )
-                            }
-                            4 -> {
-                                com.petal.browser.ui.containment.PetalGroupRow(
-                                    icon = Icons.Rounded.Share,
-                                    title = "Share Link",
-                                    position = position,
-                                    onClick = {
-                                        optionsRecord = null
-                                        try {
-                                            val intent = Intent(Intent.ACTION_SEND).apply {
-                                                type = "text/plain"
-                                                putExtra(Intent.EXTRA_TEXT, rec.url)
-                                                putExtra(Intent.EXTRA_SUBJECT, rec.title)
-                                            }
-                                            context.startActivity(Intent.createChooser(intent, "Share Bookmark"))
-                                        } catch (_: Exception) {}
-                                    }
-                                )
-                            }
-                        }
+                        )
                     }
-
                     Spacer(Modifier.height(8.dp))
                 }
             }
@@ -727,8 +734,7 @@ fun PetalBookmarksScreen(
 
                 Text(
                     text = "Edit Bookmark",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
+                    style = PetalText.dialogTitle,
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
@@ -854,8 +860,7 @@ fun PetalBookmarksScreen(
 
                 Text(
                     text = stringResource(R.string.ui_add_bookmark),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
+                    style = PetalText.dialogTitle,
                     color = MaterialTheme.colorScheme.onSurface
                 )
 

@@ -31,7 +31,6 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * PetalBrowserPromptBridge
- * ─────────────────────────────────────────────────────────────────────────────
  * Official Mozilla Components 159.0.1 prompt view contract implementation.
  * Listens for [PromptRequest] instances in [BrowserStore] and displays Petal's
  * Liquid Glass and Material 3 Expressive bottom sheets and dialogs.
@@ -42,15 +41,26 @@ class PetalBrowserPromptBridge(
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val handledPromptUids = ConcurrentHashMap.newKeySet<String>()
+    private var collectionJob: kotlinx.coroutines.Job? = null
 
     fun start() {
-        scope.launch {
+        if (collectionJob?.isActive == true) return
+        collectionJob = scope.launch {
+            var lastTabId: String? = null
             store.stateFlow
                 .map { state -> state.selectedTab?.let { tab -> tab.id to tab.content.promptRequests } }
                 .distinctUntilChanged()
                 .collect { pair ->
-                    if (pair == null) return@collect
+                    if (pair == null) {
+                        handledPromptUids.clear()
+                        lastTabId = null
+                        return@collect
+                    }
                     val (tabId, requests) = pair
+                    if (lastTabId != tabId) {
+                        handledPromptUids.clear()
+                        lastTabId = tabId
+                    }
                     val nextRequest = requests.firstOrNull() ?: return@collect
                     if (handledPromptUids.add(nextRequest.uid)) {
                         presentPrompt(tabId, nextRequest)
@@ -59,13 +69,22 @@ class PetalBrowserPromptBridge(
         }
     }
 
+    fun stop() {
+        collectionJob?.cancel()
+        collectionJob = null
+        handledPromptUids.clear()
+    }
+
     private fun consume(tabId: String, request: PromptRequest) {
         store.dispatch(ContentAction.ConsumePromptRequestAction(tabId, request))
         handledPromptUids.remove(request.uid)
     }
 
     private fun presentPrompt(tabId: String, request: PromptRequest) {
-        if (activity.isFinishing || (android.os.Build.VERSION.SDK_INT >= 17 && activity.isDestroyed)) return
+        if (activity.isFinishing || (android.os.Build.VERSION.SDK_INT >= 17 && activity.isDestroyed)) {
+            handledPromptUids.remove(request.uid)
+            return
+        }
 
         when (request) {
             is PromptRequest.Alert -> {
@@ -303,11 +322,15 @@ class PetalBrowserPromptBridge(
                                 consume(tabId, request)
                             },
                             onAlwaysAllow = {
-                                if (host != null) {
+                                if (host != null && !isIncognito) {
                                     val updated = (sp.getStringSet("sp_popup_allowed_domains", emptySet()) ?: emptySet()) + host
                                     sp.edit().putStringSet("sp_popup_allowed_domains", updated).apply()
                                 }
                                 request.onAllow()
+                                consume(tabId, request)
+                            },
+                            onDismiss = {
+                                request.onDeny()
                                 consume(tabId, request)
                             }
                         )
@@ -379,19 +402,34 @@ class PetalBrowserPromptBridge(
             }
 
             is PromptRequest.SaveLoginPrompt -> {
+                val tab = store.state.tabs.firstOrNull { it.id == tabId }
                 val loginEntry = request.logins.firstOrNull()
-                if (loginEntry == null) {
+                if (tab?.content?.private == true || loginEntry == null) {
                     request.onDismiss()
                     consume(tabId, request)
                     return
                 }
 
-                val domain = loginEntry.origin
+                val rawOrigin = loginEntry.origin.ifBlank { loginEntry.formActionOrigin.orEmpty() }
+                val domain = PetalCredentialVault.cleanDomain(rawOrigin)
                 val username = loginEntry.username.orEmpty()
                 val password = loginEntry.password.orEmpty()
+                if (password.isBlank() || domain.isBlank()) {
+                    request.onDismiss()
+                    consume(tabId, request)
+                    return
+                }
 
                 PetalCredentialVault.init(activity)
                 if (PetalCredentialVault.isNeverSave(activity, domain)) {
+                    request.onDismiss()
+                    consume(tabId, request)
+                    return
+                }
+
+                val existing = PetalCredentialVault.findByDomainAndUsername(domain, username)
+                if (existing != null && existing.password == password) {
+                    PetalCredentialVault.markUsed(existing.id)
                     request.onDismiss()
                     consume(tabId, request)
                     return
@@ -403,18 +441,6 @@ class PetalBrowserPromptBridge(
                     initialUsername = username,
                     initialPassword = password,
                     onSave = { finalUser, finalPass ->
-                        if (!com.petal.browser.flags.PetalFlagsRegistry.isAcPhase3Enabled()) {
-                            val guid = UUID.randomUUID().toString()
-                            PetalCredentialVault.save(
-                                PetalCredential(
-                                    id = guid,
-                                    domain = domain,
-                                    originUrl = domain,
-                                    username = finalUser,
-                                    password = finalPass
-                                )
-                            )
-                        }
                         request.onConfirm(loginEntry.copy(username = finalUser, password = finalPass))
                         consume(tabId, request)
                     },
@@ -443,6 +469,7 @@ class PetalBrowserPromptBridge(
                         "Autofill Account",
                         "Sign in as ${onlyLogin.username.orEmpty().ifBlank { "saved account" }} on ${onlyLogin.origin}?",
                         onConfirm = {
+                            onlyLogin.guid?.let { PetalCredentialVault.markUsed(it) }
                             request.onConfirm(onlyLogin)
                             consume(tabId, request)
                         },
@@ -467,6 +494,7 @@ class PetalBrowserPromptBridge(
                         onConfirm = { selectedIds ->
                             val selectedIndex = selectedIds.firstOrNull()?.toIntOrNull() ?: 0
                             val chosen = request.logins.getOrNull(selectedIndex) ?: request.logins.first()
+                            chosen.guid?.let { PetalCredentialVault.markUsed(it) }
                             request.onConfirm(chosen)
                             consume(tabId, request)
                         },

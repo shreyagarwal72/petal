@@ -41,11 +41,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
-/**
- * Drives the Chrome-style "page <-> tile" hero transition of the tab grid.
- *
- * [progress] 0f = hero fills the screen (the page), 1f = hero sits exactly on its tile.
- */
+// Drives the Chrome-style "page <-> tile" hero transition of the tab grid. [progress] 0f = hero fills the screen (the page), 1f = hero sits exactly on its tile.
 @Stable
 class TabHeroState(startVisible: Boolean) {
     val progress = Animatable(if (startVisible) 0f else 1f)
@@ -57,10 +53,10 @@ class TabHeroState(startVisible: Boolean) {
     var customOriginRadius by mutableStateOf<Float?>(null)
     var fillColor by mutableStateOf(Color.Unspecified)
 
-    /** Hero opacity: invisible while docked on the tile (the real tile shows), opaque once it has grown. */
-    fun heroAlpha(): Float = ((1f - progress.value) / 0.3f).coerceIn(0f, 1f)
+    // Hero stays fully opaque throughout the morph so identical tile pixels take over smoothly.
+    fun heroAlpha(): Float = if (visible) 1f else 0f
 
-    /** Reset to the idle, docked state. */
+    // Reset to the idle, docked state.
     suspend fun dock() {
         visible = false
         busy = false
@@ -72,12 +68,12 @@ class TabHeroState(startVisible: Boolean) {
 
     companion object {
         /**
-         * Critically damped spring (no bounce, settles in ~360ms). Unlike a fixed tween it is
+         * Critically damped PetalSpring.calm(). Unlike a fixed tween it is
          * interruptible: re-targeting mid-flight (tap during open, back-gesture cancel, quick
          * re-open) keeps the current velocity, so the morph never jerks or restarts.
          */
         fun spec(): AnimationSpec<Float> =
-            PetalSpring.containerMorph()
+            PetalSpring.calm()
     }
 }
 

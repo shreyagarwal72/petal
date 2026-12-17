@@ -30,7 +30,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonElevation
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
@@ -64,8 +63,8 @@ import androidx.compose.material3.FilledTonalButton as M3FilledTonalButton
 import androidx.compose.material3.Card as M3Card
 import androidx.compose.material3.FilterChip as M3FilterChip
 import androidx.compose.material3.TextField as M3TextField
-import androidx.compose.material3.OutlinedButton as M3OutlinedButton
 import androidx.compose.material3.TextButton as M3TextButton
+import androidx.compose.material3.Icon
 
 /*
  * Petal Material 3 Expressive kit.
@@ -87,7 +86,7 @@ import androidx.compose.material3.TextButton as M3TextButton
  */
 val LocalPetalKitGlass = compositionLocalOf { true }
 
-/** Live liquid-glass state for kit controls (same switch containments use). */
+// Live liquid-glass state for kit controls (same switch containments use).
 @Composable
 private fun kitGlass(requested: Boolean): Boolean =
     requested && LocalPetalKitGlass.current && isLiquidGlassEnabled("sp_liquid_glass_containments")
@@ -104,10 +103,6 @@ private fun morphingShape(
     pressedFactor: Float = 0.56f,
 ): Shape {
     if (explicit != null) return explicit
-    if (com.petal.browser.ui.containment.isMiuixEnabled()) {
-        val pressed by source.collectIsPressedAsState()
-        return com.petal.browser.ui.miuix.theme.MiuiXSquircleShape(if (pressed) 12.dp else 16.dp, smoothing = 0.68f)
-    }
     val type = PetalLayoutState.settings.shapeType
     val scale = PetalLayoutState.displayCorners
     val pressed by source.collectIsPressedAsState()
@@ -115,7 +110,7 @@ private fun morphingShape(
     val pressedPercent = (restPercent * pressedFactor).toInt().coerceIn(6, restPercent)
     val percent by animateIntAsState(
         targetValue = if (pressed) pressedPercent else restPercent,
-        animationSpec = PetalSpring.press(),
+        animationSpec = PetalSpring.quick(),
         label = "PetalKitShapeMorph",
     )
     return if (type == PetalShapeType.ROUNDED) {
@@ -127,7 +122,7 @@ private fun morphingShape(
     }
 }
 
-/** Container for a filled kit control: glass surface when liquid glass is on, otherwise the given colour. */
+// Container for a filled kit control: glass surface when liquid glass is on, otherwise the given colour.
 @Composable
 private fun glassContainer(glass: Boolean, normal: Color): Color =
     if (glass) petalGroupSurfaceColor() else normal
@@ -204,9 +199,9 @@ fun OutlinedButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     shape: Shape? = null,
-    colors: ButtonColors = ButtonDefaults.outlinedButtonColors(),
+    colors: ButtonColors = ButtonDefaults.filledTonalButtonColors(),
     elevation: ButtonElevation? = null,
-    border: BorderStroke? = ButtonDefaults.outlinedButtonBorder(enabled),
+    border: BorderStroke? = null,
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     glass: Boolean = true,
@@ -215,7 +210,8 @@ fun OutlinedButton(
     val source = interactionSource ?: remember { MutableInteractionSource() }
     val resolved = morphingShape(source, shape)
     val useGlass = kitGlass(glass)
-    M3OutlinedButton(
+    // Petal design rule: no outlined buttons. Rendered as a borderless tonal button (glass-aware).
+    M3FilledTonalButton(
         onClick = onClick,
         modifier = modifier.kitGlassChrome(useGlass, resolved),
         enabled = enabled,
@@ -258,7 +254,7 @@ fun TextButton(
     )
 }
 
-/** Circular icon button that squircles on press (M3 Expressive icon-button feel). */
+// Circular icon button that squircles on press (M3 Expressive icon-button feel).
 @Composable
 fun IconButton(
     onClick: () -> Unit,
@@ -295,7 +291,7 @@ fun IconButton(
     }
 }
 
-/** Filter chip with the expressive 12dp shape and an automatic check mark when selected. */
+// Filter chip with the expressive 12dp shape and an automatic check mark when selected.
 @Composable
 fun FilterChip(
     selected: Boolean,
@@ -306,17 +302,29 @@ fun FilterChip(
     leadingIcon: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
     shape: Shape = petalChipShape(),
-    colors: SelectableChipColors = FilterChipDefaults.filterChipColors(),
+    colors: SelectableChipColors? = null,
     elevation: SelectableChipElevation? = FilterChipDefaults.filterChipElevation(),
-    border: BorderStroke? = FilterChipDefaults.filterChipBorder(enabled, selected),
+    border: BorderStroke? = null,
     interactionSource: MutableInteractionSource? = null,
     glass: Boolean = true,
+    // Design-system color role of the selected state (Primary / Secondary / Tertiary).
+    role: com.petal.browser.ui.components.PetalGroupRole = com.petal.browser.ui.components.PetalGroupRole.Primary,
 ) {
     val useGlass = kitGlass(glass)
-    val glassColors = if (useGlass) colors.copy(
+    val rc = com.petal.browser.ui.components.petalRoleColors(role)
+    val baseColors = colors ?: FilterChipDefaults.filterChipColors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        labelColor = MaterialTheme.colorScheme.onSurface,
+        iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        selectedContainerColor = rc.container,
+        selectedLabelColor = rc.onContainer,
+        selectedLeadingIconColor = rc.onContainer,
+        selectedTrailingIconColor = rc.onContainer,
+    )
+    val glassColors = if (useGlass) baseColors.copy(
         containerColor = petalGroupSurfaceColor(),
-        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-    ) else colors
+        selectedContainerColor = rc.container.copy(alpha = 0.55f),
+    ) else baseColors
     val check: @Composable (() -> Unit)? = leadingIcon ?: if (selected) {
         { Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
     } else null
@@ -336,9 +344,9 @@ fun FilterChip(
     )
 }
 
-// ── Text fields ─────────────────────────────────────────────────────────────────────────────
+// Text fields
 
-/** Expressive filled field: 16dp shape, no indicator line, tonal container. Callers may override. */
+// Expressive filled field: 16dp shape, no indicator line, tonal container. Callers may override.
 @Composable
 fun petalTextFieldColors(glass: Boolean = true): TextFieldColors {
     val useGlass = kitGlass(glass)
@@ -430,7 +438,7 @@ fun TextField(
     )
 }
 
-// ── Cards ───────────────────────────────────────────────────────────────────────────────────
+// Cards
 
 @Composable
 fun Card(

@@ -7,7 +7,6 @@ import org.mozilla.geckoview.GeckoSession
 
 /**
  * PetalStoreScriptInjector
- * ─────────────────────────────────────────────────────────────────────────
  * Runs the Browser Store's enabled "Scripts" on a page. Before this existed the Scripts
  * tab only saved a list of IDs that nothing ever read, so enabling a script did nothing.
  *
@@ -20,7 +19,7 @@ import org.mozilla.geckoview.GeckoSession
 object PetalStoreScriptInjector {
     private const val TAG = "PetalStoreScripts"
 
-    /** Builds the injection payload for [pageUrl], or null when no enabled script applies. */
+    // Builds the injection payload for [pageUrl], or null when no enabled script applies.
     fun buildPayload(context: Context, pageUrl: String, stage: String = "document-idle"): String? {
         if (!pageUrl.startsWith("http://", ignoreCase = true) &&
             !pageUrl.startsWith("https://", ignoreCase = true)
@@ -59,7 +58,7 @@ object PetalStoreScriptInjector {
         return "void((function(){" + body + "})());"
     }
 
-    /** Injects every enabled, matching store and user script into [session] at [stage]. Safe to call on any page. */
+    // Injects every enabled, matching store and user script into [session] at [stage]. Safe to call on any page.
     fun inject(session: GeckoSession, context: Context, pageUrl: String?, stage: String = "document-idle") {
         if (pageUrl.isNullOrBlank()) return
         try {

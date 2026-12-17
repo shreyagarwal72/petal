@@ -1,6 +1,5 @@
 /*
  * PetalWavySeekbar.kt
- * ──────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive Wavy Seekbar adopted from PixelPlayer
  * (com.theveloper.pixelplay.presentation.components.WavySliderExpressive).
  * Features:
@@ -15,6 +14,9 @@
  */
 
 package com.petal.browser.media
+
+import com.petal.browser.ui.components.PetalSpring
+import com.petal.browser.ui.theme.PetalText
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -99,10 +101,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
-/**
- * PixelPlayer-Derived Wavy Slider Expressive.
- * Pure Material 3 Expressive linear wavy progress bar with morphing thumb.
- */
+// PixelPlayer-Derived Wavy Slider Expressive. Pure Material 3 Expressive linear wavy progress bar with morphing thumb.
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun WavySliderExpressive(
@@ -171,7 +170,7 @@ fun WavySliderExpressive(
 
     val thumbInteractionFraction by animateFloatAsState(
         targetValue = if (isInteracting) 1f else 0f,
-        animationSpec = tween(250, easing = FastOutSlowInEasing),
+        animationSpec = PetalSpring.calm(),
         label = "ThumbInteractionAnim",
     )
     val animatedAmplitude by animateFloatAsState(
@@ -290,7 +289,7 @@ fun WavySliderExpressive(
                 trackColor = inactiveTrackColor,
                 stroke = stroke,
                 trackStroke = stroke,
-                gapSize = 2f * dynamicGapSize.value * (1.0f + 0.1573f * animatedAmplitude * animatedAmplitude),
+                gapSize = if (isInteracting) dynamicGapSize.value else 0.dp,
                 stopSize = 3.dp,
                 amplitude = { progress -> if (progress > 0f) animatedAmplitude else 0f },
                 wavelength = wavelength,
@@ -387,10 +386,7 @@ fun WavySliderExpressive(
     }
 }
 
-/**
- * Pixel Player Seekbar with Timers and Floating Scrub Tooltip.
- * Compatible wrapper used across Petal video player, website player, and audio player.
- */
+// Pixel Player Seekbar with Timers and Floating Scrub Tooltip. Compatible wrapper used across Petal video player, website player, and audio player.
 @Composable
 fun PetalSeekbarWithTimers(
     positionMs: Long,
@@ -428,10 +424,10 @@ fun PetalSeekbarWithTimers(
         ) {
             androidx.compose.animation.AnimatedVisibility(
                 visible = isUserInteracting,
-                enter = androidx.compose.animation.fadeIn(spring(stiffness = Spring.StiffnessMedium)) +
-                        androidx.compose.animation.scaleIn(initialScale = 0.8f, animationSpec = spring(stiffness = Spring.StiffnessMedium)),
-                exit = androidx.compose.animation.fadeOut(tween(120)) +
-                        androidx.compose.animation.scaleOut(targetScale = 0.8f, animationSpec = tween(120)),
+                enter = androidx.compose.animation.fadeIn(PetalSpring.calm()) +
+                        androidx.compose.animation.scaleIn(initialScale = 0.8f, animationSpec = PetalSpring.calm()),
+                exit = androidx.compose.animation.fadeOut(PetalSpring.calm()) +
+                        androidx.compose.animation.scaleOut(targetScale = 0.8f, animationSpec = PetalSpring.calm()),
                 modifier = Modifier.offset {
                     val thumbPx = (scrubProgress * barWidthPx).toInt()
                     IntOffset(x = thumbPx.coerceIn(0, (barWidthPx - 160f).toInt().coerceAtLeast(0)), y = 0)
@@ -453,8 +449,7 @@ fun PetalSeekbarWithTimers(
                     Text(
                         text = formatTime(userPositionSeconds),
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
-                        fontFamily = FontFamily.Monospace,
+                        style = PetalText.badge.copy(fontFamily = FontFamily.Monospace),
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                     )
                 }
@@ -479,7 +474,6 @@ fun PetalSeekbarWithTimers(
                         val quantized = (if (durationSeconds > 0) (newSec / durationSeconds) * 20f else 0f).toInt()
                         if (quantized != lastHapticStep[0]) {
                             lastHapticStep[0] = quantized
-                            hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         }
                     },
                     onValueCommit = { finalSec ->
@@ -541,7 +535,6 @@ fun PetalSeekbarWithTimers(
                             val quantized = (if (durationSeconds > 0) (newSec / durationSeconds) * 20f else 0f).toInt()
                             if (quantized != lastHapticStep[0]) {
                                 lastHapticStep[0] = quantized
-                                hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             }
                         },
                         onValueCommit = { finalSec ->
@@ -571,9 +564,7 @@ fun PetalSeekbarWithTimers(
     }
 }
 
-/**
- * Backward-compatible mapper for PetalSquigglySeekbar.
- */
+// Backward-compatible mapper for PetalSquigglySeekbar.
 @Composable
 fun PetalSquigglySeekbar(
     position: Float,
@@ -623,8 +614,7 @@ fun PetalVideoTimer(
         color = Color.White,
         textAlign = TextAlign.Center,
         fontFamily = FontFamily.Monospace,
-        fontWeight = FontWeight.SemiBold,
-        style = MaterialTheme.typography.labelMedium,
+        style = PetalText.caption,
         modifier = modifier
             .fillMaxHeight()
             .clickable(

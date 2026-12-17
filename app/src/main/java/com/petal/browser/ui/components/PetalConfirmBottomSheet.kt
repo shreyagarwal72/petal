@@ -17,11 +17,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.setViewTreeLifecycleOwner
+import com.petal.browser.ui.theme.PetalText
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.preference.PreferenceManager
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
@@ -49,51 +48,28 @@ fun PetalConfirmBottomSheet(
     onCancel: () -> Unit = onDismissRequest
 ) {
     if (visible) {
-        val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
-        val sheen = com.petal.browser.ui.glass.rememberGlassSheen(isGlass)
-        val sheetShape = BottomSheetDefaults.ExpandedShape
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        ModalBottomSheet(
+        com.petal.browser.ui.containment.PetalSheet(
             onDismissRequest = onDismissRequest,
             sheetState = sheetState,
-            dragHandle = { BottomSheetDefaults.DragHandle() },
-            shape = sheetShape,
-            containerColor = if (isGlass) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerLow,
-            contentWindowInsets = { WindowInsets.navigationBars }
+            dragHandle = { BottomSheetDefaults.DragHandle() }
         ) {
-            com.petal.browser.ui.glass.PetalGlassContainer(
-                modifier = Modifier.fillMaxWidth(),
-                enabled = isGlass,
-                live = true
-            ) {
-                Surface(
-                    shape = sheetShape,
-                    color = if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerLow,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .then(if (isGlass) Modifier.liquidGlassChrome(sheetShape, enabled = true, sheenIntensity = sheen) else Modifier)
-                ) {
-                    PetalConfirmSheetContent(
-                        icon = icon,
-                        title = title,
-                        message = message,
-                        confirmText = confirmText,
-                        cancelText = cancelText,
-                        isDestructive = isDestructive,
-                        showDragHandle = false,
-                        onConfirm = onConfirm,
-                        onCancel = onCancel
-                    )
-                }
-            }
+            PetalConfirmSheetContent(
+                icon = icon,
+                title = title,
+                message = message,
+                confirmText = confirmText,
+                cancelText = cancelText,
+                isDestructive = isDestructive,
+                showDragHandle = false,
+                onConfirm = onConfirm,
+                onCancel = onCancel
+            )
         }
     }
 }
 
-/**
- * Material 3 Expressive Confirmation Bottom Sheet for Petal Browser.
- * Used for tab closing, quit confirmation, and bottom dialogs.
- */
+// Material 3 Expressive Confirmation Bottom Sheet for Petal Browser. Used for tab closing, quit confirmation, and bottom dialogs.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PetalConfirmSheetContent(
@@ -139,15 +115,13 @@ fun PetalConfirmSheetContent(
         // Title & Description
         Text(
             text = title,
-            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colorScheme.onSurface,
+            style = PetalText.sheetTitle,
             textAlign = TextAlign.Center
         )
 
         Text(
             text = message,
-            style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 20.sp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = PetalText.dialogBody,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 8.dp)
         )
@@ -158,15 +132,10 @@ fun PetalConfirmSheetContent(
         com.petal.browser.ui.containment.PetalActionRow(
             confirmText = confirmText,
             onConfirm = {
-                PetalHapticEngine.getInstance(context).play(
-                    if (isDestructive) PetalHapticEngine.Pattern.HEAVY_CLICK else PetalHapticEngine.Pattern.CLICK,
-                    0.8f
-                )
                 onConfirm()
             },
             dismissText = cancelText,
             onDismiss = {
-                PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.TICK, 0.4f)
                 onCancel()
             },
             destructive = isDestructive

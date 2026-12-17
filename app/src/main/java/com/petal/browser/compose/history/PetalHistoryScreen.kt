@@ -1,6 +1,5 @@
 /*
  * PetalHistoryScreen.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Chrome Android-inspired Material 3 Expressive History Page for Petal Browser.
  * Features live search/filter, Firefox-style date groups, individual entry deletion,
  * clear browsing data action, and 60fps smooth animations.
@@ -8,6 +7,7 @@
 
 package com.petal.browser.compose.history
 import com.petal.browser.ui.theme.ExpressiveButtonShape
+import com.petal.browser.ui.theme.PetalText
 import com.petal.browser.ui.components.scrollMotionBlur
 import com.petal.browser.ui.components.PetalExpressiveScrollBar
 import com.petal.browser.ui.components.extractFastScrollGlyph
@@ -58,10 +58,13 @@ import com.petal.browser.database.HistoryBookmarkRepository
 import com.petal.browser.database.Record
 import com.petal.browser.compose.composable.ContainedLoadingIndicator
 import com.petal.browser.ui.components.PetalSpring
+import com.petal.browser.ui.components.PetalSwipeActionRow
+import com.petal.browser.ui.components.PetalRowSwipeAction
+import com.petal.browser.ui.components.PetalGroupRole
 import com.petal.browser.ui.components.ExpressiveHeader
 import com.petal.browser.ui.components.PetalExpressiveAlertDialog
 import com.petal.browser.ui.components.HeaderActionIcon
-import com.petal.browser.ui.components.M3ExpressiveVariableBackground
+import com.petal.browser.ui.components.PetalPageBackground
 import com.petal.browser.ui.components.entrance
 import com.petal.browser.ui.containment.PetalGroupListRow
 import com.petal.browser.ui.containment.PetalGroupPosition
@@ -70,6 +73,12 @@ import com.petal.browser.ui.containment.petalGroupPositionFor
 import com.petal.browser.ui.containment.liquidGlassChrome
 import com.petal.browser.ui.containment.petalGroupSurfaceColor
 import com.petal.browser.ui.containment.isLiquidGlassEnabled
+import com.petal.browser.ui.containment.PetalSheet
+import com.petal.browser.ui.containment.PetalSheetHeader
+import com.petal.browser.ui.containment.PetalSheetPill
+import com.petal.browser.ui.containment.PetalSheetActionRow
+import com.petal.browser.ui.containment.PetalSheetTone
+import com.petal.browser.ui.containment.petalSheetSurface
 import androidx.compose.ui.graphics.Color
 import com.petal.browser.ui.theme.ExperimentalMaterial3ExpressiveApi
 import com.petal.browser.ui.theme.PetalExpressiveTheme
@@ -88,9 +97,9 @@ fun interface HistoryActionHandler {
     fun action()
 }
 
-// ─────────────────────────────────────────────────────────────────────────
+
 // Firefox-style date group labels
-// ─────────────────────────────────────────────────────────────────────────
+
 
 private enum class HistoryDateGroup(val label: String) {
     TODAY("Today"),
@@ -100,22 +109,33 @@ private enum class HistoryDateGroup(val label: String) {
     OLDER("Older")
 }
 
-private fun getHistoryDateGroup(timestamp: Long): String {
+// Day boundaries computed once per list build (not once per record).
+private class HistoryDateBounds {
+    val today: Long
+    val yesterday: Long
+    val week: Long
+    val month: Long
+
+    init {
+        val start = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+        }
+        today = start.timeInMillis
+        yesterday = (start.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -1) }.timeInMillis
+        week = (start.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -6) }.timeInMillis
+        month = (start.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -29) }.timeInMillis
+    }
+}
+
+private fun getHistoryDateGroup(timestamp: Long, bounds: HistoryDateBounds): String {
     if (timestamp <= 0L) return HistoryDateGroup.OLDER.label
 
-    val todayStart = Calendar.getInstance().apply {
-        set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
-        set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
-    }
-    val yesterdayStart = (todayStart.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -1) }
-    val weekStart = (todayStart.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -6) }
-    val monthStart = (todayStart.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -29) }
-
     return when {
-        timestamp >= todayStart.timeInMillis -> HistoryDateGroup.TODAY.label
-        timestamp >= yesterdayStart.timeInMillis -> HistoryDateGroup.YESTERDAY.label
-        timestamp >= weekStart.timeInMillis -> HistoryDateGroup.THIS_WEEK.label
-        timestamp >= monthStart.timeInMillis -> HistoryDateGroup.THIS_MONTH.label
+        timestamp >= bounds.today -> HistoryDateGroup.TODAY.label
+        timestamp >= bounds.yesterday -> HistoryDateGroup.YESTERDAY.label
+        timestamp >= bounds.week -> HistoryDateGroup.THIS_WEEK.label
+        timestamp >= bounds.month -> HistoryDateGroup.THIS_MONTH.label
         else -> {
             // Older items grouped by "Month Year" (e.g. "September 2026")
             SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(Date(timestamp))
@@ -123,7 +143,7 @@ private fun getHistoryDateGroup(timestamp: Long): String {
     }
 }
 
-/** Sealed list item for the LazyColumn — either a date-group header or a history record. */
+// Sealed list item for the LazyColumn — either a date-group header or a history record.
 @Immutable
 private sealed class HistoryListItem {
     @Immutable
@@ -147,7 +167,7 @@ private fun extractDomain(record: Record): String {
     return rawDomain?.removePrefix("www.")?.ifBlank { "Other" } ?: "Other"
 }
 
-/** Build a flat list of [HistoryListItem]s with group headers inserted according to [HistorySortOption]. */
+// Build a flat list of [HistoryListItem]s with group headers inserted according to [HistorySortOption].
 private fun buildGroupedItems(
     records: List<Record>,
     sortOption: HistorySortOption
@@ -171,6 +191,7 @@ private fun buildGroupedItems(
         )
     }
 
+    val dateBounds = HistoryDateBounds()
     val result = mutableListOf<HistoryListItem>()
     var currentGroup: String? = null
     var groupBuffer = mutableListOf<Record>()
@@ -186,7 +207,7 @@ private fun buildGroupedItems(
 
     for (record in sortedRecords) {
         val group = when (sortOption) {
-            HistorySortOption.TIME_DESC, HistorySortOption.TIME_ASC -> getHistoryDateGroup(record.time)
+            HistorySortOption.TIME_DESC, HistorySortOption.TIME_ASC -> getHistoryDateGroup(record.time, dateBounds)
             HistorySortOption.NAME_ASC, HistorySortOption.NAME_DESC -> {
                 extractFastScrollGlyph(record.title?.ifBlank { record.url }) ?: "#"
             }
@@ -225,15 +246,12 @@ object PetalHistoryBridge {
                     }
                 }
                 val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(activity)
-                val fontName = sp.getString("sp_app_font", "GS_FLEX") ?: "GS_FLEX"
                 val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                 val paletteId = sp.getString("sp_palette_id", com.petal.browser.ui.theme.defaultPaletteId) ?: com.petal.browser.ui.theme.defaultPaletteId
                 val dynamicColor = sp.getBoolean("useDynamicColor", com.petal.browser.ui.theme.isDynamicColorSupported)
                 val isAmoled = sp.getBoolean("sp_amoled", false)
 
-                val appFont = remember(fontName) {
-                    com.petal.browser.ui.theme.AppFont.fromName(fontName)
-                }
+                val fontState = com.petal.browser.ui.theme.rememberFontState()
                 val colorStyle = remember(styleName) {
                     try { com.petal.browser.ui.theme.ColorStyle.valueOf(styleName) } catch (e: Exception) { com.petal.browser.ui.theme.ColorStyle.TONAL_SPOT }
                 }
@@ -241,7 +259,7 @@ object PetalHistoryBridge {
                 PetalExpressiveTheme(
                     dynamicColor = dynamicColor,
                     useAmoled = isAmoled,
-                    appFont = appFont,
+                    fontState = fontState,
                     colorStyle = colorStyle,
                     paletteId = paletteId
                 ) {
@@ -262,12 +280,18 @@ object PetalHistoryBridge {
 fun PetalHistoryScreen(
     backgroundSnapshot: androidx.compose.ui.graphics.ImageBitmap? = null,
     onOpenUrl: (String) -> Unit = {},
+    onOpenUrlInNewTab: ((String) -> Unit)? = null,
     onClearBrowsingData: () -> Unit = {},
-    onDismiss: () -> Unit = {}
+    onDismiss: () -> Unit = {},
+    isIncognito: Boolean = false
 ) {
     val context = LocalContext.current
     var searchQuery by remember { mutableStateOf("") }
+    var searchExpanded by remember { mutableStateOf(false) }
+    val recentsKey = "history"
+    var recentSearches by remember { mutableStateOf(com.petal.browser.ui.components.PetalRecentSearches.load(context, recentsKey)) }
     var showClearConfirm by remember { mutableStateOf(false) }
+    var optionsRecord by remember { mutableStateOf<Record?>(null) }
 
     // Load history records from SQLite database asynchronously.
     // listHistory() returns records in DESC order (most recent first) — no reversal needed.
@@ -293,7 +317,6 @@ fun PetalHistoryScreen(
         val saved = sp.getString("sp_history_sort_mode", HistorySortOption.TIME_DESC.name)
         mutableStateOf(try { HistorySortOption.valueOf(saved ?: "") } catch (_: Exception) { HistorySortOption.TIME_DESC })
     }
-    var sortMenuExpanded by remember { mutableStateOf(false) }
 
     val filteredHistory = remember(searchQuery, rawHistory) {
         val historyList = rawHistory ?: emptyList()
@@ -301,9 +324,12 @@ fun PetalHistoryScreen(
             historyList
         } else {
             val query = searchQuery.trim().lowercase()
+            val tokens = query.split("\\s+".toRegex()).filter { it.isNotBlank() }
             historyList.filter { record ->
-                (record.title?.lowercase()?.contains(query) == true) ||
-                (record.url?.lowercase()?.contains(query) == true)
+                val title = record.title?.lowercase() ?: ""
+                val url = record.url?.lowercase() ?: ""
+                title.contains(query) || url.contains(query) ||
+                    (tokens.isNotEmpty() && tokens.all { title.contains(it) || url.contains(it) })
             }
         }
     }
@@ -345,10 +371,7 @@ fun PetalHistoryScreen(
             destructive = true,
             onConfirm = {
                 try {
-                    val action = HistoryBookmarkRepository(context)
-                    action.open(true)
-                    action.clearTable(HistoryBookmarkContract.TABLE_HISTORY)
-                    action.close()
+                    com.petal.browser.unit.PetalBrowserUtils.clearHistory(context)
                     rawHistory = emptyList()
                 } catch (e: Exception) {
                     e.printStackTrace()
@@ -362,11 +385,11 @@ fun PetalHistoryScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
 
-    val hasSubOverlay = showClearConfirm || sortMenuExpanded || searchQuery.isNotEmpty()
+    val hasSubOverlay = searchExpanded || showClearConfirm || searchQuery.isNotEmpty()
     val handleDismiss: () -> Unit = {
         when {
+            searchExpanded -> searchExpanded = false
             showClearConfirm -> showClearConfirm = false
-            sortMenuExpanded -> sortMenuExpanded = false
             searchQuery.isNotEmpty() -> searchQuery = ""
             else -> onDismiss()
         }
@@ -394,70 +417,55 @@ fun PetalHistoryScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0)
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize()) {
-            M3ExpressiveVariableBackground(pageSeed = "history_page")
 
-        Column(
-            modifier = Modifier.fillMaxSize()
-        ) {
+        val headerGlassPaneH = com.petal.browser.ui.components.rememberHeaderGlassActive()
+        val isGlass = isLiquidGlassEnabled("sp_liquid_glass_address_bar") || isLiquidGlassEnabled("sp_liquid_glass_containments")
+                val searchShape = RoundedCornerShape(16.dp)
+        val headerExtrasH: @Composable () -> Unit = {
+                com.petal.browser.ui.components.PetalSearchPill(
+                    query = searchQuery,
+                    placeholder = stringResource(R.string.ui_search_history),
+                    onClick = { searchExpanded = true },
+                    onClear = { searchQuery = "" }
+                )
+
+                // Sort: connected toggle group (selected option expands, others collapse to icons)
+                com.petal.browser.ui.components.PetalChoiceButtonGroup(
+                    options = HistorySortOption.values().map { option ->
+                        com.petal.browser.ui.components.PetalButtonGroupItem(
+                            value = option,
+                            label = option.label,
+                            icon = when (option) {
+                                HistorySortOption.TIME_DESC -> Icons.Rounded.Schedule
+                                HistorySortOption.NAME_ASC -> Icons.Rounded.SortByAlpha
+                                HistorySortOption.NAME_DESC -> Icons.Rounded.Sort
+                                HistorySortOption.SITE_ASC -> Icons.Rounded.Public
+                                HistorySortOption.TIME_ASC -> Icons.Rounded.History
+                            }
+                        )
+                    },
+                    selected = sortOption,
+                    onSelect = { option ->
+                        sortOption = option
+                        sp.edit().putString("sp_history_sort_mode", option.name).apply()
+                    },
+                    role = com.petal.browser.ui.components.PetalGroupRole.Secondary,
+                    collapseUnselected = true,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                )
+        }
+        com.petal.browser.ui.components.PetalGlassHeaderLayout(
+            modifier = Modifier.fillMaxSize(),
+            pageBackground = { PetalPageBackground("history_page") },
+            header = { headerModifier, headerBackdrop ->
                 ExpressiveHeader(
+                    modifier = headerModifier,
+                    backdrop = headerBackdrop,
+
                     title = "History",
                     subtitle = "${filteredHistory.size} items",
                     onBack = { if (hasSubOverlay) handleDismiss() else onDismiss() },
                     actions = {
-                        Box {
-                            HeaderActionIcon(
-                                icon = Icons.Rounded.Sort,
-                                contentDescription = "Sort History",
-                                onClick = { sortMenuExpanded = true }
-                            )
-                            com.petal.browser.ui.containment.PetalPopupMenu(
-                                expanded = sortMenuExpanded,
-                                onDismissRequest = { sortMenuExpanded = false }
-                            ) {
-                                HistorySortOption.values().forEach { option ->
-                                    com.petal.browser.ui.containment.PetalPopupMenuItem(
-                                        text = {
-                                            Text(
-                                                text = when (option) {
-                                                    HistorySortOption.TIME_DESC -> "Date (Newest first)"
-                                                    HistorySortOption.TIME_ASC -> "Date (Oldest first)"
-                                                    HistorySortOption.NAME_ASC -> "Name (A–Z)"
-                                                    HistorySortOption.NAME_DESC -> "Name (Z–A)"
-                                                    HistorySortOption.SITE_ASC -> "Site (A–Z)"
-                                                },
-                                                fontWeight = if (sortOption == option) FontWeight.Bold else FontWeight.Normal
-                                            )
-                                        },
-                                        leadingIcon = {
-                                            Icon(
-                                                imageVector = when (option) {
-                                                    HistorySortOption.TIME_DESC -> Icons.Rounded.Schedule
-                                                    HistorySortOption.TIME_ASC -> Icons.Rounded.History
-                                                    HistorySortOption.NAME_ASC -> Icons.Rounded.FormatListBulleted
-                                                    HistorySortOption.NAME_DESC -> Icons.Rounded.FormatListBulleted
-                                                    HistorySortOption.SITE_ASC -> Icons.Rounded.Public
-                                                },
-                                                contentDescription = null
-                                            )
-                                        },
-                                        trailingIcon = {
-                                            if (sortOption == option) {
-                                                Icon(
-                                                    Icons.Rounded.Check,
-                                                    contentDescription = null,
-                                                    tint = MaterialTheme.colorScheme.primary
-                                                )
-                                            }
-                                        },
-                                        onClick = {
-                                            sortOption = option
-                                            sp.edit().putString("sp_history_sort_mode", option.name).apply()
-                                            sortMenuExpanded = false
-                                        }
-                                    )
-                                }
-                            }
-                        }
                         if (rawHistory?.isNotEmpty() == true) {
                             HeaderActionIcon(
                                 icon = Icons.Rounded.DeleteSweep,
@@ -465,108 +473,30 @@ fun PetalHistoryScreen(
                                 onClick = { showClearConfirm = true }
                             )
                         }
-                    }
-                )
-
-                val isGlass = isLiquidGlassEnabled("sp_liquid_glass_address_bar") || isLiquidGlassEnabled("sp_liquid_glass_containments")
-                val searchShape = RoundedCornerShape(16.dp)
-                TextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 6.dp)
-                        .liquidGlassChrome(shape = searchShape, enabled = isGlass, sheenIntensity = 0.45f),
-                    placeholder = { Text(stringResource(R.string.ui_search_history)) },
-                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                    trailingIcon = {
-                        if (searchQuery.isNotEmpty()) {
-                            IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_clear))
-                            }
-                        }
                     },
-                    singleLine = true,
-                    shape = searchShape,
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHighest,
-                        unfocusedContainerColor = if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHighest,
-                        focusedIndicatorColor = MaterialTheme.colorScheme.primary,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        disabledIndicatorColor = Color.Transparent
-                    ), glass = false
+                    bottomContent = if (headerGlassPaneH) { { headerExtrasH() } } else null
                 )
-
-                // ── Material 3 Expressive Liquid Glass Sort Chips ──
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = 20.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    HistorySortOption.values().forEach { option ->
-                        val selected = sortOption == option
-                        val chipScale by animateFloatAsState(
-                            targetValue = if (selected) 1f else 0.96f,
-                            animationSpec = spring(
-                                dampingRatio = Spring.DampingRatioMediumBouncy,
-                                stiffness = Spring.StiffnessMedium
-                            ),
-                            label = "historySortChipScale_${option.name}"
-                        )
-                        val chipShape = RoundedCornerShape(14.dp)
-                        FilterChip(
-                            selected = selected,
-                            onClick = {
-                                sortOption = option
-                                sp.edit().putString("sp_history_sort_mode", option.name).apply()
-                            },
-                            label = {
-                                Text(
-                                    text = option.label,
-                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                                    fontSize = 13.sp
-                                )
-                            },
-                            leadingIcon = {
-                                val icon = when (option) {
-                                    HistorySortOption.TIME_DESC -> Icons.Rounded.Schedule
-                                    HistorySortOption.TIME_ASC -> Icons.Rounded.History
-                                    HistorySortOption.NAME_ASC -> Icons.Rounded.FormatListBulleted
-                                    HistorySortOption.NAME_DESC -> Icons.Rounded.FormatListBulleted
-                                    HistorySortOption.SITE_ASC -> Icons.Rounded.Public
-                                }
-                                Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp))
-                            },
-                            shape = chipShape,
-                            colors = FilterChipDefaults.filterChipColors(
-                                containerColor = if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHigh,
-                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                labelColor = MaterialTheme.colorScheme.onSurface,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer
-                            ),
-                            border = null,
-                            modifier = Modifier
-                                .graphicsLayer(scaleX = chipScale, scaleY = chipScale)
-                                .liquidGlassChrome(shape = chipShape, enabled = isGlass, sheenIntensity = 0.35f), glass = false
-                        )
-                    }
-                }
+            }
+        ) { topInset ->
+            Column(Modifier.fillMaxSize()) {
+                if (!headerGlassPaneH) headerExtrasH()
 
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)
                 ) {
-                    if (rawHistory == null) {
-                        ContainedLoadingIndicator(
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    } else {
+                    com.petal.browser.ui.components.PetalSkeletonSwitcher(
+                        isLoading = rawHistory == null,
+                        modifier = Modifier.fillMaxSize(),
+                        skeleton = {
+                            com.petal.browser.ui.components.PetalSkeletonList(
+                                modifier = Modifier.fillMaxSize(),
+                                rows = 9,
+                                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = topInset + 8.dp)
+                            )
+                        }
+                    ) {
                         val historyListState = androidx.compose.foundation.lazy.rememberLazyListState()
                         val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
                         LazyColumn(
@@ -579,7 +509,7 @@ fun PetalHistoryScreen(
                             contentPadding = PaddingValues(
                                 start = 20.dp,
                                 end = 20.dp,
-                                top = 8.dp,
+                                top = topInset + 8.dp,
                                 bottom = navBarBottom + 24.dp
                             )
                         ) {
@@ -615,7 +545,7 @@ fun PetalHistoryScreen(
                                             // Firefox-style date group label
                                             Text(
                                                 text = listItem.label,
-                                                style = MaterialTheme.typography.labelMedium,
+                                                style = PetalText.sectionHeader,
                                                 color = MaterialTheme.colorScheme.primary,
                                                 fontWeight = FontWeight.SemiBold,
                                                 modifier = Modifier
@@ -633,43 +563,7 @@ fun PetalHistoryScreen(
                                                     ?: try { java.net.URI(record.url ?: "").host } catch (_: Exception) { null }
                                                 if (!domain.isNullOrEmpty()) "https://www.google.com/s2/favicons?domain=$domain&sz=32" else null
                                             }
-                                            PetalGroupListRow(
-                                                position = petalGroupPositionFor(listItem.indexInGroup, listItem.groupSize),
-                                                onClick = { record.url?.let(onOpenUrl) },
-                                                modifier = Modifier.animateItem(
-                                                    fadeInSpec = PetalSpring.fadeIn(),
-                                                    fadeOutSpec = PetalSpring.fadeOut(),
-                                                    placementSpec = PetalSpring.spatial()
-                                                ).entrance(index = listItem.indexInGroup, playKey = "${record.url}_${record.time}"),
-                                                leading = {
-                                                    Box(
-                                                        Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primaryContainer),
-                                                        contentAlignment = Alignment.Center
-                                                    ) {
-                                                        if (faviconUrl != null) {
-                                                            SubcomposeAsyncImage(
-                                                                model = faviconUrl,
-                                                                contentDescription = "Website Icon",
-                                                                modifier = Modifier.size(24.dp).clip(ExpressiveButtonShape),
-                                                                contentScale = androidx.compose.ui.layout.ContentScale.Fit,
-                                                                loading = { Icon(Icons.Rounded.Public, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp)) },
-                                                                error = { Icon(Icons.Rounded.Public, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp)) }
-                                                            )
-                                                        } else Icon(Icons.Rounded.Public, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp))
-                                                    }
-                                                },
-                                                content = {
-                                                    Text(record.title?.takeIf { it.isNotBlank() } ?: record.domain ?: "Web Page",
-                                                        style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium,
-                                                        maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                                    Text(record.url ?: "", style = MaterialTheme.typography.bodySmall,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                                    if (timeFormatted.isNotEmpty()) Text(timeFormatted, style = MaterialTheme.typography.labelSmall,
-                                                        color = MaterialTheme.colorScheme.primary)
-                                                },
-                                                trailing = {
-                                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                                        IconButton(onClick = {
+                                            val deleteEntry: () -> Unit = {
                                                             val deletedRecord = record
                                                             val deletedIndex = rawHistory?.indexOfFirst { it.url == record.url } ?: -1
                                                             try {
@@ -681,6 +575,7 @@ fun PetalHistoryScreen(
                                                             } catch (e: Exception) {
                                                                 e.printStackTrace()
                                                             }
+                                                            com.petal.browser.haptics.PetalHapticEngine.getInstance(context).thresholdCrossed(context)
                                                             coroutineScope.launch {
                                                                 val displayTitle = deletedRecord.title?.takeIf { it.isNotBlank() } ?: deletedRecord.url ?: "History item"
                                                                 val result = snackbarHostState.showSnackbar(
@@ -706,13 +601,72 @@ fun PetalHistoryScreen(
                                                                     }
                                                                 }
                                                             }
-                                                        }) {
+                                            }
+                                            val swipeOpenLabel = stringResource(R.string.ui_new_tab)
+                                            val swipeDeleteLabel = stringResource(R.string.ui_delete)
+                                            PetalSwipeActionRow(
+                                                modifier = Modifier.animateItem(
+                                                    fadeInSpec = PetalSpring.calm(),
+                                                    fadeOutSpec = PetalSpring.calm(),
+                                                    placementSpec = PetalSpring.calm()
+                                                ).entrance(index = listItem.indexInGroup, playKey = "${record.url}_${record.time}"),
+                                                // One direction only: the right edge belongs to the fast-scroll bar.
+                                                startActions = listOf(
+                                                    PetalRowSwipeAction(
+                                                        label = swipeOpenLabel,
+                                                        icon = Icons.Rounded.Public,
+                                                        role = PetalGroupRole.Secondary,
+                                                        onTrigger = { record.url?.let { u -> (onOpenUrlInNewTab ?: onOpenUrl)(u) } }
+                                                    ),
+                                                    PetalRowSwipeAction(
+                                                        label = swipeDeleteLabel,
+                                                        icon = Icons.Rounded.Close,
+                                                        destructive = true,
+                                                        onTrigger = deleteEntry
+                                                    )
+                                                )
+                                            ) {
+                                            PetalGroupListRow(
+                                                position = petalGroupPositionFor(listItem.indexInGroup, listItem.groupSize),
+                                                onClick = { record.url?.let(onOpenUrl) },
+                                                onLongClick = { optionsRecord = record },
+                                                leading = {
+                                                    Box(
+                                                        Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primaryContainer),
+                                                        contentAlignment = Alignment.Center
+                                                    ) {
+                                                        if (faviconUrl != null) {
+                                                            SubcomposeAsyncImage(
+                                                                model = faviconUrl,
+                                                                contentDescription = "Website Icon",
+                                                                modifier = Modifier.size(24.dp).clip(ExpressiveButtonShape),
+                                                                contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                                                                loading = { Icon(Icons.Rounded.Public, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp)) },
+                                                                error = { Icon(Icons.Rounded.Public, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp)) }
+                                                            )
+                                                        } else Icon(Icons.Rounded.Public, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp))
+                                                    }
+                                                },
+                                                content = {
+                                                    Text(record.title?.takeIf { it.isNotBlank() } ?: record.domain ?: "Web Page",
+                                                        style = PetalText.listItemTitle,
+                                                        maxLines = 2,
+                                                        overflow = TextOverflow.Ellipsis)
+                                                    Text(record.url ?: "", style = PetalText.listItemMeta,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                                    if (timeFormatted.isNotEmpty()) Text(timeFormatted, style = PetalText.caption,
+                                                        color = MaterialTheme.colorScheme.primary)
+                                                },
+                                                trailing = {
+                                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                                        IconButton(onClick = deleteEntry) {
                                                             Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_remove_entry), tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
                                                         }
                                                         Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                                     }
                                                 }
                                             )
+                                            }
                                         }
                                     }
                                 }
@@ -744,6 +698,155 @@ fun PetalHistoryScreen(
                             }
                         )
                     }
+                }
+            }
+        }
+
+        com.petal.browser.ui.components.PetalSearchOverlay(
+            visible = searchExpanded,
+            query = searchQuery,
+            onQueryChange = { searchQuery = it },
+            placeholder = stringResource(R.string.ui_search_history),
+            recents = recentSearches,
+            resultCount = filteredHistory.size,
+            onSubmit = { q ->
+                recentSearches = com.petal.browser.ui.components.PetalRecentSearches.add(context, recentsKey, recentSearches, q, isIncognito)
+                searchExpanded = false
+            },
+            onRemoveRecent = { q -> recentSearches = com.petal.browser.ui.components.PetalRecentSearches.remove(context, recentsKey, recentSearches, q) },
+            onClearRecents = {
+                com.petal.browser.ui.components.PetalRecentSearches.clear(context, recentsKey)
+                recentSearches = emptyList()
+            },
+            onCollapse = { searchExpanded = false },
+            modifier = Modifier.fillMaxSize()
+        )
+        }
+    }
+
+    // History Item Options Sheet (PixelMusic-style Material 3 Expressive Glass)
+    optionsRecord?.let { rec ->
+        val recordUrl = rec.url ?: ""
+        val recordTitle = rec.title?.ifBlank { recordUrl } ?: "History Item"
+        PetalSheet(
+            onDismissRequest = { optionsRecord = null }
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                PetalSheetHeader(
+                    title = recordTitle,
+                    subtitle = recordUrl,
+                    leading = {
+                        Box(
+                            Modifier
+                                .size(64.dp)
+                                .petalSheetSurface(
+                                    com.petal.browser.ui.theme.SmoothRoundedShape(20.dp),
+                                    MaterialTheme.colorScheme.primaryContainer
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                Icons.Rounded.History,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(32.dp)
+                            )
+                        }
+                    }
+                )
+                Spacer(Modifier.height(6.dp))
+
+                PetalSheetPill(
+                    text = "Open in New Tab",
+                    icon = Icons.Rounded.OpenInNew,
+                    tone = PetalSheetTone.Primary,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        optionsRecord = null
+                        if (onOpenUrlInNewTab != null) {
+                            onOpenUrlInNewTab(recordUrl)
+                        } else {
+                            (context as? com.petal.browser.activity.MainActivity)?.let { act ->
+                                act.addAlbum(recordTitle, recordUrl, true)
+                            } ?: onOpenUrl(recordUrl)
+                        }
+                        onDismiss()
+                    }
+                )
+
+                PetalSheetActionRow {
+                    PetalSheetPill(
+                        text = "Copy Link",
+                        icon = Icons.Rounded.ContentCopy,
+                        tone = PetalSheetTone.Secondary,
+                        modifier = Modifier.weight(0.5f),
+                        onClick = {
+                            val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("URL", recordUrl))
+                            com.petal.browser.view.PetalToast.show(context, "Link copied to clipboard")
+                            optionsRecord = null
+                        }
+                    )
+                    PetalSheetPill(
+                        text = "Share",
+                        icon = Icons.Rounded.Share,
+                        tone = PetalSheetTone.Secondary,
+                        modifier = Modifier.weight(0.5f),
+                        onClick = {
+                            val shareIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(android.content.Intent.EXTRA_TEXT, recordUrl)
+                            }
+                            context.startActivity(android.content.Intent.createChooser(shareIntent, "Share Link"))
+                            optionsRecord = null
+                        }
+                    )
+                }
+
+                PetalSheetActionRow {
+                    PetalSheetPill(
+                        text = "Bookmark",
+                        icon = Icons.Rounded.BookmarkAdd,
+                        tone = PetalSheetTone.Secondary,
+                        modifier = Modifier.weight(0.5f),
+                        onClick = {
+                            try {
+                                val action = HistoryBookmarkRepository(context)
+                                action.open(true)
+                                action.addBookmark(Record(recordTitle, recordUrl, 0L, 0))
+                                action.close()
+                                com.petal.browser.view.PetalToast.show(context, "Saved to bookmarks")
+                            } catch (e: Exception) {
+                                e.printStackTrace()
+                            }
+                            optionsRecord = null
+                        }
+                    )
+                    PetalSheetPill(
+                        text = "Delete",
+                        icon = Icons.Rounded.DeleteOutline,
+                        tone = PetalSheetTone.Danger,
+                        modifier = Modifier.weight(0.5f),
+                        onClick = {
+                            val toDelete = rec
+                            optionsRecord = null
+                            try {
+                                val action = HistoryBookmarkRepository(context)
+                                action.open(true)
+                                action.deleteURL(toDelete.url, HistoryBookmarkContract.TABLE_HISTORY)
+                                action.close()
+                                rawHistory = rawHistory?.filter { it.url != toDelete.url } ?: emptyList()
+                            } catch (e: Exception) {
+                                e.printStackTrace()
+                            }
+                        }
+                    )
                 }
             }
         }

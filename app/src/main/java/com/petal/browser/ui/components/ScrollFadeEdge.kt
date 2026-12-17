@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
  * Without this, content past the visible width is hard-clipped by the screen edge and
  * reads as a layout bug (e.g. a chip label cut off mid-word) rather than a scrollable
  * list. [edgeColor] should match the background the row sits on (card surface, page
- * background, etc.) so the fade blends in seamlessly.
+ * background, etc.) so the fade blends in smoothly.
  */
 @Composable
 fun ScrollFadeRow(

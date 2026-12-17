@@ -26,7 +26,6 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ColorLens
 import com.petal.browser.ui.kit.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -37,15 +36,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.petal.browser.ui.theme.PetalPaletteMix
 import com.petal.browser.ui.theme.PetalPaletteMix.Source
 import com.petal.browser.ui.theme.PetalPalettes
+import com.petal.browser.ui.theme.PetalText
 import com.petal.browser.ui.containment.liquidGlassChrome
+import androidx.compose.material3.Icon
 
-/** Human-readable name of a mix source, for settings rows. */
+// Human-readable name of a mix source, for settings rows.
 fun mixSourceLabel(source: Source, customArgb: Int): String = when (source) {
     Source.Auto -> "Auto (derived from primary)"
     Source.Dynamic -> "Material You (wallpaper)"
@@ -53,7 +53,7 @@ fun mixSourceLabel(source: Source, customArgb: Int): String = when (source) {
     is Source.Preset -> com.petal.browser.ui.theme.paletteById(source.id).label
 }
 
-/** Three live circles showing the colours the app is using right now. */
+// Three live circles showing the colours the app is using right now.
 @Composable
 fun PetalMixPreviewStrip(modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
@@ -61,13 +61,13 @@ fun PetalMixPreviewStrip(modifier: Modifier = Modifier) {
         listOf("Primary" to c.primary, "Secondary" to c.secondary, "Tertiary" to c.tertiary).forEach { (name, color) ->
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
                 Box(Modifier.size(44.dp).clip(ExpressiveButtonShape).background(color))
-                Text(name, style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+                Text(name, style = PetalText.caption, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
             }
         }
     }
 }
 
-/** Chooser for where secondary or tertiary gets its colour. */
+// Chooser for where secondary or tertiary gets its colour.
 @Composable
 fun PetalMixSourceDialog(
     title: String,
@@ -105,7 +105,7 @@ fun PetalMixSourceDialog(
                     )
             ) {
                 Column(Modifier.padding(vertical = 20.dp)) {
-                    Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
+                    Text(title, style = PetalText.dialogTitle, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
                     Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
                         SourceRow("Auto", "Derived from your primary colour", current == Source.Auto,
                             swatch = { Icon(Icons.Rounded.AutoAwesome, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }) {
@@ -155,14 +155,14 @@ private fun SourceRow(label: String, sub: String, selected: Boolean, swatch: @Co
             contentAlignment = Alignment.Center
         ) { swatch() }
         Column(Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface)
-            Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(label, style = PetalText.rowTitle, color = MaterialTheme.colorScheme.onSurface)
+            Text(sub, style = PetalText.rowSubtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (selected) Icon(Icons.Rounded.Check, contentDescription = "Selected", tint = MaterialTheme.colorScheme.primary)
     }
 }
 
-/** Interactive sandbox displaying real-time live mixed colors on buttons, chips, and pills. */
+// Interactive sandbox displaying real-time live mixed colors on buttons, chips, and pills.
 @Composable
 fun PetalMixComponentPreview(modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
@@ -174,7 +174,7 @@ fun PetalMixComponentPreview(modifier: Modifier = Modifier) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 "Live Component Sandbox",
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                style = PetalText.sectionHeader,
                 color = cs.primary
             )
             Row(
@@ -189,7 +189,7 @@ fun PetalMixComponentPreview(modifier: Modifier = Modifier) {
                     modifier = Modifier.weight(1f).height(40.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Text("Primary", color = cs.onPrimary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                        Text("Primary", color = cs.onPrimary, style = PetalText.chip)
                     }
                 }
                 // Secondary Container Chip
@@ -199,7 +199,7 @@ fun PetalMixComponentPreview(modifier: Modifier = Modifier) {
                     modifier = Modifier.weight(1f).height(40.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Text("Secondary", color = cs.onSecondaryContainer, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                        Text("Secondary", color = cs.onSecondaryContainer, style = PetalText.chip)
                     }
                 }
                 // Tertiary Highlight Pill
@@ -209,7 +209,7 @@ fun PetalMixComponentPreview(modifier: Modifier = Modifier) {
                     modifier = Modifier.weight(1f).height(40.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Text("Tertiary", color = cs.onTertiary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                        Text("Tertiary", color = cs.onTertiary, style = PetalText.chip)
                     }
                 }
             }
@@ -217,7 +217,7 @@ fun PetalMixComponentPreview(modifier: Modifier = Modifier) {
     }
 }
 
-/** One-tap curated harmonious recipes strip. */
+// One-tap curated harmonious recipes strip.
 @Composable
 fun PetalMixRecipesStrip(
     activeSecondary: Source,
@@ -228,7 +228,7 @@ fun PetalMixRecipesStrip(
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             "Harmonious Quick Recipes",
-            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+            style = PetalText.sectionHeader,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Row(

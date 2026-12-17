@@ -1,6 +1,5 @@
 /*
  * PetalAnimatedWallpaperBackground.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Renders static photos, animated GIFs, or looping live videos as the
  * home screen background beneath the Material 3 Expressive UI.
  * Ported from OmniBrowser with Media3 ExoPlayer integration.
@@ -9,6 +8,8 @@
  */
 
 package com.petal.browser.wallpaper
+
+import com.petal.browser.ui.components.PetalSpring
 
 import android.net.Uri
 import android.os.Build
@@ -99,7 +100,7 @@ fun PetalAnimatedWallpaperBackground(
 
     val videoEntranceAlpha by animateFloatAsState(
         targetValue = if (isFirstFrameRendered) 1f else 0f,
-        animationSpec = tween(durationMillis = 500, easing = FastOutSlowInEasing),
+        animationSpec = PetalSpring.calm(),
         label = "LiveWallpaperEntranceAlpha"
     )
 
@@ -305,8 +306,8 @@ fun PetalAnimatedWallpaperBackground(
             // Buffering feedback using ContainedLoadingIndicator with smooth fade-out
             AnimatedVisibility(
                 visible = videoBuffering && !isFirstFrameRendered,
-                enter = fadeIn(tween(200)),
-                exit = fadeOut(tween(300)),
+                enter = fadeIn(PetalSpring.calm()),
+                exit = fadeOut(PetalSpring.calm()),
                 modifier = Modifier.align(Alignment.Center)
             ) {
                 PetalContainedLoadingIndicator(size = 44.dp)
@@ -324,9 +325,7 @@ fun PetalAnimatedWallpaperBackground(
     }
 }
 
-/**
- * Fallback to configure PlayerView to use TextureView if inflated programmatically.
- */
+// Fallback to configure PlayerView to use TextureView if inflated programmatically.
 private fun setSafeSurfaceView(playerView: PlayerView) {
     try {
         val method = PlayerView::class.java.getMethod("setVideoSurfaceViewType", Int::class.javaPrimitiveType)

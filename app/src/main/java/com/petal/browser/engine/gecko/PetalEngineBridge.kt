@@ -40,17 +40,16 @@ import java.util.UUID
 
 /**
  * PetalEngineBridge
- * ─────────────────────────────────────────────────────────────────────────────
  * Centralizes browser engine delegates, download routing, intent dispatching,
  * profile resolution, session reflection extraction, and user agent helpers.
  */
 object PetalEngineBridge {
     private const val TAG = "PetalEngineBridge"
 
-    /** Canonical desktop site preference key. */
+    // Canonical desktop site preference key.
     const val PREF_DESKTOP_SITE = "sp_desktop_site"
 
-    /** One-time migration from legacy sp_desktop and ${profile}_desktop to sp_desktop_site. */
+    // One-time migration from legacy sp_desktop and ${profile}_desktop to sp_desktop_site.
     @JvmStatic
     fun migrateDesktopKeys(sp: SharedPreferences) {
         if (!sp.contains(PREF_DESKTOP_SITE)) {
@@ -61,10 +60,7 @@ object PetalEngineBridge {
         }
     }
 
-    /**
-     * Unified GeckoSessionSettings builder for popup, extension-popup, and PWA sessions.
-     * Prevents divergence across session types.
-     */
+    // Unified GeckoSessionSettings builder for popup, extension-popup, and PWA sessions. Prevents divergence across session types.
     @JvmStatic
     @JvmOverloads
     fun createSessionSettings(
@@ -156,8 +152,23 @@ object PetalEngineBridge {
             val field = cls.getDeclaredField("geckoSession")
             field.isAccessible = true
             val oldSession = field.get(engineSession) as? GeckoSession
-            if (oldSession != null && oldSession !== geckoSession && oldSession.isOpen) {
-                try { oldSession.close() } catch (_: Throwable) {}
+            if (oldSession != null && oldSession !== geckoSession) {
+                // Transfer Mozilla's internal GeckoEngineSession delegates onto the popup GeckoSession
+                // so BrowserStore keeps receiving URL, title, progress, history, and prompt updates.
+                geckoSession.navigationDelegate = oldSession.navigationDelegate
+                geckoSession.progressDelegate = oldSession.progressDelegate
+                geckoSession.contentDelegate = oldSession.contentDelegate
+                geckoSession.contentBlockingDelegate = oldSession.contentBlockingDelegate
+                geckoSession.permissionDelegate = oldSession.permissionDelegate
+                geckoSession.promptDelegate = oldSession.promptDelegate
+                geckoSession.mediaDelegate = oldSession.mediaDelegate
+                geckoSession.historyDelegate = oldSession.historyDelegate
+                geckoSession.mediaSessionDelegate = oldSession.mediaSessionDelegate
+                geckoSession.scrollDelegate = oldSession.scrollDelegate
+                geckoSession.translationsSessionDelegate = oldSession.translationsSessionDelegate
+                if (oldSession.isOpen) {
+                    try { oldSession.close() } catch (_: Throwable) {}
+                }
             }
             field.set(engineSession, geckoSession)
             true
@@ -263,18 +274,6 @@ object PetalEngineBridge {
     fun handleExternalScheme(activity: Activity, url: String?): Boolean {
         if (url.isNullOrBlank() || isInternalScheme(url)) return false
 
-        val sp = PreferenceManager.getDefaultSharedPreferences(activity)
-        if (sp.getBoolean("sp_ac_phase1", false)) {
-            return PetalAppLinksBridge.handleExternalLoadRequest(
-                activity = activity,
-                uri = url,
-                hasUserGesture = true,
-                isIncognito = false,
-                isRedirect = false,
-                isDirectNavigation = true
-            )
-        }
-
         val trimmedUrl = url.trim()
         if (trimmedUrl.startsWith("intent:", ignoreCase = true)) {
             try {
@@ -327,10 +326,21 @@ object PetalEngineBridge {
         val isXpiUrl = parsed?.path?.endsWith(".xpi", ignoreCase = true) == true ||
             response.headers["content-type"]?.contains("application/x-xpinstall", ignoreCase = true) == true
         if (isXpiUrl) {
+            runCatching { response.body?.close() }
+            val extName = parsed?.lastPathSegment?.takeIf { it.isNotBlank() } ?: "extension.xpi"
             activity.runOnUiThread {
-                com.petal.browser.extensions.PetalExtensionManager.install(responseUrl) { success, message ->
-                    PetalToast.show(activity, message ?: if (success) "Extension installed" else "Extension installation failed")
-                }
+                if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
+                com.petal.browser.ui.components.PetalExpressivePromptBridge.showConfirm(
+                    activity,
+                    "Install Extension?",
+                    "Download and install Firefox extension \"$extName\"?",
+                    onConfirm = {
+                        com.petal.browser.extensions.PetalExtensionManager.install(responseUrl) { success, message ->
+                            PetalToast.show(activity, message ?: if (success) "Extension installed" else "Extension installation failed")
+                        }
+                    },
+                    onCancel = {}
+                )
             }
             return
         }
@@ -340,15 +350,45 @@ object PetalEngineBridge {
         if (isUserScript) {
             CoroutineScope(Dispatchers.IO).launch {
                 try {
-                    val body = response.body?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
-                    if (body != null) {
-                        val meta = com.petal.browser.compose.store.PetalUserScriptEngine.installScript(activity, body)
+                    val body = response.body?.use { stream ->
+                        val maxBytes = 2 * 1024 * 1024
+                        val out = java.io.ByteArrayOutputStream()
+                        val buf = ByteArray(8192)
+                        var total = 0
+                        while (true) {
+                            val n = stream.read(buf)
+                            if (n < 0) break
+                            total += n
+                            if (total > maxBytes) throw IllegalArgumentException("UserScript exceeds 2 MB limit")
+                            out.write(buf, 0, n)
+                        }
+                        out.toString(Charsets.UTF_8.name())
+                    }
+                    if (!body.isNullOrBlank()) {
+                        val preview = com.petal.browser.compose.store.PetalUserScriptEngine.parseMetadata(body, "preview")
+                        val displayName = preview.name.takeUnless { it == "preview" || it.isBlank() }
+                            ?: parsed?.lastPathSegment
+                            ?: "UserScript"
                         withContext(Dispatchers.Main) {
-                            PetalToast.show(activity, "UserScript installed: ${meta?.name ?: "Unknown"}")
+                            if (activity.isFinishing || activity.isDestroyed) return@withContext
+                            com.petal.browser.ui.components.PetalExpressivePromptBridge.showConfirm(
+                                activity,
+                                "Install UserScript?",
+                                "Install \"$displayName\"? UserScripts run custom JavaScript on matching websites (${preview.matchPatterns.joinToString(", ")}).",
+                                onConfirm = {
+                                    CoroutineScope(Dispatchers.IO).launch {
+                                        val meta = com.petal.browser.compose.store.PetalUserScriptEngine.installScript(activity, body)
+                                        withContext(Dispatchers.Main) {
+                                            PetalToast.show(activity, "UserScript installed: ${meta?.name ?: displayName}")
+                                        }
+                                    }
+                                },
+                                onCancel = {}
+                            )
                         }
                     }
                 } catch (e: Exception) {
-                    Log.e(TAG, "Error installing userscript", e)
+                    Log.e(TAG, "Error handling userscript response", e)
                 }
             }
             return
@@ -372,7 +412,14 @@ object PetalEngineBridge {
             if (bodyStream != null) {
                 activity.runOnUiThread {
                     com.petal.browser.ui.components.PetalDownloadDialogBridge.showDownloadConfirmation(
-                        activity, responseUrl, contentDisposition, mimeType, contentLength
+                        context = activity,
+                        url = responseUrl,
+                        contentDisposition = contentDisposition,
+                        mimeType = mimeType,
+                        contentLength = contentLength,
+                        referrerUrl = referrer,
+                        isPrivate = isPrivate,
+                        onCancel = { runCatching { bodyStream.close() } }
                     ) { confirmedName ->
                         val finalName = confirmedName.ifBlank { fileName }
                         val appContext = activity.applicationContext
@@ -384,7 +431,8 @@ object PetalEngineBridge {
                                 finalName = finalName,
                                 sourceUrl = responseUrl,
                                 mimeType = mimeType,
-                                contentLength = contentLength
+                                contentLength = contentLength,
+                                isPrivate = isPrivate
                             )
                         }
                     }
@@ -399,7 +447,7 @@ object PetalEngineBridge {
 
         activity.runOnUiThread {
             com.petal.browser.ui.components.PetalDownloadDialogBridge.showDownloadConfirmation(
-                activity, responseUrl, contentDisposition, mimeType, contentLength
+                activity, responseUrl, contentDisposition, mimeType, contentLength, referrer, isPrivate
             ) { confirmedName ->
                 val finalName = confirmedName.ifBlank { fileName }
                 com.petal.browser.download.PetalDownloadRouter.download(
@@ -426,7 +474,8 @@ object PetalEngineBridge {
         finalName: String,
         sourceUrl: String,
         mimeType: String?,
-        contentLength: Long
+        contentLength: Long,
+        isPrivate: Boolean = false
     ) {
         val bridge = com.petal.browser.compose.downloads.PetalFetchDownloadBridge
         val source = com.petal.browser.download.DownloadSource.BLOB
@@ -506,13 +555,15 @@ object PetalEngineBridge {
                     null
                 )
             }
-            targetFile?.let {
-                android.media.MediaScannerConnection.scanFile(
-                    context,
-                    arrayOf(it.absolutePath),
-                    arrayOf(mimeType ?: "application/octet-stream"),
-                    null
-                )
+            if (!isPrivate) {
+                targetFile?.let {
+                    android.media.MediaScannerConnection.scanFile(
+                        context,
+                        arrayOf(it.absolutePath),
+                        arrayOf(mimeType ?: "application/octet-stream"),
+                        null
+                    )
+                }
             }
             report(com.petal.browser.compose.downloads.DownloadStatus.STATUS_SUCCESSFUL, copied, 0L, 0L, uriString, null)
             bridge.setLocalHandlers(key, null, null)
@@ -758,28 +809,34 @@ object PetalEngineBridge {
                         return GeckoResult.fromValue(prompt.confirm(AllowOrDeny.ALLOW))
                     }
                     return if (blockPopups) {
-                        if (!target.isNullOrBlank()) {
-                            val act = (context as? com.petal.browser.activity.MainActivity)
-                                ?: (context as? android.content.ContextWrapper)?.baseContext as? com.petal.browser.activity.MainActivity
-                            act?.runOnUiThread {
+                        val act = activityProvider() as? androidx.activity.ComponentActivity
+                        if (act != null && !act.isFinishing && !act.isDestroyed && !target.isNullOrBlank()) {
+                            val result = GeckoResult<GeckoSession.PromptDelegate.PromptResponse>()
+                            val isPrivate = incognitoProvider()
+                            act.runOnUiThread {
                                 com.petal.browser.compose.menu.PetalPopupBlockedBridge.show(
                                     activity = act,
                                     targetUrl = target,
-                                    isIncognito = incognitoProvider(),
+                                    isIncognito = isPrivate,
                                     onAllowOnce = {
-                                        act.addAlbum(null, target, true, incognitoProvider())
+                                        result.complete(prompt.confirm(AllowOrDeny.ALLOW))
                                     },
                                     onAlwaysAllow = {
-                                        if (host != null) {
+                                        if (host != null && !isPrivate) {
                                             val updated = (sp.getStringSet("sp_popup_allowed_domains", emptySet()) ?: emptySet()) + host
                                             sp.edit().putStringSet("sp_popup_allowed_domains", updated).apply()
                                         }
-                                        act.addAlbum(null, target, true, incognitoProvider())
+                                        result.complete(prompt.confirm(AllowOrDeny.ALLOW))
+                                    },
+                                    onDismiss = {
+                                        result.complete(prompt.confirm(AllowOrDeny.DENY))
                                     }
                                 )
                             }
+                            result
+                        } else {
+                            GeckoResult.fromValue(prompt.confirm(AllowOrDeny.DENY))
                         }
-                        GeckoResult.fromValue(prompt.confirm(AllowOrDeny.DENY))
                     } else {
                         GeckoResult.fromValue(prompt.confirm(AllowOrDeny.ALLOW))
                     }
@@ -840,7 +897,7 @@ object PetalEngineBridge {
                     val geckoResult = GeckoResult<GeckoSession.PromptDelegate.PromptResponse>()
                     val act = activityProvider()
                     val option = request.options.firstOrNull()
-                    if (option == null || act !is androidx.activity.ComponentActivity) {
+                    if (option == null || act !is androidx.activity.ComponentActivity || incognitoProvider()) {
                         return GeckoResult.fromValue(request.dismiss())
                     }
 
@@ -848,7 +905,9 @@ object PetalEngineBridge {
                     val username = login.username.orEmpty()
                     val password = login.password.orEmpty()
                     val origin = login.origin.orEmpty()
-                    val domain = origin.ifBlank { login.formActionOrigin.orEmpty() }
+                    val domain = com.petal.browser.passwords.PetalCredentialVault.cleanDomain(
+                        origin.ifBlank { login.formActionOrigin.orEmpty() }
+                    )
 
                     if (password.isBlank() || domain.isBlank()) {
                         return GeckoResult.fromValue(request.dismiss())
@@ -1067,7 +1126,7 @@ object PetalEngineBridge {
                     return geckoResult
                 }
 
-                // ─────────────────────────────────────────────────────────────────
+
                 // Autofill Gaps: Credit Card, Address & FedCM (Identity-Credential)
                 // Note: Credit card autofill, physical address autofill, and FedCM
                 // (Federated Credential Management) prompts are currently not supported in Petal Browser.
@@ -1083,7 +1142,7 @@ object PetalEngineBridge {
                 // 3. FedCM (Identity Credential):
                 //    - Material 3 Expressive provider and account chooser sheets.
                 //    - Privacy policy sheet and consent flow.
-                // ─────────────────────────────────────────────────────────────────
+
 
                 override fun onCreditCardSave(
                     session: GeckoSession,

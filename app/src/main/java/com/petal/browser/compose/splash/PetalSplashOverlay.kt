@@ -1,5 +1,7 @@
 package com.petal.browser.compose.splash
 
+import com.petal.browser.ui.components.PetalSpring
+
 import android.app.Activity
 import android.os.Handler
 import android.os.Looper
@@ -27,10 +29,7 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.petal.browser.ui.theme.PetalExpressiveTheme
 import java.util.concurrent.atomic.AtomicBoolean
 
-/**
- * App-level full-screen launch splash overlay that plays once per process cold-start
- * across all surfaces (restored tabs, external links, and Petal Home).
- */
+// App-level full-screen launch splash overlay that plays once per process cold-start across all surfaces (restored tabs, external links, and Petal Home).
 object PetalSplashOverlay {
 
     private const val OVERLAY_TAG = "petal_app_launch_splash_overlay"
@@ -94,8 +93,8 @@ object PetalSplashOverlay {
                     ) {
                         AnimatedVisibility(
                             visible = visible,
-                            enter = fadeIn(animationSpec = tween(200)),
-                            exit = fadeOut(animationSpec = tween(220)) + scaleOut(targetScale = 1.05f, animationSpec = tween(220))
+                            enter = fadeIn(animationSpec = PetalSpring.calm()),
+                            exit = fadeOut(animationSpec = PetalSpring.calm()) + scaleOut(targetScale = 1.05f, animationSpec = PetalSpring.calm())
                         ) {
                             PetalSplashScreen(
                                 onSplashComplete = {

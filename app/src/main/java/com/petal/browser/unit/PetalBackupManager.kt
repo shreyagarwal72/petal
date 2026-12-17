@@ -128,10 +128,10 @@ object PetalBackupManager {
         if (key.startsWith("sp_home_wallpaper_dim") || key.startsWith("sp_home_wallpaper_blur") ||
             key.startsWith("sp_custom_display_") || key.startsWith("sp_custom_headline_") ||
             key.startsWith("sp_custom_body_") || key.startsWith("sp_reader_font_size") ||
-            key.startsWith("sp_reader_line_height") || key == "sp_font_width" ||
-            key == "sp_font_roundness" || key == "sp_font_size_scale" ||
+            key.startsWith("sp_reader_line_height") || key == "sp_font_size_scale" ||
             key == "sp_zoom_level_scale" || key.startsWith("sp_gs_d_") ||
-            key.startsWith("sp_gs_h_") || key.startsWith("sp_gs_b_")
+            key.startsWith("sp_gs_h_") || key.startsWith("sp_gs_b_") ||
+            key == "sp_blur_strength"
         ) {
             return true
         }
@@ -147,7 +147,7 @@ object PetalBackupManager {
         if (key == null) return false
         return "sp_fontSize" == key || "sp_search_engine" == key ||
                 "sp_searchEngine" == key || "sp_userAgent" == key ||
-                "profile" == key || "sp_app_font" == key ||
+                "profile" == key || "sp_app_font" == key || "sp_font_accent" == key ||
                 "sp_color_style" == key || "sp_palette_id" == key ||
                 "sp_gs_flex_preset" == key || "sp_reader_theme" == key ||
                 "sp_reader_font" == key || "sp_theme_config" == key ||
@@ -157,16 +157,18 @@ object PetalBackupManager {
                 "sp_address_bar_style" == key || "sp_merge_leading" == key ||
                 "sp_merge_trailing" == key || "sp_merge_layout" == key ||
                 "sp_bar_collapse_style" == key ||
+                "sp_address_bar_url_display" == key || "sp_address_bar_progress_style" == key ||
+                "sp_classic_outer_action" == key || "sp_nav_search_style" == key ||
+                "sp_nav_mid_slot" == key ||
                 "sp_liquid_glass_bg_mode" == key || "sp_liquid_glass_bg_image_uri" == key ||
-                "sp_liquid_glass_tint" == key ||
-                "sp_island_mode" == key || "sp_island_anim_style" == key ||
-                "sp_island_anim_speed" == key || "sp_island_anim_bounce" == key ||
-                "sp_island_alignment" == key || "sp_adblock_protection_mode" == key ||
+                "sp_liquid_glass_tint" == key || "sp_blur_method" == key ||
+                "sp_adblock_protection_mode" == key ||
                 "sp_app_lock_passcode" == key || "sp_app_lock_type" == key ||
                 "sp_private_dns_mode" == key || "sp_custom_doh_url" == key ||
                 "sp_nextdns_profile_id" == key ||
                 "sp_torrent_engine" == key || "sp_download_manager_mode" == key ||
                 "sp_custom_font_name" == key || "sp_custom_font_path" == key ||
+                "sp_custom_font_last_valid_path" == key ||
                 "sp_home_wallpaper_uri" == key || "sp_custom_homepage_url" == key ||
                 "sp_home_type" == key || "sp_tab_display_mode" == key ||
                 "sp_inactive_tab_display_mode" == key || "sp_etp_mode" == key ||
@@ -185,9 +187,9 @@ object PetalBackupManager {
     }
 
     private val BUILTIN_PREF_NAMES = arrayOf(
-        "petal_settings", "petal_menu", "petal_tab_groups", "petal_inactive_tabs", "petal_ytdlp",
+        "petal_settings", "petal_menu", "petal_tab_groups", "petal_inactive_tabs",
         "MenuPreferences", "petal_tab_collections_prefs",
-        "petal_inactive_tabs_prefs", "petal_tab_groups_prefs", "petal_ytdlp_engine_prefs",
+        "petal_inactive_tabs_prefs", "petal_tab_groups_prefs",
         // Firefox Sync choices (engines, device name). The account sign-in itself is never backed up.
         "petal_sync_settings"
     )
@@ -199,7 +201,8 @@ object PetalBackupManager {
     @JvmStatic
     fun isSecretPrefName(name: String): Boolean {
         val n = name.lowercase()
-        return n.startsWith("petal_fx") || n.startsWith("fxa") || n.contains("fxa.") ||
+        return n.startsWith("petal_folder_sync") || n.startsWith("petal_sync_vault") ||
+                n.startsWith("petal_fx") || n.startsWith("fxa") || n.contains("fxa.") ||
                 n.startsWith("mozac") || n.startsWith("__androidx_security") ||
                 n.startsWith("androidx.security") || n.startsWith("glean") ||
                 n.startsWith("petal_crash") || n.contains("token") || n.contains("secret") ||
@@ -241,7 +244,7 @@ object PetalBackupManager {
             val valuesObj = JSONObject()
             val typesObj = JSONObject()
             for ((key, value) in sp.all) {
-                if (key == null || value == null) continue
+                if (key == null || value == null || key == PetalBrowserUtils.PREF_CLEAR_EXIT_DIRTY) continue
                 when (value) {
                     is Boolean -> {
                         valuesObj.put(key, value)
@@ -557,6 +560,7 @@ object PetalBackupManager {
         val handler = Handler(Looper.getMainLooper())
         executor.execute {
             try {
+                com.petal.browser.live.PetalLiveActionBus.postBackupProgress("Backing up", "Preparing your data…", -1)
                 val backupJson = buildBackupJson(context, backupBookmarks, backupHistory, backupStartSites, backupTabSessions, backupSavedSites, backupSettings)
                 val dataBytes = backupJson.toString(2).toByteArray(StandardCharsets.UTF_8)
 
@@ -623,11 +627,13 @@ object PetalBackupManager {
 
                 handler.post {
                     PetalToast.show(context, "Backup downloaded to Downloads: $fileName")
+                    com.petal.browser.live.PetalLiveActionBus.postBackupResult(true, "Saved to Downloads: $fileName")
                 }
             } catch (e: Exception) {
                 Log.e("Petal", "backupToDownloadManager error", e)
                 handler.post {
                     PetalToast.show(context, "Backup failed: ${e.message}")
+                    com.petal.browser.live.PetalLiveActionBus.postBackupResult(false, e.message ?: "Unknown error")
                 }
             }
         }
@@ -679,6 +685,7 @@ object PetalBackupManager {
         if (destinationStream == null) {
             Handler(Looper.getMainLooper()).post {
                 PetalToast.show(context, "Backup failed: cannot open file for writing")
+                com.petal.browser.live.PetalLiveActionBus.postBackupResult(false, "Cannot open the file for writing")
             }
             return
         }
@@ -688,6 +695,7 @@ object PetalBackupManager {
         val finalStream = destinationStream
         executor.execute {
             try {
+                com.petal.browser.live.PetalLiveActionBus.postBackupProgress("Backing up", "Collecting your data…", -1)
                 finalStream.use { stream ->
                     val backupJson = buildBackupJson(context, backupBookmarks, backupHistory, backupStartSites, backupTabSessions, backupSavedSites, backupSettings)
                     val dataBytes = backupJson.toString(2).toByteArray(StandardCharsets.UTF_8)
@@ -704,21 +712,25 @@ object PetalBackupManager {
                             context,
                             "${context.getString(R.string.app_done)}: Backup saved (${dataBytes.size} bytes)"
                         )
+                        com.petal.browser.live.PetalLiveActionBus.postBackupResult(true, "${dataBytes.size / 1024} KB saved")
                     }
                 }
             } catch (e: Exception) {
                 Log.e("Petal", "backupToUri error", e)
-                handler.post { PetalToast.show(context, "Backup failed: ${e.message}") }
+                handler.post {
+                    PetalToast.show(context, "Backup failed: ${e.message}")
+                    com.petal.browser.live.PetalLiveActionBus.postBackupResult(false, e.message ?: "Unknown error")
+                }
             }
         }
     }
 
 
-    // ── Files that belong to "themes & settings" (wallpapers, fonts, userscripts, avatars) ──────
+    // Files that belong to "themes & settings" (wallpapers, fonts, userscripts, avatars)
 
     private const val MAX_FILE_BYTES = 6L * 1024 * 1024
     private const val MAX_TOTAL_FILE_BYTES = 16L * 1024 * 1024
-    private val BACKUP_FILE_DIRS = arrayOf("wallpapers", "user_scripts")
+    private val BACKUP_FILE_DIRS = arrayOf("wallpapers", "user_scripts", "fonts")
     private val BACKUP_FILE_NAMES = arrayOf("custom_font.ttf", "petal_user_avatar.png")
 
     private fun isSafeRelativePath(rel: String): Boolean {
@@ -779,6 +791,39 @@ object PetalBackupManager {
      * ONE restore implementation used by both the file-picker and the Documents-folder paths.
      * Merges into existing data (never wipes), skips secret preference files, returns a summary.
      */
+    // Empties the chosen local lists so a restore can replace them. Only call this once the replacement data has been decrypted and parsed, never before.
+    @JvmStatic
+    fun clearForRestore(context: Context, bookmarks: Boolean, history: Boolean, startSites: Boolean, savedSites: Boolean) {
+        val repo = HistoryBookmarkRepository(context)
+        try {
+            repo.open(true)
+            if (bookmarks) repo.clearTable(HistoryBookmarkContract.TABLE_BOOKMARK)
+            if (history) repo.clearTable(HistoryBookmarkContract.TABLE_HISTORY)
+            if (startSites) repo.clearTable(HistoryBookmarkContract.TABLE_START)
+            if (savedSites) {
+                repo.clearTable(HistoryBookmarkContract.TABLE_STANDARD)
+                repo.clearTable(HistoryBookmarkContract.TABLE_TRUSTED)
+                repo.clearTable(HistoryBookmarkContract.TABLE_PROTECTED)
+            }
+        } finally {
+            try { repo.close() } catch (_: Throwable) {}
+        }
+    }
+
+    /**
+     * Additive merge used by folder sync: adds what this device is missing from [json] and returns a
+     * short summary. Never touches tabs or settings, and shows no toast or restart prompt.
+     */
+    @JvmStatic
+    fun mergeSyncSnapshot(
+        context: Context,
+        json: JSONObject,
+        bookmarks: Boolean,
+        history: Boolean,
+        startSites: Boolean,
+        savedSites: Boolean
+    ): String = applyBackupJson(context, json, bookmarks, history, startSites, false, savedSites, false)
+
     private fun applyBackupJson(
         context: Context,
         backupJson: JSONObject,
@@ -801,6 +846,10 @@ object PetalBackupManager {
         fun usable(url: String) = url.isNotEmpty() && !url.equals("about:blank", ignoreCase = true)
 
         val repo = HistoryBookmarkRepository(context)
+        // One read of the existing bookmarks instead of one tree read per imported item.
+        val existingBookmarks: MutableSet<String> = if (restoreBookmarks && backupJson.has("bookmarks")) {
+            com.petal.browser.database.PetalPlacesProvider.getAllBookmarks(context).mapNotNull { it.url?.trim() }.toHashSet()
+        } else HashSet()
         try {
             repo.open(true)
 
@@ -812,14 +861,14 @@ object PetalBackupManager {
                         if (!usable(url)) continue
                         val time = o.optLong("time", System.currentTimeMillis())
                         val reading = o.optBoolean("readingList", false)
-                        if (!repo.checkUrl(url, HistoryBookmarkContract.TABLE_BOOKMARK)) {
+                        if (existingBookmarks.add(url)) {
                             val rec = Record()
                             rec.title = pick(o, "title", "name").ifEmpty { url }
                             rec.url = url
                             rec.time = time
                             val ic = o.optLong("iconColor", if (time > 0) time else 1L)
                             rec.iconColor = if (ic > 0) ic else (if (time > 0) time else 1L)
-                            repo.addBookmark(rec)
+                            repo.addBookmark(rec, countProgress = false)
                             if (reading) { repo.setBookmarkReadingList(url, true); readingAdded++ } else bookmarksAdded++
                         } else if (reading) {
                             repo.setBookmarkReadingList(url, true)
@@ -830,12 +879,22 @@ object PetalBackupManager {
 
             if (restoreHistory) backupJson.optJSONArray("history")?.let { arr ->
                 try {
+                    val seenUrls = HashSet<String>()
+                    val candidates = ArrayList<JSONObject>()
                     for (i in 0 until arr.length()) {
                         val o = arr.optJSONObject(i) ?: continue
                         val url = pick(o, "url", "href", "link").trim()
-                        if (!usable(url) || repo.checkUrl(url, HistoryBookmarkContract.TABLE_HISTORY)) continue
-                        repo.addHistory(Record(pick(o, "title", "name").ifEmpty { url }, url, o.optLong("time", System.currentTimeMillis()), 0L))
-                        historyAdded++
+                        if (usable(url) && seenUrls.add(url)) candidates.add(o)
+                    }
+                    for (chunk in candidates.chunked(500)) {
+                        val urlsInChunk = chunk.map { pick(it, "url", "href", "link").trim() }
+                        val visited = com.petal.browser.database.PetalPlacesProvider.getVisited(context, urlsInChunk)
+                        chunk.forEachIndexed { idx, o ->
+                            if (visited.getOrNull(idx) == true) return@forEachIndexed
+                            val url = urlsInChunk[idx]
+                            repo.addHistory(Record(pick(o, "title", "name").ifEmpty { url }, url, o.optLong("time", System.currentTimeMillis()), 0L))
+                            historyAdded++
+                        }
                     }
                 } catch (e: Exception) { Log.e("Petal", "restore history", e); problems.add("history") }
             }
@@ -895,7 +954,9 @@ object PetalBackupManager {
             backupJson.optJSONObject("files")?.let { filesRestored = restoreBackupFiles(context, it) }
             try {
                 backupJson.optJSONObject("settings")?.let {
-                    restorePreferencesFromJsonObject(PreferenceManager.getDefaultSharedPreferences(context), it)
+                    val defaultSp = PreferenceManager.getDefaultSharedPreferences(context)
+                    restorePreferencesFromJsonObject(defaultSp, it)
+                    com.petal.browser.ui.theme.PetalFontPrefs.migrateLegacyIfNeeded(defaultSp)
                     prefsFiles++
                 }
                 backupJson.optJSONObject("custom_preferences")?.let { custom ->
@@ -920,10 +981,7 @@ object PetalBackupManager {
         if (restoreSettings) parts.add("settings" + if (filesRestored > 0) " + $filesRestored files" else "")
         val head = "Restored: " + parts.joinToString(", ")
         val tail = if (problems.isEmpty()) "" else " (could not restore: ${problems.joinToString()})"
-        if (restoreSettings) {
-            try { com.petal.browser.account.mozilla.PetalFxa.onSettingsRestored(context) } catch (_: Throwable) {}
-        }
-        val hint = if (restoreSettings && prefsFiles > 0) ". Restart Petal to apply all settings. Sign in to Firefox again to resume sync." else "."
+        val hint = if (restoreSettings && prefsFiles > 0) ". Restart Petal to apply all settings." else "."
         return head + tail + hint
     }
 
@@ -952,11 +1010,17 @@ object PetalBackupManager {
     ) {
         val executor: ExecutorService = Executors.newSingleThreadExecutor()
         val handler = Handler(Looper.getMainLooper())
+        // Restoring rewrites many preferences at once; keep the "settings changed" cards quiet.
+        com.petal.browser.live.PetalLiveActionBus.suppressFor(20_000L)
         executor.execute {
             try {
+                com.petal.browser.live.PetalLiveActionBus.postEvent(com.petal.browser.live.LiveEventItem("backup", com.petal.browser.live.LiveEventKind.BACKUP_PROGRESS, "Restoring", "Reading your backup…", -1))
                 val inputStream = context.contentResolver.openInputStream(uri)
                 if (inputStream == null) {
-                    handler.post { PetalToast.show(context, "Failed to open selected file") }
+                    handler.post {
+                        PetalToast.show(context, "Failed to open selected file")
+                        com.petal.browser.live.PetalLiveActionBus.postBackupResult(false, "Could not open the selected file", null, "Restore failed")
+                    }
                     return@execute
                 }
 
@@ -976,6 +1040,7 @@ object PetalBackupManager {
                 )
                 handler.post {
                     PetalToast.show(context, summary)
+                    com.petal.browser.live.PetalLiveActionBus.postBackupResult(true, "Restore finished", null, "Restore complete")
                     if (restoreSettings) {
                         var act: androidx.activity.ComponentActivity? = null
                         var c: Context? = context
@@ -988,7 +1053,7 @@ object PetalBackupManager {
                         }
                         act?.let { activity ->
                             com.petal.browser.ui.components.PetalConfirmSheetBridge.showRestartConfirmation(activity) {
-                                com.petal.browser.flags.PetalRestartManager.restartApp(activity)
+                                com.petal.browser.unit.PetalRestartManager.restartApp(activity)
                             }
                         }
                     }
@@ -997,6 +1062,7 @@ object PetalBackupManager {
                 Log.e("Petal", "restoreFromUri error", e)
                 handler.post {
                     PetalToast.show(context, "Restore failed: ${e.message}")
+                    com.petal.browser.live.PetalLiveActionBus.postBackupResult(false, e.message ?: "Unknown error", null, "Restore failed")
                 }
             }
         }
@@ -1068,7 +1134,7 @@ object PetalBackupManager {
                         }
                         act?.let { activity ->
                             com.petal.browser.ui.components.PetalConfirmSheetBridge.showRestartConfirmation(activity) {
-                                com.petal.browser.flags.PetalRestartManager.restartApp(activity)
+                                com.petal.browser.unit.PetalRestartManager.restartApp(activity)
                             }
                         }
                     }
@@ -1222,14 +1288,18 @@ object PetalBackupManager {
     }
 
     @JvmStatic
-    fun exportList(context: Context?) {}
+    fun exportFontConfigJson(context: Context): String {
+        val sp = PreferenceManager.getDefaultSharedPreferences(context)
+        return com.petal.browser.ui.theme.PetalFontPrefs.exportJson(sp).toString(2)
+    }
 
     @JvmStatic
-    fun importList(context: Context?) {}
-
-    @JvmStatic
-    fun exportHistory(context: Context?) {}
-
-    @JvmStatic
-    fun importHistory(context: Context?) {}
+    fun importFontConfigJson(context: Context, rawJson: String): Boolean {
+        return try {
+            val sp = PreferenceManager.getDefaultSharedPreferences(context)
+            com.petal.browser.ui.theme.PetalFontPrefs.importJson(sp, JSONObject(rawJson))
+        } catch (_: Throwable) {
+            false
+        }
+    }
 }

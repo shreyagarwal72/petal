@@ -24,11 +24,11 @@ import com.petal.browser.BuildConfig
 object PetalBatteryOptimization {
     private const val TAG = "PetalBatteryOpt"
 
-    /** Prompt at most once per app process so tab switches don't re-trigger the dialog. */
+    // Prompt at most once per app process so tab switches don't re-trigger the dialog.
     @Volatile
     private var promptedThisProcess = false
 
-    /** True when Petal is already exempt (or when the state cannot be determined: never nag blindly). */
+    // True when Petal is already exempt (or when the state cannot be determined: never nag blindly).
     @JvmStatic
     fun isExempt(context: Context): Boolean = try {
         val pm = context.applicationContext.getSystemService(Context.POWER_SERVICE) as PowerManager
@@ -37,10 +37,7 @@ object PetalBatteryOptimization {
         true
     }
 
-    /**
-     * Whether the Downloads page should show the permission prompt right now.
-     * Always false on Google Play / AAB builds to avoid restricted dialogs.
-     */
+    // Whether the Downloads page should show the permission prompt right now. Always false on Google Play / AAB builds to avoid restricted dialogs.
     @JvmStatic
     fun shouldPrompt(context: Context): Boolean {
         if (BuildConfig.IS_PLAY_STORE_BUILD) return false

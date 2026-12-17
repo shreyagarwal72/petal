@@ -98,7 +98,7 @@ object PetalAndroidUtils {
 
     private var sp: SharedPreferences? = null
 
-    /** Tracks the single currently-visible Snackbar so we can dismiss it before showing another. */
+    // Tracks the single currently-visible Snackbar so we can dismiss it before showing another.
     private var sActiveSnackbar: WeakReference<Snackbar>? = null
 
     private fun trackAndShow(snackbar: Snackbar) {
@@ -240,8 +240,9 @@ object PetalAndroidUtils {
                                     put("Cache-Control", "no-transform")
                                     put("Referer", url)
                                 }
+                                val isPrivateSession = (activity as? MainActivity)?.viewModel?.activeTab?.value?.content?.private == true
                                 PetalFetchDownloadBridge.enqueueMediaDownload(
-                                    activity, url, finalFileName, null, userAgent, cookie, extraHeaders, null, null
+                                    activity, url, finalFileName, null, userAgent, cookie, extraHeaders, isPrivateSession
                                 )
                             }
                         } catch (e: Exception) {
@@ -487,16 +488,23 @@ object PetalAndroidUtils {
     fun setupDialog(context: Context, dialog: Dialog?) {
         try {
             if (dialog == null) return
-            val typedValue = TypedValue()
-            context.theme.resolveAttribute(R.attr.colorPrimary, typedValue, true)
-            val primaryColor = typedValue.data
+            val primaryColor = PetalViewThemeBridge.tokenColor(context, "primary")
+                ?: run {
+                    val typedValue = TypedValue()
+                    context.theme.resolveAttribute(R.attr.colorPrimary, typedValue, true)
+                    typedValue.data
+                }
 
-            val surfaceValue = TypedValue()
-            context.theme.resolveAttribute(R.attr.colorSurfaceContainerHigh, surfaceValue, true)
-            if (surfaceValue.data == 0) {
-                context.theme.resolveAttribute(R.attr.colorSurface, surfaceValue, true)
-            }
-            val surfaceColor = surfaceValue.data
+            val surfaceColor = PetalViewThemeBridge.tokenColor(context, "surfaceContainerHigh")
+                ?: PetalViewThemeBridge.tokenColor(context, "surface")
+                ?: run {
+                    val surfaceValue = TypedValue()
+                    context.theme.resolveAttribute(R.attr.colorSurfaceContainerHigh, surfaceValue, true)
+                    if (surfaceValue.data == 0) {
+                        context.theme.resolveAttribute(R.attr.colorSurface, surfaceValue, true)
+                    }
+                    surfaceValue.data
+                }
 
             val imageView = dialog.findViewById<ImageView>(android.R.id.icon)
             if (imageView != null && primaryColor != 0) {
@@ -504,15 +512,33 @@ object PetalAndroidUtils {
             }
 
             dialog.window?.let { window ->
-                val backgroundDrawable = GradientDrawable().apply {
-                    shape = GradientDrawable.RECTANGLE
-                    setColor(if (surfaceColor != 0) surfaceColor else Color.parseColor("#1C1B1F"))
-                    cornerRadius = convertDpToPixel(28f, context).toFloat()
+                val hasCompose = window.decorView.let { decor ->
+                    fun hasComposeView(v: View): Boolean {
+                        if (v is androidx.compose.ui.platform.ComposeView) return true
+                        if (v is ViewGroup) {
+                            for (i in 0 until v.childCount) {
+                                if (hasComposeView(v.getChildAt(i))) return true
+                            }
+                        }
+                        return false
+                    }
+                    hasComposeView(decor)
                 }
-                window.setBackgroundDrawable(backgroundDrawable)
-                window.setDimAmount(0.32f)
-                window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-                window.decorView.elevation = convertDpToPixel(12f, context).toFloat()
+                if (hasCompose) {
+                    window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+                    window.setDimAmount(0.35f)
+                    window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+                } else {
+                    val backgroundDrawable = GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        setColor(if (surfaceColor != 0) surfaceColor else Color.parseColor("#1C1B1F"))
+                        cornerRadius = convertDpToPixel(28f, context).toFloat()
+                    }
+                    window.setBackgroundDrawable(backgroundDrawable)
+                    window.setDimAmount(0.32f)
+                    window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+                    window.decorView.elevation = convertDpToPixel(12f, context).toFloat()
+                }
             }
         } catch (ignored: Exception) {}
     }
@@ -823,7 +849,7 @@ object PetalAndroidUtils {
             }
             val actionColor = if (primaryInverse.data != 0) primaryInverse.data else Color.parseColor("#FFB1C8")
             actionView.setTextColor(actionColor)
-            actionView.typeface = Typeface.create(PetalFontHelper.getAppTypeface(context), Typeface.BOLD)
+            actionView.typeface = PetalFontHelper.getAppTypeface(context, weight = 700)
             actionView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
         }
 

@@ -1,5 +1,7 @@
 package com.petal.browser.compose.composable
 
+import com.petal.browser.ui.components.PetalSpring
+
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import androidx.activity.ComponentActivity
 import androidx.compose.animation.AnimatedVisibility
@@ -102,7 +104,7 @@ fun PetalLoadingIndicator(
 ) {
     val indicatorColor by animateColorAsState(
         targetValue = color,
-        animationSpec = spring(stiffness = Spring.StiffnessLow),
+        animationSpec = PetalSpring.calm(),
         label = "PetalLoadingIndicatorColor"
     )
 
@@ -133,10 +135,7 @@ fun PetalContainedLoadingIndicator(
     )
 }
 
-/**
- * Contained loading indicator used specifically for pull-to-refresh.
- * Always indeterminate so the Material 3 Expressive continuous shape-morphing animation runs.
- */
+// Contained loading indicator used specifically for pull-to-refresh. Always indeterminate so the Material 3 Expressive continuous shape-morphing animation runs.
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ContainedRefreshLoadingIndicator(
@@ -144,12 +143,12 @@ private fun ContainedRefreshLoadingIndicator(
 ) {
     val containerColor by animateColorAsState(
         targetValue = MaterialTheme.colorScheme.primary,
-        animationSpec = spring(stiffness = Spring.StiffnessLow),
+        animationSpec = PetalSpring.calm(),
         label = "RefreshBarContainerColor"
     )
     val indicatorColor by animateColorAsState(
         targetValue = MaterialTheme.colorScheme.onPrimary,
-        animationSpec = spring(stiffness = Spring.StiffnessLow),
+        animationSpec = PetalSpring.calm(),
         label = "RefreshBarIndicatorColor"
     )
 
@@ -160,16 +159,14 @@ private fun ContainedRefreshLoadingIndicator(
     )
 }
 
-/** Where the indicator waits (hidden behind the bar) and where it rests while refreshing. */
+// Where the indicator waits (hidden behind the bar) and where it rests while refreshing.
 private val RefreshIndicatorStartY = (-40).dp
 private val RefreshIndicatorRestY = 12.dp
 
-/** Room for the whole indicator travel: 8 top pad + 40 max pull + 42 circle + bounce/shadow. */
+// Room for the whole indicator travel: 8 top pad + 40 max pull + 42 circle + bounce/shadow.
 private val RefreshBarContainerHeight = 120.dp
 
-/**
- * RefreshBar pull-to-refresh loading indicator utilizing [ContainedLoadingIndicator].
- */
+// RefreshBar pull-to-refresh loading indicator utilizing [ContainedLoadingIndicator].
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun RefreshBarLoadingIndicator(
@@ -222,9 +219,9 @@ fun RefreshBarLoadingIndicatorLazy(
                     shown.animateTo(
                         targetValue = if (isRefreshing) 1f else 0f,
                         animationSpec = if (isRefreshing) {
-                            spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow)
+                            PetalSpring.calm()
                         } else {
-                            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
+                            PetalSpring.calm()
                         }
                     )
                 }
@@ -234,7 +231,7 @@ fun RefreshBarLoadingIndicatorLazy(
     // Small "release to refresh" pop when the pull reaches the commit distance.
     val pop by animateFloatAsState(
         targetValue = if (ready) 1.14f else 1f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
+        animationSpec = PetalSpring.calm(),
         label = "LoadingIndicatorPop"
     )
 
@@ -262,6 +259,9 @@ fun RefreshBarLoadingIndicatorLazy(
 class PetalRefreshBarState {
     var isRefreshing by mutableStateOf(false)
     var pullProgress by mutableFloatStateOf(0f)
+
+    // The layout whose own (Firefox-style) spinner must follow the live theme colors.
+    var nativeLayout by mutableStateOf<com.petal.browser.browser.PetalVerticalSwipeRefreshLayout?>(null)
 }
 
 object PetalRefreshBarBridge {
@@ -277,6 +277,7 @@ object PetalRefreshBarBridge {
         layout: com.petal.browser.browser.PetalVerticalSwipeRefreshLayout
     ) {
         val state = PetalRefreshBarState()
+        state.nativeLayout = layout
         layout.onPullProgress = { state.pullProgress = it }
         layout.onRefreshStateChanged = { refreshing ->
             state.isRefreshing = refreshing
@@ -322,15 +323,12 @@ object PetalRefreshBarBridge {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
                 val sp = PreferenceManager.getDefaultSharedPreferences(activity)
-                val fontName = sp.getString("sp_app_font", "GS_FLEX") ?: "GS_FLEX"
                 val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                 val paletteId = sp.getString("sp_palette_id", defaultPaletteId) ?: defaultPaletteId
                 val isAmoled = sp.getBoolean("sp_amoled", false)
                 val dynamicColor = sp.getBoolean("useDynamicColor", isDynamicColorSupported)
 
-                val appFont = remember(fontName) {
-                    com.petal.browser.ui.theme.AppFont.fromName(fontName)
-                }
+                val fontState = com.petal.browser.ui.theme.rememberFontState()
                 val colorStyle = remember(styleName) {
                     try { com.petal.browser.ui.theme.ColorStyle.valueOf(styleName) } catch (e: Exception) { com.petal.browser.ui.theme.ColorStyle.TONAL_SPOT }
                 }
@@ -338,11 +336,12 @@ object PetalRefreshBarBridge {
                 PetalExpressiveTheme(
                     dynamicColor = dynamicColor,
                     useAmoled = isAmoled,
-                    appFont = appFont,
+                    fontState = fontState,
                     colorStyle = colorStyle,
                     paletteId = paletteId
                 ) {
-                    RefreshBarLoadingIndicatorLazy(
+                    com.petal.browser.ui.components.PetalPullRefreshNativeTheme(state.nativeLayout)
+                    com.petal.browser.ui.components.PetalPullRefreshIndicator(
                         isRefreshing = state.isRefreshing,
                         pullProgressProvider = { state.pullProgress }
                     )

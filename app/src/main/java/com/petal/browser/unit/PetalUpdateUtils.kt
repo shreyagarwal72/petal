@@ -28,10 +28,7 @@ import java.util.Random
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
-/**
- * Petal Browser Update Engine with Material 3 Expressive UI.
- * Strictly tracks and notifies the user only when a newer update version is available.
- */
+// Petal Browser Update Engine with Material 3 Expressive UI. Strictly tracks and notifies the user only when a newer update version is available.
 object PetalUpdateUtils {
 
     private const val TAG = "PetalUpdateUtils"
@@ -297,10 +294,7 @@ object PetalUpdateUtils {
         return null
     }
 
-    /**
-     * Petal versioning: 4.6, 4.7 = stable. 4.6.1, 4.7.1 (any patch number above 0)
-     * or tags with -beta / -alpha / -rc = pre-release.
-     */
+    // Petal versioning: 4.6, 4.7 = stable. 4.6.1, 4.7.1 (any patch number above 0) or tags with -beta / -alpha / -rc = pre-release.
     @JvmStatic
     fun isPreReleaseVersion(version: String?): Boolean {
         if (version.isNullOrBlank()) return false

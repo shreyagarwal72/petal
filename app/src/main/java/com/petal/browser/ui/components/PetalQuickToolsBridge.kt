@@ -1,6 +1,5 @@
 /*
  * PetalQuickToolsBridge.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Quick Tools Bridge: coordinates UI bottom sheets, script injections, and
  * tool actions for Petal Browser matching Omni Browser reference.
  *
@@ -20,18 +19,26 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.view.ViewGroup
+import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.preference.PreferenceManager
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import kotlinx.coroutines.launch
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.petal.browser.activity.MainActivity
@@ -56,8 +63,8 @@ object PetalQuickToolsBridge {
     ) {
         val act = activeMainActivity
         when {
-            controller is PetalTabViewController -> controller.evaluateJavascript(script, callback)
             act != null -> act.evaluateJavascriptInActiveTab(script) { callback?.invoke(it) }
+            controller is PetalTabViewController -> controller.evaluateJavascript(script, callback)
             else -> callback?.invoke(null)
         }
     }
@@ -91,8 +98,8 @@ object PetalQuickToolsBridge {
     private fun reloadTab(controller: AlbumController?) {
         val act = activeMainActivity
         when {
-            controller is PetalTabViewController -> controller.reload()
             act != null -> act.reloadCurrentBrowserTab()
+            controller is PetalTabViewController -> controller.reload()
             else -> {}
         }
     }
@@ -100,8 +107,8 @@ object PetalQuickToolsBridge {
     private fun loadUrlInTab(controller: AlbumController?, url: String) {
         val act = activeMainActivity
         when {
-            controller is PetalTabViewController -> controller.loadUrl(url)
             act != null -> act.viewModel.loadUrl(url)
+            controller is PetalTabViewController -> controller.loadUrl(url)
             else -> {}
         }
     }
@@ -126,25 +133,58 @@ object PetalQuickToolsBridge {
 
             val sp = PreferenceManager.getDefaultSharedPreferences(activity)
             composeView = ComposeView(activity).apply {
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+                )
                 setViewTreeLifecycleOwner(activity)
                 setViewTreeViewModelStoreOwner(activity)
                 setViewTreeSavedStateRegistryOwner(activity)
                 setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindowOrReleasedFromPool)
                 setContent {
-                    val fontName = sp.getString("sp_app_font", "PETAL") ?: "PETAL"
+                    val fontState = com.petal.browser.ui.theme.rememberFontState()
                     val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                     val paletteId = sp.getString("sp_palette_id", com.petal.browser.ui.theme.defaultPaletteId) ?: com.petal.browser.ui.theme.defaultPaletteId
                     val dynamicColor = sp.getBoolean("useDynamicColor", com.petal.browser.ui.theme.isDynamicColorSupported)
                     val isAmoled = sp.getBoolean("sp_amoled", false)
-                    val appFont = remember(fontName) { AppFont.fromName(fontName) }
                     val colorStyle = remember(styleName) {
                         try { ColorStyle.valueOf(styleName) } catch (_: Exception) { ColorStyle.TONAL_SPOT }
+                    }
+
+                    val predictiveBackProgress = remember { androidx.compose.animation.core.Animatable(0f).apply { updateBounds(0f, 1f) } }
+                    val predictiveBackEnabled by com.petal.browser.predictive.PetalPredictiveJunction.isPredictiveBackEnabled.collectAsState()
+                    val reduceMotion = com.petal.browser.ui.components.rememberReduceMotion()
+                    val coroutineScope = rememberCoroutineScope()
+
+                    if (predictiveBackEnabled && !reduceMotion) {
+                        PredictiveBackHandler(enabled = true) { progressFlow ->
+                            try {
+                                progressFlow.collect { backEvent ->
+                                    predictiveBackProgress.snapTo(backEvent.progress)
+                                }
+                                // Finish the dismissal pose before removing the view; removing it at the
+                                // release pose made the sheet pop out of existence mid-swipe.
+                                predictiveBackProgress.animateTo(1f, PetalSpring.quick())
+                                cleanup()
+                            } catch (_: kotlinx.coroutines.CancellationException) {
+                                coroutineScope.launch {
+                                    predictiveBackProgress.animateTo(
+                                        0f,
+                                        PetalSpring.calm()
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        androidx.activity.compose.BackHandler(enabled = true) {
+                            cleanup()
+                        }
                     }
 
                     PetalExpressiveTheme(
                         dynamicColor = dynamicColor,
                         useAmoled = isAmoled,
-                        appFont = appFont,
+                        fontState = fontState,
                         colorStyle = colorStyle,
                         paletteId = paletteId
                     ) {
@@ -158,21 +198,51 @@ object PetalQuickToolsBridge {
                             com.petal.browser.ui.glass.LocalPetalGlassSource provides hostSource,
                             com.petal.browser.ui.glass.LocalPetalGlassWallpaper provides wallpaper
                         ) {
-                            Box(Modifier.fillMaxWidth()) {
-                                if (isGlass) {
-                                    com.petal.browser.ui.containment.PetalSheetGlassBackdrop(wallpaper, Modifier.matchParentSize())
-                                }
-                                PetalQuickToolsSheet(
-                                    currentPageUrl = currentUrl,
-                                    currentPageTitle = currentTitle,
-                                    onToolClicked = { tool ->
-                                        cleanup()
-                                        handleToolClick(activity, currentController, currentUrl, currentTitle, tool)
-                                    },
-                                    onDismissRequest = {
-                                        cleanup()
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .drawBehind {
+                                        drawRect(Color.Black.copy(alpha = (0.40f * (1f - predictiveBackProgress.value)).coerceIn(0f, 1f)))
                                     }
-                                )
+                                    .clickable(
+                                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                                        indication = null,
+                                        onClick = { cleanup() }
+                                    ),
+                                contentAlignment = Alignment.BottomCenter
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .graphicsLayer {
+                                            val backProgress = predictiveBackProgress.value
+                                            val scale = (1f - (backProgress * 0.08f)).coerceIn(0.92f, 1f)
+                                            scaleX = scale
+                                            scaleY = scale
+                                            translationY = backProgress * 200.dp.toPx()
+                                            alpha = (1f - (backProgress * 0.35f)).coerceIn(0f, 1f)
+                                        }
+                                        .clickable(
+                                            interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                                            indication = null,
+                                            onClick = {}
+                                        )
+                                ) {
+                                    if (isGlass) {
+                                        com.petal.browser.ui.containment.PetalSheetGlassBackdrop(wallpaper, Modifier.matchParentSize())
+                                    }
+                                    PetalQuickToolsSheet(
+                                        currentPageUrl = currentUrl,
+                                        currentPageTitle = currentTitle,
+                                        onToolClicked = { tool ->
+                                            cleanup()
+                                            handleToolClick(activity, currentController, currentUrl, currentTitle, tool)
+                                        },
+                                        onDismissRequest = {
+                                            cleanup()
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
@@ -202,13 +272,18 @@ object PetalQuickToolsBridge {
             }
 
             QuickToolId.TRANSLATOR -> {
-                if (currentUrl.isNotEmpty() && !currentUrl.startsWith("about:")) {
-                    evaluateJavascript(controller, "document.dispatchEvent(new CustomEvent('petal-translate-start'));") {
-                        try {
-                            val translateUrl = "https://translate.google.com/translate?sl=auto&tl=en&u=${URLEncoder.encode(currentUrl, "UTF-8")}"
-                            loadUrlInTab(controller, translateUrl)
-                        } catch (_: Exception) {}
-                    }
+                // On-device Firefox Translations (GeckoView). Page text and URLs never leave the device.
+                val tabId = com.petal.browser.engine.gecko.PetalEngineStore.getStore(activity).state.selectedTabId
+                val state = tabId?.let { com.petal.browser.engine.gecko.PetalTranslationsManager.states.value[it] }
+                val tab = activity.viewModel.activeTab.value
+                val session = tab?.engineState?.engineSession?.let { com.petal.browser.engine.gecko.PetalEngineBridge.extractGeckoSession(it) }
+                    ?: (controller as? com.petal.browser.browser.PetalTabViewController)?.getGeckoSession()
+                if (tabId != null && state != null && session != null && state.isTranslated) {
+                    com.petal.browser.engine.gecko.PetalTranslationsManager.restoreOriginal(tabId, session)
+                } else if (tabId != null && state != null && session != null && state.isTranslatable && !state.pageLanguage.isNullOrBlank()) {
+                    com.petal.browser.engine.gecko.PetalTranslationsManager.translate(
+                        tabId, session, state.pageLanguage, state.targetLanguage
+                    )
                 } else {
                     PetalToast.show(activity, activity.getString(R.string.ui_navigate_to_translate))
                 }
@@ -375,6 +450,7 @@ object PetalQuickToolsBridge {
                             }
                             android.media.MediaScannerConnection.scanFile(activity, arrayOf(file.absolutePath), arrayOf("image/png"), null)
                             PetalToast.show(activity, activity.getString(R.string.ui_screenshot_saved))
+                            com.petal.browser.live.PetalLiveActionBus.postSimple(com.petal.browser.live.LiveEventKind.SCREENSHOT_SAVED, "screenshot", "Screenshot saved", "Pictures/Petal")
                         } catch (e: Exception) {
                             PetalToast.show(activity, activity.getString(R.string.ui_screenshot_captured))
                         }
@@ -449,7 +525,7 @@ object PetalQuickToolsBridge {
                 setViewTreeSavedStateRegistryOwner(activity)
                 setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindowOrReleasedFromPool)
                 setContent {
-                    val fontName = sp.getString("sp_app_font", "PETAL") ?: "PETAL"
+                    val fontState = com.petal.browser.ui.theme.rememberFontState()
                     val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                     val paletteId = sp.getString("sp_palette_id", com.petal.browser.ui.theme.defaultPaletteId) ?: com.petal.browser.ui.theme.defaultPaletteId
                     val dynamicColor = sp.getBoolean("useDynamicColor", com.petal.browser.ui.theme.isDynamicColorSupported)
@@ -459,7 +535,7 @@ object PetalQuickToolsBridge {
                     PetalExpressiveTheme(
                         dynamicColor = dynamicColor,
                         useAmoled = isAmoled,
-                        appFont = remember(fontName) { AppFont.fromName(fontName) },
+                        fontState = fontState,
                         colorStyle = remember(styleName) {
                             try { ColorStyle.valueOf(styleName) } catch (_: Exception) { ColorStyle.TONAL_SPOT }
                         },
@@ -513,7 +589,7 @@ object PetalQuickToolsBridge {
                 setViewTreeSavedStateRegistryOwner(activity)
                 setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindowOrReleasedFromPool)
                 setContent {
-                    val fontName = sp.getString("sp_app_font", "PETAL") ?: "PETAL"
+                    val fontState = com.petal.browser.ui.theme.rememberFontState()
                     val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                     val paletteId = sp.getString("sp_palette_id", com.petal.browser.ui.theme.defaultPaletteId) ?: com.petal.browser.ui.theme.defaultPaletteId
                     val dynamicColor = sp.getBoolean("useDynamicColor", com.petal.browser.ui.theme.isDynamicColorSupported)
@@ -522,7 +598,7 @@ object PetalQuickToolsBridge {
                     PetalExpressiveTheme(
                         dynamicColor = dynamicColor,
                         useAmoled = isAmoled,
-                        appFont = remember(fontName) { AppFont.fromName(fontName) },
+                        fontState = fontState,
                         colorStyle = remember(styleName) {
                             try { ColorStyle.valueOf(styleName) } catch (_: Exception) { ColorStyle.TONAL_SPOT }
                         },
@@ -592,7 +668,7 @@ object PetalQuickToolsBridge {
                     setViewTreeSavedStateRegistryOwner(activity)
                     setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindowOrReleasedFromPool)
                     setContent {
-                        val fontName = sp.getString("sp_app_font", "PETAL") ?: "PETAL"
+                        val fontState = com.petal.browser.ui.theme.rememberFontState()
                         val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                         val paletteId = sp.getString("sp_palette_id", com.petal.browser.ui.theme.defaultPaletteId) ?: com.petal.browser.ui.theme.defaultPaletteId
                         val dynamicColor = sp.getBoolean("useDynamicColor", com.petal.browser.ui.theme.isDynamicColorSupported)
@@ -601,7 +677,7 @@ object PetalQuickToolsBridge {
                         PetalExpressiveTheme(
                             dynamicColor = dynamicColor,
                             useAmoled = isAmoled,
-                            appFont = remember(fontName) { AppFont.fromName(fontName) },
+                            fontState = fontState,
                             colorStyle = remember(styleName) {
                                 try { ColorStyle.valueOf(styleName) } catch (_: Exception) { ColorStyle.TONAL_SPOT }
                             },

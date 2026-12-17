@@ -1,6 +1,5 @@
 /*
  * PetalSettingsSearchIndex.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Comprehensive search index and typo-tolerant search engine for Petal Settings.
  * Indexes all preferences, toggles, controls, and features across all 10 categories.
  */
@@ -9,9 +8,7 @@ package com.petal.browser.compose.settings
 
 import kotlin.math.min
 
-/**
- * A searchable setting item representing a specific preference, toggle, or feature.
- */
+// A searchable setting item representing a specific preference, toggle, or feature.
 data class SettingsSearchItem(
     val id: String,
     val title: String,
@@ -20,9 +17,7 @@ data class SettingsSearchItem(
     val keywords: List<String>
 )
 
-/**
- * Result of a settings search, including matching categories, matching items, and optional spelling correction.
- */
+// Result of a settings search, including matching categories, matching items, and optional spelling correction.
 data class SettingsSearchResult(
     val query: String,
     val didYouMean: String? = null,
@@ -33,6 +28,28 @@ data class SettingsSearchResult(
 object PetalSettingsSearchIndex {
 
     val allItems: List<SettingsSearchItem> = listOf(
+        // ==================== APP ICON ====================
+        SettingsSearchItem(
+            id = "app_icon_choose",
+            title = "App Icon",
+            subtitle = "Choose the Petal launcher icon (applied when closing Petal)",
+            category = SettingsCategory.APP_ICON,
+            keywords = listOf("icon", "app icon", "launcher", "logo", "alias", "bloom", "swirl", "classic", "shield", "lens", "globe", "pointer", "window", "home screen", "themed icon", "material you")
+        ),
+        SettingsSearchItem(
+            id = "app_icon_intro",
+            title = "Launch Style (App Intro & Quantum)",
+            subtitle = "Choose App Intro or Quantum Web Animation and preview startup splashes",
+            category = SettingsCategory.APP_ICON,
+            keywords = listOf("intro", "splash", "launch", "launch style", "quantum", "quantum web animation", "animation", "startup", "launch animation", "icon")
+        ),
+        SettingsSearchItem(
+            id = "app_icon_ripple",
+            title = "Launch Ripple Effect",
+            subtitle = "Fluid liquid displacement ripple on startup and when switching app icons",
+            category = SettingsCategory.APP_ICON,
+            keywords = listOf("ripple", "launch ripple", "liquid ripple", "displacement", "startup effect")
+        ),
         // ==================== API & INTEGRATIONS ====================
         SettingsSearchItem(
             id = "ai_provider",
@@ -54,13 +71,6 @@ object PetalSettingsSearchIndex {
             subtitle = "Select specific models (GPT-4o, Claude 3.5 Sonnet, Gemini 1.5 Pro, Llama 3, DeepSeek R1, etc.)",
             category = SettingsCategory.API_INTEGRATIONS,
             keywords = listOf("model", "gpt-4o", "sonnet", "haiku", "llama", "deepseek", "flash", "pro", "r1", "v3", "qwen")
-        ),
-        SettingsSearchItem(
-            id = "api_live_suggestions",
-            title = "Live Search Suggestions",
-            subtitle = "Query search suggestion API dynamically as you type in the address bar",
-            category = SettingsCategory.API_INTEGRATIONS,
-            keywords = listOf("live suggestions", "query suggestions", "autocomplete", "search api", "typeahead")
         ),
 
         // ==================== APPEARANCE & THEME ====================
@@ -88,16 +98,30 @@ object PetalSettingsSearchIndex {
         SettingsSearchItem(
             id = "appearance_fonts",
             title = "App Typography & Custom Fonts",
-            subtitle = "Select built-in fonts (Petal, Product Sans, Roboto, Inter, Outfit, Open Sans, Space Grotesk) or import custom TTF/OTF",
+            subtitle = "Select built-in fonts (Google Sans Flex / Petal Signature, Nunito, System) or import custom TTF/OTF",
             category = SettingsCategory.APPEARANCE,
-            keywords = listOf("font", "typography", "custom font", "product sans", "roboto", "inter", "outfit", "typeface", "ttf", "otf", "text style")
+            keywords = listOf("font", "typography", "custom font", "google sans flex", "petal signature", "nunito", "system", "typeface", "ttf", "otf", "text style")
         ),
         SettingsSearchItem(
             id = "appearance_font_sliders",
-            title = "Font Width, Weight & Roundness",
-            subtitle = "Fine-tune font variable axes: width stretching, bold weight, and corner roundness",
+            title = "Variable Font Axes & Presets",
+            subtitle = "Customize Weight, Width, Optical Size, Grade, Slant & Roundness across Display, Headline & Body",
             category = SettingsCategory.APPEARANCE,
-            keywords = listOf("font weight", "font width", "font roundness", "bold", "variable font", "stretch", "sliders")
+            keywords = listOf("font weight", "font width", "optical size", "grade", "slant", "font roundness", "variable font", "preset", "neo", "impact", "airy", "sliders")
+        ),
+        SettingsSearchItem(
+            id = "appearance_font_accent",
+            title = "Font Accent Color",
+            subtitle = "Tint headings, labels, or all text with your theme accent color",
+            category = SettingsCategory.APPEARANCE,
+            keywords = listOf("font accent", "text color", "headings", "labels", "typography color")
+        ),
+        SettingsSearchItem(
+            id = "appearance_font_test",
+            title = "Font Test Lab",
+            subtitle = "Preview type scale, presets, and global variable axis overrides with custom text",
+            category = SettingsCategory.APPEARANCE,
+            keywords = listOf("font test", "typography test", "type scale", "preview")
         ),
         SettingsSearchItem(
             id = "appearance_color_styles",
@@ -119,6 +143,13 @@ object PetalSettingsSearchIndex {
             subtitle = "Enable or disable all 35 authentic Material 3 Expressive shapes across homescreen, quick tools, badges, and settings",
             category = SettingsCategory.APPEARANCE,
             keywords = listOf("expressive shapes", "material 3 shapes", "35 shapes", "polygons", "geometry", "icons", "shortcuts", "badges")
+        ),
+        SettingsSearchItem(
+            id = "appearance_layout_controls",
+            title = "Pull to Refresh Style",
+            subtitle = "Pick the pull-down refresh indicator: Current, Overcast Morph, Firefox, Wavy Arc, Morph Ladder or Liquid Bridge",
+            category = SettingsCategory.APPEARANCE,
+            keywords = listOf("pull to refresh", "pull down", "refresh", "reload", "spinner", "indicator", "overcast", "firefox", "wavy", "morph", "liquid", "bridge", "ladder", "swipe refresh")
         ),
         SettingsSearchItem(
             id = "appearance_refresh_rate",
@@ -144,39 +175,18 @@ object PetalSettingsSearchIndex {
 
         // ==================== PRIVACY & SECURITY ====================
         SettingsSearchItem(
+            id = "privacy_profile",
+            title = "Privacy Profile",
+            subtitle = "Choose between Standard, Hardened (Recommended), and Strict hardening baselines",
+            category = SettingsCategory.PRIVACY,
+            keywords = listOf("privacy profile", "standard", "hardened", "strict", "arkenfox", "baseline")
+        ),
+        SettingsSearchItem(
             id = "privacy_adblock",
-            title = "AdBlock & Tracker Protection",
-            subtitle = "Block invasive advertisements, tracking scripts, and malicious popups",
+            title = "Ad & Tracker Shield",
+            subtitle = "Block invasive advertisements and trackers, manage filter lists and site exceptions",
             category = SettingsCategory.PRIVACY,
-            keywords = listOf("adblock", "ads", "block ads", "trackers", "ad blocker", "filters", "advertisement", "ublock")
-        ),
-        SettingsSearchItem(
-            id = "privacy_etp",
-            title = "Enhanced Tracking Protection (ETP)",
-            subtitle = "Standard and Strict tracking protection, Total Cookie Protection and state partitioning",
-            category = SettingsCategory.PRIVACY,
-            keywords = listOf("etp", "tracking protection", "strict", "total cookie protection", "tcp", "isolate cookies", "partitioning")
-        ),
-        SettingsSearchItem(
-            id = "privacy_incognito",
-            title = "Private Browsing & Biometric Lock",
-            subtitle = "Biometric lock for incognito tabs and clear browsing data on app exit",
-            category = SettingsCategory.PRIVACY,
-            keywords = listOf("incognito", "private", "biometric", "fingerprint lock", "clear on exit", "quit")
-        ),
-        SettingsSearchItem(
-            id = "privacy_passwords",
-            title = "Password Manager & Autofill Vault",
-            subtitle = "Encrypted credentials, saved logins, passkeys, and breach alerts",
-            category = SettingsCategory.PRIVACY,
-            keywords = listOf("passwords", "autofill", "passkeys", "credentials", "vault", "logins")
-        ),
-        SettingsSearchItem(
-            id = "privacy_private_dns",
-            title = "Secure Private DNS (DoH)",
-            subtitle = "DNS-over-HTTPS via Cloudflare, AdGuard, Google, Quad9, Mullvad, or custom DNS",
-            category = SettingsCategory.PRIVACY,
-            keywords = listOf("dns", "private dns", "doh", "dns over https", "cloudflare", "adguard", "quad9", "mullvad", "secure dns")
+            keywords = listOf("adblock", "ads", "block ads", "trackers", "ad blocker", "filters", "whitelist", "site exceptions", "ublock")
         ),
         SettingsSearchItem(
             id = "privacy_https_only",
@@ -186,53 +196,109 @@ object PetalSettingsSearchIndex {
             keywords = listOf("https", "https-only", "ssl", "tls", "secure connection", "insecure", "encryption")
         ),
         SettingsSearchItem(
+            id = "privacy_popups",
+            title = "Block Pop-ups & Cookie Banners",
+            subtitle = "Block unwanted pop-up windows and automatically reject GDPR cookie consent banners",
+            category = SettingsCategory.PRIVACY,
+            keywords = listOf("popups", "block popups", "cookie banners", "gdpr", "consent", "new windows")
+        ),
+        SettingsSearchItem(
+            id = "privacy_incognito",
+            title = "Clear Data, App Lock & Biometric Tab Lock",
+            subtitle = "Clear browsing data, clear data on exit, App Lock, and biometric lock for private tabs",
+            category = SettingsCategory.PRIVACY,
+            keywords = listOf("incognito", "private", "biometric", "fingerprint lock", "app lock", "passcode", "clear on exit", "clear browsing data", "quit")
+        ),
+        SettingsSearchItem(
+            id = "privacy_passwords",
+            title = "Password Manager & Autofill Vault",
+            subtitle = "Encrypted credentials, passkeys, and breach alerts",
+            category = SettingsCategory.PRIVACY,
+            keywords = listOf("passwords", "passkeys", "credentials", "vault", "webauthn")
+        ),
+        SettingsSearchItem(
+            id = "privacy_etp",
+            title = "Cross-site Tracking (Standard / Strict)",
+            subtitle = "Advanced: Total Cookie Protection, Unlinkable Session Partitioning, third-party cookies, and bounce tracking",
+            category = SettingsCategory.PRIVACY,
+            keywords = listOf("etp", "cross-site tracking", "tracking protection", "strict", "standard", "total cookie protection", "tcp", "isolate cookies", "session partitioning", "unlinkable")
+        ),
+        SettingsSearchItem(
             id = "privacy_cookies",
             title = "Block Third-Party Cookies",
-            subtitle = "Prevent cross-site tracking cookies from monitoring your browsing across the web",
+            subtitle = "Advanced: Prevent cross-site tracking cookies from monitoring your browsing",
             category = SettingsCategory.PRIVACY,
             keywords = listOf("cookies", "third-party cookies", "tracking cookies", "cross-site", "cookie blocking")
         ),
         SettingsSearchItem(
+            id = "privacy_bounce_tracking",
+            title = "Bounce Tracking Protection",
+            subtitle = "Advanced: Purge redirect tracker state when traversing bounce redirect intermediaries",
+            category = SettingsCategory.PRIVACY,
+            keywords = listOf("bounce tracking", "bounce", "redirect trackers", "advanced privacy")
+        ),
+        SettingsSearchItem(
             id = "privacy_fingerprinting",
-            title = "Fingerprint Protection",
-            subtitle = "Protect against canvas, audio, and hardware browser fingerprinting techniques",
+            title = "Resist Fingerprinting & Canvas Letterboxing",
+            subtitle = "Advanced: Gecko RFP defense and viewport Canvas Letterboxing (may break some sites)",
             category = SettingsCategory.PRIVACY,
-            keywords = listOf("fingerprint", "fingerprinting", "canvas", "hardware", "anonymity", "privacy shield")
-        ),
-        SettingsSearchItem(
-            id = "privacy_webrtc",
-            title = "WebRTC Leak Protection",
-            subtitle = "Prevent local and public IP address leaks via WebRTC peer connections",
-            category = SettingsCategory.PRIVACY,
-            keywords = listOf("webrtc", "ip leak", "vpn leak", "webrtc leak", "real ip")
-        ),
-        SettingsSearchItem(
-            id = "privacy_dnt_gpc",
-            title = "Do Not Track & Global Privacy Control (GPC)",
-            subtitle = "Send DNT and GPC headers requesting websites not to sell or share your personal data",
-            category = SettingsCategory.PRIVACY,
-            keywords = listOf("dnt", "gpc", "do not track", "global privacy control", "opt out", "data selling")
+            keywords = listOf("fingerprint", "fingerprinting", "rfp", "canvas", "letterboxing", "canvas letterboxing", "hardware", "anonymity")
         ),
         SettingsSearchItem(
             id = "privacy_trim_referrers",
-            title = "Trim Referrers",
-            subtitle = "Strip URL query paths and parameters from HTTP referrers when navigating between sites",
+            title = "Strict Referrer Trimming",
+            subtitle = "Advanced: Strip cross-origin URL paths and query parameters from HTTP referer headers",
             category = SettingsCategory.PRIVACY,
             keywords = listOf("referrer", "trim referrers", "strip referrers", "http headers", "url leak")
         ),
         SettingsSearchItem(
-            id = "privacy_webauthn",
-            title = "WebAuthn & Passkeys",
-            subtitle = "Sign in securely to websites using device biometric credentials and passkeys",
+            id = "privacy_dnt_gpc",
+            title = "Privacy Signals (GPC + DNT)",
+            subtitle = "Advanced: Send Do Not Track and Global Privacy Control headers with requests",
             category = SettingsCategory.PRIVACY,
-            keywords = listOf("webauthn", "passkey", "passkeys", "biometrics", "fingerprint login", "credentials")
+            keywords = listOf("dnt", "gpc", "do not track", "global privacy control", "opt out", "data selling")
         ),
         SettingsSearchItem(
-            id = "privacy_popups",
-            title = "Block Pop-ups & Redirects",
-            subtitle = "Block unwanted pop-up windows and abusive new tab redirects",
+            id = "privacy_webrtc",
+            title = "WebRTC Leak Protection",
+            subtitle = "Advanced: Prevent local and public IP address leaks via WebRTC peer connections",
             category = SettingsCategory.PRIVACY,
-            keywords = listOf("popups", "block popups", "redirects", "new windows", "spam")
+            keywords = listOf("webrtc", "ip leak", "vpn leak", "webrtc leak", "real ip")
+        ),
+        SettingsSearchItem(
+            id = "privacy_drm",
+            title = "DRM Content Playback",
+            subtitle = "Advanced: Allow playing DRM-protected digital media (Widevine)",
+            category = SettingsCategory.PRIVACY,
+            keywords = listOf("drm", "widevine", "protected media", "streaming")
+        ),
+        SettingsSearchItem(
+            id = "privacy_autofill",
+            title = "Autofill Logins & Passwords",
+            subtitle = "Advanced: Automatically suggest and fill saved credentials on web forms",
+            category = SettingsCategory.PRIVACY,
+            keywords = listOf("autofill", "autofill logins", "saved logins", "forms", "passwords")
+        ),
+        SettingsSearchItem(
+            id = "privacy_shortcut_favicons",
+            title = "Shortcut favicons",
+            subtitle = "Advanced: Fetch website icons for home screen shortcuts from the network",
+            category = SettingsCategory.PRIVACY,
+            keywords = listOf("favicon", "shortcut favicons", "shortcut icons", "home screen icons", "privacy")
+        ),
+        SettingsSearchItem(
+            id = "privacy_private_dns",
+            title = "Secure Private DNS (DoH)",
+            subtitle = "Advanced: DNS-over-HTTPS via Cloudflare, AdGuard, Google, Quad9, Mullvad, NextDNS, or custom DNS",
+            category = SettingsCategory.PRIVACY,
+            keywords = listOf("dns", "private dns", "doh", "dns over https", "cloudflare", "adguard", "quad9", "mullvad", "nextdns", "secure dns")
+        ),
+        SettingsSearchItem(
+            id = "privacy_reset",
+            title = "Reset Privacy to Recommended",
+            subtitle = "Restore default Hardened profile, tracking, fingerprinting, connection, and content protections",
+            category = SettingsCategory.PRIVACY,
+            keywords = listOf("reset privacy", "recommended defaults", "restore privacy", "default privacy")
         ),
 
         // ==================== SEARCH & HOMEPAGE ====================
@@ -258,41 +324,41 @@ object PetalSettingsSearchIndex {
             keywords = listOf("custom homepage", "start url", "homepage url", "web address")
         ),
         SettingsSearchItem(
-            id = "search_background_play",
-            title = "Background Audio & Video Play",
-            subtitle = "Keep YouTube, Spotify, and media playing seamlessly when switching apps or locking screen",
+            id = "api_live_suggestions",
+            title = "Live Search Suggestions",
+            subtitle = "Query search suggestion API dynamically as you type in the address bar",
             category = SettingsCategory.SEARCH_HOMEPAGE,
-            keywords = listOf("background play", "background audio", "media", "youtube", "music", "lock screen audio")
-        ),
-        SettingsSearchItem(
-            id = "search_auto_pip",
-            title = "Automatic Picture-in-Picture (PiP)",
-            subtitle = "Automatically pop playing video into a floating PiP overlay window when leaving the browser",
-            category = SettingsCategory.SEARCH_HOMEPAGE,
-            keywords = listOf("pip", "picture in picture", "floating video", "video popout", "mini player")
+            keywords = listOf("live suggestions", "query suggestions", "autocomplete", "search api", "typeahead")
         ),
 
         // ==================== DISPLAY & ACCESSIBILITY ====================
         SettingsSearchItem(
             id = "display_haptics",
-            title = "Touch & Feedback Haptics",
-            subtitle = "Rich tactile vibrational feedback for tabs, buttons, gestures, and long-presses",
+            title = "Haptics",
+            subtitle = "Tactile feedback for button presses, gestures, and scrolling",
             category = SettingsCategory.DISPLAY_ZOOM,
-            keywords = listOf("haptics", "vibration", "touch feedback", "tactile", "buzz", "click haptics")
+            keywords = listOf("haptics", "touch haptics", "scroll haptics", "vibration", "touch feedback", "tactile", "buzz", "click haptics")
         ),
         SettingsSearchItem(
             id = "display_predictive_back",
             title = "Predictive Back Animations",
             subtitle = "Smooth Android 14+ predictive back gestures with live destination preview sheets",
             category = SettingsCategory.DISPLAY_ZOOM,
-            keywords = listOf("predictive back", "back gesture", "animations", "gesture navigation", "back preview", "back animation style", "petal", "aosp", "miuix", "scale", "classic")
+            keywords = listOf("predictive back", "back gesture", "animations", "gesture navigation", "back preview", "back animation style", "petal", "aosp", "slide", "scale", "classic")
+        ),
+        SettingsSearchItem(
+            id = "appearance_background_blur",
+            title = "Background blur",
+            subtitle = "Live blur behind the overflow menu, bottom sheets and dialogs, with strength and per-place switches",
+            category = SettingsCategory.APPEARANCE,
+            keywords = listOf("blur", "background blur", "overflow menu blur", "sheet blur", "dialog blur", "frosted", "dim", "scrim", "blur strength", "liquid glass", "material 3 expressive")
         ),
         SettingsSearchItem(
             id = "display_depth_blur",
-            title = "Depth Blur & Frosted Glass",
-            subtitle = "Render real-time blur and frosted glass layers behind dialogs, bottom sheets, and toolbars",
+            title = "Depth Blur",
+            subtitle = "Apply 24dp depth blur behind dismissing and pushed screens during predictive back navigation",
             category = SettingsCategory.DISPLAY_ZOOM,
-            keywords = listOf("blur", "depth blur", "frosted glass", "translucency", "glassmorphism", "visual effects")
+            keywords = listOf("blur", "depth blur", "predictive blur", "back blur", "visual effects")
         ),
         SettingsSearchItem(
             id = "display_font_scale",
@@ -309,33 +375,75 @@ object PetalSettingsSearchIndex {
             keywords = listOf("zoom", "page zoom", "force zoom", "pinch to zoom", "zoom level", "viewport")
         ),
         SettingsSearchItem(
+            id = "display_touchpad_swipe",
+            title = "Touchpad Two-Finger Navigation",
+            subtitle = "Experimental & Advanced: Swipe horizontally with two fingers to go back or forward",
+            category = SettingsCategory.DISPLAY_ZOOM,
+            keywords = listOf("touchpad", "swipe navigation", "two finger", "trackpad", "experimental")
+        ),
+        SettingsSearchItem(
             id = "display_reader_mode",
             title = "Automatic Reader Mode Detection",
-            subtitle = "Detect article pages automatically and show reader view chip for clutter-free reading",
+            subtitle = "Experimental & Advanced: Detect article pages automatically for clutter-free reading",
             category = SettingsCategory.DISPLAY_ZOOM,
             keywords = listOf("reader mode", "reading view", "articles", "distraction free", "readability")
         ),
         SettingsSearchItem(
+            id = "display_double_back",
+            title = "Double Back to Exit",
+            subtitle = "Experimental & Advanced: Require pressing back twice quickly to exit Petal",
+            category = SettingsCategory.DISPLAY_ZOOM,
+            keywords = listOf("double back", "back to exit", "confirm exit", "experimental")
+        ),
+        SettingsSearchItem(
             id = "display_caret_browsing",
             title = "Caret Browsing",
-            subtitle = "Navigate web pages and select text with a movable cursor caret like a text editor",
+            subtitle = "Experimental & Advanced: Navigate web pages and select text with a movable cursor caret",
             category = SettingsCategory.DISPLAY_ZOOM,
             keywords = listOf("caret", "caret browsing", "keyboard cursor", "text cursor", "select text")
+        ),
+        SettingsSearchItem(
+            id = "display_apple_duo",
+            title = "Apple Duo (BETA)",
+            subtitle = "Experimental & Advanced: 3D frosted glass fold effect and gyroscope perspective tuning",
+            category = SettingsCategory.DISPLAY_ZOOM,
+            keywords = listOf("apple duo", "3d", "fold", "gyroscope", "frosted fold", "beta", "experimental")
+        ),
+        SettingsSearchItem(
+            id = "experimental_open_redirects",
+            title = "Open Redirects in Background",
+            subtitle = "Experimental & Advanced: Open external redirect chains without stealing active tab focus",
+            category = SettingsCategory.DISPLAY_ZOOM,
+            keywords = listOf("redirects", "open redirects in background", "background redirects", "experimental")
+        ),
+        SettingsSearchItem(
+            id = "experimental_new_main_menu",
+            title = "New Main Menu (Beta)",
+            subtitle = "Experimental & Advanced: Try the redesigned main overflow menu",
+            category = SettingsCategory.DISPLAY_ZOOM,
+            keywords = listOf("new main menu", "beta menu", "overflow menu", "redesign", "experimental")
         ),
         // ==================== ADDRESS BAR ====================
         SettingsSearchItem(
             id = "address_bar",
-            title = "Address Bar",
-            subtitle = "Position, compact height, gestures and right-side action",
+            title = "Address Bar & Bottom Navbar",
+            subtitle = "Style, position, height, URL display, classic buttons, merge layout and bottom navbar",
             category = SettingsCategory.ADDRESS_BAR,
-            keywords = listOf("address bar", "omnibox", "url bar", "toolbar", "compact", "bottom", "top", "ai", "bookmark", "swipe", "quick actions")
+            keywords = listOf("address bar", "omnibox", "url bar", "toolbar", "compact", "standard", "height", "bottom", "top", "ai", "bookmark", "swipe", "quick actions", "domain only", "progress bar")
+        ),
+        SettingsSearchItem(
+            id = "bottom_navbar_custom",
+            title = "Bottom Navbar Customization",
+            subtitle = "Floating pill vs docked bar, labels, search button style, shortcut slot and swipe tabs",
+            category = SettingsCategory.ADDRESS_BAR,
+            keywords = listOf("bottom bar", "navbar", "navigation bar", "floating pill", "docked bar", "search button", "nav labels", "swipe tabs", "middle shortcut")
         ),
         SettingsSearchItem(
             id = "address_bar_gestures",
             title = "Address Bar Swipe & Quick Actions",
-            subtitle = "Horizontal swipe across the address bar to switch tabs and long-press quick actions",
+            subtitle = "Horizontal swipe across bars, minimize on scroll, pill/hide style and extension chips",
             category = SettingsCategory.ADDRESS_BAR,
-            keywords = listOf("swipe tabs", "address bar swipe", "switch tabs", "quick actions", "clean copy", "paste and go")
+            keywords = listOf("swipe tabs", "address bar swipe", "switch tabs", "quick actions", "clean copy", "paste and go", "collapse", "minimize on scroll")
         ),
         SettingsSearchItem(
             id = "address_bar_search_engine",
@@ -346,14 +454,53 @@ object PetalSettingsSearchIndex {
         ),
 
 
-        // ==================== MISCELLANEOUS ====================
+        // ==================== TABS ====================
         SettingsSearchItem(
-            id = "misc_snap_photo",
-            title = "Snap Photo Scanner",
-            subtitle = "Choose which scanner receives photos from Snap Photo and all Petal widgets (Google Lens, Petal QR Scanner)",
-            category = SettingsCategory.MISCELLANEOUS,
-            keywords = listOf("lens", "google lens", "snap photo", "qr scanner", "scanner", "barcode", "widget scanner")
+            id = "tabs_management",
+            title = "Show workspace chips",
+            subtitle = "Show General, Personal and Work chips in the Tab Manager",
+            category = SettingsCategory.TABS,
+            keywords = listOf("workspace", "workspace chips", "general", "personal", "work", "tabs", "tab manager")
         ),
+
+        // ==================== DOWNLOADS ====================
+        SettingsSearchItem(
+            id = "misc_download",
+            title = "Default Download Manager",
+            subtitle = "Choose In-App accelerated downloader, external app, or system chooser",
+            category = SettingsCategory.DOWNLOADS,
+            keywords = listOf("download", "downloads", "download manager", "external downloader", "in-app")
+        ),
+        SettingsSearchItem(
+            id = "misc_download_behavior",
+            title = "Download Behavior & Live Updates",
+            subtitle = "Auto-preview downloaded images, smart download folder routing, and live status notifications",
+            category = SettingsCategory.DOWNLOADS,
+            keywords = listOf("live updates", "smart routing", "download routing", "image preview", "subfolders", "notifications")
+        ),
+        SettingsSearchItem(
+            id = "misc_download_speed",
+            title = "Parallel Downloads & Connections",
+            subtitle = "Multi-connection accelerated downloads and unrestricted background battery mode",
+            category = SettingsCategory.DOWNLOADS,
+            keywords = listOf("parallel", "connections", "speed", "multi-thread", "background downloads", "battery")
+        ),
+        SettingsSearchItem(
+            id = "misc_download_queue",
+            title = "Download Queue, Wi-Fi Only & Checksums",
+            subtitle = "Simultaneous downloads, speed limit cap, Wi-Fi only mode, checksum verification, and clipboard import",
+            category = SettingsCategory.DOWNLOADS,
+            keywords = listOf("wifi", "wi-fi", "queue", "concurrent", "speed limit", "checksum", "clipboard", "kbps")
+        ),
+        SettingsSearchItem(
+            id = "misc_download_delete",
+            title = "Download Deletion Options",
+            subtitle = "Confirm before removing downloads and delete files from device storage",
+            category = SettingsCategory.DOWNLOADS,
+            keywords = listOf("delete download", "confirm delete", "storage", "remove download")
+        ),
+
+        // ==================== MISCELLANEOUS ====================
         SettingsSearchItem(
             id = "misc_custom_tabs",
             title = "Petal Custom Tabs",
@@ -369,11 +516,18 @@ object PetalSettingsSearchIndex {
             keywords = listOf("external apps", "open in apps", "native apps", "youtube app", "deep links", "intent")
         ),
         SettingsSearchItem(
-            id = "misc_check_updates_launch",
-            title = "Check for Updates on App Launch",
-            subtitle = "Automatically verify latest GitHub releases and notify when a new APK update is available",
+            id = "misc_offline_game",
+            title = "Petal Hop Offline Game",
+            subtitle = "Play the offline runner game whenever pages cannot load without internet connectivity",
             category = SettingsCategory.MISCELLANEOUS,
-            keywords = listOf("update on launch", "auto check updates", "version check", "release notify")
+            keywords = listOf("offline game", "petal hop", "mini game", "offline", "no internet")
+        ),
+        SettingsSearchItem(
+            id = "misc_quick_settings",
+            title = "Quick Settings Tiles",
+            subtitle = "Add Quick Settings tiles to Android's status bar shade for instant browser tools",
+            category = SettingsCategory.MISCELLANEOUS,
+            keywords = listOf("quick tiles", "quick settings", "tiles", "status bar", "shade")
         ),
 
         // ==================== DATA & BACKUP ====================
@@ -406,10 +560,10 @@ object PetalSettingsSearchIndex {
             keywords = listOf("import bookmarks", "html import", "chrome bookmarks", "firefox bookmarks", "saf import")
         ),
         SettingsSearchItem(
-            id = "data_clear_browsing_data",
+            id = "privacy_incognito",
             title = "Clear Browsing Data & Cache",
             subtitle = "Delete browsing history, cookies, cached images, web storage, and form autofill data",
-            category = SettingsCategory.DATA_STORAGE,
+            category = SettingsCategory.PRIVACY,
             keywords = listOf("clear data", "clear cache", "delete history", "clear cookies", "wipe data", "storage")
         ),
 
@@ -420,6 +574,13 @@ object PetalSettingsSearchIndex {
             subtitle = "Query GitHub release API for new Petal Browser versions and changelogs",
             category = SettingsCategory.UPDATER,
             keywords = listOf("check for updates", "update app", "github release", "latest version", "apk update")
+        ),
+        SettingsSearchItem(
+            id = "updater_check_launch",
+            title = "Check for Updates on App Launch",
+            subtitle = "Automatically verify latest GitHub releases and notify when a new APK update is available",
+            category = SettingsCategory.UPDATER,
+            keywords = listOf("update on launch", "auto check updates", "version check", "release notify")
         ),
         SettingsSearchItem(
             id = "updater_crash_reporting",
@@ -443,6 +604,27 @@ object PetalSettingsSearchIndex {
             subtitle = "Browse the open-source repository, star the project, or report issues on GitHub",
             category = SettingsCategory.ABOUT,
             keywords = listOf("developer", "github", "source code", "open source", "repository", "issues")
+        ),
+        SettingsSearchItem(
+            id = "about_rate_play_store",
+            title = "Rate on Google Play Store",
+            subtitle = "Rate Petal Browser with stars on Google Play",
+            category = SettingsCategory.ABOUT,
+            keywords = listOf("rate", "play store", "review", "stars", "rating", "google play")
+        ),
+        SettingsSearchItem(
+            id = "about_star_github",
+            title = "Star on GitHub",
+            subtitle = "Support Petal Browser by starring shreyagarwal72/petal on GitHub",
+            category = SettingsCategory.ABOUT,
+            keywords = listOf("star", "github star", "stargazers", "shreyagarwal72", "favorite")
+        ),
+        SettingsSearchItem(
+            id = "about_send_feedback",
+            title = "Send Feedback & Bug Report",
+            subtitle = "Share star feedback or send device diagnostics directly to the developer",
+            category = SettingsCategory.ABOUT,
+            keywords = listOf("feedback", "bug report", "contact", "email", "diagnostics")
         ),
 
         // ==================== MEDIA & SYNC ====================
@@ -496,18 +678,11 @@ object PetalSettingsSearchIndex {
             keywords = listOf("pip", "picture in picture", "floating video", "mini player", "auto pip")
         ),
         SettingsSearchItem(
-            id = "media_cutout_island",
-            title = "Petal NowBar & Live Actions",
-            subtitle = "Display media playback, downloads, password alerts, and file viewer status around hardware camera cutout with AMOLED protection",
-            category = SettingsCategory.MEDIA,
-            keywords = listOf("nowbar", "petal nowbar", "island", "cutout", "camera cutout", "punch hole", "notch", "live updates", "amoled", "burn protection", "dynamic island", "password")
-        ),
-        SettingsSearchItem(
-            id = "account_sync_fxa",
-            title = "Firefox Account & Mozilla Sync",
-            subtitle = "Sign in to synchronize bookmarks, history, open tabs, and send tabs between devices",
+            id = "account_sync_folder",
+            title = "Account & Sync",
+            subtitle = "Profile, and sync bookmarks and history through a folder you own",
             category = SettingsCategory.ACCOUNT_SYNC,
-            keywords = listOf("sync", "firefox", "fxa", "account", "mozilla", "bookmarks sync", "history sync", "tabs sync", "send to device")
+            keywords = listOf("sync", "account", "profile", "folder sync", "bookmarks sync", "history sync", "encrypted", "passphrase", "drive", "nextcloud", "syncthing", "name", "avatar", "picture")
         ),
         SettingsSearchItem(
             id = "app_lock_config",
@@ -528,16 +703,17 @@ object PetalSettingsSearchIndex {
     private val allCategories: List<SettingsCategory> = listOf(
         SettingsCategory.API_INTEGRATIONS,
         SettingsCategory.APPEARANCE,
+        SettingsCategory.APP_ICON,
         SettingsCategory.PRIVACY,
         SettingsCategory.APP_LOCK,
         SettingsCategory.SEARCH_HOMEPAGE,
         SettingsCategory.DISPLAY_ZOOM,
         SettingsCategory.ADDRESS_BAR,
         SettingsCategory.MEDIA,
-        // Extensions, Downloads, Tabs, and Account/Sync are intentionally excluded from the
-        // Settings hub category list — each is already accessible from its own dedicated entry
-        // point in the browser UI (overflow menu / bottom nav). Surfacing them again here as
-        // Settings categories creates confusing duplicate navigation paths.
+        SettingsCategory.DOWNLOADS,
+        SettingsCategory.TABS,
+        SettingsCategory.ACCOUNT_SYNC,
+        SettingsCategory.EXTENSIONS,
         SettingsCategory.MISCELLANEOUS,
         SettingsCategory.DATA_STORAGE,
         SettingsCategory.UPDATER,
@@ -552,13 +728,11 @@ object PetalSettingsSearchIndex {
         "reader", "caret", "language", "backup", "restore", "export", "import", "bookmarks",
         "history", "updater", "updates", "developer", "about", "model", "provider", "groq",
         "gemini", "claude", "ollama", "deepseek", "openai", "token", "key", "gestures",
-        "swipe", "lock", "passcode", "blur", "scaling", "audio", "video", "pip", "cache"
+        "swipe", "lock", "passcode", "blur", "scaling", "audio", "video", "pip", "cache", "icon", "launcher", "splash", "intro",
+        "petal now", "nowbar", "island", "capsule", "wavy"
     )
 
-    /**
-     * Searches categories and detailed preferences using tokenized multi-keyword matching
-     * and Levenshtein distance typo/misspelling detection.
-     */
+    // Searches categories and detailed preferences using tokenized multi-keyword matching and Levenshtein distance typo/misspelling detection.
     fun search(rawQuery: String): SettingsSearchResult {
         val trimmed = rawQuery.trim()
         if (trimmed.isBlank()) {

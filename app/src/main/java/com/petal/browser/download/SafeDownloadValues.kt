@@ -1,9 +1,8 @@
 /*
  * SafeDownloadValues.kt
- * ─────────────────────────────────────────────────────────────────────────
- * Ported from petal's robust SafeDownloadValues & BrowserDownloadRequestFactory.
- * Safely resolves download URLs, handles Content-Disposition (RFC 5987 / UTF-8),
- * sanitizes filenames, detects accurate MIME types, and prevents corrupt downloads.
+ * Ported from SafeDownloadValues & BrowserDownloadRequestFactory.
+ * Resolves download URLs, handles Content-Disposition (RFC 5987 / UTF-8),
+ * sanitizes filenames, detects MIME types, and prevents corrupt downloads.
  *
  * MIT License — Copyright (c) 2026 Petal Browser
  */
@@ -79,10 +78,7 @@ object SafeDownloadValues {
         else -> -1
     }
 
-    /**
-     * Resolves the exact safe file name from Content-Disposition (RFC 5987 / UTF-8* or standard),
-     * URL path, query params, and MIME type fallback (Petal algorithm).
-     */
+    // Resolves the exact safe file name from Content-Disposition (RFC 5987 / UTF-8* or standard), URL path, query params, and MIME type fallback (Petal algorithm).
     @JvmStatic
     @JvmOverloads
     fun fileName(

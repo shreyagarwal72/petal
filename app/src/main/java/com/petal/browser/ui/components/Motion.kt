@@ -53,10 +53,7 @@ private object PetalEntranceRegistry {
     }
 }
 
-/**
- * Entrance animation for the Home Screen that plays ONLY on initial app launch.
- * On subsequent navigation visits to the Home screen, it skips animation.
- */
+// Entrance animation for the Home Screen that plays ONLY on initial app launch. On subsequent navigation visits to the Home screen, it skips animation.
 @Composable
 fun Modifier.homeLaunchEntrance(index: Int = 0): Modifier {
     val reduceMotion = rememberReduceMotion()
@@ -68,7 +65,7 @@ fun Modifier.homeLaunchEntrance(index: Int = 0): Modifier {
             if (index > 0) {
                 kotlinx.coroutines.delay((index * PetalSpring.STAGGER_STEP_MS).coerceAtMost(280L))
             }
-            animProgress.animateTo(1f, PetalSpring.enter())
+            animProgress.animateTo(1f, PetalSpring.calm())
         } else if (animProgress.value < 1f) {
             animProgress.snapTo(1f)
         }
@@ -112,7 +109,7 @@ fun Modifier.entrance(index: Int = 0, playKey: Any? = null): Modifier {
         if (staggerIndex > 0) {
             kotlinx.coroutines.delay(staggerIndex * PetalSpring.STAGGER_STEP_MS)
         }
-        animProgress.animateTo(1f, PetalSpring.enter())
+        animProgress.animateTo(1f, PetalSpring.calm())
         registryKey?.let { PetalEntranceRegistry.markPlayed(it) }
     }
 
@@ -139,7 +136,7 @@ fun Modifier.petalTouchFeedback(
     val pressedState = remember { mutableStateOf(false) }
     val scale = animateFloatAsState(
         targetValue = if (enabled && pressedState.value) scaleDown.coerceIn(0.80f, 1f) else 1f,
-        animationSpec = PetalSpring.press<Float>().orSnap(reduceMotion),
+        animationSpec = PetalSpring.quick<Float>().orSnap(reduceMotion),
         label = "petalTouchScale",
     )
 
@@ -183,14 +180,12 @@ fun Modifier.bouncyClickable(
 
     LaunchedEffect(pressed) {
         if (pressed && enabled) {
-            PetalHapticEngine.getInstance(context)
-                .playIfEnabled(context, PetalHapticEngine.Pattern.TICK, 0.45f)
         }
     }
 
     val scale = animateFloatAsState(
         targetValue = if (pressed && enabled) scaleDown else 1f,
-        animationSpec = PetalSpring.press<Float>().orSnap(reduceMotion),
+        animationSpec = PetalSpring.quick<Float>().orSnap(reduceMotion),
         label = "bouncyPress",
     )
     val base = graphicsLayer {
@@ -210,7 +205,7 @@ fun Modifier.bouncyClickable(
     }
 }
 
-/** Gentle infinite breathing scale for active elements. Disabled for reduced motion. */
+// Gentle infinite breathing scale for active elements. Disabled for reduced motion.
 @Composable
 fun Modifier.pulse(from: Float = 1f, to: Float = 1.08f, durationMs: Int = 1800): Modifier {
     if (rememberReduceMotion() || !rememberIsForeground()) return this
@@ -231,7 +226,7 @@ fun Modifier.pulse(from: Float = 1f, to: Float = 1.08f, durationMs: Int = 1800):
     }
 }
 
-/** Lightweight slide-in entrance from the side. */
+// Lightweight slide-in entrance from the side.
 @Composable
 fun Modifier.slideInSpring(fromRight: Boolean = false, index: Int = 0): Modifier {
     val reduceMotion = rememberReduceMotion()
@@ -240,7 +235,7 @@ fun Modifier.slideInSpring(fromRight: Boolean = false, index: Int = 0): Modifier
         if (animProgress.value >= 1f) return@LaunchedEffect
         val staggerIndex = index.coerceAtMost(PetalSpring.STAGGER_MAX_ITEMS)
         if (staggerIndex > 0) kotlinx.coroutines.delay(staggerIndex * PetalSpring.STAGGER_STEP_MS)
-        animProgress.animateTo(1f, PetalSpring.spatial())
+        animProgress.animateTo(1f, PetalSpring.calm())
     }
     val startX = if (fromRight) 30.dp else (-30).dp
     return graphicsLayer {
@@ -249,7 +244,7 @@ fun Modifier.slideInSpring(fromRight: Boolean = false, index: Int = 0): Modifier
     }
 }
 
-/** Fast pop-in for icons and badges. Playful by design. */
+// Fast pop-in for icons and badges. Playful by design.
 @Composable
 fun Modifier.popIn(index: Int = 0): Modifier {
     val reduceMotion = rememberReduceMotion()
@@ -258,7 +253,7 @@ fun Modifier.popIn(index: Int = 0): Modifier {
         if (animProgress.value >= 1f) return@LaunchedEffect
         val staggerIndex = index.coerceAtMost(PetalSpring.STAGGER_MAX_ITEMS)
         if (staggerIndex > 0) kotlinx.coroutines.delay(staggerIndex * PetalSpring.STAGGER_STEP_MS)
-        animProgress.animateTo(1f, PetalSpring.playful())
+        animProgress.animateTo(1f, PetalSpring.bouncy())
     }
     return graphicsLayer {
         val p = animProgress.value
@@ -268,7 +263,7 @@ fun Modifier.popIn(index: Int = 0): Modifier {
     }
 }
 
-/** Springy reveal container. */
+// Springy reveal container.
 @Composable
 fun Modifier.springReveal(index: Int = 0): Modifier {
     val reduceMotion = rememberReduceMotion()
@@ -277,7 +272,7 @@ fun Modifier.springReveal(index: Int = 0): Modifier {
         if (animProgress.value >= 1f) return@LaunchedEffect
         val staggerIndex = index.coerceAtMost(PetalSpring.STAGGER_MAX_ITEMS)
         if (staggerIndex > 0) kotlinx.coroutines.delay(staggerIndex * PetalSpring.STAGGER_STEP_MS)
-        animProgress.animateTo(1f, PetalSpring.spatial())
+        animProgress.animateTo(1f, PetalSpring.calm())
     }
     return graphicsLayer {
         val p = animProgress.value
@@ -287,7 +282,7 @@ fun Modifier.springReveal(index: Int = 0): Modifier {
     }
 }
 
-/** Material-style fade-through for replacing content without moving the browser surface. */
+// Material-style fade-through for replacing content without moving the browser surface.
 @Composable
 fun Modifier.fadeThrough(visible: Boolean, durationMs: Int = 180): Modifier {
     val reduceMotion = rememberReduceMotion()
@@ -296,20 +291,20 @@ fun Modifier.fadeThrough(visible: Boolean, durationMs: Int = 180): Modifier {
         animationSpec = if (reduceMotion) {
             androidx.compose.animation.core.snap()
         } else {
-            tween(durationMs, easing = LinearOutSlowInEasing)
+            PetalSpring.calm()
         },
         label = "fadeThrough",
     )
     return graphicsLayer { this.alpha = alpha.value }
 }
 
-/** Compact scale used for menus, sheets and transient surfaces. */
+// Compact scale used for menus, sheets and transient surfaces.
 @Composable
 fun Modifier.surfacePopIn(visible: Boolean = true): Modifier {
     val reduceMotion = rememberReduceMotion()
     val scale = animateFloatAsState(
         targetValue = if (visible) 1f else 0.96f,
-        animationSpec = PetalSpring.spatial<Float>().orSnap(reduceMotion),
+        animationSpec = PetalSpring.calm<Float>().orSnap(reduceMotion),
         label = "surfacePopIn",
     )
     return graphicsLayer {
@@ -319,10 +314,7 @@ fun Modifier.surfacePopIn(visible: Boolean = true): Modifier {
     }
 }
 
-/**
- * Universal Card Motion: subtle staggered slide-up + scale-in entrance,
- * combined with responsive spring press-compression.
- */
+// Universal Card Motion: subtle staggered slide-up + scale-in entrance, combined with responsive spring press-compression.
 @Composable
 fun Modifier.petalCardMotion(
     index: Int = 0,
@@ -336,10 +328,7 @@ fun Modifier.petalCardMotion(
         .bouncyClickable(scaleDown = scaleDown, enabled = enabled, onClick = onClick)
 }
 
-/**
- * Universal List Item Motion: smooth horizontal or vertical reveal
- * with tactile touch scale feedback.
- */
+// Universal List Item Motion: smooth horizontal or vertical reveal with tactile touch scale feedback.
 @Composable
 fun Modifier.petalListItemMotion(
     index: Int = 0,
@@ -351,20 +340,18 @@ fun Modifier.petalListItemMotion(
         .bouncyClickable(scaleDown = PetalSpring.PRESS_SCALE_BUTTON, onClick = onClick)
 }
 
-/**
- * Dialog / Sheet Modal Scale-In: fast spring expansion with fade.
- */
+// Dialog / Sheet Modal Scale-In: fast spring expansion with fade.
 @Composable
 fun Modifier.modalScaleIn(visible: Boolean = true): Modifier {
     val reduceMotion = rememberReduceMotion()
     val scale = animateFloatAsState(
         targetValue = if (visible) 1f else 0.92f,
-        animationSpec = PetalSpring.enter<Float>().orSnap(reduceMotion),
+        animationSpec = PetalSpring.calm<Float>().orSnap(reduceMotion),
         label = "modalScale",
     )
     val alpha = animateFloatAsState(
         targetValue = if (visible) 1f else 0f,
-        animationSpec = PetalSpring.fadeIn<Float>().orSnap(reduceMotion),
+        animationSpec = PetalSpring.calm<Float>().orSnap(reduceMotion),
         label = "modalAlpha",
     )
     return graphicsLayer {

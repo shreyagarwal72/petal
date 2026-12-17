@@ -1,5 +1,6 @@
 package com.petal.browser.compose.downloads
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -26,6 +27,10 @@ object PetalLiveAlertManager {
 
     private val lastNotifTimeMap = ConcurrentHashMap<Long, Long>()
     private val handledTerminalStatusMap = ConcurrentHashMap<Long, Int>()
+
+    // Row ids that currently have a live (progress / paused) notification posted by this manager.
+    // Used to dismiss that notification when its row disappears or is replaced by the real download.
+    private val liveNotifiedIds: MutableSet<Long> = ConcurrentHashMap.newKeySet()
 
     // Single collector job — kept so we can cancel + relaunch it reliably.
     @Volatile private var collectorJob: Job? = null
@@ -56,6 +61,13 @@ object PetalLiveAlertManager {
                         // Mozilla-owned downloads are notified by PetalMozillaDownloadService
                         // (official Firefox notifications). Posting here too would duplicate them.
                         val items = allItems.filter { !PetalFetchDownloadBridge.isMozillaOwned(it.id) }
+
+                        // A row that left the list (queue entry handed to the engine, cancelled, cleared)
+                        // must not leave its live notification behind.
+                        if (liveNotifiedIds.isNotEmpty()) {
+                            val presentIds = items.mapTo(HashSet()) { it.id }
+                            liveNotifiedIds.filter { it !in presentIds }.forEach { dismissLive(context, it) }
+                        }
                         val activeItems = items.filter {
                             it.status == DownloadStatus.STATUS_RUNNING ||
                             it.status == DownloadStatus.STATUS_PENDING ||
@@ -64,21 +76,24 @@ object PetalLiveAlertManager {
 
                         val now = System.currentTimeMillis()
                         items.forEach { item ->
+                            // A queued row is only a placeholder: it has no engine download yet. Once the
+                            // queue starts it, the engine posts the one real notification. Posting one
+                            // here as well shows two cards for one download, and this one never updates.
+                            if (item.queued && (
+                                    item.status == DownloadStatus.STATUS_RUNNING ||
+                                    item.status == DownloadStatus.STATUS_PENDING ||
+                                    item.status == DownloadStatus.STATUS_PAUSED)
+                            ) {
+                                if (item.id in liveNotifiedIds) dismissLive(context, item.id)
+                                return@forEach
+                            }
                             when (item.status) {
                                 DownloadStatus.STATUS_RUNNING, DownloadStatus.STATUS_PENDING -> {
                                     handledTerminalStatusMap.remove(item.id)
                                     val lastTime = lastNotifTimeMap[item.id] ?: 0L
                                     if (now - lastTime >= 400L || lastTime == 0L) {
                                         lastNotifTimeMap[item.id] = now
-                                        showLiveNotification(
-                                            context,
-                                            downloadId = item.id,
-                                            fileName = item.fileName,
-                                            soFar = item.bytesDownloaded,
-                                            total = item.totalSize,
-                                            speedBytesPerSec = item.speedBytesPerSec,
-                                            etaSeconds = item.etaSeconds
-                                        )
+                                        showLiveNotification(context, item)
                                     }
                                 }
                                 DownloadStatus.STATUS_PAUSED -> {
@@ -90,6 +105,7 @@ object PetalLiveAlertManager {
                                 DownloadStatus.STATUS_SUCCESSFUL -> {
                                     if (handledTerminalStatusMap[item.id] != DownloadStatus.STATUS_SUCCESSFUL) {
                                         handledTerminalStatusMap[item.id] = DownloadStatus.STATUS_SUCCESSFUL
+                                        liveNotifiedIds.remove(item.id)
                                         lastNotifTimeMap.remove(item.id)
                                         showCompletionNotification(context, item.id, item.fileName, item.totalSize)
                                     }
@@ -97,6 +113,7 @@ object PetalLiveAlertManager {
                                 DownloadStatus.STATUS_FAILED -> {
                                     if (handledTerminalStatusMap[item.id] != DownloadStatus.STATUS_FAILED) {
                                         handledTerminalStatusMap[item.id] = DownloadStatus.STATUS_FAILED
+                                        liveNotifiedIds.remove(item.id)
                                         lastNotifTimeMap.remove(item.id)
                                         showFailureNotification(context, item.id, item.fileName, item.failureReason, item.source.isMozillaOwned.not() && item.source != com.petal.browser.download.DownloadSource.BLOB)
                                     }
@@ -121,10 +138,16 @@ object PetalLiveAlertManager {
     fun stopTracking(context: Context, downloadId: Long) {
         trackingJobs[downloadId]?.cancel()
         trackingJobs.remove(downloadId)
+        dismissLive(context, downloadId)
+    }
+
+    // Cancels this manager's notification for [downloadId] and forgets everything tracked for it.
+    private fun dismissLive(context: Context, downloadId: Long) {
+        liveNotifiedIds.remove(downloadId)
         lastNotifTimeMap.remove(downloadId)
         handledTerminalStatusMap.remove(downloadId)
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-        nm?.cancel(downloadId.toInt())
+        nm?.cancel(LiveUpdateNotificationManager.NOTIF_TAG, downloadId.toInt())
     }
 
     private fun ensureNotificationChannel(context: Context) {
@@ -213,126 +236,72 @@ object PetalLiveAlertManager {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
         if (canRetry) builder.addAction(R.drawable.icon_refresh, "Retry Download", retryPendingIntent)
 
-        nm.notify(downloadId.toInt(), builder.build())
+        nm.notify(LiveUpdateNotificationManager.NOTIF_TAG, downloadId.toInt(), builder.build())
     }
 
     private fun showPausedNotification(context: Context, downloadId: Long) {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
-
-        val openAppIntent = Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            putExtra("open_downloads", true)
-        }
-        val openAppPendingIntent = PendingIntent.getActivity(
-            context,
-            downloadId.toInt(),
-            openAppIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val resumeIntent = Intent(context, PetalDownloadCancelReceiver::class.java).apply {
-            action = PetalDownloadCancelReceiver.ACTION_RESUME_DOWNLOAD
-            putExtra(PetalDownloadCancelReceiver.EXTRA_DOWNLOAD_ID, downloadId)
-        }
-        val resumePendingIntent = PendingIntent.getBroadcast(
-            context,
-            downloadId.toInt() + 30000,
-            resumeIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val cancelIntent = Intent(context, PetalDownloadCancelReceiver::class.java).apply {
-            action = PetalDownloadCancelReceiver.ACTION_CANCEL_DOWNLOAD
-            putExtra(PetalDownloadCancelReceiver.EXTRA_DOWNLOAD_ID, downloadId)
-        }
-        val cancelPendingIntent = PendingIntent.getBroadcast(
-            context,
-            downloadId.toInt(),
-            cancelIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val item = PetalFetchDownloadBridge.downloadItems.value.firstOrNull { it.id == downloadId }
-        val titleText = if (item != null && item.fileName.isNotBlank()) "Paused: ${item.fileName}" else "Download Paused"
-
-        val builderNotif = LiveUpdateNotificationManager.buildLiveNotification(
-            context,
-            downloadId,
-            titleText,
-            "Tap to resume downloading",
-            0,
-            false,
-            true,
-            "Paused",
-            openAppPendingIntent,
-            cancelPendingIntent,
-            resumePendingIntent
-        )
-
-        nm.notify(downloadId.toInt(), builderNotif)
+        val item = PetalFetchDownloadBridge.downloadItems.value.firstOrNull { it.id == downloadId } ?: return
+        if (item.queued) return // queue placeholders never get a notification of their own
+        liveNotifiedIds.add(downloadId)
+        nm.notify(LiveUpdateNotificationManager.NOTIF_TAG, downloadId.toInt(), buildActiveNotification(context, item.copy(status = DownloadStatus.STATUS_PAUSED)))
     }
 
-    private fun showLiveNotification(
-        context: Context,
-        downloadId: Long,
-        fileName: String,
-        soFar: Long,
-        total: Long,
-        speedBytesPerSec: Long,
-        etaSeconds: Long
-    ) {
+    private fun showLiveNotification(context: Context, item: DownloadItem) {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
-        val progressPercent = if (total > 0) ((soFar * 100L) / total).toInt().coerceIn(0, 100) else 0
-        val isIndeterminate = total <= 0
+        liveNotifiedIds.add(item.id)
+        nm.notify(LiveUpdateNotificationManager.NOTIF_TAG, item.id.toInt(), buildActiveNotification(context, item))
+    }
 
-        val speedText = formatSpeed(speedBytesPerSec)
-        val etaText = formatEta(etaSeconds)
-        val soFarText = formatBytes(soFar)
-        val totalText = if (total > 0) formatBytes(total) else "Unknown"
+    /**
+     * Builds the live notification for a running / pending / paused row. Used both for rows Petal
+     * posts itself (yt-dlp, streams, page data) and for Mozilla-owned rows, whose own notification
+     * is swapped for this one by [com.petal.browser.download.PetalMozillaNotificationSwapper] so
+     * the user only ever sees ONE notification per download.
+     */
+    @JvmStatic
+    fun buildActiveNotification(context: Context, item: DownloadItem, groupKey: String? = null): Notification {
+        val id = item.id
+        val isPaused = item.status == DownloadStatus.STATUS_PAUSED
+        val total = item.totalSize
+        val percent = if (total > 0) ((item.bytesDownloaded * 100L) / total).toInt().coerceIn(0, 100) else 0
+        val indeterminate = total <= 0 && !isPaused
 
-        // Open Downloads manager intent
-        val openAppIntent = Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            putExtra("open_downloads", true)
+        val title = if (isPaused) "Paused: ${item.fileName}" else "Downloading ${item.fileName}"
+        val content = when {
+            isPaused -> "Tap Resume to continue"
+            total > 0 -> "${formatBytes(item.bytesDownloaded)} / ${formatBytes(total)} • ${formatEta(item.etaSeconds)} left"
+            else -> "${formatBytes(item.bytesDownloaded)} downloaded"
         }
-        val openAppPendingIntent = PendingIntent.getActivity(
-            context,
-            downloadId.toInt(),
-            openAppIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        val detail = if (isPaused) "Paused • $percent%" else "${formatSpeed(item.speedBytesPerSec)} • $percent%"
+
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        val openApp = PendingIntent.getActivity(
+            context, id.toInt(),
+            Intent(context, MainActivity::class.java).apply {
+                this.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                putExtra("open_downloads", true)
+            },
+            flags
         )
-
-        // Cancel action intent
-        val cancelIntent = Intent(context, PetalDownloadCancelReceiver::class.java).apply {
-            action = PetalDownloadCancelReceiver.ACTION_CANCEL_DOWNLOAD
-            putExtra(PetalDownloadCancelReceiver.EXTRA_DOWNLOAD_ID, downloadId)
-        }
-        val cancelPendingIntent = PendingIntent.getBroadcast(
-            context,
-            downloadId.toInt(),
-            cancelIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        fun receiverIntent(action: String, requestCode: Int) = PendingIntent.getBroadcast(
+            context, requestCode,
+            Intent(context, PetalDownloadCancelReceiver::class.java).apply {
+                this.action = action
+                putExtra(PetalDownloadCancelReceiver.EXTRA_DOWNLOAD_ID, id)
+            },
+            flags
         )
+        val cancel = receiverIntent(PetalDownloadCancelReceiver.ACTION_CANCEL_DOWNLOAD, id.toInt())
+        // Only Mozilla-owned rows can be paused; yt-dlp / page-data rows get no toggle.
+        val toggle = if (item.source.isMozillaOwned) {
+            if (isPaused) receiverIntent(PetalDownloadCancelReceiver.ACTION_RESUME_DOWNLOAD, id.toInt() + 30000)
+            else receiverIntent(PetalDownloadCancelReceiver.ACTION_PAUSE_DOWNLOAD, id.toInt() + 50000)
+        } else null
 
-        val liveAlertChip = "$speedText • $progressPercent%"
-        val contentText = "$soFarText / $totalText • $etaText left"
-
-        val builderNotif = LiveUpdateNotificationManager.buildLiveNotification(
-            context,
-            downloadId,
-            "Downloading $fileName",
-            contentText,
-            progressPercent,
-            isIndeterminate,
-            false,
-            liveAlertChip,
-            openAppPendingIntent,
-            cancelPendingIntent,
-            // Rows rendered here (yt-dlp, page data) cannot be paused, so no toggle action.
-            null
+        return LiveUpdateNotificationManager.buildLiveNotification(
+            context, title, content, percent, indeterminate, isPaused, detail, openApp, cancel, toggle, groupKey
         )
-
-        nm.notify(downloadId.toInt(), builderNotif)
     }
 
     private fun showCompletionNotification(
@@ -390,9 +359,8 @@ object PetalLiveAlertManager {
             .setContentIntent(openFilePendingIntent)
             .addAction(R.drawable.icon_download, "Open File", openFilePendingIntent)
 
-        nm.notify(downloadId.toInt(), builder.build())
+        nm.notify(LiveUpdateNotificationManager.NOTIF_TAG, downloadId.toInt(), builder.build())
     }
-
 
 
     @JvmStatic
@@ -424,7 +392,7 @@ object PetalLiveAlertManager {
         nm.notify(filePath.hashCode(), builder.build())
     }
 
-    // ── Formatting helpers ────────────────────────────────────────────────
+    // Formatting helpers
 
     private fun formatBytes(bytes: Long): String {
         if (bytes < 1024) return "$bytes B"

@@ -10,12 +10,12 @@ import mozilla.components.browser.storage.sync.PlacesHistoryStorage
 import mozilla.components.concept.storage.BookmarkInfo
 import mozilla.components.concept.storage.BookmarkNode
 import mozilla.components.concept.storage.BookmarkNodeType
+import mozilla.components.concept.storage.PageObservation
 import mozilla.components.concept.storage.PageVisit
 import mozilla.components.concept.storage.VisitType
 
 /**
  * PetalPlacesProvider
- * ─────────────────────────────────────────────────────────────────────────
  * Single source of truth for browser History and Bookmarks, backed by official
  * Mozilla Android Components [PlacesHistoryStorage] and [PlacesBookmarksStorage].
  *
@@ -156,6 +156,7 @@ object PetalPlacesProvider {
 
     fun getAllBookmarks(context: Context): List<Record> {
         val bm = getBookmarksStorage(context)
+        val readingList = PetalReadingList.all(context)
         return runBlocking(Dispatchers.IO) {
             val root = bm.getTree(BOOKMARK_ROOT_GUID, true).getOrNull() ?: return@runBlocking emptyList<Record>()
             val result = mutableListOf<Record>()
@@ -164,7 +165,7 @@ object PetalPlacesProvider {
                 if (node.type == BookmarkNodeType.ITEM && !url.isNullOrBlank()) {
                     val title = node.title?.ifBlank { url } ?: url
                     val timestamp = System.currentTimeMillis()
-                    result.add(Record(title, url, timestamp, timestamp))
+                    result.add(Record(title, url, timestamp, timestamp).also { it.isReadingList = readingList.contains(url.trim()) })
                 }
                 node.children?.forEach { traverse(it) }
             }
@@ -237,6 +238,25 @@ object PetalPlacesProvider {
         }
     }
 
+    // Deletes several bookmarks with one read of the bookmark tree.
+    fun deleteBookmarks(context: Context, urls: Collection<String>) {
+        if (urls.isEmpty()) return
+        val want = urls.map { it.trim() }.toHashSet()
+        val bm = getBookmarksStorage(context)
+        runBlocking(Dispatchers.IO) {
+            val root = bm.getTree(BOOKMARK_ROOT_GUID, true).getOrNull() ?: return@runBlocking
+            val guids = ArrayList<String>()
+            fun walk(node: BookmarkNode) {
+                val u = node.url
+                if (node.type == BookmarkNodeType.ITEM && u != null && u.trim() in want) guids.add(node.guid)
+                node.children?.forEach { walk(it) }
+            }
+            walk(root)
+            for (g in guids) { try { bm.deleteNode(g) } catch (_: Throwable) {} }
+        }
+        for (u in want) PetalReadingList.set(context, u, false)
+    }
+
     fun checkBookmark(context: Context, url: String?): Boolean {
         if (url.isNullOrBlank()) return false
         val bm = getBookmarksStorage(context)
@@ -264,7 +284,20 @@ object PetalPlacesProvider {
         val hs = getHistoryStorage(context)
         return runBlocking(Dispatchers.IO) {
             try {
-                val visits = hs.getDetailedVisits(0L, Long.MAX_VALUE)
+                // Same exclusions as Firefox's history list: no reloads, redirect hops, embeds,
+                // downloads or framed links, so counts and "Today/Yesterday" groups match Firefox.
+                val visits = hs.getDetailedVisits(
+                    0L,
+                    Long.MAX_VALUE,
+                    excludeTypes = listOf(
+                        VisitType.DOWNLOAD,
+                        VisitType.REDIRECT_PERMANENT,
+                        VisitType.REDIRECT_TEMPORARY,
+                        VisitType.RELOAD,
+                        VisitType.EMBED,
+                        VisitType.FRAMED_LINK
+                    )
+                )
                 visits.map { v ->
                     Record(
                         v.title?.ifBlank { v.url } ?: v.url,
@@ -285,7 +318,44 @@ object PetalPlacesProvider {
         runBlocking(Dispatchers.IO) {
             try {
                 hs.recordVisit(url.trim(), PageVisit(VisitType.LINK))
+                if (title.isNotBlank() && !title.equals("about:blank", ignoreCase = true)) {
+                    hs.recordObservation(url.trim(), PageObservation(title = title.trim()))
+                }
             } catch (_: Throwable) {}
+        }
+    }
+
+    fun recordTitleObservation(context: Context, url: String, title: String) {
+        if (url.isBlank() || title.isBlank() || url.startsWith("about:") || url.startsWith("moz-extension://") || title.equals("about:blank", ignoreCase = true)) return
+        val hs = getHistoryStorage(context)
+        runBlocking(Dispatchers.IO) {
+            try {
+                hs.recordObservation(url.trim(), PageObservation(title = title.trim()))
+            } catch (_: Throwable) {}
+        }
+    }
+
+    fun hasVisited(context: Context, url: String): Boolean {
+        if (url.isBlank() || url.startsWith("about:") || url.startsWith("moz-extension://")) return false
+        val hs = getHistoryStorage(context)
+        return runBlocking(Dispatchers.IO) {
+            try {
+                hs.getVisited(listOf(url.trim())).firstOrNull() ?: false
+            } catch (_: Throwable) {
+                false
+            }
+        }
+    }
+
+    fun getVisited(context: Context, urls: List<String>): List<Boolean> {
+        if (urls.isEmpty()) return emptyList()
+        val hs = getHistoryStorage(context)
+        return runBlocking(Dispatchers.IO) {
+            try {
+                hs.getVisited(urls.map { it.trim() })
+            } catch (_: Throwable) {
+                urls.map { false }
+            }
         }
     }
 
@@ -295,6 +365,16 @@ object PetalPlacesProvider {
         runBlocking(Dispatchers.IO) {
             try {
                 hs.deleteVisitsFor(url.trim())
+            } catch (_: Throwable) {}
+        }
+    }
+
+    // Deletes every visit recorded at or after [sinceMillis] (used for session-isolated history).
+    fun deleteVisitsSince(context: Context, sinceMillis: Long) {
+        val hs = getHistoryStorage(context)
+        runBlocking(Dispatchers.IO) {
+            try {
+                hs.deleteVisitsSince(sinceMillis)
             } catch (_: Throwable) {}
         }
     }

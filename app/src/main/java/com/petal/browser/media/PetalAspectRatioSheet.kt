@@ -1,5 +1,11 @@
 package com.petal.browser.media
 
+import com.petal.browser.ui.containment.PetalSheetPill
+import com.petal.browser.ui.theme.PetalText
+import com.petal.browser.ui.containment.PetalSheetActionRow
+import com.petal.browser.ui.containment.PetalSheetTone
+import com.petal.browser.ui.containment.petalSheetSurface
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,7 +27,6 @@ import androidx.compose.material.icons.rounded.AspectRatio
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import com.petal.browser.ui.kit.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -40,6 +45,7 @@ import com.petal.browser.haptics.PetalHapticEngine
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
+import androidx.compose.material3.Icon
 
 data class VideoScaleOption(
     val id: String,
@@ -70,6 +76,7 @@ fun PetalAspectRatioSheet(
 
     com.petal.browser.ui.containment.PetalSheet(
         onDismissRequest = onDismissRequest,
+        blurSurface = com.petal.browser.ui.blur.PetalBlurSurface.MEDIA,
         sheetState = sheetState,
     ) {
         Column(
@@ -95,8 +102,7 @@ fun PetalAspectRatioSheet(
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = stringResource(R.string.ui_video_scale_aspect_ratio),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        style = PetalText.sheetTitle,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
@@ -124,30 +130,28 @@ fun PetalAspectRatioSheet(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(cardBg)
-                            .clickable {
-                                PetalHapticEngine.getInstance(context).playClick(context)
-                                onSelectMode(option)
-                            }
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                            .petalSheetSurface(
+                                CircleShape,
+                                cardBg,
+                                {
+                                    onSelectMode(option)
+                                }
+                            )
+                            .padding(horizontal = 20.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = option.label,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
+                                style = PetalText.cardTitle,
                                 color = contentColor,
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = option.subtitle,
-                                style = MaterialTheme.typography.bodySmall,
-                                fontSize = 11.sp,
+                                style = PetalText.caption,
                                 color = contentColor.copy(alpha = 0.75f),
-                                maxLines = 1,
                             )
                         }
 

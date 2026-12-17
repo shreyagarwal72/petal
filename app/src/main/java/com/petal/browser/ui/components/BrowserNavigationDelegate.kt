@@ -13,20 +13,18 @@ import com.petal.browser.unit.PetalAndroidUtils
 import com.petal.browser.unit.PetalBrowserUtils
 import com.petal.browser.view.PetalToast
 
-/**
- * Kotlin delegate handling navigation, overview tab switching, and
- * Material 3 Expressive overflow menu actions for MainActivity.
- */
+// Kotlin delegate handling navigation, overview tab switching, and Material 3 Expressive overflow menu actions for MainActivity.
 object BrowserNavigationDelegate {
 
     @JvmStatic
     fun showOverflowMenu(activity: MainActivity) {
         val currentController = activity.currentAlbumController
-        val tabSurface = currentController as? com.petal.browser.browser.PetalTabViewController ?: activity.getOrCreateTabViewController()
+        val currentTab = activity.viewModel.activeTab.value
+        val tabSurface = currentController as? com.petal.browser.browser.PetalTabSurface
 
-        val isHome = activity.isPetalHomeSurfaceShowing || activity.isCurrentTabHomeOrBlank || PetalBrowserUtils.isHomePage(tabSurface?.url ?: currentController?.url)
-        val title = if (isHome) "Petal Home" else (tabSurface?.title ?: currentController?.title ?: "")
-        val url = if (isHome) "petal://home" else (tabSurface?.url ?: currentController?.url ?: "")
+        val isHome = activity.isPetalHomeSurfaceShowing || activity.isCurrentTabHomeOrBlank || PetalBrowserUtils.isHomePage(currentTab?.content?.url ?: tabSurface?.url ?: currentController?.url)
+        val title = if (isHome) "Petal Home" else (currentTab?.content?.title ?: tabSurface?.title ?: currentController?.title ?: "")
+        val url = if (isHome) "petal://home" else (currentTab?.content?.url ?: tabSurface?.url ?: currentController?.url ?: "")
 
         var isBookmarked = false
         if (!isHome && url.isNotEmpty() && !url.equals("about:blank", ignoreCase = true)) {
@@ -36,8 +34,7 @@ object BrowserNavigationDelegate {
             action.close()
         }
 
-        val canGoBack = tabSurface?.canGoBack() ?: false
-        val canGoForward = tabSurface?.canGoForward() ?: false
+        val canGoBack = activity.canBrowserGoBack()
         val profile = com.petal.browser.engine.gecko.PetalEngineBridge.getProfile(activity)
         val prefs = activity.sp ?: PreferenceManager.getDefaultSharedPreferences(activity)
         val isDesktopSite = prefs.getBoolean("sp_desktop_site", false)
@@ -50,21 +47,12 @@ object BrowserNavigationDelegate {
             url,
             isBookmarked,
             canGoBack,
-            canGoForward,
             isDesktopSite,
             isAdBlock,
             isMediaActive,
             object : PetalOverflowMenuActionHandler {
                 override fun onGoBack() {
-                    if (tabSurface != null && tabSurface.canGoBack()) {
-                        tabSurface.goBack()
-                    }
-                }
-
-                override fun onGoForward() {
-                    if (tabSurface != null && tabSurface.canGoForward()) {
-                        tabSurface.goForward()
-                    }
+                    activity.performBackNavigation()
                 }
 
                 override fun onToggleBookmark() {
@@ -84,7 +72,7 @@ object BrowserNavigationDelegate {
                 }
 
                 override fun onReload() {
-                    tabSurface?.reload()
+                    activity.reloadCurrentBrowserTab()
                 }
 
                 override fun onToggleDesktopSite(enabled: Boolean) {
@@ -93,7 +81,7 @@ object BrowserNavigationDelegate {
                         .putBoolean("${profile}_desktop", enabled)
                         .putBoolean("profileStandard_desktop", enabled)
                         .apply()
-                    tabSurface?.setDesktopMode(enabled)
+                    activity.viewModel.toggleDesktopMode(enabled)
                     PetalToast.show(activity, if (enabled) "Desktop site requested" else "Mobile site requested")
                 }
 
@@ -103,7 +91,7 @@ object BrowserNavigationDelegate {
                         .putBoolean("${profile}_adBlock", enabled)
                         .putBoolean("profileStandard_adBlock", enabled)
                         .apply()
-                    tabSurface?.reload()
+                    activity.reloadCurrentBrowserTab()
                     PetalToast.show(activity, if (enabled) "AdBlocker Enabled" else "AdBlocker Disabled")
                 }
 
@@ -172,7 +160,6 @@ object BrowserNavigationDelegate {
                         val clipboard = activity.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
                         val clip = android.content.ClipData.newPlainText("Clean URL", cleanUrl)
                         clipboard?.setPrimaryClip(clip)
-                        com.petal.browser.haptics.PetalHapticEngine.getInstance(activity).play(com.petal.browser.haptics.PetalHapticEngine.Pattern.CLICK, 0.7f)
                         PetalToast.show(activity, activity.getString(R.string.ui_clean_url_copied))
                     }
                 }
@@ -186,7 +173,7 @@ object BrowserNavigationDelegate {
                 override fun onViewSource() {
                     if (url.isNotEmpty()) {
                         val sourceUrl = if (url.startsWith("view-source:")) url else "view-source:$url"
-                        tabSurface?.loadUrl(sourceUrl)
+                        activity.viewModel.loadUrl(sourceUrl)
                     }
                 }
 
@@ -225,7 +212,6 @@ object BrowserNavigationDelegate {
                 }
 
                 override fun onOpenDevConsole() {
-                    val tab = currentController as? com.petal.browser.browser.PetalTabViewController ?: activity.getOrCreateTabViewController()
                     val composeView = androidx.compose.ui.platform.ComposeView(activity).apply {
                         setViewTreeLifecycleOwner(activity)
                         setViewTreeViewModelStoreOwner(activity)
@@ -234,8 +220,9 @@ object BrowserNavigationDelegate {
                             com.petal.browser.ui.theme.PetalExpressiveTheme {
                                 com.petal.browser.tools.PetalDevConsoleSheet(
                                     onExecuteScript = { script, callback ->
-                                        tab?.evaluateJavascript(script, callback)
-                                            ?: callback("Error: Web session not active")
+                                        activity.evaluateJavascriptInActiveTab(script) { result ->
+                                            callback(result ?: "undefined")
+                                        }
                                     },
                                     onDismissRequest = {
                                         (parent as? android.view.ViewGroup)?.removeView(this)

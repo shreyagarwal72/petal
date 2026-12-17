@@ -45,9 +45,9 @@ class FoldMotionModel(context: Context) : SensorEventListener {
     private val gyroRate = FloatArray(3)
     private var hasGyroSample = false
 
-    /** Smoothed tilt in radians. */
+    // Smoothed tilt in radians.
     private var tiltRad = 0f
-    /** Slow baseline for auto-recenter. */
+    // Slow baseline for auto-recenter.
     private var baselineRad = 0f
     private var lastPredicted = 0f
     private var autoRecenter = true
@@ -84,7 +84,7 @@ class FoldMotionModel(context: Context) : SensorEventListener {
         sensorManager.unregisterListener(this)
     }
 
-    /** Makes the current pose the zero-tilt pose. */
+    // Makes the current pose the zero-tilt pose.
     fun recalibrate() {
         pendingRecalibrate = true
         tiltRad = 0f
@@ -92,9 +92,7 @@ class FoldMotionModel(context: Context) : SensorEventListener {
         _tiltDegrees.value = 0f
     }
 
-    /**
-     * Enables/disables the auto-recenter washout.
-     */
+    // Enables/disables the auto-recenter washout.
     fun setAutoRecenterEnabled(enabled: Boolean) {
         autoRecenter = enabled
         if (enabled) {
@@ -102,9 +100,7 @@ class FoldMotionModel(context: Context) : SensorEventListener {
         }
     }
 
-    /**
-     * Manual override path for emulators / fine control. Clamped to ±45°.
-     */
+    // Manual override path for emulators / fine control. Clamped to ±45°.
     fun setManualTilt(degrees: Float) {
         val clamped = degrees.coerceIn(-MAX_TILT, MAX_TILT)
         _tiltDegrees.value = clamped

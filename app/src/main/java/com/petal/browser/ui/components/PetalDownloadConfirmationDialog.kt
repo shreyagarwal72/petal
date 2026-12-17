@@ -19,13 +19,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.setViewTreeLifecycleOwner
+import com.petal.browser.ui.theme.PetalText
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.petal.browser.ui.theme.PetalExpressiveTheme
@@ -98,48 +97,63 @@ fun PetalDownloadConfirmationDialog(
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-            Box(
-                modifier = Modifier
-                    .background(
-                        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                        shape = com.petal.browser.ui.theme.ExpressiveButtonShape
-                    )
-                    .padding(horizontal = 14.dp, vertical = 6.dp)
-            ) {
-                Text(
-                    text = if (isDuplicate) "Download File Again?" else "Download File?",
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
+            Text(
+                text = if (isDuplicate) "Download File Again?" else "Download File?",
+                style = PetalText.dialogTitle
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = "Do you want to download this file?",
+                style = PetalText.dialogBody
+            )
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            val annotatedText = buildAnnotatedString {
-                append("Do you want to download ")
-                withStyle(
-                    style = SpanStyle(
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold,
-                        textDecoration = TextDecoration.Underline
-                    )
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = if (isGlass) 0.55f else 1f),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier.padding(14.dp),
+                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    append(fileName)
-                }
-                if (fileSizeFormatted.isNotEmpty()) {
-                    withStyle(style = SpanStyle(color = MaterialTheme.colorScheme.onSurfaceVariant)) {
-                        append(" ($fileSizeFormatted)")
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        modifier = Modifier.size(40.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Rounded.Description,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = formatMiddleEllipsisFileName(fileName),
+                            style = PetalText.listItemTitle,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        if (fileSizeFormatted.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = fileSizeFormatted,
+                                style = PetalText.listItemMeta
+                            )
+                        }
                     }
                 }
-                append("?")
             }
-            Text(
-                text = annotatedText,
-                style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.sp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
 
             Spacer(modifier = Modifier.height(28.dp))
 
@@ -155,7 +169,7 @@ fun PetalDownloadConfirmationDialog(
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(44.dp)
+                        .heightIn(min = 44.dp)
                 ) {
                     Icon(
                         Icons.Rounded.OpenInNew,
@@ -165,9 +179,7 @@ fun PetalDownloadConfirmationDialog(
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = stringResource(R.string.ui_download_with_external_downloader),
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        style = PetalText.button
                     )
                 }
                 Spacer(modifier = Modifier.height(10.dp))
@@ -191,7 +203,7 @@ fun PetalDownloadConfirmationDialog(
                 ) {
                     Text(
                         text = stringResource(R.string.ui_cancel),
-                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
+                        style = PetalText.button
                     )
                 }
 
@@ -214,7 +226,7 @@ fun PetalDownloadConfirmationDialog(
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = downloadLabel,
-                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+                        style = PetalText.button
                     )
                 }
             }
@@ -275,16 +287,14 @@ fun PetalFirstTimeDownloadEngineDialog(
 
             Text(
                 text = stringResource(R.string.ui_choose_default_download_engine),
-                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onSurface
+                style = PetalText.dialogTitle
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
                 text = stringResource(R.string.ui_select_your_preferred_high_speed),
-                style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 20.sp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = PetalText.dialogBody
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -338,14 +348,14 @@ fun PetalFirstTimeDownloadEngineDialog(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = mode.title,
-                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    style = PetalText.rowTitle,
+                                    maxLines = 2,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = mode.description,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    style = PetalText.rowSubtitle
                                 )
                             }
 
@@ -378,7 +388,7 @@ fun PetalFirstTimeDownloadEngineDialog(
                 ) {
                     Text(
                         text = stringResource(R.string.ui_skip),
-                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
+                        style = PetalText.button
                     )
                 }
 
@@ -399,7 +409,7 @@ fun PetalFirstTimeDownloadEngineDialog(
                 ) {
                     Text(
                         text = stringResource(R.string.ui_set_as_default),
-                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+                        style = PetalText.button
                     )
                 }
             }
@@ -445,13 +455,11 @@ object PetalDownloadDialogBridge {
                 lateinit var engineDialog: androidx.appcompat.app.AlertDialog
 
                 val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(activity)
-                val fontName = sp.getString("sp_app_font", "GS_FLEX") ?: "GS_FLEX"
                 val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                 val paletteId = sp.getString("sp_palette_id", com.petal.browser.ui.theme.defaultPaletteId) ?: com.petal.browser.ui.theme.defaultPaletteId
                 val dynamicColor = sp.getBoolean("useDynamicColor", com.petal.browser.ui.theme.isDynamicColorSupported)
                 val isAmoled = sp.getBoolean("sp_amoled", false)
 
-                val appFont = com.petal.browser.ui.theme.AppFont.fromName(fontName)
                 val colorStyle = try { com.petal.browser.ui.theme.ColorStyle.valueOf(styleName) } catch (e: Exception) { com.petal.browser.ui.theme.ColorStyle.TONAL_SPOT }
                 val initialEngineKey = com.petal.browser.torrent.PetalTorrentEngineManager.getSelectedEngineMode(activity).key
 
@@ -463,11 +471,12 @@ object PetalDownloadDialogBridge {
                     setContent {
                         val hostSource = activity.findViewById<android.view.View>(com.petal.browser.R.id.main)
                             ?: activity.findViewById(android.R.id.content)
+                        val fontState = com.petal.browser.ui.theme.rememberFontState()
                         CompositionLocalProvider(LocalPetalGlassSource provides hostSource) {
                             PetalExpressiveTheme(
                                 dynamicColor = dynamicColor,
                                 useAmoled = isAmoled,
-                                appFont = appFont,
+                                fontState = fontState,
                                 colorStyle = colorStyle,
                                 paletteId = paletteId
                             ) {
@@ -510,12 +519,16 @@ object PetalDownloadDialogBridge {
     }
 
     @JvmStatic
+    @JvmOverloads
     fun showDownloadConfirmation(
         context: Context,
         url: String,
         contentDisposition: String?,
         mimeType: String?,
         contentLength: Long,
+        referrerUrl: String? = null,
+        isPrivate: Boolean = false,
+        onCancel: () -> Unit = {},
         onConfirmDownload: (String) -> Unit
     ) {
         val guessedFileName = com.petal.browser.unit.PetalAndroidUtils.resolveFileName(url, contentDisposition, mimeType)
@@ -529,38 +542,54 @@ object PetalDownloadDialogBridge {
         }
         val activity = currContext as? androidx.activity.ComponentActivity
         if (activity == null || activity.isFinishing || activity.isDestroyed) {
-            onConfirmDownload(guessedFileName)
+            onCancel()
             return
         }
 
         val showConfirmationDialogAction = {
             activity.runOnUiThread {
+                var settled = false
+                fun finishCancel() {
+                    if (!settled) {
+                        settled = true
+                        onCancel()
+                    }
+                }
+                fun finishConfirm(action: () -> Unit) {
+                    if (!settled) {
+                        settled = true
+                        action()
+                    }
+                }
                 try {
                     lateinit var dialog: androidx.appcompat.app.AlertDialog
 
                     val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(activity)
-                    val fontName = sp.getString("sp_app_font", "GS_FLEX") ?: "GS_FLEX"
                     val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                     val paletteId = sp.getString("sp_palette_id", com.petal.browser.ui.theme.defaultPaletteId) ?: com.petal.browser.ui.theme.defaultPaletteId
                     val dynamicColor = sp.getBoolean("useDynamicColor", com.petal.browser.ui.theme.isDynamicColorSupported)
                     val isAmoled = sp.getBoolean("sp_amoled", false)
 
-                    val appFont = com.petal.browser.ui.theme.AppFont.fromName(fontName)
                     val colorStyle = try { com.petal.browser.ui.theme.ColorStyle.valueOf(styleName) } catch (e: Exception) { com.petal.browser.ui.theme.ColorStyle.TONAL_SPOT }
 
                     // Magnet links can't go through the plain-URL external path (it would rewrite
                     // "magnet:" to "https://magnet:"), so the option is hidden (null) for them.
                     val externalDownloadAction: (() -> Unit)? =
-                        if (url.startsWith("magnet:", ignoreCase = true)) {
+                        // Private downloads never leave the browser: no external manager option.
+                        if (isPrivate || url.startsWith("magnet:", ignoreCase = true)) {
                             null
                         } else {
                             fun() {
-                                if (dialog.isShowing) dialog.dismiss()
-                                val launched = com.petal.browser.unit.ExternalDownloadManagerHelper.launchDownloadInExternalManager(
-                                    activity, url, guessedFileName, mimeType, null
-                                )
-                                if (!launched) {
-                                    com.petal.browser.view.PetalToast.show(activity, "No external downloader found")
+                                finishConfirm {
+                                    if (dialog.isShowing) dialog.dismiss()
+                                    val launched = com.petal.browser.unit.ExternalDownloadManagerHelper.launchDownloadInExternalManager(
+                                        activity, url, guessedFileName, mimeType, null,
+                                        null, null, referrerUrl
+                                    )
+                                    if (!launched) {
+                                        com.petal.browser.view.PetalToast.show(activity, "No external downloader found, downloading in Petal")
+                                        onConfirmDownload(guessedFileName)
+                                    }
                                 }
                             }
                         }
@@ -573,11 +602,12 @@ object PetalDownloadDialogBridge {
                         setContent {
                             val hostSource = activity.findViewById<android.view.View>(com.petal.browser.R.id.main)
                                 ?: activity.findViewById(android.R.id.content)
+                            val fontState = com.petal.browser.ui.theme.rememberFontState()
                             CompositionLocalProvider(LocalPetalGlassSource provides hostSource) {
                                 PetalExpressiveTheme(
                                     dynamicColor = dynamicColor,
                                     useAmoled = isAmoled,
-                                    appFont = appFont,
+                                    fontState = fontState,
                                     colorStyle = colorStyle,
                                     paletteId = paletteId
                                 ) {
@@ -586,13 +616,16 @@ object PetalDownloadDialogBridge {
                                         fileSizeFormatted = formattedSize,
                                         isDuplicate = isDuplicate,
                                         onConfirm = {
-                                            if (dialog.isShowing) dialog.dismiss()
-                                            if (!com.petal.browser.torrent.PetalTorrentEngineManager.handleTorrentOrMagnet(activity, url, guessedFileName, mimeType)) {
-                                                onConfirmDownload(guessedFileName)
+                                            finishConfirm {
+                                                if (dialog.isShowing) dialog.dismiss()
+                                                if (!com.petal.browser.torrent.PetalTorrentEngineManager.handleTorrentOrMagnet(activity, url, guessedFileName, mimeType)) {
+                                                    onConfirmDownload(guessedFileName)
+                                                }
                                             }
                                         },
                                         onDismiss = {
                                             if (dialog.isShowing) dialog.dismiss()
+                                            finishCancel()
                                         },
                                         onExternalDownload = externalDownloadAction
                                     )
@@ -604,15 +637,16 @@ object PetalDownloadDialogBridge {
                     dialog = com.petal.browser.ui.components.PetalAlertDialogBuilder(activity)
                         .setView(composeView)
                         .setCancelable(true)
+                        .setOnCancelListener { finishCancel() }
+                        .setOnDismissListener { finishCancel() }
                         .create()
 
                     dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
                     dialog.show()
                     com.petal.browser.unit.PetalAndroidUtils.setupDialog(activity, dialog)
                 } catch (e: Exception) {
-                    e.printStackTrace()
-                    // Fallback to direct download if dialog creation fails
-                    onConfirmDownload(guessedFileName)
+                    android.util.Log.w("PetalDownloadDialog", "Failed to show confirmation dialog: ${e.message}", e)
+                    finishCancel()
                 }
             }
         }
@@ -643,22 +677,33 @@ object PetalDownloadDialogBridge {
         }
         val activity = currContext as? androidx.activity.ComponentActivity
         if (activity == null || activity.isFinishing || activity.isDestroyed) {
-            onConfirmDownload()
+            onDismiss()
             return
         }
 
         activity.runOnUiThread {
+            var settled = false
+            fun finishConfirm() {
+                if (!settled) {
+                    settled = true
+                    onConfirmDownload()
+                }
+            }
+            fun finishDismiss() {
+                if (!settled) {
+                    settled = true
+                    onDismiss()
+                }
+            }
             try {
                 lateinit var dialog: androidx.appcompat.app.AlertDialog
 
                 val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(activity)
-                val fontName = sp.getString("sp_app_font", "GS_FLEX") ?: "GS_FLEX"
                 val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                 val paletteId = sp.getString("sp_palette_id", com.petal.browser.ui.theme.defaultPaletteId) ?: com.petal.browser.ui.theme.defaultPaletteId
                 val dynamicColor = sp.getBoolean("useDynamicColor", com.petal.browser.ui.theme.isDynamicColorSupported)
                 val isAmoled = sp.getBoolean("sp_amoled", false)
 
-                val appFont = com.petal.browser.ui.theme.AppFont.fromName(fontName)
                 val colorStyle = try { com.petal.browser.ui.theme.ColorStyle.valueOf(styleName) } catch (e: Exception) { com.petal.browser.ui.theme.ColorStyle.TONAL_SPOT }
 
                 val composeView = ComposeView(activity).apply {
@@ -667,10 +712,11 @@ object PetalDownloadDialogBridge {
                     setViewTreeSavedStateRegistryOwner(activity)
                     setViewCompositionStrategy(androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
                     setContent {
+                        val fontState = com.petal.browser.ui.theme.rememberFontState()
                         PetalExpressiveTheme(
                             dynamicColor = dynamicColor,
                             useAmoled = isAmoled,
-                            appFont = appFont,
+                            fontState = fontState,
                             colorStyle = colorStyle,
                             paletteId = paletteId
                         ) {
@@ -680,11 +726,11 @@ object PetalDownloadDialogBridge {
                                 isDuplicate = isDuplicate,
                                 onConfirm = {
                                     if (dialog.isShowing) dialog.dismiss()
-                                    onConfirmDownload()
+                                    finishConfirm()
                                 },
                                 onDismiss = {
                                     if (dialog.isShowing) dialog.dismiss()
-                                    onDismiss()
+                                    finishDismiss()
                                 }
                             )
                         }
@@ -694,15 +740,16 @@ object PetalDownloadDialogBridge {
                 dialog = com.petal.browser.ui.components.PetalAlertDialogBuilder(activity)
                     .setView(composeView)
                     .setCancelable(true)
+                    .setOnCancelListener { finishDismiss() }
+                    .setOnDismissListener { finishDismiss() }
                     .create()
 
                 dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
                 dialog.show()
                 com.petal.browser.unit.PetalAndroidUtils.setupDialog(activity, dialog)
             } catch (e: Exception) {
-                e.printStackTrace()
-                // Fallback to direct save if dialog creation fails
-                onConfirmDownload()
+                android.util.Log.w("PetalDownloadDialog", "Failed to show blob confirmation dialog: ${e.message}", e)
+                finishDismiss()
             }
         }
     }

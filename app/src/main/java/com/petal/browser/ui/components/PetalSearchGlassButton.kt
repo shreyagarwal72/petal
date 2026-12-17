@@ -6,7 +6,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,11 +24,11 @@ import androidx.compose.ui.unit.dp
 import com.petal.browser.R
 import com.petal.browser.ui.containment.isLiquidGlassEnabled
 import com.petal.browser.ui.glass.LocalPetalGlassRevision
-import com.petal.browser.ui.glass.StrideGlassPrefs
 import com.petal.browser.ui.glass.bouncyClickable
 import com.petal.browser.ui.glass.liquidGlass
 import com.petal.browser.ui.glass.rememberGlassBar
 import kotlinx.coroutines.delay
+import androidx.compose.material3.Icon
 
 /**
  * The separate search button that sits at the right of the floating nav bar.
@@ -44,39 +43,44 @@ internal fun PetalSearchGlassButton(
     glassSource: View?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    size: Dp = 64.dp
+    size: Dp = 64.dp,
+    enabled: Boolean = true,
+    collapseAlphaProvider: () -> Float = { 1f }
 ) {
     val scheme = MaterialTheme.colorScheme
     val context = LocalContext.current
     LocalPetalGlassRevision.current
-    val prefs = remember(context) { androidx.preference.PreferenceManager.getDefaultSharedPreferences(context) }
-    val themeGlass = isLiquidGlassEnabled("sp_liquid_glass_bottom_nav")
-    // Same rule as PetalStrideNavBar, so the pill and the button never disagree.
-    val glassOn = themeGlass || (StrideGlassPrefs.isEnabled(context) && !prefs.contains("sp_liquid_glass_enabled"))
-    val glassBar = rememberGlassBar(if (glassOn) glassSource else null)
-    val glassActive = glassBar != null || themeGlass
-
-    // Pops in just after the pill, so the bar assembles left to right.
-    val enter = remember { Animatable(0f) }
-    LaunchedEffect(Unit) {
-        delay(140L)
-        enter.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 320f))
+    val glassSupported = remember(context) {
+        android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S &&
+            !com.petal.browser.motion.MotionGate.isLowEndDevice(context)
     }
+    val themeGlass = isLiquidGlassEnabled("sp_liquid_glass_bottom_nav") && glassSupported
+    // Same rule as PetalStrideNavBar, so the pill and the button never disagree.
+    val glassOn = themeGlass
+    val glassBar = rememberGlassBar(if (glassOn) glassSource else null)
+    val glassActive = glassSupported && (glassBar != null || themeGlass)
+
+    val searchLabel = androidx.compose.ui.res.stringResource(R.string.bar_search)
 
     Box(
         modifier = modifier
-            .graphicsLayer {
-                val s = enter.value.coerceAtLeast(0f)
-                scaleX = s
-                scaleY = s
-                alpha = enter.value.coerceIn(0f, 1f)
-            }
             .size(size)
-            .then(if (!glassActive) Modifier.shadow(12.dp, CircleShape, clip = false) else Modifier)
-            .liquidGlass(CircleShape, scheme.surfaceContainerHigh, glassBar)
+            .then(if (!glassActive) Modifier.shadow(1.dp, CircleShape, clip = false) else Modifier)
             .clip(CircleShape)
-            .bouncyClickable(scaleDown = 0.86f, onClick = onClick)
-            .semantics { contentDescription = "Search" },
+            .liquidGlass(
+                shape = CircleShape,
+                tint = scheme.surfaceContainerHigh,
+                bar = glassBar,
+                scrollSolidFallback = true,
+                alphaProvider = collapseAlphaProvider
+            )
+            .bouncyClickable(
+                scaleDown = 0.86f,
+                enabled = enabled,
+                role = androidx.compose.ui.semantics.Role.Button,
+                onClick = onClick
+            )
+            .semantics { contentDescription = searchLabel },
         contentAlignment = Alignment.Center
     ) {
         Icon(

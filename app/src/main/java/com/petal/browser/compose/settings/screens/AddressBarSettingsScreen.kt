@@ -1,9 +1,12 @@
 package com.petal.browser.compose.settings.screens
 
+import com.petal.browser.ui.kit.FilterChip
 import com.petal.browser.ui.theme.ExpressiveButtonShape
+import com.petal.browser.ui.theme.PetalText
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -61,11 +64,23 @@ fun AddressBarSettingsScreen(
     val mergeLayout by viewModel.mergeLayout.collectAsStateWithLifecycle()
     val collapseStyle by viewModel.collapseStyle.collectAsStateWithLifecycle()
 
+    val floatingTabBar by viewModel.floatingTabBar.collectAsStateWithLifecycle()
+    val showNavLabels by viewModel.showNavLabels.collectAsStateWithLifecycle()
+    val hideBarsOnScroll by viewModel.hideBarsOnScroll.collectAsStateWithLifecycle()
+    val extensionChips by viewModel.extensionChips.collectAsStateWithLifecycle()
+    val urlDisplayMode by viewModel.urlDisplayMode.collectAsStateWithLifecycle()
+    val progressStyle by viewModel.progressStyle.collectAsStateWithLifecycle()
+    val classicOuterAction by viewModel.classicOuterAction.collectAsStateWithLifecycle()
+    val classicShowReload by viewModel.classicShowReload.collectAsStateWithLifecycle()
+    val navSearchStyle by viewModel.navSearchStyle.collectAsStateWithLifecycle()
+    val navSwipeTabs by viewModel.navSwipeTabs.collectAsStateWithLifecycle()
+    val navShowOnPages by viewModel.navShowOnPages.collectAsStateWithLifecycle()
+    val navMidSlot by viewModel.navMidSlot.collectAsStateWithLifecycle()
+
     val context = LocalContext.current
-    val haptics = remember { PetalHapticEngine.getInstance(context) }
     var showPositionExplainer by remember { mutableStateOf(false) }
 
-    val isMerge = BarPrefs.STYLE_MERGE.equals(style, ignoreCase = true)
+    val isMerge = style == AddressBarStyle.MERGE
 
     val leadingActions = remember(mergeLeadingRaw) {
         BarAction.parseActionList(mergeLeadingRaw)
@@ -76,6 +91,16 @@ fun AddressBarSettingsScreen(
     val totalButtons = leadingActions.size + trailingActions.size
 
     var showAddActionSheetForLeading by remember { mutableStateOf<Boolean?>(null) }
+
+    // Interactive live preview controls
+    var previewIsHome by remember { mutableStateOf(false) }
+    var previewIncognito by remember { mutableStateOf(false) }
+    var previewLoading by remember { mutableStateOf(false) }
+    var previewCollapsed by remember { mutableStateOf(false) }
+    var previewNavTab by remember { mutableStateOf(PetalNavTab.TABS) }
+    LaunchedEffect(previewIsHome) {
+        previewNavTab = if (previewIsHome) PetalNavTab.HOME else PetalNavTab.TABS
+    }
 
     PetalFeatureExplainerDialog(
         visible = showPositionExplainer,
@@ -98,57 +123,155 @@ fun AddressBarSettingsScreen(
     )
 
     Box(modifier.fillMaxSize()) {
-        M3ExpressiveVariableBackground(pageSeed = "address_bar_settings")
-        Column(Modifier.fillMaxSize()) {
-            ExpressiveHeader(
-                title = "Address Bar",
-                subtitle = "Toolbar layout, merge buttons, position and minimize style",
-                onBack = onNavigateBack
-            )
+        com.petal.browser.ui.components.PetalGlassHeaderLayout(
+            modifier = Modifier.fillMaxSize(),
+            pageBackground = { com.petal.browser.ui.components.PetalPageBackground(pageKey = "address_bar_settings", modifier = Modifier.fillMaxSize()) },
+            header = { headerModifier, headerBackdrop ->
+                ExpressiveHeader(
+                    modifier = headerModifier,
+                    backdrop = headerBackdrop,
+                    title = "Address Bar",
+                    subtitle = "Toolbar layout, merge buttons, position and minimize style",
+                    onBack = onNavigateBack
+                )
+            }
+        ) { topInset ->
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .weight(1f)
+                    .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
+                    .padding(start = 16.dp, end = 16.dp, top = topInset + 16.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // ── Live Interactive Toolbar Preview ─────────────────────────────────
+                // Live Interactive Stage Preview (Address Bar + Bottom Navbar)
                 PetalSettingsSection(
-                    title = if (isMerge) "Live Merge Bar Preview" else "Toolbar Preview",
+                    title = "Live Interactive Preview",
                     icon = Icons.Rounded.Preview,
                     cardId = "address_bar_preview"
                 ) {
                     Text(
-                        text = if (isMerge) "Real-time preview with current button layout and styling"
-                        else "Previewing standard split bar layout",
-                        style = MaterialTheme.typography.bodySmall,
+                        text = if (isMerge) "Interactive stage showing Merge Bar + Bottom Navbar state in real time"
+                        else "Interactive stage showing Classic Address Bar + Bottom Navbar together",
+                        style = PetalText.caption,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(Modifier.height(8.dp))
 
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        tonalElevation = 2.dp,
-                        modifier = Modifier.fillMaxWidth()
+                    val previewChipsScroll = rememberScrollState()
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(previewChipsScroll)
                     ) {
-                        if (isMerge) {
+                        FilterChip(
+                            selected = previewIsHome,
+                            onClick = { previewIsHome = !previewIsHome },
+                            label = { Text(if (previewIsHome) "Surface: Home" else "Surface: Web") },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = if (previewIsHome) Icons.Rounded.Home else Icons.Rounded.Language,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        )
+                        FilterChip(
+                            selected = previewIncognito,
+                            onClick = { previewIncognito = !previewIncognito },
+                            label = { Text(if (previewIncognito) "Incognito" else "Normal") },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = if (previewIncognito) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        )
+                        FilterChip(
+                            selected = previewLoading,
+                            onClick = { previewLoading = !previewLoading },
+                            label = { Text("Loading") },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Rounded.Refresh,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        )
+                        FilterChip(
+                            selected = previewCollapsed && hideBarsOnScroll,
+                            enabled = hideBarsOnScroll && !previewIsHome,
+                            onClick = { previewCollapsed = !previewCollapsed },
+                            label = { Text(if (collapseStyle == BarCollapseStyle.PILL) "Scrolled Pill" else "Scrolled Hidden") },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Rounded.SwapVert,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        )
+                    }
+
+                    Spacer(Modifier.height(8.dp))
+
+                    val previewUrl = if (previewIsHome) "about:home" else "https://petal.browser.org/docs/guide?ref=bar"
+                    val previewTitle = if (previewIsHome) "Petal Home" else "Petal Browser — Guide"
+                    val isBottomPos = position == AddressBarPosition.BOTTOM
+                    val showPreviewNav = previewIsHome || (!isMerge && navShowOnPages)
+                    val isCollapsedNow = previewCollapsed && hideBarsOnScroll && !previewIsHome
+
+                    @Composable
+                    fun PreviewAddressBarSlot() {
+                        if (isCollapsedNow) {
+                            if (collapseStyle == BarCollapseStyle.PILL) {
+                                PetalMinimizedPill(
+                                    domain = "petal.browser.org",
+                                    isHttps = true,
+                                    isIncognito = previewIncognito,
+                                    isBottom = isBottomPos,
+                                    progress = if (previewLoading) 0.65f else 0f,
+                                    isLoading = previewLoading,
+                                    isPreview = true,
+                                    onPillClick = { previewCollapsed = false },
+                                    onExpand = { previewCollapsed = false },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            } else {
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
+                                    onClick = { previewCollapsed = false },
+                                    modifier = Modifier.padding(vertical = 8.dp)
+                                ) {
+                                    Text(
+                                        text = "Bars hidden on scroll · Tap to expand",
+                                        style = PetalText.badge,
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                    )
+                                }
+                            }
+                        } else if (isMerge) {
                             PetalMergedBar(
-                                url = "https://petal.browser.org/features",
-                                title = "Petal Browser",
-                                progress = 0f,
-                                isIncognito = false,
-                                isLoading = false,
-                                canGoBack = true,
-                                canGoForward = true,
+                                url = previewUrl,
+                                title = previewTitle,
+                                progress = if (previewLoading) 0.65f else 0f,
+                                isIncognito = previewIncognito,
+                                isLoading = previewLoading,
+                                canGoBack = !previewIsHome,
+                                canGoForward = false,
                                 tabCount = 3,
                                 onBackClick = {},
                                 onForwardClick = {},
-                                onReloadClick = {},
+                                onReloadClick = { previewLoading = !previewLoading },
+                                onStopClick = { previewLoading = false },
                                 onShareClick = {},
                                 onAddressClick = {},
-                                onHomeClick = {},
+                                onHomeClick = { previewIsHome = true },
                                 onNewTabClick = {},
                                 onTabsClick = {},
                                 onMenuClick = {},
@@ -160,65 +283,217 @@ fun AddressBarSettingsScreen(
                                 onMediaClick = {},
                                 onSwipeNextTab = {},
                                 onSwipePrevTab = {},
-                                isReaderEligible = true,
-                                isBottom = "BOTTOM".equals(position, ignoreCase = true),
+                                isReaderEligible = !previewIsHome,
+                                isBottom = isBottomPos,
                                 isPreview = true,
                                 modifier = Modifier.fillMaxWidth()
                             )
                         } else {
                             PetalAddressBar(
-                                url = "https://petal.browser.org/features",
-                                title = "Petal Browser",
-                                progress = 0f,
-                                isIncognito = false,
-                                isLoading = false,
-                                canGoBack = true,
+                                url = previewUrl,
+                                title = previewTitle,
+                                progress = if (previewLoading) 0.65f else 0f,
+                                isIncognito = previewIncognito,
+                                isLoading = previewLoading,
+                                canGoBack = !previewIsHome,
                                 onBackClick = {},
+                                onReloadClick = { previewLoading = !previewLoading },
+                                onStopClick = { previewLoading = false },
                                 onShareClick = {},
                                 onAddressClick = {},
+                                onNewTabClick = {},
+                                onBookmarksClick = {},
+                                onFindInPageClick = {},
+                                onDownloadsClick = {},
+                                onHistoryClick = {},
                                 onAiResearchClick = {},
                                 onMediaClick = {},
                                 onSwipeNextTab = {},
                                 onSwipePrevTab = {},
-                                isReaderEligible = true,
-                                isBottom = "BOTTOM".equals(position, ignoreCase = true),
+                                isReaderEligible = !previewIsHome,
+                                isBottom = isBottomPos,
+                                hasBottomNav = showPreviewNav,
                                 isPreview = true,
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
                     }
+
+                    Surface(
+                        shape = RoundedCornerShape(22.dp),
+                        color = if (previewIncognito) com.petal.browser.ui.theme.IncognitoSurfaceContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                        tonalElevation = 2.dp,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            if (!isBottomPos) {
+                                PreviewAddressBarSlot()
+                            }
+
+                            // Mini simulated viewport content so users see contrast, rounding & stacking
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = if (previewIncognito) Color(0xFF1F1B24) else MaterialTheme.colorScheme.surface,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = if (previewIsHome) "Petal Home Wallpaper & Shortcuts" else "petal.browser.org — Article Viewport",
+                                            style = PetalText.badge,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(
+                                            text = buildString {
+                                                append(if (isMerge) "Merge" else "Classic")
+                                                append(" · ")
+                                                append(if (isBottomPos) "Bottom" else "Top")
+                                                append(" · ")
+                                                append(height.barDp)
+                                                append("dp")
+                                                if (showPreviewNav) {
+                                                    append(if (floatingTabBar && !isBottomPos) " · Floating Nav" else " · Docked Nav")
+                                                }
+                                            },
+                                            style = PetalText.caption,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Text(
+                                        text = if (isCollapsedNow) "SCROLLED" else "ACTIVE",
+                                        style = PetalText.badge,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            }
+
+                            if (isBottomPos) {
+                                PreviewAddressBarSlot()
+                            }
+
+                            if (showPreviewNav && !isCollapsedNow) {
+                                PetalBottomNavBar(
+                                    selectedTab = previewNavTab,
+                                    tabCount = 3,
+                                    isIncognito = previewIncognito,
+                                    isFloatingStyle = floatingTabBar,
+                                    isBottomAddressBar = isBottomPos,
+                                    onHomeClick = { previewNavTab = PetalNavTab.HOME; previewIsHome = true },
+                                    onAiClick = { previewNavTab = PetalNavTab.AI },
+                                    onNewTabClick = { previewNavTab = PetalNavTab.NEW_TAB },
+                                    onTabsClick = { previewNavTab = PetalNavTab.TABS; previewIsHome = false },
+                                    onMenuClick = { previewNavTab = PetalNavTab.MENU },
+                                    onSearchClick = { previewNavTab = PetalNavTab.SEARCH },
+                                    showSearch = true,
+                                    isPreview = true,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                        }
+                    }
                 }
 
-                // ── Bar Style Selection (Classic vs Merge) ──────────────────────────
+                // Bar Style Selection (Classic vs Merge)
                 PetalSettingsSection(
-                    title = "Bar Style",
+                    title = "Bar Style & URL Display",
                     icon = Icons.Rounded.DashboardCustomize,
-                    cardId = "address_bar_style"
+                    cardId = "address_bar_style",
+                    highlightIds = listOf("address_bar"),
+                    targetHighlightId = targetHighlightItemId
                 ) {
                     Text(
                         text = "Choose between separate address/bottom bars or a unified Merge bar.",
-                        style = MaterialTheme.typography.bodySmall,
+                        style = PetalText.caption,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(Modifier.height(6.dp))
                     PetalChoiceButtonGroup(
                         options = listOf(
-                            PetalButtonGroupItem(BarPrefs.STYLE_CLASSIC, "Classic (Split)"),
-                            PetalButtonGroupItem(BarPrefs.STYLE_MERGE, "Merge (Unified)")
+                            PetalButtonGroupItem(AddressBarStyle.CLASSIC.pref, "Classic (Split)"),
+                            PetalButtonGroupItem(AddressBarStyle.MERGE.pref, "Merge (Unified)")
                         ),
-                        selected = if (isMerge) BarPrefs.STYLE_MERGE else BarPrefs.STYLE_CLASSIC,
+                        selected = style.pref,
                         onSelect = { selectedStyle ->
-                            haptics.play(PetalHapticEngine.Pattern.CLICK, 0.7f)
-                            viewModel.setStyle(selectedStyle)
-                            (context as? MainActivity)?.let { act ->
-                                act.applyAddressBarPosition()
-                                act.updatePersistentBottomNav()
-                            }
+                            viewModel.setStyle(AddressBarStyle.fromPref(selectedStyle))
+                        }
+                    )
+
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        text = "Toolbar Height",
+                        style = PetalText.sectionHeader,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    PetalChoiceButtonGroup(
+                        options = listOf(
+                            PetalButtonGroupItem(AddressBarHeight.COMPACT.pref, "Compact (50dp)"),
+                            PetalButtonGroupItem(AddressBarHeight.STANDARD.pref, "Standard (56dp)")
+                        ),
+                        selected = height.pref,
+                        onSelect = { selectedH ->
+                            viewModel.setHeight(AddressBarHeight.fromPref(selectedH))
+                        }
+                    )
+
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        text = "URL Display Format",
+                        style = PetalText.sectionHeader,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "Full shows full link + security label; Compact hides path; Domain Only hides path and lock icon on HTTPS.",
+                        style = PetalText.caption,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    PetalChoiceButtonGroup(
+                        options = listOf(
+                            PetalButtonGroupItem(UrlDisplayMode.FULL.pref, "Full URL"),
+                            PetalButtonGroupItem(UrlDisplayMode.COMPACT.pref, "Compact"),
+                            PetalButtonGroupItem(UrlDisplayMode.DOMAIN_ONLY.pref, "Domain Only")
+                        ),
+                        selected = urlDisplayMode.pref,
+                        onSelect = { selectedMode ->
+                            viewModel.setUrlDisplayMode(UrlDisplayMode.fromPref(selectedMode))
+                        }
+                    )
+
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        text = "Loading Progress Indicator",
+                        style = PetalText.sectionHeader,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    PetalChoiceButtonGroup(
+                        options = listOf(
+                            PetalButtonGroupItem(BarProgressStyle.LINE.pref, "Progress Line"),
+                            PetalButtonGroupItem(BarProgressStyle.HIDDEN.pref, "Hidden")
+                        ),
+                        selected = progressStyle.pref,
+                        onSelect = { selectedProg ->
+                            viewModel.setProgressStyle(BarProgressStyle.fromPref(selectedProg))
                         }
                     )
                 }
 
-                // ── Position: Top or Bottom ──────────────────────────────────────────
+                // Position: Top or Bottom
                 PetalSettingsSection(
                     title = "Position",
                     icon = Icons.Rounded.SwapVert,
@@ -226,24 +501,21 @@ fun AddressBarSettingsScreen(
                     targetHighlightId = targetHighlightItemId,
                     onInfoClick = { showPositionExplainer = true }
                 ) {
-                    Text(stringResource(R.string.ui_choose_where_the_compact_address), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.ui_choose_where_the_compact_address), style = PetalText.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(6.dp))
                     PetalChoiceButtonGroup(
                         options = listOf(
-                            PetalButtonGroupItem("TOP", "Top Bar"),
-                            PetalButtonGroupItem("BOTTOM", "Bottom Bar"),
+                            PetalButtonGroupItem(AddressBarPosition.TOP.pref, "Top Bar"),
+                            PetalButtonGroupItem(AddressBarPosition.BOTTOM.pref, "Bottom Bar"),
                         ),
-                        selected = if (position.equals("TOP", ignoreCase = true)) "TOP" else "BOTTOM",
+                        selected = position.pref,
                         onSelect = { selectedPos ->
-                            haptics.play(PetalHapticEngine.Pattern.CLICK, 0.7f)
-                            viewModel.setPosition(selectedPos)
-                            (context as? MainActivity)?.applyAddressBarPosition()
-                            (context as? MainActivity)?.window?.decorView?.post { (context as? MainActivity)?.applyAddressBarPosition() }
+                            viewModel.setPosition(AddressBarPosition.fromPref(selectedPos))
                         }
                     )
                 }
 
-                // ── Merge Bar Customization (Visible only when Merge style is chosen) ──
+                // Merge Bar Customization (Visible only when Merge style is chosen)
                 if (isMerge) {
                     PetalSettingsSection(
                         title = "Merge Layout",
@@ -252,20 +524,18 @@ fun AddressBarSettingsScreen(
                     ) {
                         Text(
                             text = "Single row fits controls side-by-side; Stacked places URL above controls.",
-                            style = MaterialTheme.typography.bodySmall,
+                            style = PetalText.caption,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(Modifier.height(6.dp))
                         PetalChoiceButtonGroup(
                             options = listOf(
-                                PetalButtonGroupItem(BarPrefs.LAYOUT_SINGLE, "Single Row"),
-                                PetalButtonGroupItem(BarPrefs.LAYOUT_STACKED, "Stacked (2-Row)")
+                                PetalButtonGroupItem(MergeLayout.SINGLE.pref, "Single Row"),
+                                PetalButtonGroupItem(MergeLayout.STACKED.pref, "Stacked (2-Row)")
                             ),
-                            selected = if (BarPrefs.LAYOUT_STACKED.equals(mergeLayout, ignoreCase = true)) BarPrefs.LAYOUT_STACKED else BarPrefs.LAYOUT_SINGLE,
+                            selected = mergeLayout.pref,
                             onSelect = { selectedLayout ->
-                                haptics.play(PetalHapticEngine.Pattern.CLICK, 0.7f)
-                                viewModel.setMergeLayout(selectedLayout)
-                                (context as? MainActivity)?.applyAddressBarPosition()
+                                viewModel.setMergeLayout(MergeLayout.fromPref(selectedLayout))
                             }
                         )
                     }
@@ -278,7 +548,7 @@ fun AddressBarSettingsScreen(
                     ) {
                         Text(
                             text = "Customize action buttons shown on either side of the URL pill (max 5 total). Menu is always required.",
-                            style = MaterialTheme.typography.bodySmall,
+                            style = PetalText.rowSubtitle,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(Modifier.height(10.dp))
@@ -286,8 +556,7 @@ fun AddressBarSettingsScreen(
                         // Leading List Section
                         Text(
                             text = "Leading Buttons (${leadingActions.size})",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
+                            style = PetalText.sectionHeader,
                             color = MaterialTheme.colorScheme.primary
                         )
                         Spacer(Modifier.height(4.dp))
@@ -323,7 +592,6 @@ fun AddressBarSettingsScreen(
                             val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
                             FilledTonalButton(
                                 onClick = {
-                                    haptics.play(PetalHapticEngine.Pattern.CLICK, 0.5f)
                                     showAddActionSheetForLeading = true
                                 },
                                 enabled = totalButtons < BarPrefs.MAX_MERGE_ACTIONS_TOTAL,
@@ -340,7 +608,7 @@ fun AddressBarSettingsScreen(
                             ) {
                                 Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Add Leading", fontWeight = FontWeight.SemiBold)
+                                Text("Add Leading", style = PetalText.button)
                             }
                         }
 
@@ -349,8 +617,7 @@ fun AddressBarSettingsScreen(
                         // Trailing List Section
                         Text(
                             text = "Trailing Buttons (${trailingActions.size})",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
+                            style = PetalText.sectionHeader,
                             color = MaterialTheme.colorScheme.primary
                         )
                         Spacer(Modifier.height(6.dp))
@@ -389,7 +656,6 @@ fun AddressBarSettingsScreen(
                             val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
                             TextButton(
                                 onClick = {
-                                    haptics.play(PetalHapticEngine.Pattern.CLICK, 0.7f)
                                     viewModel.setMergeLeading(BarPrefs.DEFAULT_MERGE_LEADING)
                                     viewModel.setMergeTrailing(BarPrefs.DEFAULT_MERGE_TRAILING)
                                     Toast.makeText(context, "Reset toolbar buttons to defaults", Toast.LENGTH_SHORT).show()
@@ -403,7 +669,6 @@ fun AddressBarSettingsScreen(
 
                             FilledTonalButton(
                                 onClick = {
-                                    haptics.play(PetalHapticEngine.Pattern.CLICK, 0.5f)
                                     showAddActionSheetForLeading = false
                                 },
                                 enabled = totalButtons < BarPrefs.MAX_MERGE_ACTIONS_TOTAL,
@@ -426,10 +691,11 @@ fun AddressBarSettingsScreen(
                     }
                 }
 
-                // ── Right-Side Action (Classic bar only) ──────────────────────────────
+                // Classic Toolbar Buttons (Classic bar only)
                 if (!isMerge) {
-                    PetalSettingsSection("Right-side action", icon = Icons.Rounded.AutoAwesome, cardId = "address_bar_action", targetHighlightId = targetHighlightItemId) {
-                        Text(stringResource(R.string.ui_choose_the_optional_action_shown), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    PetalSettingsSection("Classic Toolbar Buttons", icon = Icons.Rounded.AutoAwesome, cardId = "address_bar_action", targetHighlightId = targetHighlightItemId) {
+                        Text("Pill Right Action", style = PetalText.sectionHeader, color = MaterialTheme.colorScheme.onSurface)
+                        Text(stringResource(R.string.ui_choose_the_optional_action_shown), style = PetalText.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(4.dp))
                         PetalChoiceButtonGroup(
                             options = listOf(
@@ -440,20 +706,145 @@ fun AddressBarSettingsScreen(
                             selected = action.uppercase(),
                             onSelect = { viewModel.setAction(it) }
                         )
+
+                        Spacer(Modifier.height(12.dp))
+                        Text("Far-Right Utility Button", style = PetalText.sectionHeader, color = MaterialTheme.colorScheme.onSurface)
+                        Text("Customize the rightmost icon beside the URL pill.", style = PetalText.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.height(4.dp))
+                        val outerActionScroll = rememberScrollState()
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(outerActionScroll)
+                        ) {
+                            listOf(
+                                ClassicOuterAction.SHARE to "Share",
+                                ClassicOuterAction.NEW_TAB to "New Tab",
+                                ClassicOuterAction.BOOKMARKS to "Bookmarks",
+                                ClassicOuterAction.FIND_IN_PAGE to "Find",
+                                ClassicOuterAction.DOWNLOADS to "Downloads"
+                            ).forEach { (item, label) ->
+                                FilterChip(
+                                    selected = classicOuterAction == item,
+                                    onClick = { viewModel.setClassicOuterAction(item) },
+                                    label = { Text(label) }
+                                )
+                            }
+                        }
+
+                        Spacer(Modifier.height(8.dp))
+                        PetalGroup(rowCount = 1) { _, groupPos ->
+                            PetalSettingsToggleRow(
+                                title = "Show Reload / Stop button",
+                                subtitle = "Show refresh and stop button beside the outer action button",
+                                icon = Icons.Rounded.Refresh,
+                                checked = classicShowReload,
+                                position = groupPos,
+                                onCheckedChange = viewModel::setClassicShowReload
+                            )
+                        }
                     }
                 }
 
-                // ── Minimize on Scroll & Gestures ─────────────────────────────────────
+                // Bottom Navbar Customization
+                PetalSettingsSection(
+                    title = "Bottom Navbar",
+                    icon = Icons.Rounded.SpaceBar,
+                    cardId = "bottom_navbar_custom",
+                    targetHighlightId = targetHighlightItemId
+                ) {
+                    Text(
+                        text = if (position == AddressBarPosition.BOTTOM) "Bottom position automatically uses the Docked navbar layout."
+                        else "Customize the floating pill vs docked bottom navigation bar.",
+                        style = PetalText.caption,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(8.dp))
+
+                    PetalGroup(rowCount = 4) { index, groupPos ->
+                        when (index) {
+                            0 -> PetalSettingsToggleRow(
+                                title = stringResource(R.string.ui_floating_tab_bar),
+                                subtitle = stringResource(R.string.ui_show_the_bottom_bar_as),
+                                icon = Icons.Rounded.SpaceBar,
+                                checked = floatingTabBar,
+                                position = groupPos,
+                                onCheckedChange = viewModel::setFloatingTabBar
+                            )
+                            1 -> PetalSettingsToggleRow(
+                                title = stringResource(R.string.ui_show_nav_labels),
+                                subtitle = stringResource(R.string.ui_show_nav_labels_desc),
+                                icon = Icons.Rounded.Label,
+                                checked = showNavLabels,
+                                position = groupPos,
+                                onCheckedChange = viewModel::setShowNavLabels
+                            )
+                            2 -> PetalSettingsToggleRow(
+                                title = "Show navbar on web pages",
+                                subtitle = "When off, classic mode shows the bottom navbar only on Home",
+                                icon = Icons.Rounded.Layers,
+                                checked = navShowOnPages,
+                                position = groupPos,
+                                onCheckedChange = viewModel::setNavShowOnPages
+                            )
+                            3 -> PetalSettingsToggleRow(
+                                title = "Swipe navbar to switch tabs",
+                                subtitle = "Swipe horizontally across floating or docked bottom navbar",
+                                icon = Icons.Rounded.Swipe,
+                                checked = navSwipeTabs,
+                                position = groupPos,
+                                onCheckedChange = viewModel::setNavSwipeTabs
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.height(10.dp))
+                    Text("Search Button Placement", style = PetalText.sectionHeader, color = MaterialTheme.colorScheme.onSurface)
+                    Spacer(Modifier.height(4.dp))
+                    PetalChoiceButtonGroup(
+                        options = listOf(
+                            PetalButtonGroupItem(NavSearchButtonStyle.SEPARATE.pref, "Separate"),
+                            PetalButtonGroupItem(NavSearchButtonStyle.INTEGRATED.pref, "Integrated"),
+                            PetalButtonGroupItem(NavSearchButtonStyle.HIDDEN.pref, "Hidden")
+                        ),
+                        selected = navSearchStyle.pref,
+                        onSelect = { viewModel.setNavSearchStyle(NavSearchButtonStyle.fromPref(it)) }
+                    )
+
+                    Spacer(Modifier.height(10.dp))
+                    Text("Middle Shortcut Slot", style = PetalText.sectionHeader, color = MaterialTheme.colorScheme.onSurface)
+                    Spacer(Modifier.height(4.dp))
+                    val midSlotScroll = rememberScrollState()
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(midSlotScroll)
+                    ) {
+                        listOf(
+                            NavMidSlot.NEW_TAB to "New Tab",
+                            NavMidSlot.BOOKMARKS to "Bookmarks",
+                            NavMidSlot.HISTORY to "History",
+                            NavMidSlot.DOWNLOADS to "Downloads"
+                        ).forEach { (slot, label) ->
+                            FilterChip(
+                                selected = navMidSlot == slot,
+                                onClick = { viewModel.setNavMidSlot(slot) },
+                                label = { Text(label) }
+                            )
+                        }
+                    }
+                }
+
+                // Minimize on Scroll & Gestures
                 PetalSettingsSection(
                     title = "Gestures & Minimization",
                     icon = Icons.Rounded.TouchApp,
                     cardId = "address_bar_gestures",
                     targetHighlightId = targetHighlightItemId
                 ) {
-                    val barsSp = remember(context) { androidx.preference.PreferenceManager.getDefaultSharedPreferences(context) }
-                    var hideBarsOnScroll by remember { mutableStateOf(barsSp.getBoolean(BarPrefs.KEY_HIDE_BARS_ON_SCROLL, true)) }
-
-                    PetalGroup(rowCount = 3) { index, groupPos ->
+                    PetalGroup(rowCount = 4) { index, groupPos ->
                         when (index) {
                             0 -> PetalSettingsToggleRow(
                                 title = stringResource(R.string.ui_address_bar_horizontal_swipe_to),
@@ -478,10 +869,17 @@ fun AddressBarSettingsScreen(
                                 checked = hideBarsOnScroll,
                                 position = groupPos,
                                 onCheckedChange = { on ->
-                                    hideBarsOnScroll = on
-                                    barsSp.edit().putBoolean(BarPrefs.KEY_HIDE_BARS_ON_SCROLL, on).apply()
+                                    viewModel.setHideBarsOnScroll(on)
                                     if (!on) (context as? MainActivity)?.animateAddressBarCollapse(false)
                                 }
+                            )
+                            3 -> PetalSettingsToggleRow(
+                                title = "Extension buttons in address bar",
+                                subtitle = "Show extension actions for the current page next to the address.",
+                                icon = Icons.Rounded.Extension,
+                                checked = extensionChips,
+                                position = groupPos,
+                                onCheckedChange = viewModel::setExtensionChips
                             )
                         }
                     }
@@ -490,21 +888,18 @@ fun AddressBarSettingsScreen(
                         Spacer(Modifier.height(10.dp))
                         Text(
                             text = "Scroll Minimize Style",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            style = PetalText.sectionHeader,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(Modifier.height(4.dp))
                         PetalChoiceButtonGroup(
                             options = listOf(
-                                PetalButtonGroupItem(BarPrefs.COLLAPSE_PILL, "Pill (Domain Chip)"),
-                                PetalButtonGroupItem(BarPrefs.COLLAPSE_HIDE, "Hide (Full Slide)")
+                                PetalButtonGroupItem(BarCollapseStyle.PILL.pref, "Pill (Domain Chip)"),
+                                PetalButtonGroupItem(BarCollapseStyle.HIDE.pref, "Hide (Full Slide)")
                             ),
-                            selected = if (BarPrefs.COLLAPSE_HIDE.equals(collapseStyle, ignoreCase = true)) BarPrefs.COLLAPSE_HIDE else BarPrefs.COLLAPSE_PILL,
+                            selected = collapseStyle.pref,
                             onSelect = { selectedStyle ->
-                                haptics.play(PetalHapticEngine.Pattern.CLICK, 0.7f)
-                                viewModel.setCollapseStyle(selectedStyle)
-                                (context as? MainActivity)?.applyAddressBarPosition()
+                                viewModel.setCollapseStyle(BarCollapseStyle.fromPref(selectedStyle))
                             }
                         )
                     }
@@ -515,7 +910,7 @@ fun AddressBarSettingsScreen(
         }
     }
 
-    // ── Add Button Bottom Sheet ──────────────────────────────────────────────
+    // Add Button Bottom Sheet
     if (showAddActionSheetForLeading != null) {
         val forLeading = showAddActionSheetForLeading == true
         val availableCandidates = BarAction.entries.filter { action ->
@@ -569,14 +964,15 @@ fun AddressBarSettingsScreen(
                         Column {
                             Text(
                                 text = if (forLeading) "Add Leading Button" else "Add Trailing Button",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
+                                style = PetalText.sheetTitle,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = if (forLeading) "Placed before the URL address pill" else "Placed after the URL address pill",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                style = PetalText.pageSubtitle,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -594,8 +990,7 @@ fun AddressBarSettingsScreen(
                     ) {
                         Text(
                             text = "${availableCandidates.size} available",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
+                            style = PetalText.badge,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                         )
@@ -611,7 +1006,7 @@ fun AddressBarSettingsScreen(
                     ) {
                         Text(
                             text = "All available actions have already been added.",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = PetalText.emptyState,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -641,7 +1036,6 @@ fun AddressBarSettingsScreen(
                                         ) else Modifier
                                     )
                                     .clickable {
-                                        haptics.play(PetalHapticEngine.Pattern.CLICK, 0.7f)
                                         showAddActionSheetForLeading = null
                                         if (forLeading) {
                                             val list = leadingActions.toMutableList()
@@ -678,13 +1072,12 @@ fun AddressBarSettingsScreen(
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = candidate.label,
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            fontWeight = FontWeight.Bold,
+                                            style = PetalText.rowTitle,
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
                                             text = getActionDescription(candidate),
-                                            style = MaterialTheme.typography.bodySmall,
+                                            style = PetalText.rowSubtitle,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
@@ -714,6 +1107,7 @@ fun AddressBarSettingsScreen(
 }
 
 private fun getActionDescription(action: BarAction): String = when (action) {
+    BarAction.AI -> "Ask Petal AI assistant about this page"
     BarAction.TABS -> "Switch, view and manage open tabs"
     BarAction.NEW_TAB -> "Instantly open a fresh new tab"
     BarAction.HOME -> "Navigate directly to your home start page"
@@ -727,12 +1121,11 @@ private fun getActionDescription(action: BarAction): String = when (action) {
     BarAction.READER -> "Distraction-free clean reader mode"
     BarAction.DOWNLOADS -> "Open downloaded files manager"
     BarAction.FIND_IN_PAGE -> "Find text and keywords on current page"
+    BarAction.HISTORY -> "Open browsing history"
     BarAction.MENU -> "Open browser main overflow menu"
 }
 
-/**
- * Renders an editable action item row with move up/down and remove buttons in Petal Containment design.
- */
+// Renders an editable action item row with move up/down and remove buttons in Petal Containment design.
 @Composable
 private fun ActionsEditorList(
     actions: List<BarAction>,
@@ -743,7 +1136,7 @@ private fun ActionsEditorList(
     if (actions.isEmpty()) {
         Text(
             text = "None",
-            style = MaterialTheme.typography.bodySmall,
+            style = PetalText.caption,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
             modifier = Modifier.padding(vertical = 4.dp)
         )
@@ -795,9 +1188,8 @@ private fun ActionsEditorList(
                     }
                     Spacer(Modifier.width(12.dp))
                     Text(
-                        text = action.label,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        text = action.localizedLabel(),
+                        style = PetalText.rowTitle,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)
                     )
@@ -829,8 +1221,7 @@ private fun ActionsEditorList(
                         ) {
                             Text(
                                 text = "Required",
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                                fontWeight = FontWeight.Bold,
+                                style = PetalText.badge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                             )

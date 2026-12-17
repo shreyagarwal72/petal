@@ -15,7 +15,6 @@ import java.lang.ref.WeakReference
 
 /**
  * PetalGeckoRuntime
- * ─────────────────────────────────────────────────────────────────────────
  * Thread-safe process-wide singleton managing Mozilla GeckoView's GeckoRuntime.
  * Configures tracking protection, ad & content blocking, cookie policies,
  * hardware acceleration, and process priority.
@@ -23,9 +22,35 @@ import java.lang.ref.WeakReference
 object PetalGeckoRuntime {
     private const val TAG = "PetalGeckoRuntime"
     private const val REQUEST_CODE_GECKO_ACTIVITY = 8600
+    const val PREF_GECKO_SCROLL_TUNING = "sp_gecko_scroll_tuning"
+    const val PREF_GECKO_RENDERING_TUNING = "sp_gecko_rendering_tuning"
+
+    internal val SYNC_FINGERPRINT_KEYS = listOf(
+        "sp_javascript", "profileStandard_javascript", "sp_font_size_scale",
+        "sp_force_enable_zoom", "sp_zoom_level_scale",
+        "sp_ad_block", "profileStandard_adBlock", "sp_etp_strict",
+        "sp_block_third_party_cookies", "profileStandard_cookiesThirdParty",
+        "sp_total_cookie_protection", "sp_cookies_isolate", "sp_session_partitioning",
+        "sp_login_autofill_enabled", "sp_private_dns_mode", "sp_custom_doh_url",
+        "sp_private_dns_custom_url", "sp_nextdns_profile_id", "sp_privacy_profile",
+        "sp_https_only", "profileStandard_httpsOnly", "sp_theme_config", "sp_force_dark_mode",
+        "petal_builtin_dark_webpages",
+        "sp_trim_referrers", "sp_webauthn_enabled",
+        "sp_fingerprint_protection", "profileStandard_fingerPrintProtection",
+        "sp_webrtc_protection", "profileStandard_webrtcProtection",
+        "sp_dnt_gpc", "profileStandard_dnt",
+        "sp_cookie_banner_auto_reject", "petal_builtin_consent_manager",
+        "sp_block_popups", "profileStandard_javascriptPopUp", "sp_open_redirects_in_background",
+        "sp_webgl_enabled", "sp_webgl_disabled",
+        "sp_canvas_letterboxing", "sp_bounce_tracking", "sp_drm",
+        PREF_GECKO_SCROLL_TUNING, PREF_GECKO_RENDERING_TUNING
+    )
 
     @Volatile
     private var runtime: GeckoRuntime? = null
+
+    @Volatile
+    private var isLowRamDeviceFlag: Boolean = false
 
     private var pendingActivityResult: GeckoResult<Intent>? = null
     private var foregroundActivity: WeakReference<Activity>? = null
@@ -83,13 +108,13 @@ object PetalGeckoRuntime {
 
         val am = appContext.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
         val isLowRamDevice = am?.isLowRamDevice ?: false
+        isLowRamDeviceFlag = isLowRamDevice
 
         val isDebug = try {
             (appContext.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
         } catch (_: Throwable) { false }
 
         val privacyProfile = com.petal.browser.privacy.PetalPrivacyHardening.getPrivacyProfile(sp)
-        val securityLevel = com.petal.browser.privacy.PetalPrivacyHardening.getSecurityLevel(sp)
         val isStrictOrHardened = privacyProfile != com.petal.browser.privacy.PetalPrivacyHardening.PrivacyProfile.STANDARD
 
         val blockThirdPartyCookies = sp.getBoolean("sp_block_third_party_cookies", false)
@@ -103,12 +128,18 @@ object PetalGeckoRuntime {
             ContentBlocking.CookieBehavior.ACCEPT_NON_TRACKERS
         }
 
+        val isAdBlockEnabled = sp.getBoolean("sp_ad_block", true)
         var antiTrackingFlags = ContentBlocking.AntiTracking.DEFAULT
-        if (etpStrict || privacyProfile == com.petal.browser.privacy.PetalPrivacyHardening.PrivacyProfile.STRICT) {
+        if (isAdBlockEnabled || etpStrict || privacyProfile == com.petal.browser.privacy.PetalPrivacyHardening.PrivacyProfile.STRICT) {
             antiTrackingFlags = antiTrackingFlags or ContentBlocking.AntiTracking.AD or
                     ContentBlocking.AntiTracking.ANALYTIC or ContentBlocking.AntiTracking.SOCIAL or
-                    ContentBlocking.AntiTracking.CONTENT or ContentBlocking.AntiTracking.STP or
+                    ContentBlocking.AntiTracking.STP or
                     ContentBlocking.AntiTracking.CRYPTOMINING or ContentBlocking.AntiTracking.FINGERPRINTING
+            // CONTENT (strict-level content tracking) is the main cause of broken embeds/logins;
+            // only apply it when the user explicitly chose strict protection.
+            if (etpStrict || privacyProfile == com.petal.browser.privacy.PetalPrivacyHardening.PrivacyProfile.STRICT) {
+                antiTrackingFlags = antiTrackingFlags or ContentBlocking.AntiTracking.CONTENT
+            }
         }
         // Match official Firefox standard: DEFAULT for standard browsing, STRICT when strictly requested.
         val etpLevel = if (etpStrict) ContentBlocking.EtpLevel.STRICT else ContentBlocking.EtpLevel.DEFAULT
@@ -133,7 +164,6 @@ object PetalGeckoRuntime {
             }
         }
 
-        val allowAboutConfig = sp.getBoolean("sp_enable_about_config", isDebug)
         val userChangedFontSize = sp.contains("sp_font_size_scale")
         val fontScale = sp.getFloat("sp_font_size_scale", 1.0f)
 
@@ -141,7 +171,7 @@ object PetalGeckoRuntime {
         val insecureMode = if (httpsOnly) GeckoRuntimeSettings.HTTPS_ONLY else GeckoRuntimeSettings.ALLOW_ALL
 
         val settingsBuilder = GeckoRuntimeSettings.Builder()
-            .aboutConfigEnabled(allowAboutConfig)
+            .aboutConfigEnabled(isDebug)
             .allowInsecureConnections(insecureMode)
             .trustedRecursiveResolverMode(trrMode)
             .preferredColorScheme(targetColorScheme)
@@ -151,11 +181,11 @@ object PetalGeckoRuntime {
                     .cookieBehavior(defaultCookieBehavior)
                     .safeBrowsing(ContentBlocking.SafeBrowsing.DEFAULT)
                     .enhancedTrackingProtectionLevel(etpLevel)
+                    .contentBlockingDatabase(true)
                     .build()
             )
             .javaScriptEnabled(
-                if (securityLevel == com.petal.browser.privacy.PetalPrivacyHardening.SecurityLevel.SAFEST) false
-                else sp.getBoolean("sp_javascript", sp.getBoolean("profileStandard_javascript", true))
+                sp.getBoolean("sp_javascript", sp.getBoolean("profileStandard_javascript", true))
             )
             .consoleOutput(isDebug || com.petal.browser.logger.PetalLiveLogEngine.isEnabled)
             .remoteDebuggingEnabled(isDebug || com.petal.browser.logger.PetalLiveLogEngine.isEnabled)
@@ -198,6 +228,14 @@ object PetalGeckoRuntime {
             newRuntime.setActivityDelegate(object : GeckoRuntime.ActivityDelegate {
                 override fun onStartActivityForResult(intent: PendingIntent): GeckoResult<Intent> {
                     val result = GeckoResult<Intent>()
+                    val spNow = PreferenceManager.getDefaultSharedPreferences(appContext)
+                    if (!spNow.getBoolean("sp_webauthn_enabled", true)) {
+                        Log.i(TAG, "Blocked WebAuthn ActivityDelegate intent because sp_webauthn_enabled=false")
+                        result.completeExceptionally(
+                            SecurityException("WebAuthn passkeys disabled in Privacy settings")
+                        )
+                        return result
+                    }
                     val activity = foregroundActivity?.get()
                     if (activity == null || activity.isFinishing || activity.isDestroyed) {
                         Log.w(TAG, "Cannot launch WebAuthn activity: no active foreground activity")
@@ -241,47 +279,23 @@ object PetalGeckoRuntime {
         //   • save new credentials after form submission (onLoginSave)
         //   • track last-used timestamps (onLoginUsed)
         try {
-            if (com.petal.browser.flags.PetalFlagsRegistry.isAcPhase3Enabled()) {
-                val loginsStorage = com.petal.browser.passwords.PetalLoginsProvider.getLoginsStorage(appContext)
-                val loginDelegate = mozilla.components.service.sync.logins.GeckoLoginStorageDelegate(
-                    lazy { loginsStorage },
-                    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO)
-                )
-                val noopCreditCardDelegate = object : mozilla.components.concept.storage.CreditCardsAddressesStorageDelegate {
-                    override suspend fun onAddressesFetch(): List<mozilla.components.concept.storage.Address> = emptyList()
-                    override suspend fun onAddressSave(address: mozilla.components.concept.storage.Address) {}
-                    override suspend fun onCreditCardsFetch(): List<mozilla.components.concept.storage.CreditCard> = emptyList()
-                    override suspend fun onCreditCardSave(card: mozilla.components.concept.storage.CreditCardEntry) {}
-                }
-                newRuntime.autocompleteStorageDelegate =
-                    mozilla.components.browser.engine.gecko.autofill.GeckoAutocompleteStorageDelegate(
-                        noopCreditCardDelegate,
-                        loginDelegate,
-                        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO)
-                    )
-                Log.i(TAG, "Registered Mozilla GeckoAutocompleteStorageDelegate with SyncableLoginsStorage")
-            } else {
-                newRuntime.autocompleteStorageDelegate =
-                    com.petal.browser.passwords.PetalAutofillGeckoDelegate(appContext)
-                Log.i(TAG, "Registered PetalAutofillGeckoDelegate as autocomplete storage delegate")
-            }
+            newRuntime.autocompleteStorageDelegate =
+                com.petal.browser.passwords.PetalAutofillGeckoDelegate(appContext)
+            Log.i(TAG, "Registered PetalAutofillGeckoDelegate as autocomplete storage delegate")
         } catch (t: Throwable) {
             Log.w(TAG, "Could not register autocomplete delegate: ${t.message}")
         }
 
-        // Register legacy PetalWebNotificationDelegate only when Mozilla AC Phase 1 is disabled.
-        // When Phase 1 is enabled, WebNotificationFeature in PetalEngineStore handles web notifications.
-        if (!sp.getBoolean("sp_ac_phase1", false)) {
-            try {
-                newRuntime.webNotificationDelegate =
-                    PetalWebNotificationDelegate(appContext)
-                Log.i(TAG, "Registered PetalWebNotificationDelegate as web notification delegate")
-            } catch (t: Throwable) {
-                Log.w(TAG, "Could not register web notification delegate: ${t.message}")
-            }
+        try {
+            newRuntime.webNotificationDelegate =
+                PetalWebNotificationDelegate(appContext)
+            Log.i(TAG, "Registered PetalWebNotificationDelegate as web notification delegate")
+        } catch (t: Throwable) {
+            Log.w(TAG, "Could not register web notification delegate: ${t.message}")
         }
 
         runtime = newRuntime
+        applyScrollAndRenderingPrefs(sp)
         Log.i(TAG, "Initialized GeckoRuntime with standard tracking protection and high-performance pipeline")
         return newRuntime
     }
@@ -307,9 +321,7 @@ object PetalGeckoRuntime {
         }
     }
 
-    /**
-     * Handles system onLowMemory callback by purging only volatile image cache.
-     */
+    // Handles system onLowMemory callback by purging only volatile image cache.
     @JvmStatic
     fun onLowMemory(context: Context) {
         onTrimMemory(context, android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW)
@@ -317,32 +329,48 @@ object PetalGeckoRuntime {
 
     @JvmStatic
     fun clearData(context: Context, flags: Long = org.mozilla.geckoview.StorageController.ClearFlags.ALL) {
-        try {
-            getOrCreate(context).storageController.clearData(flags)
-        } catch (e: Exception) {
-            Log.w(TAG, "Error clearing Gecko data: ${e.message}")
+        clearDataAsync(context, flags, null)
+    }
+
+    @JvmStatic
+    fun clearDataAsync(
+        context: Context,
+        flags: Long = org.mozilla.geckoview.StorageController.ClearFlags.ALL,
+        onComplete: ((Boolean) -> Unit)? = null
+    ) {
+        val appContext = context.applicationContext ?: context
+        val runOnUi = Runnable {
+            try {
+                val result = getOrCreate(appContext).storageController.clearData(flags)
+                if (onComplete != null) {
+                    result.accept(
+                        { onComplete(true) },
+                        { err ->
+                            Log.w(TAG, "Error clearing Gecko data: ${err?.message}")
+                            onComplete(false)
+                        }
+                    )
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Error clearing Gecko data: ${e.message}")
+                onComplete?.invoke(false)
+            }
+        }
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
+            runOnUi.run()
+        } else {
+            android.os.Handler(android.os.Looper.getMainLooper()).post(runOnUi)
         }
     }
 
-    /** Fingerprint of the last applied runtime settings; avoids re-writing ~15 Gecko prefs on every navigation. */
+    // Fingerprint of the last applied runtime settings; avoids re-writing ~15 Gecko prefs on every navigation.
     @Volatile
     private var lastSyncFingerprint: String? = null
 
     private fun syncFingerprint(sp: SharedPreferences): String {
-        val keys = listOf(
-            "sp_javascript", "profileStandard_javascript", "sp_font_size_scale", "sp_ad_block",
-            "profileStandard_adBlock", "sp_etp_strict", "sp_block_third_party_cookies",
-            "sp_total_cookie_protection", "sp_cookies_isolate", "sp_session_partitioning",
-            "sp_login_autofill_enabled", "sp_private_dns_mode", "sp_custom_doh_url",
-            "sp_private_dns_custom_url", "sp_nextdns_profile_id", "sp_privacy_profile", "sp_security_slider",
-            "sp_https_only", "profileStandard_httpsOnly", "sp_theme_config", "sp_force_dark_mode",
-            "sp_trim_referrers", "sp_webauthn_enabled", "sp_fingerprint_protection", "sp_dnt_gpc",
-            "sp_cookie_banner_auto_reject"
-        )
         val sb = StringBuilder()
-        for (k in keys) sb.append(k).append('=').append(sp.all[k]).append(';')
+        for (k in SYNC_FINGERPRINT_KEYS) sb.append(k).append('=').append(sp.all[k]).append(';')
         sb.append("profile=").append(com.petal.browser.privacy.PetalPrivacyHardening.getPrivacyProfile(sp))
-        sb.append(";sec=").append(com.petal.browser.privacy.PetalPrivacyHardening.getSecurityLevel(sp))
         sb.append(";doh=").append(com.petal.browser.unit.PetalPrivateDnsHelper.getDnsEndpointUrl(sp))
         return sb.toString()
     }
@@ -355,15 +383,10 @@ object PetalGeckoRuntime {
                 if (fingerprint == lastSyncFingerprint) return
                 lastSyncFingerprint = fingerprint
                 val privacyProfile = com.petal.browser.privacy.PetalPrivacyHardening.getPrivacyProfile(sp)
-                val securityLevel = com.petal.browser.privacy.PetalPrivacyHardening.getSecurityLevel(sp)
                 val isStrictOrHardened = privacyProfile != com.petal.browser.privacy.PetalPrivacyHardening.PrivacyProfile.STANDARD
 
                 // 1. JavaScript
-                val jsAllowed = if (securityLevel == com.petal.browser.privacy.PetalPrivacyHardening.SecurityLevel.SAFEST) {
-                    false
-                } else {
-                    sp.getBoolean("sp_javascript", sp.getBoolean("profileStandard_javascript", true))
-                }
+                val jsAllowed = sp.getBoolean("sp_javascript", sp.getBoolean("profileStandard_javascript", true))
                 rt.settings.javaScriptEnabled = jsAllowed
 
                 // Text zoom / font scale factor
@@ -404,12 +427,16 @@ object PetalGeckoRuntime {
                 rt.settings.contentBlocking.setCookieBehavior(cookieBehavior)
 
                 // 4. Anti-Tracking Flags (STP, Social, Cryptominers, Ads)
+                val isAdBlockOn = sp.getBoolean("sp_ad_block", true)
                 var antiTrackingFlags = ContentBlocking.AntiTracking.DEFAULT
-                if (etpStrict || privacyProfile == com.petal.browser.privacy.PetalPrivacyHardening.PrivacyProfile.STRICT) {
+                if (isAdBlockOn || etpStrict || privacyProfile == com.petal.browser.privacy.PetalPrivacyHardening.PrivacyProfile.STRICT) {
                     antiTrackingFlags = antiTrackingFlags or ContentBlocking.AntiTracking.AD or
                             ContentBlocking.AntiTracking.ANALYTIC or ContentBlocking.AntiTracking.SOCIAL or
-                            ContentBlocking.AntiTracking.CONTENT or ContentBlocking.AntiTracking.STP or
+                            ContentBlocking.AntiTracking.STP or
                             ContentBlocking.AntiTracking.CRYPTOMINING or ContentBlocking.AntiTracking.FINGERPRINTING
+                    if (etpStrict) {
+                        antiTrackingFlags = antiTrackingFlags or ContentBlocking.AntiTracking.CONTENT
+                    }
                 }
                 if (sp.getBoolean("sp_fingerprint_protection", false)) {
                     antiTrackingFlags = antiTrackingFlags or ContentBlocking.AntiTracking.FINGERPRINTING
@@ -418,6 +445,9 @@ object PetalGeckoRuntime {
 
                 // 4b. Privacy toggles applied live through Gecko prefs (no restart needed)
                 applyLivePrivacyPrefs(sp)
+
+                // 4c. Scroll & rendering tuning prefs (low-RAM aware, flag-gated)
+                applyScrollAndRenderingPrefs(sp)
 
                 // 5. Safe Browsing Malware & Phishing Shield
                 rt.settings.contentBlocking.setSafeBrowsing(ContentBlocking.SafeBrowsing.DEFAULT)
@@ -454,19 +484,48 @@ object PetalGeckoRuntime {
         }
     }
 
-    /** Sets a Gecko pref at runtime via GeckoPreferenceController (reflection keeps older engines safe). */
+    // Sets a Gecko pref at runtime via GeckoPreferenceController (reflection keeps older engines safe).
     private fun setGeckoPref(name: String, value: Any) {
         try {
             val cls = Class.forName("org.mozilla.geckoview.GeckoPreferenceController")
-            val valueType = when (value) {
-                is Boolean -> java.lang.Boolean::class.java
-                is Int -> java.lang.Integer::class.java
-                else -> String::class.java
+            val (valueType, coercedValue) = when (value) {
+                is Boolean -> java.lang.Boolean::class.java to value
+                is Int -> java.lang.Integer::class.java to value
+                // GeckoPreferenceController.setGeckoPref stores float/string prefs via String overloads.
+                else -> String::class.java to value.toString()
+            }
+            val branchUser = try {
+                cls.getField("PREF_BRANCH_USER").getInt(null)
+            } catch (_: Throwable) {
+                0
             }
             val m = cls.getMethod("setGeckoPref", String::class.java, valueType, Int::class.javaPrimitiveType)
-            m.invoke(null, name, value, 1 /* PREF_BRANCH_USER */)
+            m.invoke(null, name, coercedValue, branchUser)
         } catch (t: Throwable) {
             Log.d(TAG, "setGeckoPref($name) unavailable: ${t.message}")
+        }
+    }
+
+    // Applies APZ/scroll and WebRender/decode tuning prefs via [setGeckoPref], each behind an explicit preference flag and scaled using [isLowRamDeviceFlag].
+    private fun applyScrollAndRenderingPrefs(sp: SharedPreferences) {
+        val lowRam = isLowRamDeviceFlag
+        if (sp.getBoolean(PREF_GECKO_SCROLL_TUNING, true)) {
+            setGeckoPref("general.smoothScroll", true)
+            // Keep APZ displayport margins alive across brief pauses; shorter on low-RAM to bound tile memory.
+            setGeckoPref("apz.displayport_expiry_ms", if (lowRam) 4000 else 15000)
+            // Pre-render vertical displayport ahead of scroll velocity; conservative on low-RAM devices.
+            setGeckoPref("apz.y_skate_size_multiplier", if (lowRam) 2.5f else 3.5f)
+            setGeckoPref("apz.y_stationary_size_multiplier", if (lowRam) 1.5f else 2.5f)
+            setGeckoPref("layout.css.scroll-behavior.spring-constant", 250.0f)
+        }
+        if (sp.getBoolean(PREF_GECKO_RENDERING_TUNING, true)) {
+            setGeckoPref("gfx.webrender.all", true)
+            // Avoid runtime shader-compile hitches on standard devices; skip pre-cache on low-RAM to save RAM/disk.
+            setGeckoPref("gfx.webrender.precache-shaders", !lowRam)
+            setGeckoPref("gfx.webrender.max-partial-present-rects", if (lowRam) 0 else 1)
+            // Cap per-slice image decoding and JS GC high-water mark so image/feed scrolls stay smooth.
+            setGeckoPref("image.mem.decode_bytes_at_a_time", if (lowRam) 16384 else 65536)
+            setGeckoPref("javascript.options.mem.high_water_mark", if (lowRam) 64 else 128)
         }
     }
 
@@ -488,17 +547,60 @@ object PetalGeckoRuntime {
             rtSettingsGpc(dnt)
         } catch (_: Throwable) {}
 
-        val fp = sp.getBoolean("sp_fingerprint_protection", false)
+        val fp = com.petal.browser.privacy.PetalPrivacyHardening.isFingerprintingProtectionEnabled(sp)
         setGeckoPref("privacy.fingerprintingProtection", fp)
+
+        val webrtcProtect = com.petal.browser.privacy.PetalPrivacyHardening.isWebRtcLeakProtectionEnabled(sp)
+        setGeckoPref("media.peerconnection.ice.default_address_only", webrtcProtect)
+        setGeckoPref("media.peerconnection.ice.proxy_only_if_behind_proxy", webrtcProtect)
+        setGeckoPref(
+            "media.peerconnection.ice.no_host",
+            com.petal.browser.privacy.PetalPrivacyHardening.isWebRtcNoHostEnabled(sp)
+        )
+
+        val canvasLetterboxing = com.petal.browser.privacy.PetalPrivacyHardening.isLetterboxingEnabled(sp)
+        setGeckoPref("privacy.resistFingerprinting.letterboxing", canvasLetterboxing)
+
+        val bounceTracking = sp.getBoolean("sp_bounce_tracking", false)
+        setGeckoPref("privacy.bounceTrackingProtection.mode", if (bounceTracking) 1 else 0)
 
         val banner = sp.getBoolean("sp_cookie_banner_auto_reject", sp.getBoolean("petal_builtin_consent_manager", true))
         setGeckoPref("cookiebanners.service.mode", if (banner) 2 else 0)
         setGeckoPref("cookiebanners.service.mode.privateBrowsing", if (banner) 2 else 0)
         setGeckoPref("cookiebanners.bannerClicking.enabled", banner)
 
+        // Sync Privacy Profile & WebGL flags live in both directions so switching back from STRICT doesn't leave stale locks.
+        val profile = com.petal.browser.privacy.PetalPrivacyHardening.getPrivacyProfile(sp)
+        val isStrict = profile == com.petal.browser.privacy.PetalPrivacyHardening.PrivacyProfile.STRICT
+        val isHardenedOrStrict = profile != com.petal.browser.privacy.PetalPrivacyHardening.PrivacyProfile.STANDARD
+        setGeckoPref("privacy.resistFingerprinting", isStrict)
+        setGeckoPref("privacy.resistFingerprinting.block_mozAddonManager", isStrict)
+        setGeckoPref("device.sensors.enabled", !isStrict)
+        setGeckoPref("dom.gamepad.enabled", !isStrict)
+        setGeckoPref("dom.vibrator.enabled", !isStrict)
+        setGeckoPref("dom.battery.v2.enabled", !isHardenedOrStrict)
+        setGeckoPref("dom.vr.enabled", !isHardenedOrStrict)
+        setGeckoPref(
+            "network.http.referer.XOriginPolicy",
+            when (profile) {
+                com.petal.browser.privacy.PetalPrivacyHardening.PrivacyProfile.STRICT -> 2
+                com.petal.browser.privacy.PetalPrivacyHardening.PrivacyProfile.HARDENED -> 1
+                com.petal.browser.privacy.PetalPrivacyHardening.PrivacyProfile.STANDARD -> 0
+            }
+        )
+        setGeckoPref("network.prefetch-next", !isHardenedOrStrict)
+        setGeckoPref("network.dns.disablePrefetch", isHardenedOrStrict)
+        setGeckoPref("network.http.speculative-parallel-limit", if (isHardenedOrStrict) 0 else 6)
+
+        val webglEnabled = sp.getBoolean(
+            com.petal.browser.privacy.PetalPrivacyHardening.PREF_WEBGL_ENABLED,
+            !sp.getBoolean(com.petal.browser.privacy.PetalPrivacyHardening.PREF_WEBGL_DISABLED, false)
+        )
+        setGeckoPref("webgl.disabled", !webglEnabled)
+
         // Keep the on-disk user.js in step so the same values survive the next cold start.
         try {
-            com.petal.browser.flags.PetalFlagsStore.syncToUserJs(appContextRef?.get() ?: return)
+            com.petal.browser.privacy.PetalPrivacyHardening.syncUserJs(appContextRef?.get() ?: return)
         } catch (_: Throwable) {}
     }
 
@@ -506,6 +608,28 @@ object PetalGeckoRuntime {
         val rt = runtime ?: return
         val m = rt.settings.javaClass.getMethod("setGlobalPrivacyControl", Boolean::class.javaPrimitiveType)
         m.invoke(rt.settings, enabled)
+    }
+
+    @Volatile private var siteSchemeOverride: Int? = null
+    @Volatile private var siteSchemeOwner: String? = null
+
+    /**
+     * Applies (or, with [scheme] == null, releases) a per-site color scheme for [ownerTabId].
+     * Gecko only has a runtime-wide preferredColorScheme, so the selected tab owns the override
+     * while it is active. Releasing only has an effect for the tab that currently owns it, so a tab
+     * being left can never clobber the override of the tab being entered.
+     */
+    @JvmStatic
+    fun setSiteColorScheme(ownerTabId: String, scheme: Int?, sp: SharedPreferences) {
+        if (scheme == null) {
+            if (siteSchemeOwner != ownerTabId) return
+            siteSchemeOverride = null
+            siteSchemeOwner = null
+        } else {
+            siteSchemeOverride = scheme
+            siteSchemeOwner = ownerTabId
+        }
+        syncTheme(sp)
     }
 
     /**
@@ -518,7 +642,10 @@ object PetalGeckoRuntime {
         runtime?.let { rt ->
             val themeConfig = sp.getString("sp_theme_config", "FOLLOW_SYSTEM") ?: "FOLLOW_SYSTEM"
             val forceDark = sp.getBoolean("sp_force_dark_mode", false)
-            val targetColorScheme = if (forceDark) {
+            val targetColorScheme = if (siteSchemeOverride != null) {
+                // The active tab's per-site override wins over the global setting (never persisted globally).
+                siteSchemeOverride!!
+            } else if (forceDark) {
                 GeckoRuntimeSettings.COLOR_SCHEME_DARK
             } else {
                 when (themeConfig.uppercase()) {

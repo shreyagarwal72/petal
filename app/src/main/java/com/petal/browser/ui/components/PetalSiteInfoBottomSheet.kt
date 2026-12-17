@@ -3,7 +3,6 @@ package com.petal.browser.ui.components
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import android.graphics.Bitmap
 import android.net.Uri
-import android.net.http.SslCertificate
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -21,11 +20,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.preference.PreferenceManager
+import com.petal.browser.ui.theme.PetalText
 import com.petal.browser.unit.PetalAndroidUtils
 import com.petal.browser.browser.AlbumController
 import com.petal.browser.browser.PetalTabViewController
@@ -35,6 +32,7 @@ import com.petal.browser.ui.containment.PetalFilterChip
 import com.petal.browser.ui.containment.PetalSuggestionChip
 import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
+import com.petal.browser.ui.containment.petalSheetSurface
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,14 +42,17 @@ fun PetalSiteInfoBottomSheet(
     onResetSiteData: () -> Unit
 ) {
     val context = LocalContext.current
+    val mainAct = context as? com.petal.browser.activity.MainActivity
+    val currentTab = mainAct?.viewModel?.activeTab?.value
     val tabViewController = albumController as? PetalTabViewController
     
-    val currentUrl = albumController?.url ?: ""
+    val currentUrl = currentTab?.content?.url?.takeIf { it.isNotBlank() } ?: albumController?.url ?: ""
     val domain = remember(currentUrl) { PetalAndroidUtils.domain(currentUrl) }
-    val favicon: Bitmap? = tabViewController?.favicon
+    val favicon: Bitmap? = currentTab?.content?.icon ?: tabViewController?.favicon
 
     // Check GeckoView SecurityInformation if available, plus URL scheme
-    val geckoSecurity = tabViewController?.currentSecurityInfo
+    val isSecureConnection = (currentTab?.content?.securityInfo?.isSecure == true) || (tabViewController?.currentSecurityInfo?.isSecure == true)
+    val securityHost = tabViewController?.currentSecurityInfo?.host ?: domain.takeIf { it.isNotBlank() }
     val effectiveUrl = remember(currentUrl) {
         val trimmed = currentUrl.trim()
         if (trimmed.isEmpty()) ""
@@ -66,11 +67,10 @@ fun PetalSiteInfoBottomSheet(
             ""
         }
     }
-    val isHttps = urlScheme == "https" || geckoSecurity?.isSecure == true
+    val isHttps = urlScheme == "https" || isSecureConnection
     val isHttp = urlScheme == "http"
     val isInternalPage = currentUrl.startsWith("petal:") || currentUrl.startsWith("about:")
-    val sslCertificate: SslCertificate? = null
-    val isSecure = isHttps || (isInternalPage && currentUrl.isNotEmpty())
+    val isPrivate = (currentTab?.content?.private == true) || (tabViewController?.isIncognito == true)
 
     // Cookie Count for domain
     var cookieCount by remember(currentUrl) {
@@ -81,14 +81,29 @@ fun PetalSiteInfoBottomSheet(
         )
     }
 
-    // SharedPreferences for site permission states
+    // Real Gecko site permission states backed by PetalSitePermissionsBridge
     val sp = remember { PreferenceManager.getDefaultSharedPreferences(context) }
-    val profile = remember { com.petal.browser.engine.gecko.PetalEngineBridge.getProfile(context) }
 
-    var isCameraAllowed by remember { mutableStateOf(sp.getBoolean(profile + "_camera", false)) }
-    var isMicAllowed by remember { mutableStateOf(sp.getBoolean(profile + "_microphone", false)) }
-    var isLocationAllowed by remember { mutableStateOf(sp.getBoolean(profile + "_location", false)) }
-    var isNotificationsAllowed by remember { mutableStateOf(sp.getBoolean("sp_notifications_$domain", true)) }
+    var isCameraAllowed by remember(currentUrl, isPrivate) { mutableStateOf(false) }
+    var isMicAllowed by remember(currentUrl, isPrivate) { mutableStateOf(false) }
+    var isLocationAllowed by remember(currentUrl, isPrivate) { mutableStateOf(false) }
+    var isNotificationsAllowed by remember(currentUrl, isPrivate) { mutableStateOf(false) }
+
+    LaunchedEffect(currentUrl, isPrivate) {
+        val statuses = com.petal.browser.engine.gecko.PetalSitePermissionsBridge.getOriginPermissionStatuses(
+            context = context,
+            url = currentUrl,
+            isPrivate = isPrivate
+        )
+        isCameraAllowed = statuses[mozilla.components.concept.engine.permission.SitePermissionsStorage.Permission.CAMERA] ==
+            mozilla.components.concept.engine.permission.SitePermissions.Status.ALLOWED
+        isMicAllowed = statuses[mozilla.components.concept.engine.permission.SitePermissionsStorage.Permission.MICROPHONE] ==
+            mozilla.components.concept.engine.permission.SitePermissions.Status.ALLOWED
+        isLocationAllowed = statuses[mozilla.components.concept.engine.permission.SitePermissionsStorage.Permission.LOCATION] ==
+            mozilla.components.concept.engine.permission.SitePermissions.Status.ALLOWED
+        isNotificationsAllowed = statuses[mozilla.components.concept.engine.permission.SitePermissionsStorage.Permission.NOTIFICATION] ==
+            mozilla.components.concept.engine.permission.SitePermissions.Status.ALLOWED
+    }
 
     // Site display preferences
     var isDesktopSite by remember(domain) {
@@ -106,7 +121,6 @@ fun PetalSiteInfoBottomSheet(
     var trackingProtectionEnabled by remember(domain, isDomainWhitelisted) { mutableStateOf(!isDomainWhitelisted) }
     val blockedCount = remember(domain) { com.petal.browser.browser.PetalAdBlockEngine.getBlockedCountForDomain(domain) }
     val categoryCounts = remember(domain) { com.petal.browser.browser.PetalAdBlockEngine.getCategoryCountsForDomain(domain) }
-    val initialDomainMode = remember(domain) { com.petal.browser.browser.PetalAdBlockEngine.getEffectiveMode(context, domain) }
 
     val isLiquidGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
 
@@ -118,157 +132,80 @@ fun PetalSiteInfoBottomSheet(
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp, vertical = 4.dp)
         ) {
-            // --- Domain & Security Header ---
-            com.petal.browser.ui.containment.PetalHeroCard(
-                shape = com.petal.browser.ui.containment.PetalContainmentShapes.Hero,
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    com.petal.browser.ui.containment.PetalGroupIconBadge(
-                        shape = RoundedCornerShape(12.dp),
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        size = 50.dp,
-                        iconSize = 26.dp
+            // --- Domain & Security Header (PixelMusic sheet style, live-glass aware) ---
+            com.petal.browser.ui.containment.PetalSheetHeader(
+                title = domain.ifEmpty { "Current Website" },
+                subtitle = when {
+                    isHttps -> "Connection is secure"
+                    isInternalPage -> "Internal browser page"
+                    isHttp -> "Connection not secure"
+                    else -> "Connection status unavailable"
+                },
+                leading = {
+                    Box(
+                        modifier = Modifier
+                            .size(80.dp)
+                            .petalSheetSurface(
+                                com.petal.browser.ui.theme.SmoothRoundedShape(24.dp),
+                                MaterialTheme.colorScheme.primaryContainer
+                            ),
+                        contentAlignment = Alignment.Center
                     ) {
                         if (favicon != null) {
                             Image(
                                 bitmap = favicon.asImageBitmap(),
                                 contentDescription = stringResource(R.string.ui_site_favicon),
-                                modifier = Modifier
-                                    .size(26.dp)
-                                    .clip(ExpressiveButtonShape)
+                                modifier = Modifier.size(40.dp).clip(ExpressiveButtonShape)
                             )
                         } else {
                             Icon(
                                 imageVector = Icons.Rounded.Public,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(36.dp)
                             )
                         }
                     }
-
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = domain.ifEmpty { "Current Website" },
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = when {
-                                isHttps -> "Connection is secure"
-                                isInternalPage -> "Internal browser page"
-                                isHttp -> "Connection not secure"
-                                else -> "Connection status unavailable"
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = when {
-                                isHttps || isInternalPage -> Color(0xFF2E7D32)
-                                isHttp -> MaterialTheme.colorScheme.error
-                                else -> MaterialTheme.colorScheme.onSurfaceVariant
-                            }
-                        )
-                    }
                 }
-            }
+            )
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // --- SSL & Connection Security Card ---
-            com.petal.browser.ui.containment.PetalHeroCard(
-                shape = com.petal.browser.ui.containment.PetalContainmentShapes.Hero,
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    com.petal.browser.ui.containment.PetalGroupIconBadge(
-                        shape = RoundedCornerShape(12.dp),
-                        containerColor = when {
-                            isHttps || isInternalPage -> MaterialTheme.colorScheme.primaryContainer
-                            isHttp -> MaterialTheme.colorScheme.errorContainer
-                            else -> MaterialTheme.colorScheme.secondaryContainer
-                        },
-                        contentColor = when {
-                            isHttps || isInternalPage -> MaterialTheme.colorScheme.onPrimaryContainer
-                            isHttp -> MaterialTheme.colorScheme.onErrorContainer
-                            else -> MaterialTheme.colorScheme.onSecondaryContainer
-                        },
-                        size = 50.dp,
-                        iconSize = 24.dp
-                    ) {
-                        Icon(
-                            imageVector = when {
-                                isHttps || isInternalPage -> Icons.Rounded.Lock
-                                isHttp -> Icons.Rounded.LockOpen
-                                else -> Icons.Rounded.HelpOutline
-                            },
-                            contentDescription = null,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = when {
-                                isHttps && sslCertificate != null -> "Valid Security Certificate"
-                                isHttps -> "Encrypted Connection"
-                                isInternalPage -> "Secure Local Origin"
-                                isHttp -> "Unencrypted Connection"
-                                else -> "Connection status unavailable"
-                            },
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        val certDetails = remember(sslCertificate, isHttps, isHttp, isInternalPage, geckoSecurity) {
-                            when {
-                                sslCertificate != null && isHttps ->
-                                    "Issued to: ${sslCertificate.issuedTo.cName}\nIssued by: ${sslCertificate.issuedBy.oName}"
-                                geckoSecurity?.host != null && isHttps ->
-                                    "Host: ${geckoSecurity.host}\nYour connection is encrypted and verified."
-                                isHttps ->
-                                    "Your information is encrypted when sent to this site."
-                                isInternalPage ->
-                                    "This page is part of Petal Browser and does not send network data."
-                                isHttp ->
-                                    "You should not enter sensitive info on this site (unencrypted HTTP)."
-                                else ->
-                                    "Security information is unavailable for this page."
-                            }
-                        }
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = certDetails,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
+            val certDetails = when {
+                securityHost != null && isHttps ->
+                    "Host: $securityHost\nYour connection is encrypted and verified."
+                isHttps -> "Your information is encrypted when sent to this site."
+                isInternalPage -> "This page is part of Petal Browser and does not send network data."
+                isHttp -> "You should not enter sensitive info on this site (unencrypted HTTP)."
+                else -> "Security information is unavailable for this page."
             }
+            com.petal.browser.ui.containment.PetalSheetListRow(
+                title = when {
+                    isHttps -> "Encrypted Connection"
+                    isInternalPage -> "Secure Local Origin"
+                    isHttp -> "Unencrypted Connection"
+                    else -> "Connection status unavailable"
+                },
+                subtitle = certDetails,
+                icon = when {
+                    isHttps || isInternalPage -> Icons.Rounded.Lock
+                    isHttp -> Icons.Rounded.LockOpen
+                    else -> Icons.Rounded.HelpOutline
+                },
+                tone = when {
+                    isHttps || isInternalPage -> com.petal.browser.ui.containment.PetalSheetTone.Primary
+                    isHttp -> com.petal.browser.ui.containment.PetalSheetTone.Danger
+                    else -> com.petal.browser.ui.containment.PetalSheetTone.Secondary
+                },
+                onClick = {}
+            )
 
             Spacer(modifier = Modifier.height(14.dp))
 
             // --- Enhanced Tracking Protection (ETP Shield) Section ---
             Text(
                 text = stringResource(R.string.ui_enhanced_tracking_protection),
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.primary,
+                style = PetalText.sectionHeader,
                 modifier = Modifier.padding(start = 8.dp, bottom = 6.dp)
             )
 
@@ -304,8 +241,7 @@ fun PetalSiteInfoBottomSheet(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = if (trackingProtectionEnabled) "Protections Active" else "Protections Paused",
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onSurface
+                                style = PetalText.cardTitle
                             )
                             Spacer(Modifier.height(2.dp))
                             Text(
@@ -314,8 +250,9 @@ fun PetalSiteInfoBottomSheet(
                                 } else {
                                     "Protection is disabled for this domain"
                                 },
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                style = PetalText.cardBody,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
                         }
 
@@ -347,25 +284,25 @@ fun PetalSiteInfoBottomSheet(
 
                             PetalSuggestionChip(
                                 onClick = {},
-                                label = { Text(adsLabel, fontSize = 11.sp, maxLines = 1) },
+                                label = { Text(adsLabel, style = PetalText.badge, maxLines = 1) },
                                 shape = RoundedCornerShape(10.dp),
                                 modifier = Modifier.weight(1f)
                             )
                             PetalSuggestionChip(
                                 onClick = {},
-                                label = { Text(trackersLabel, fontSize = 11.sp, maxLines = 1) },
+                                label = { Text(trackersLabel, style = PetalText.badge, maxLines = 1) },
                                 shape = RoundedCornerShape(10.dp),
                                 modifier = Modifier.weight(1f)
                             )
                             PetalSuggestionChip(
                                 onClick = {},
-                                label = { Text(socialLabel, fontSize = 11.sp, maxLines = 1) },
+                                label = { Text(socialLabel, style = PetalText.badge, maxLines = 1) },
                                 shape = RoundedCornerShape(10.dp),
                                 modifier = Modifier.weight(1f)
                             )
                             PetalSuggestionChip(
                                 onClick = {},
-                                label = { Text(cookiesLabel, fontSize = 11.sp, maxLines = 1) },
+                                label = { Text(cookiesLabel, style = PetalText.badge, maxLines = 1) },
                                 shape = RoundedCornerShape(10.dp),
                                 modifier = Modifier.weight(1f)
                             )
@@ -412,36 +349,75 @@ fun PetalSiteInfoBottomSheet(
                             }
                         )
 
+                        // Dark mode for this site: follow global / force dark / force light.
+                        // Stored as sp_force_dark_$domain; the global sp_force_dark_mode is never touched.
+                        if (domain.isNotEmpty()) {
+                            var siteScheme by remember(domain) {
+                                mutableStateOf(com.petal.browser.engine.gecko.PetalSiteColorScheme.get(sp, domain))
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                text = "Dark mode for this site",
+                                style = PetalText.sectionHeader,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                            )
+                            val schemeValues = listOf(
+                                com.petal.browser.engine.gecko.PetalSiteColorScheme.FOLLOW,
+                                com.petal.browser.engine.gecko.PetalSiteColorScheme.DARK,
+                                com.petal.browser.engine.gecko.PetalSiteColorScheme.LIGHT
+                            )
+                            com.petal.browser.ui.containment.PetalSheetSegmentedBar(
+                                segments = listOf(
+                                    com.petal.browser.ui.containment.PetalSheetSegment("Follow", Icons.Rounded.BrightnessAuto),
+                                    com.petal.browser.ui.containment.PetalSheetSegment("Dark", Icons.Rounded.DarkMode),
+                                    com.petal.browser.ui.containment.PetalSheetSegment("Light", Icons.Rounded.LightMode)
+                                ),
+                                selectedIndex = schemeValues.indexOf(siteScheme).coerceAtLeast(0),
+                                onSelect = { index ->
+                                    val next = schemeValues[index]
+                                    if (next != siteScheme) {
+                                        siteScheme = next
+                                        com.petal.browser.engine.gecko.PetalSiteColorScheme.set(sp, domain, next)
+                                        // Re-applies the override for this tab and reloads the page.
+                                        if (tabViewController != null) {
+                                            tabViewController.onSiteColorSchemeChanged()
+                                        } else if (mainAct != null) {
+                                            mainAct.viewModel.activeTab.value?.id?.let { activeId ->
+                                                com.petal.browser.engine.gecko.PetalGeckoRuntime.setSiteColorScheme(
+                                                    activeId,
+                                                    com.petal.browser.engine.gecko.PetalSiteColorScheme.toGecko(next),
+                                                    sp
+                                                )
+                                            }
+                                            mainAct.viewModel.reload()
+                                        }
+                                    }
+                                }
+                            )
+                        }
+
                         Spacer(Modifier.height(8.dp))
-                        FilledTonalButton(
+                        com.petal.browser.ui.containment.PetalSheetPill(
+                            text = "Zap Element",
+                            icon = Icons.Rounded.Bolt,
+                            tone = com.petal.browser.ui.containment.PetalSheetTone.Tertiary,
+                            modifier = Modifier.fillMaxWidth(),
                             onClick = {
                                 onDismissRequest()
-                                com.petal.browser.privacy.PetalElementZapper.launch(albumController)
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Icon(Icons.Rounded.Bolt, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text("Zap Element (Interactive Visual Picker)", fontSize = 12.sp)
-                        }
+                                com.petal.browser.privacy.PetalElementZapper.launch(mainAct, albumController)
+                            }
+                        )
 
                         Spacer(Modifier.height(6.dp))
                         var showBlockElementDialog by remember { mutableStateOf(false) }
                         var customCssSelector by remember { mutableStateOf("") }
-                        FilledTonalButton(
-                            onClick = { showBlockElementDialog = true },
+                        com.petal.browser.ui.containment.PetalSheetPill(
+                            text = "Block Page Element",
+                            icon = Icons.Rounded.Block,
+                            tone = com.petal.browser.ui.containment.PetalSheetTone.Secondary,
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                contentColor = MaterialTheme.colorScheme.onSurface
-                            )
-                        ) {
-                            Icon(Icons.Rounded.Block, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text("Block Page Element (Cosmetic Filter)", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                        }
+                            onClick = { showBlockElementDialog = true }
+                        )
 
                         if (showBlockElementDialog) {
                             com.petal.browser.ui.containment.PetalAlertDialog(
@@ -488,8 +464,7 @@ fun PetalSiteInfoBottomSheet(
             // --- Cookies & Site Data Section ---
             Text(
                 text = stringResource(R.string.ui_cookies_site_data),
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.primary,
+                style = PetalText.sectionHeader,
                 modifier = Modifier.padding(start = 8.dp, bottom = 6.dp)
             )
 
@@ -523,14 +498,12 @@ fun PetalSiteInfoBottomSheet(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(R.string.ui_stored_cookies_cache),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurface
+                            style = PetalText.cardTitle
                         )
                         Spacer(Modifier.height(2.dp))
                         Text(
                             text = if (cookieCount > 0) "$cookieCount active cookies" else "No active cookies stored",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            style = PetalText.cardBody
                         )
                     }
 
@@ -582,16 +555,17 @@ fun PetalSiteInfoBottomSheet(
                                     siteResetExpanded = false
                                     try {
                                         com.petal.browser.unit.PetalCacheManager.clearSiteData(context, domain, includeCookies = false, includePermissions = true)
-                                        sp.edit()
-                                            .remove(profile + "_camera")
-                                            .remove(profile + "_microphone")
-                                            .remove(profile + "_location")
-                                            .remove("sp_notifications_$domain")
-                                            .apply()
+                                        com.petal.browser.engine.gecko.PetalSitePermissionsBridge.clearOriginPermissions(
+                                            context = context,
+                                            url = currentUrl,
+                                            isPrivate = isPrivate
+                                        )
                                         isCameraAllowed = false
                                         isMicAllowed = false
                                         isLocationAllowed = false
-                                        isNotificationsAllowed = true
+                                        isNotificationsAllowed = false
+                                        isDesktopSite = sp.getBoolean("sp_desktop_site", false)
+                                        tabViewController?.reload()
                                     } catch (_: Exception) {}
                                 }
                             )
@@ -618,8 +592,7 @@ fun PetalSiteInfoBottomSheet(
             // --- Site Permissions Section ---
             Text(
                 text = stringResource(R.string.ui_page_permissions),
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.primary,
+                style = PetalText.sectionHeader,
                 modifier = Modifier.padding(start = 8.dp, bottom = 6.dp)
             )
 
@@ -632,7 +605,14 @@ fun PetalSiteInfoBottomSheet(
                     position = com.petal.browser.ui.containment.PetalGroupPosition.TOP,
                     onCheckedChange = { allowed ->
                         isCameraAllowed = allowed
-                        sp.edit().putBoolean(profile + "_camera", allowed).apply()
+                        com.petal.browser.engine.gecko.PetalSitePermissionsBridge.setOriginPermission(
+                            context = context,
+                            url = currentUrl,
+                            isPrivate = isPrivate,
+                            permission = mozilla.components.concept.engine.permission.SitePermissionsStorage.Permission.CAMERA,
+                            status = if (allowed) mozilla.components.concept.engine.permission.SitePermissions.Status.ALLOWED
+                            else mozilla.components.concept.engine.permission.SitePermissions.Status.BLOCKED
+                        )
                         if (allowed && context is android.app.Activity) {
                             PetalAndroidUtils.grantPermissionsCamera(context)
                         }
@@ -659,7 +639,14 @@ fun PetalSiteInfoBottomSheet(
                     position = com.petal.browser.ui.containment.PetalGroupPosition.MIDDLE,
                     onCheckedChange = { allowed ->
                         isMicAllowed = allowed
-                        sp.edit().putBoolean(profile + "_microphone", allowed).apply()
+                        com.petal.browser.engine.gecko.PetalSitePermissionsBridge.setOriginPermission(
+                            context = context,
+                            url = currentUrl,
+                            isPrivate = isPrivate,
+                            permission = mozilla.components.concept.engine.permission.SitePermissionsStorage.Permission.MICROPHONE,
+                            status = if (allowed) mozilla.components.concept.engine.permission.SitePermissions.Status.ALLOWED
+                            else mozilla.components.concept.engine.permission.SitePermissions.Status.BLOCKED
+                        )
                         if (allowed && context is android.app.Activity) {
                             PetalAndroidUtils.grantPermissionsMic(context)
                         }
@@ -686,7 +673,14 @@ fun PetalSiteInfoBottomSheet(
                     position = com.petal.browser.ui.containment.PetalGroupPosition.MIDDLE,
                     onCheckedChange = { allowed ->
                         isLocationAllowed = allowed
-                        sp.edit().putBoolean(profile + "_location", allowed).apply()
+                        com.petal.browser.engine.gecko.PetalSitePermissionsBridge.setOriginPermission(
+                            context = context,
+                            url = currentUrl,
+                            isPrivate = isPrivate,
+                            permission = mozilla.components.concept.engine.permission.SitePermissionsStorage.Permission.LOCATION,
+                            status = if (allowed) mozilla.components.concept.engine.permission.SitePermissions.Status.ALLOWED
+                            else mozilla.components.concept.engine.permission.SitePermissions.Status.BLOCKED
+                        )
                         if (allowed && context is android.app.Activity) {
                             PetalAndroidUtils.grantPermissionsLoc(context)
                         } else if (!allowed) {
@@ -717,12 +711,20 @@ fun PetalSiteInfoBottomSheet(
                     position = com.petal.browser.ui.containment.PetalGroupPosition.MIDDLE,
                     onCheckedChange = { allowed ->
                         isNotificationsAllowed = allowed
-                        sp.edit().putBoolean("sp_notifications_$domain", allowed).apply()
+                        com.petal.browser.engine.gecko.PetalSitePermissionsBridge.setOriginPermission(
+                            context = context,
+                            url = currentUrl,
+                            isPrivate = isPrivate,
+                            permission = mozilla.components.concept.engine.permission.SitePermissionsStorage.Permission.NOTIFICATION,
+                            status = if (allowed) mozilla.components.concept.engine.permission.SitePermissions.Status.ALLOWED
+                            else mozilla.components.concept.engine.permission.SitePermissions.Status.BLOCKED
+                        )
                         if (allowed && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU && context is android.app.Activity) {
                             if (androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
                                 androidx.core.app.ActivityCompat.requestPermissions(context, arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 101)
                             }
                         }
+                        tabViewController?.reload()
                     },
                     leadingIcon = {
                         com.petal.browser.ui.containment.PetalGroupIconBadge(

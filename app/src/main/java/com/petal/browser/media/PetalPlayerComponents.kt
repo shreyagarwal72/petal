@@ -1,5 +1,8 @@
 package com.petal.browser.media
 
+import com.petal.browser.ui.components.PetalSpring
+import com.petal.browser.ui.theme.PetalText
+
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
@@ -21,6 +24,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -72,7 +76,6 @@ import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Speaker
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
 import com.petal.browser.ui.kit.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
@@ -120,6 +123,7 @@ import com.petal.browser.ui.containment.petalGroupSurfaceColor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import androidx.compose.material3.Icon
 
 /**
  * Petal Player Component Suite
@@ -130,7 +134,7 @@ import kotlin.math.roundToInt
  * - Speed indicator pill with jumping spring text animation
  */
 
-// ── 1. Animated Double-Tap Seek Arrows ──────────────────────────────────────
+// 1. Animated Double-Tap Seek Arrows
 
 @Composable
 fun PetalDoubleTapSeekTriangles(
@@ -145,12 +149,12 @@ fun PetalDoubleTapSeekTriangles(
     LaunchedEffect(isForward) {
         while (true) {
             val step = (duration / 4).toInt()
-            a1.animateTo(1f, animationSpec = tween(step))
-            a2.animateTo(1f, animationSpec = tween(step))
-            a3.animateTo(1f, animationSpec = tween(step))
-            a1.animateTo(0f, animationSpec = tween(step))
-            a2.animateTo(0f, animationSpec = tween(step))
-            a3.animateTo(0f, animationSpec = tween(step))
+            a1.animateTo(1f, animationSpec = PetalSpring.calm())
+            a2.animateTo(1f, animationSpec = PetalSpring.calm())
+            a3.animateTo(1f, animationSpec = PetalSpring.calm())
+            a1.animateTo(0f, animationSpec = PetalSpring.calm())
+            a2.animateTo(0f, animationSpec = PetalSpring.calm())
+            a3.animateTo(0f, animationSpec = PetalSpring.calm())
         }
     }
 
@@ -181,7 +185,7 @@ fun PetalDoubleTapSeekTriangles(
     }
 }
 
-// ── 2. Vertical HUD Slider (Spring Animated 22dp -> 32dp) ───────────────────
+// 2. Vertical HUD Slider (Spring Animated 22dp -> 32dp)
 
 @Composable
 fun PetalVerticalSlider(
@@ -199,19 +203,13 @@ fun PetalVerticalSlider(
         if (isActive) {
             trackWidthAnim.animateTo(
                 32f,
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = Spring.StiffnessMedium,
-                ),
+                animationSpec = PetalSpring.quick(),
             )
         } else {
             delay(150)
             trackWidthAnim.animateTo(
                 22f,
-                animationSpec = spring(
-                    dampingRatio = 0.45f,
-                    stiffness = Spring.StiffnessLow,
-                ),
+                animationSpec = PetalSpring.calm(),
             )
         }
     }
@@ -243,7 +241,7 @@ fun PetalVerticalSlider(
         ) {
             val animatedFraction by animateFloatAsState(
                 targetValue = percentage,
-                animationSpec = tween(120),
+                animationSpec = PetalSpring.quick(),
                 label = "petal_slider_fraction",
             )
             Box(
@@ -287,9 +285,8 @@ fun PetalBrightnessHud(
         ) {
             Text(
                 text = "${(brightness * 100).toInt()}%",
+                style = PetalText.badge,
                 color = Color.White,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
             )
             PetalVerticalSlider(
                 value = brightness,
@@ -342,9 +339,8 @@ fun PetalVolumeHud(
         ) {
             Text(
                 text = "$pct%",
+                style = PetalText.badge,
                 color = Color.White,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
             )
             PetalVerticalSlider(
                 value = volume.toFloat(),
@@ -367,7 +363,7 @@ fun PetalVolumeHud(
     }
 }
 
-// ── 3. Slide to Unlock Pill (REX-Player Pattern) ─────────────────────────────
+// 3. Slide to Unlock Pill (REX-Player Pattern)
 
 @Composable
 fun PetalSlideToUnlock(
@@ -421,9 +417,8 @@ fun PetalSlideToUnlock(
         ) {
             Text(
                 text = stringResource(R.string.ui_slide_to_unlock),
+                style = PetalText.rowTitle,
                 color = Color.White.copy(alpha = 0.85f),
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Medium,
             )
         }
 
@@ -444,12 +439,12 @@ fun PetalSlideToUnlock(
                                 onUnlock()
                             } else {
                                 coroutineScope.launch {
-                                    offsetX.animateTo(0f, tween(250))
+                                    offsetX.animateTo(0f, PetalSpring.calm())
                                 }
                             }
                         },
                         onDragCancel = {
-                            coroutineScope.launch { offsetX.animateTo(0f, tween(250)) }
+                            coroutineScope.launch { offsetX.animateTo(0f, PetalSpring.calm()) }
                         },
                         onHorizontalDrag = { _, dragAmount ->
                             coroutineScope.launch {
@@ -471,7 +466,7 @@ fun PetalSlideToUnlock(
     }
 }
 
-// ── 4. Playback Speed Jumping Capsule (REX-Player Pattern) ───────────────────
+// 4. Playback Speed Jumping Capsule (REX-Player Pattern)
 
 @Composable
 fun PetalSpeedCapsule(
@@ -514,13 +509,13 @@ fun PetalSpeedCapsule(
             AnimatedContent(
                 targetState = speedText,
                 transitionSpec = {
-                    (fadeIn(tween(100)) +
-                        scaleIn(initialScale = 0.85f, animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow)) +
-                        slideInVertically(initialOffsetY = { it / 3 }, animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow))
+                    (fadeIn(PetalSpring.calm()) +
+                        scaleIn(initialScale = 0.85f, animationSpec = PetalSpring.calm()) +
+                        slideInVertically(initialOffsetY = { it / 3 }, animationSpec = PetalSpring.calm())
                     ).togetherWith(
-                        fadeOut(tween(100)) +
-                        scaleOut(targetScale = 1.1f, animationSpec = tween(100)) +
-                        slideOutVertically(targetOffsetY = { -it / 3 }, animationSpec = tween(100))
+                        fadeOut(PetalSpring.calm()) +
+                        scaleOut(targetScale = 1.1f, animationSpec = PetalSpring.calm()) +
+                        slideOutVertically(targetOffsetY = { -it / 3 }, animationSpec = PetalSpring.calm())
                     ).using(SizeTransform(clip = false))
                 },
                 label = "SpeedCapsuleSpring",
@@ -528,14 +523,12 @@ fun PetalSpeedCapsule(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = target,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        style = PetalText.chip,
                         color = Color.White,
                     )
                     Text(
                         text = "x",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
+                        style = PetalText.badge,
                         color = Color.White.copy(alpha = 0.7f),
                         modifier = Modifier.padding(start = 1.dp),
                     )
@@ -545,7 +538,7 @@ fun PetalSpeedCapsule(
     }
 }
 
-// ── 5. PixelPlayer-Powered Animated Playback Controls ───────────────────────
+// 5. PixelPlayer-Powered Animated Playback Controls
 
 enum class PetalPlaybackButtonType { NONE, PREVIOUS, PLAY_PAUSE, NEXT }
 
@@ -654,7 +647,7 @@ fun PetalAnimatedPlaybackControls(
                 else -> compressionWeight
             }
 
-            // ── Previous / Rewind Button ──
+            // Previous / Rewind Button
             val prevWeight by animateFloatAsState(
                 targetValue = weightFor(PetalPlaybackButtonType.PREVIOUS),
                 animationSpec = pressAnimationSpec,
@@ -682,8 +675,6 @@ fun PetalAnimatedPlaybackControls(
                     .clickable {
                         lastClicked = PetalPlaybackButtonType.PREVIOUS
                         clickTrigger++
-                        hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        PetalHapticEngine.getInstance(context).playClick(context)
                         coroutineScope.launch {
                             delay(140)
                             onPrevious()
@@ -699,14 +690,14 @@ fun PetalAnimatedPlaybackControls(
                 )
             }
 
-            // ── Play / Pause Corner-Morphing Button ──
+            // Play / Pause Corner-Morphing Button
             val playWeight by animateFloatAsState(
                 targetValue = weightFor(PetalPlaybackButtonType.PLAY_PAUSE),
                 animationSpec = pressAnimationSpec,
                 label = "playWeight",
             )
             val playCorner by animateDpAsState(
-                targetValue = if (!playPauseVisualState) playPauseCornerPlaying else playPauseCornerPaused,
+                targetValue = if (playPauseVisualState) playPauseCornerPlaying else playPauseCornerPaused,
                 animationSpec = defaultSpatialDpSpec,
                 label = "playCorner",
             )
@@ -727,8 +718,6 @@ fun PetalAnimatedPlaybackControls(
                     .clickable {
                         lastClicked = PetalPlaybackButtonType.PLAY_PAUSE
                         clickTrigger++
-                        hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        PetalHapticEngine.getInstance(context).playClick(context)
                         onPlayPause()
                     },
                 contentAlignment = Alignment.Center,
@@ -747,7 +736,7 @@ fun PetalAnimatedPlaybackControls(
                 }
             }
 
-            // ── Next / Forward Button ──
+            // Next / Forward Button
             val nextWeight by animateFloatAsState(
                 targetValue = weightFor(PetalPlaybackButtonType.NEXT),
                 animationSpec = pressAnimationSpec,
@@ -775,8 +764,6 @@ fun PetalAnimatedPlaybackControls(
                     .clickable {
                         lastClicked = PetalPlaybackButtonType.NEXT
                         clickTrigger++
-                        hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        PetalHapticEngine.getInstance(context).playClick(context)
                         coroutineScope.launch {
                             delay(140)
                             onNext()
@@ -795,7 +782,7 @@ fun PetalAnimatedPlaybackControls(
     }
 }
 
-// ── 6. Standalone Pixel Morphing Play/Pause Button ───────────────────────────
+// 6. Standalone Pixel Morphing Play/Pause Button
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -834,8 +821,6 @@ fun PetalPixelPlayPauseButton(
             .clip(shape)
             .then(btnModifier)
             .clickable {
-                hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                PetalHapticEngine.getInstance(context).playClick(context)
                 onClick()
             },
         contentAlignment = Alignment.Center,
@@ -855,7 +840,7 @@ fun PetalPixelPlayPauseButton(
     }
 }
 
-// ── 7. Standalone Pixel Expressive Control Button ────────────────────────────
+// 7. Standalone Pixel Expressive Control Button
 
 @Composable
 fun PetalPixelControlButton(
@@ -886,8 +871,6 @@ fun PetalPixelControlButton(
             .clip(shape)
             .then(btnModifier)
             .clickable {
-                hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                PetalHapticEngine.getInstance(context).playClick(context)
                 onClick()
             },
         contentAlignment = Alignment.Center,
@@ -901,7 +884,7 @@ fun PetalPixelControlButton(
     }
 }
 
-// ── 8. Pixel-Style Audio Meta Badge ──────────────────────────────────────────
+// 8. Pixel-Style Audio Meta Badge
 
 @Composable
 fun PetalAudioMetaBadge(
@@ -930,16 +913,14 @@ fun PetalAudioMetaBadge(
     ) {
         Text(
             text = metaText,
+            style = PetalText.badge.copy(letterSpacing = 0.5.sp),
             color = textColor,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold,
             maxLines = 1,
-            letterSpacing = 0.5.sp,
         )
     }
 }
 
-// ── 9. Segmented Compartment Button & Bottom Toggle Row ──────────────────────
+// 9. Segmented Compartment Button & Bottom Toggle Row
 
 @Composable
 fun PetalToggleSegmentButton(
@@ -958,12 +939,12 @@ fun PetalToggleSegmentButton(
     val targetBgColor = if (active) activeColor else inactiveColor
     val bgColor by animateColorAsState(
         targetValue = if (enabled) targetBgColor else targetBgColor.copy(alpha = 0.5f),
-        animationSpec = tween(durationMillis = 240),
+        animationSpec = PetalSpring.calm(),
         label = "segmentBg"
     )
     val cornerRadius by animateDpAsState(
         targetValue = if (active) activeCornerRadius else inactiveCornerRadius,
-        animationSpec = spring(stiffness = Spring.StiffnessLow),
+        animationSpec = PetalSpring.calm(),
         label = "segmentCorner"
     )
 
@@ -1024,7 +1005,7 @@ fun PetalBottomToggleRow(
     var favClickTrigger by remember { mutableIntStateOf(0) }
     val favScale by animateFloatAsState(
         targetValue = if (favClickTrigger % 2 == 1) 1.25f else 1.0f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        animationSpec = PetalSpring.calm(),
         label = "favScale"
     )
 
@@ -1061,8 +1042,7 @@ fun PetalBottomToggleRow(
                 inactiveContentColor = inactiveContentColor,
                 activeCornerRadius = rowCorners,
                 onClick = {
-                    hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    PetalHapticEngine.getInstance(context).playClick(context)
+                    com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
                     onShuffleToggle()
                 }
             ) {
@@ -1086,8 +1066,7 @@ fun PetalBottomToggleRow(
                 inactiveContentColor = inactiveContentColor,
                 activeCornerRadius = rowCorners,
                 onClick = {
-                    hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    PetalHapticEngine.getInstance(context).playClick(context)
+                    com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
                     onRepeatToggle()
                 }
             ) {
@@ -1110,8 +1089,7 @@ fun PetalBottomToggleRow(
                 activeCornerRadius = rowCorners,
                 onClick = {
                     favClickTrigger++
-                    hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    PetalHapticEngine.getInstance(context).playClick(context)
+                    com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
                     onFavoriteToggle()
                 }
             ) {
@@ -1128,7 +1106,7 @@ fun PetalBottomToggleRow(
     }
 }
 
-// ── 10. Pixel-Style Player Header Top Bar ────────────────────────────────────
+// 10. Pixel-Style Player Header Top Bar
 
 /**
  * Top Navigation Bar matching the PixelPlayer screenshot:
@@ -1153,51 +1131,94 @@ fun PetalPlayerHeaderTopBar(
     val context = LocalContext.current
     val pillBg = if (isLiquidGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.75f)
 
-    Row(
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(56.dp)
-            .padding(horizontal = 14.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+            .height(56.dp),
+        contentAlignment = Alignment.Center
     ) {
-        // Collapse Pill Button
-        Box(
+        // Left Actions: Collapse + Optional PiP
+        Row(
             modifier = Modifier
-                .size(42.dp)
-                .clip(ExpressiveButtonShape)
-                .background(pillBg)
-                .then(
-                    if (isLiquidGlass) Modifier.liquidGlassChrome(ExpressiveButtonShape, enabled = true, sheenIntensity = 0.8f, pressFx = true)
-                    else Modifier
-                )
-                .clickable {
-                    hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    PetalHapticEngine.getInstance(context).playClick(context)
-                    onCollapse()
-                },
-            contentAlignment = Alignment.Center
+                .align(Alignment.CenterStart)
+                .padding(start = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = Icons.Rounded.KeyboardArrowDown,
-                contentDescription = "Collapse",
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(26.dp)
-            )
+            val hasPip = (onPipClick != null)
+            val collapseShape = if (hasPip) {
+                RoundedCornerShape(topStart = 50.dp, bottomStart = 50.dp, topEnd = 8.dp, bottomEnd = 8.dp)
+            } else {
+                ExpressiveButtonShape
+            }
+
+            // Collapse Button
+            Box(
+                modifier = Modifier
+                    .size(if (hasPip) 44.dp else 42.dp, 42.dp)
+                    .clip(collapseShape)
+                    .background(pillBg)
+                    .then(
+                        if (isLiquidGlass) Modifier.liquidGlassChrome(collapseShape, enabled = true, sheenIntensity = 0.8f, pressFx = true)
+                        else Modifier
+                    )
+                    .clickable {
+                        onCollapse()
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.KeyboardArrowDown,
+                    contentDescription = "Collapse",
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(26.dp)
+                )
+            }
+
+            // PiP Button beside collapse if provided
+            if (hasPip) {
+                val pipShape = RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 50.dp, bottomEnd = 50.dp)
+                Box(
+                    modifier = Modifier
+                        .size(44.dp, 42.dp)
+                        .clip(pipShape)
+                        .background(pillBg)
+                        .then(
+                            if (isLiquidGlass) Modifier.liquidGlassChrome(pipShape, enabled = true, sheenIntensity = 0.8f, pressFx = true)
+                            else Modifier
+                        )
+                        .clickable {
+                            onPipClick?.invoke()
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.PictureInPictureAlt,
+                        contentDescription = "Picture in Picture",
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
         }
 
-        // Center Title
+        // Center Title (strictly centered)
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
+            style = PetalText.sheetTitle,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .padding(horizontal = 96.dp)
+                .basicMarquee()
         )
 
-        // Right Actions: Route Pill + Queue Button
+        // Right Actions: Route Pill + Queue Button (connected 2-part pill)
         Row(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .padding(end = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -1211,7 +1232,7 @@ fun PetalPlayerHeaderTopBar(
             Box(
                 modifier = Modifier
                     .height(42.dp)
-                    .animateContentSize(animationSpec = spring(stiffness = Spring.StiffnessLow))
+                    .animateContentSize(animationSpec = PetalSpring.calm())
                     .clip(routeShape)
                     .background(pillBg)
                     .then(
@@ -1219,8 +1240,6 @@ fun PetalPlayerHeaderTopBar(
                         else Modifier
                     )
                     .clickable {
-                        hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        PetalHapticEngine.getInstance(context).playClick(context)
                         onAudioRouteClick()
                     }
                     .padding(horizontal = 12.dp),
@@ -1244,8 +1263,7 @@ fun PetalPlayerHeaderTopBar(
                     if (!audioRouteName.isNullOrBlank()) {
                         Text(
                             text = audioRouteName,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            style = PetalText.chip,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1
                         )
@@ -1265,8 +1283,6 @@ fun PetalPlayerHeaderTopBar(
                         else Modifier
                     )
                     .clickable {
-                        hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        PetalHapticEngine.getInstance(context).playClick(context)
                         onQueueClick()
                     },
                 contentAlignment = Alignment.Center
@@ -1278,38 +1294,11 @@ fun PetalPlayerHeaderTopBar(
                     modifier = Modifier.size(22.dp)
                 )
             }
-
-            // PiP Button (if callback provided)
-            if (onPipClick != null) {
-                Box(
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(ExpressiveButtonShape)
-                        .background(pillBg)
-                        .then(
-                            if (isLiquidGlass) Modifier.liquidGlassChrome(ExpressiveButtonShape, enabled = true, sheenIntensity = 0.8f, pressFx = true)
-                            else Modifier
-                        )
-                        .clickable {
-                            hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            PetalHapticEngine.getInstance(context).playClick(context)
-                            onPipClick()
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.PictureInPictureAlt,
-                        contentDescription = "Picture in Picture",
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            }
         }
     }
 }
 
-// ── 11. Pixel-Style Metadata & Timing Helpers ───────────────────────────────
+// 11. Pixel-Style Metadata & Timing Helpers
 
 fun formatAudioMetaLabel(mimeType: String?, bitrate: Int?, sampleRate: Int?): String? {
     val formatLabel = when {
@@ -1338,10 +1327,7 @@ fun formatAudioMetaLabel(mimeType: String?, bitrate: Int?, sampleRate: Int?): St
     return parts.takeIf { it.isNotEmpty() }?.joinToString(" • ")
 }
 
-/**
- * PixelPlayer-style Efficient Time Labels row with centered audio spec badge:
- * Elapsed Time (00:11)  |  [ 48 kHz • 135 kbps • OPUS ]  |  Total Time (03:57)
- */
+// PixelPlayer-style Efficient Time Labels row with centered audio spec badge: Elapsed Time (00:11)  |  [ 48 kHz • 135 kbps • OPUS ]  |  Total Time (03:57)
 @Composable
 fun PetalExpressiveTimeLabels(
     currentPositionMs: Long,
@@ -1369,14 +1355,12 @@ fun PetalExpressiveTimeLabels(
         ) {
             Text(
                 text = posStr,
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                fontWeight = FontWeight.SemiBold,
+                style = PetalText.caption.copy(fontWeight = FontWeight.SemiBold),
                 color = textColor
             )
             Text(
                 text = durStr,
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                fontWeight = FontWeight.SemiBold,
+                style = PetalText.caption.copy(fontWeight = FontWeight.SemiBold),
                 color = textColor
             )
         }
@@ -1401,10 +1385,7 @@ fun PetalExpressiveTimeLabels(
             ) {
                 Text(
                     text = audioMetaLabel,
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 11.sp
-                    ),
+                    style = PetalText.badge,
                     color = textColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

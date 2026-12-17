@@ -1,4 +1,7 @@
 package com.petal.browser.compose.settings.screens
+
+import com.petal.browser.compose.settings.hubIconAccent
+import com.petal.browser.ui.components.PetalSpring
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import com.petal.browser.ui.components.scrollMotionBlur
@@ -34,7 +37,6 @@ import com.petal.browser.compose.settings.PetalSettingsSearchIndex
 import com.petal.browser.compose.settings.SettingsCategory
 import com.petal.browser.ui.components.ExpressiveHeader
 import com.petal.browser.ui.components.HeaderActionIcon
-import com.petal.browser.ui.components.M3ExpressiveVariableBackground
 import com.petal.browser.ui.containment.PetalBadgeVariant
 import com.petal.browser.ui.containment.PetalGroupIconBadge
 import com.petal.browser.ui.containment.PetalGroupListRow
@@ -45,6 +47,7 @@ import com.petal.browser.ui.containment.isLiquidGlassEnabled
 import com.petal.browser.ui.containment.petalGroupSurfaceColor
 import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
+import com.petal.browser.ui.theme.PetalText
 
 /**
  * Main Settings Hub Screen matching RvSystem-Monitor's SettingsScreen.kt visual structure:
@@ -98,33 +101,12 @@ fun SettingsHubScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        M3ExpressiveVariableBackground(pageSeed = "settings_hub")
-
-        Column(modifier = Modifier.fillMaxSize()) {
-            ExpressiveHeader(
-                title = "Settings",
-                subtitle = "Browser Preferences & Customization",
-                onBack = onNavigateBack,
-                actions = {
-                    HeaderActionIcon(
-                        icon = if (effectiveSearchOpen) Icons.Rounded.Close else Icons.Rounded.Search,
-                        contentDescription = if (effectiveSearchOpen) "Close search" else "Search settings",
-                        onClick = {
-                            if (effectiveSearchOpen) {
-                                toggleSearch(false)
-                                onSearchQueryChange("")
-                            } else {
-                                toggleSearch(true)
-                            }
-                        }
-                    )
-                }
-            )
-
+        val headerGlassPaneX = com.petal.browser.ui.components.rememberHeaderGlassActive()
+        val headerExtrasX: @Composable () -> Unit = {
             AnimatedVisibility(
                 visible = effectiveSearchOpen,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut()
+                enter = expandVertically(animationSpec = PetalSpring.calm()) + fadeIn(animationSpec = PetalSpring.calm()),
+                exit = shrinkVertically(animationSpec = PetalSpring.calm()) + fadeOut(animationSpec = PetalSpring.calm())
             ) {
                 val isGlass = isLiquidGlassEnabled("sp_liquid_glass_address_bar") || isLiquidGlassEnabled("sp_liquid_glass_containments")
                 val searchShape = RoundedCornerShape(16.dp)
@@ -186,23 +168,55 @@ fun SettingsHubScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = stringResource(R.string.ui_did_you_mean),
-                                style = MaterialTheme.typography.labelSmall,
+                                style = PetalText.caption,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f)
                             )
                             Text(
                                 text = didYouMean,
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                                style = PetalText.rowTitle,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
                             )
                         }
                         Text(
                             text = stringResource(R.string.ui_apply),
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            style = PetalText.button,
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
             }
+        }
+        com.petal.browser.ui.components.PetalGlassHeaderLayout(
+            modifier = Modifier.fillMaxSize(),
+            pageBackground = { com.petal.browser.ui.components.PetalPageBackground(pageKey = "settings_hub", modifier = Modifier.fillMaxSize()) },
+            header = { headerModifier, headerBackdrop ->
+                ExpressiveHeader(
+                    modifier = headerModifier,
+                    backdrop = headerBackdrop,
+
+                title = "Settings",
+                subtitle = "Browser Preferences & Customization",
+                onBack = onNavigateBack,
+                actions = {
+                    HeaderActionIcon(
+                        icon = if (effectiveSearchOpen) Icons.Rounded.Close else Icons.Rounded.Search,
+                        contentDescription = if (effectiveSearchOpen) "Close search" else "Search settings",
+                        onClick = {
+                            if (effectiveSearchOpen) {
+                                toggleSearch(false)
+                                onSearchQueryChange("")
+                            } else {
+                                toggleSearch(true)
+                            }
+                        }
+                    )
+                },
+                    bottomContent = if (headerGlassPaneX) { { headerExtrasX() } } else null
+                )
+            }
+        ) { topInset ->
+            Column(Modifier.fillMaxSize()) {
+                if (!headerGlassPaneX) headerExtrasX()
 
             val hubListState = androidx.compose.foundation.lazy.rememberLazyListState()
             LazyColumn(
@@ -212,7 +226,7 @@ fun SettingsHubScreen(
                     .weight(1f)
                     .scrollMotionBlur(hubListState),
                 contentPadding = PaddingValues(
-                    top = 12.dp,
+                    top = 12.dp + topInset,
                     bottom = 24.dp,
                     start = 16.dp,
                     end = 16.dp
@@ -245,23 +259,20 @@ fun SettingsHubScreen(
                             content = {
                                 Text(
                                     item.title,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    fontWeight = FontWeight.Medium,
+                                    style = PetalText.rowTitle,
                                     color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    maxLines = 2,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                 )
                                 Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer,
                                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer) {
-                                    Text(item.category.title, style = MaterialTheme.typography.labelSmall,
+                                    Text(item.category.title, style = PetalText.badge,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                                 Text(
                                     item.subtitle,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
+                                    style = PetalText.rowSubtitle,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             },
                             trailing = { Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -282,12 +293,7 @@ fun SettingsHubScreen(
                     }
 
                     itemsIndexed(filteredCategories, key = { _, category -> category.name }) { index, category ->
-                        val badgeVariant = when (index % 4) {
-                            0 -> PetalBadgeVariant.PRIMARY
-                            1 -> PetalBadgeVariant.SECONDARY
-                            2 -> PetalBadgeVariant.TERTIARY
-                            else -> PetalBadgeVariant.SURFACE_TONAL
-                        }
+                        val iconAccent = category.hubIconAccent()
                         val tileBounds = androidx.compose.runtime.remember { arrayOfNulls<androidx.compose.ui.geometry.Rect>(1) }
                         PetalGroupListRow(
                             position = petalGroupPositionFor(index, filteredCategories.size),
@@ -297,26 +303,24 @@ fun SettingsHubScreen(
                                 onCategoryClick(category, null)
                             },
                             leading = {
-                                PetalGroupIconBadge(
+                                com.petal.browser.ui.theme.PetalIconBadge(
                                     painter = painterResource(category.iconRes),
-                                    variant = badgeVariant
+                                    accent = iconAccent,
+                                    shapeKey = category.name
                                 )
                             },
                             content = {
                                 Text(
                                     category.title,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    fontWeight = FontWeight.Medium,
+                                    style = PetalText.rowTitle,
                                     color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    maxLines = 2,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                 )
                                 Text(
                                     category.subtitle,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    style = PetalText.rowSubtitle,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             },
                             trailing = { Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -342,13 +346,14 @@ fun SettingsHubScreen(
                                 )
                                 Text(
                                     text = stringResource(R.string.ui_no_settings_found_for, searchQuery),
-                                    style = MaterialTheme.typography.bodyLarge,
+                                    style = PetalText.emptyState,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
                     }
                 }
+            }
             }
         }
     }

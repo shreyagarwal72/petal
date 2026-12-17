@@ -6,7 +6,6 @@ import mozilla.components.feature.webcompat.WebCompatFeature
 
 /**
  * PetalBuiltInExtensions
- * ─────────────────────────────────────────────────────────────────────────
  * Installs Mozilla's bundled WebCompat extension on GeckoEngine creation.
  * The webcompat extension is bundled inside the GeckoView/Android Components AAR
  * and automatically applies site-specific shims for mobile compatibility breakages.

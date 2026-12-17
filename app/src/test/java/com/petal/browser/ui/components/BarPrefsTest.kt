@@ -36,11 +36,12 @@ class BarPrefsTest {
 
     @Test
     fun testBarActionParserValid() {
-        val actions = BarAction.parseActionList("TABS,NEW_TAB,MENU")
-        assertEquals(3, actions.size)
+        val actions = BarAction.parseActionList("TABS,NEW_TAB,HISTORY,MENU")
+        assertEquals(4, actions.size)
         assertEquals(BarAction.TABS, actions[0])
         assertEquals(BarAction.NEW_TAB, actions[1])
-        assertEquals(BarAction.MENU, actions[2])
+        assertEquals(BarAction.HISTORY, actions[2])
+        assertEquals(BarAction.MENU, actions[3])
     }
 
     @Test
@@ -106,8 +107,22 @@ class BarPrefsTest {
     fun testBarPrefsDefaults() {
         val sp = createFakeSharedPreferences(emptyMap())
         val (leading, trailing) = BarPrefs.getSanitizedMergeActions(sp)
-        assertEquals(listOf(BarAction.TABS), leading)
-        assertEquals(listOf(BarAction.NEW_TAB, BarAction.MENU), trailing)
+        assertEquals(listOf(BarAction.HOME, BarAction.AI), leading)
+        assertEquals(listOf(BarAction.NEW_TAB, BarAction.TABS, BarAction.MENU), trailing)
+    }
+
+    @Test
+    fun testBarPrefsAiActionParsing() {
+        val actions = BarAction.parseActionList("HOME,AI,NEW_TAB,TABS,MENU")
+        assertEquals(5, actions.size)
+        assertEquals(BarAction.AI, actions[1])
+    }
+
+    @Test
+    fun testBarPrefsAiResearchAliasParsing() {
+        val actions = BarAction.parseActionList("HOME,AI_RESEARCH,NEW_TAB")
+        assertEquals(3, actions.size)
+        assertEquals(BarAction.AI, actions[1])
     }
 
     @Test

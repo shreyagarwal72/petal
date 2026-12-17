@@ -23,10 +23,7 @@ object PetalNewTabOrigin {
     private var markedAt = 0L
     private var valid = false
 
-    /**
-     * Records origin coordinates and corner radius.
-     * [boundsInWindow] is the button's bounds in window coordinates; [radiusPx] < 0 means half-height (fully rounded).
-     */
+    // Records origin coordinates and corner radius. [boundsInWindow] is the button's bounds in window coordinates; [radiusPx] < 0 means half-height (fully rounded).
     @JvmStatic
     fun mark(boundsInWindow: Rect?, radiusPx: Float = -1f) {
         if (boundsInWindow == null || boundsInWindow.isEmpty) return
@@ -39,7 +36,7 @@ object PetalNewTabOrigin {
         valid = true
     }
 
-    /** Returns current bounds without consuming if valid. */
+    // Returns current bounds without consuming if valid.
     @JvmStatic
     fun peek(): Rect? {
         val ok = valid && SystemClock.uptimeMillis() - markedAt <= MAX_AGE_MS
@@ -49,9 +46,7 @@ object PetalNewTabOrigin {
     @JvmStatic
     fun getRadius(): Float = radiusPx
 
-    /**
-     * Returns [left, top, right, bottom, radiusPx] in window coordinates, or null. Clears the mark.
-     */
+    // Returns [left, top, right, bottom, radiusPx] in window coordinates, or null. Clears the mark.
     @JvmStatic
     fun take(): FloatArray? {
         val ok = valid && SystemClock.uptimeMillis() - markedAt <= MAX_AGE_MS

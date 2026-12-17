@@ -31,12 +31,12 @@ class SingleEngineViewTest {
     fun `placeholder tab controller does not allocate an engine session or gecko view`() {
         val placeholder = PlaceholderTabController(
             context = mock(),
-            title = "Test Tab",
-            url = "https://example.com",
-            favicon = null,
-            tabId = "tab_123",
-            tabGroupId = "group_1",
-            tabGroupTitle = "Work",
+            _title = "Test Tab",
+            _url = "https://example.com",
+            _favicon = null,
+            _tabId = "tab_123",
+            _tabGroupId = "group_1",
+            _tabGroupTitle = "Work",
             incognito = false
         )
 

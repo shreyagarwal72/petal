@@ -1,5 +1,6 @@
 package com.petal.browser.compose.settings.screens
 import com.petal.browser.ui.components.scrollMotionBlur
+import com.petal.browser.ui.theme.PetalText
 
 import com.petal.browser.ui.containment.PetalSettingsSection
 
@@ -20,7 +21,6 @@ import androidx.compose.ui.unit.dp
 import androidx.preference.PreferenceManager
 import com.petal.browser.browser.PetalSessionRestoreManager
 import com.petal.browser.ui.components.ExpressiveHeader
-import com.petal.browser.ui.components.M3ExpressiveVariableBackground
 import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
 
@@ -42,31 +42,44 @@ fun TabsSettingsScreen(
     var restoreTabsOnStart by remember {
         mutableStateOf(sp.getBoolean(PetalSessionRestoreManager.PREF_RESTORE_TABS, true))
     }
+    var reloadRestoredTabs by remember {
+        mutableStateOf(sp.getBoolean(PetalSessionRestoreManager.PREF_RELOAD_TABS, false))
+    }
     var confirmTabClose by remember {
         mutableStateOf(sp.getBoolean("sp_close_tab_confirm", false))
     }
-    var autoOpenFromOtherDevices by remember {
-        mutableStateOf(sp.getBoolean("sp_auto_open_tab_groups_other_devices", true))
+    var showWorkspaceChips by remember {
+        mutableStateOf(sp.getBoolean(com.petal.browser.compose.tabs.PetalWorkspaceManager.PREF_SHOW_WORKSPACE_CHIPS, false))
+    }
+
+    LaunchedEffect(Unit) {
+        com.petal.browser.compose.tabs.PetalWorkspaceManager.migrateWorkspaceChipsVisibility(context)
+        showWorkspaceChips = sp.getBoolean(com.petal.browser.compose.tabs.PetalWorkspaceManager.PREF_SHOW_WORKSPACE_CHIPS, false)
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        M3ExpressiveVariableBackground(pageSeed = "tabs_settings")
-
-        Column(modifier = Modifier.fillMaxSize()) {
-            ExpressiveHeader(
-                title = "Tabs",
-                subtitle = "Tab management & tab groups",
-                onBack = onNavigateBack
-            )
+        com.petal.browser.ui.components.PetalGlassHeaderLayout(
+            modifier = Modifier.fillMaxSize(),
+            pageBackground = { com.petal.browser.ui.components.PetalPageBackground(pageKey = "tabs_settings", modifier = Modifier.fillMaxSize()) },
+            header = { headerModifier, headerBackdrop ->
+                ExpressiveHeader(
+                    modifier = headerModifier,
+                    backdrop = headerBackdrop,
+                    title = "Tabs",
+                    subtitle = "Tab management & tab groups",
+                    onBack = onNavigateBack
+                )
+            }
+        ) { topInset ->
 
             val scrollState = rememberScrollState()
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
+                    .fillMaxSize()
                     .scrollMotionBlur(scrollState)
                     .verticalScroll(scrollState, flingBehavior = com.petal.browser.ui.theme.layout.petalFlingBehavior())
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(start = 16.dp, end = 16.dp, top = topInset + 12.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 PetalSettingsSection(
@@ -75,7 +88,7 @@ fun TabsSettingsScreen(
                     cardId = "tabs_management",
                     targetHighlightId = targetHighlightItemId
                 ) {
-                    com.petal.browser.ui.containment.PetalGroup(rowCount = 3) { index, position ->
+                    com.petal.browser.ui.containment.PetalGroup(rowCount = 4) { index, position ->
                         when (index) {
                             0 -> {
                                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
@@ -92,14 +105,14 @@ fun TabsSettingsScreen(
                             }
                             1 -> {
                                 com.petal.browser.ui.containment.PetalSettingsToggleRow(
-                                    title = stringResource(R.string.ui_automatically_open_tab_groups_from),
-                                    subtitle = stringResource(R.string.ui_sync_tab_sessions_seamlessly_across),
-                                    icon = Icons.Rounded.Devices,
-                                    checked = autoOpenFromOtherDevices,
+                                    title = "Reload restored tabs on switch",
+                                    subtitle = "Refresh stale sleeping tabs automatically when first opened after restart",
+                                    icon = Icons.Rounded.Refresh,
+                                    checked = reloadRestoredTabs,
                                     position = position,
                                     onCheckedChange = {
-                                        autoOpenFromOtherDevices = it
-                                        sp.edit().putBoolean("sp_auto_open_tab_groups_other_devices", it).apply()
+                                        reloadRestoredTabs = it
+                                        sp.edit().putBoolean(PetalSessionRestoreManager.PREF_RELOAD_TABS, it).apply()
                                     }
                                 )
                             }
@@ -116,6 +129,19 @@ fun TabsSettingsScreen(
                                     }
                                 )
                             }
+                            3 -> {
+                                com.petal.browser.ui.containment.PetalSettingsToggleRow(
+                                    title = stringResource(R.string.ui_show_workspace_chips),
+                                    subtitle = stringResource(R.string.ui_show_workspace_chips_desc),
+                                    icon = Icons.Rounded.Workspaces,
+                                    checked = showWorkspaceChips,
+                                    position = position,
+                                    onCheckedChange = {
+                                        showWorkspaceChips = it
+                                        sp.edit().putBoolean(com.petal.browser.compose.tabs.PetalWorkspaceManager.PREF_SHOW_WORKSPACE_CHIPS, it).apply()
+                                    }
+                                )
+                            }
                         }
                     }
                 }
@@ -128,7 +154,7 @@ fun TabsSettingsScreen(
                 ) {
                     Text(
                         text = "Firefox-grade CPU prioritization and tab memory hibernation to extend battery life.",
-                        style = MaterialTheme.typography.bodySmall,
+                        style = PetalText.caption,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                     )
@@ -140,19 +166,29 @@ fun TabsSettingsScreen(
                         mutableStateOf(sp.getString(com.petal.browser.engine.gecko.PetalTabSuspender.PREF_TAB_SUSPEND_TIMEOUT, "15") ?: "15")
                     }
 
-                    com.petal.browser.ui.containment.PetalGroup(rowCount = 2) { index, position ->
+                    var neverSuspendPinnedMedia by remember { mutableStateOf(sp.getBoolean(com.petal.browser.engine.gecko.PetalTabSuspender.PREF_NEVER_SUSPEND_PINNED_MEDIA, true)) }
+                    var autoArchiveDays by remember { mutableStateOf(sp.getString(com.petal.browser.browser.PetalTabArchiver.PREF_AUTO_ARCHIVE_DAYS, "0") ?: "0") }
+
+                    com.petal.browser.ui.containment.PetalGroup(rowCount = 4) { index, position ->
                         when (index) {
                             0 -> {
-                                com.petal.browser.ui.containment.PetalSettingsToggleRow(
-                                    title = "Memory Saver Mode",
-                                    subtitle = if (memorySaverMode != "off") "Frees RAM and halts CPU cycles for background tabs" else "Disabled (all tabs kept loaded)",
+                                com.petal.browser.ui.containment.PetalGroupRow(
                                     icon = Icons.Rounded.Memory,
-                                    checked = memorySaverMode != "off",
+                                    title = "Memory Saver Mode",
+                                    subtitle = when (memorySaverMode) {
+                                        "aggressive" -> "Aggressive · Keep at most 1 background tab awake"
+                                        "off" -> "Off · All background tabs stay loaded"
+                                        else -> "Balanced · Keep 3 recent background tabs awake"
+                                    },
                                     position = position,
-                                    onCheckedChange = { isEnabled ->
-                                        val newMode = if (isEnabled) "balanced" else "off"
-                                        memorySaverMode = newMode
-                                        sp.edit().putString(com.petal.browser.engine.gecko.PetalTabSuspender.PREF_MEMORY_SAVER_MODE, newMode).apply()
+                                    onClick = {
+                                        val next = when (memorySaverMode) {
+                                            "balanced" -> "aggressive"
+                                            "aggressive" -> "off"
+                                            else -> "balanced"
+                                        }
+                                        memorySaverMode = next
+                                        sp.edit().putString(com.petal.browser.engine.gecko.PetalTabSuspender.PREF_MEMORY_SAVER_MODE, next).apply()
                                     }
                                 )
                             }
@@ -160,19 +196,47 @@ fun TabsSettingsScreen(
                                 com.petal.browser.ui.containment.PetalGroupRow(
                                     icon = Icons.Rounded.HourglassTop,
                                     title = "Tab Hibernation Interval",
-                                    subtitle = if (memorySaverMode == "off") "Disabled" else "After $suspendTimeout minutes of inactivity",
+                                    subtitle = if (memorySaverMode == "off") "Disabled" else if (suspendTimeout == "never") "Never (only under memory pressure)" else "After $suspendTimeout minutes of inactivity",
                                     position = position,
                                     onClick = {
                                         if (memorySaverMode != "off") {
                                             val next = when (suspendTimeout) {
                                                 "5" -> "15"
                                                 "15" -> "30"
-                                                "30" -> "5"
+                                                "30" -> "never"
+                                                "never" -> "5"
                                                 else -> "15"
                                             }
                                             suspendTimeout = next
                                             sp.edit().putString(com.petal.browser.engine.gecko.PetalTabSuspender.PREF_TAB_SUSPEND_TIMEOUT, next).apply()
                                         }
+                                    }
+                                )
+                            }
+                            2 -> {
+                                com.petal.browser.ui.containment.PetalSettingsToggleRow(
+                                    title = stringResource(R.string.ui_never_suspend_pinned_media),
+                                    subtitle = stringResource(R.string.ui_never_suspend_pinned_media_desc),
+                                    icon = Icons.Rounded.PushPin,
+                                    checked = neverSuspendPinnedMedia,
+                                    position = position,
+                                    onCheckedChange = {
+                                        neverSuspendPinnedMedia = it
+                                        sp.edit().putBoolean(com.petal.browser.engine.gecko.PetalTabSuspender.PREF_NEVER_SUSPEND_PINNED_MEDIA, it).apply()
+                                    }
+                                )
+                            }
+                            3 -> {
+                                com.petal.browser.ui.containment.PetalGroupRow(
+                                    icon = Icons.Rounded.Archive,
+                                    title = stringResource(R.string.ui_auto_archive_tabs),
+                                    subtitle = if (autoArchiveDays == "0") stringResource(R.string.ui_auto_archive_off)
+                                        else stringResource(R.string.ui_auto_archive_after_days, autoArchiveDays.toIntOrNull() ?: 0),
+                                    position = position,
+                                    onClick = {
+                                        val next = when (autoArchiveDays) { "0" -> "7"; "7" -> "14"; "14" -> "30"; else -> "0" }
+                                        autoArchiveDays = next
+                                        sp.edit().putString(com.petal.browser.browser.PetalTabArchiver.PREF_AUTO_ARCHIVE_DAYS, next).apply()
                                     }
                                 )
                             }

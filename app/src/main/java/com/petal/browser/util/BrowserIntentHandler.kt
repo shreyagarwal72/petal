@@ -13,7 +13,6 @@ import com.petal.browser.R
 import com.petal.browser.activity.MainActivity
 import com.petal.browser.compose.incognito.PetalIncognitoSessionManager
 import com.petal.browser.compose.mlkit.PetalImageScannerBridge
-import com.petal.browser.browser.BrowserContainer
 import com.petal.browser.lens.PetalLensBridge
 import com.petal.browser.ui.components.PetalAiSearchBridge
 import com.petal.browser.ui.components.PetalVoiceSearchBridge
@@ -27,10 +26,7 @@ import java.io.InputStreamReader
 import java.util.Arrays
 import java.util.Objects
 
-/**
- * Kotlin utility handler encapsulating Intent dispatching, file URI opening,
- * deep link routing, and widget actions for MainActivity.
- */
+// Kotlin utility handler encapsulating Intent dispatching, file URI opening, deep link routing, and widget actions for MainActivity.
 object BrowserIntentHandler {
 
     private const val TAG = "BrowserIntentHandler"

@@ -45,7 +45,7 @@ class LiquidRippleEffect(view: View) {
     private var animator: ValueAnimator? = null
     private var safetyClear: Runnable? = null
 
-    /** Removes the runtime-shader effect from the view no matter how the animation ended. */
+    // Removes the runtime-shader effect from the view no matter how the animation ended.
     private fun clearEffect() {
         val view = viewRef.get() ?: return
         safetyClear?.let { view.removeCallbacks(it) }
@@ -120,14 +120,14 @@ class LiquidRippleEffect(view: View) {
     companion object {
         @JvmStatic
         @JvmOverloads
-        fun trigger(view: View?, cx: Float? = null, cy: Float? = null, durationSec: Float = 1.4f) {
+        fun trigger(view: View?, cx: Float? = null, cy: Float? = null, durationSec: Float = 1.4f, force: Boolean = false) {
             if (view == null) return
             // "App Launch Ripple Effect" setting (sp_launch_ripple_enabled) — read live on each trigger.
             val rippleEnabled = try {
                 androidx.preference.PreferenceManager.getDefaultSharedPreferences(view.context)
                     .getBoolean("sp_launch_ripple_enabled", true)
             } catch (_: Throwable) { true }
-            if (!rippleEnabled) return
+            if (!force && !rippleEnabled) return
             val targetView = view.rootView ?: view
             val originX = cx ?: (targetView.width.toFloat().takeIf { it > 0 } ?: targetView.resources.displayMetrics.widthPixels.toFloat()) / 2f
             val originY = cy ?: (targetView.height.toFloat().takeIf { it > 0 } ?: targetView.resources.displayMetrics.heightPixels.toFloat()) / 2f
@@ -209,9 +209,7 @@ class LiquidRippleEffect(view: View) {
     }
 }
 
-/**
- * Jetpack Compose wrapper for Liquid Displacement Ripple effect.
- */
+// Jetpack Compose wrapper for Liquid Displacement Ripple effect.
 @Composable
 fun LiquidRippleContainer(
     modifier: Modifier = Modifier,

@@ -1,6 +1,5 @@
 /*
  * PetalDownloadBanner.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Persistent animated floating download status card in Jetpack Compose featuring:
  * 1. Docked near the bottom of the screen above bottom navigation with spring entrance/exit.
  * 2. Active downloading state: Download icon, file name, progress/speed/host subtitle,
@@ -44,7 +43,6 @@ import androidx.preference.PreferenceManager
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.ui.Alignment
 import com.petal.browser.ui.components.PetalCircularWavyProgressIndicator
 import com.petal.browser.ui.components.PetalFloatingStatusCard
@@ -63,6 +61,7 @@ import java.net.URI
 import java.util.Locale
 import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
+import androidx.compose.material3.Icon
 
 enum class BannerState {
     IDLE,
@@ -117,15 +116,12 @@ object PetalDownloadBannerBridge {
                 val context = LocalContext.current
                 val sp = remember { PreferenceManager.getDefaultSharedPreferences(context) }
 
-                val fontName = sp.getString("sp_app_font", "GS_FLEX") ?: "GS_FLEX"
                 val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                 val paletteId = sp.getString("sp_palette_id", defaultPaletteId) ?: defaultPaletteId
                 val dynamicColor = sp.getBoolean("useDynamicColor", isDynamicColorSupported)
                 val isAmoled = sp.getBoolean("sp_amoled", false)
 
-                val appFont = remember(fontName) {
-                    AppFont.fromName(fontName)
-                }
+                val fontState = com.petal.browser.ui.theme.rememberFontState()
                 val colorStyle = remember(styleName) {
                     try { ColorStyle.valueOf(styleName) } catch (e: Exception) { ColorStyle.TONAL_SPOT }
                 }
@@ -133,17 +129,11 @@ object PetalDownloadBannerBridge {
                 // Collect live download items from PetalFetchDownloadBridge
                 val downloadItems by PetalFetchDownloadBridge.downloadItems.collectAsStateWithLifecycle()
 
-                // When the NowBar is on, it owns live download UI; the old banner stays hidden
-                // so the same download is not shown twice.
-                val nowBarOn = remember {
-                    sp.getBoolean(com.petal.browser.island.IslandSettings.KEY_LIVE_UPDATES, true)
-                }
                 LaunchedEffect(downloadItems) {
-                    if (nowBarOn) {
-                        currentBannerData.value = ActiveBannerData(state = BannerState.IDLE)
-                        return@LaunchedEffect
-                    }
-                    val activeItem: DownloadItem? = downloadItems.maxByOrNull { it.timestampMs }
+                    val activeItem: DownloadItem? = downloadItems
+                        .filter { it.status == DownloadStatus.STATUS_RUNNING || it.status == DownloadStatus.STATUS_PENDING }
+                        .maxByOrNull { it.timestampMs }
+                        ?: downloadItems.maxByOrNull { it.timestampMs }
                     if (activeItem != null) {
                         val host = try {
                             if (!activeItem.fileUrl.isNullOrBlank()) URI(activeItem.fileUrl).host ?: "" else ""
@@ -217,7 +207,7 @@ object PetalDownloadBannerBridge {
                     PetalExpressiveTheme(
                         dynamicColor = dynamicColor,
                         useAmoled = isAmoled,
-                        appFont = appFont,
+                        fontState = fontState,
                         colorStyle = colorStyle,
                         paletteId = paletteId
                     ) {

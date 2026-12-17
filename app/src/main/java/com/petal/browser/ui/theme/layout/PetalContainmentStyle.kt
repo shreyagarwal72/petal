@@ -50,7 +50,7 @@ enum class PetalBadgeShape(
     PUFFY("PUFFY", "Puffy", "Pillowy blob", { PetalMaterialShapes.Puffy }),
     SCALLOP("SCALLOP", "Scallop", "Scalloped edge", { PetalMaterialShapes.Scallop });
 
-    /** True when this badge is a Material 3 Expressive polygon rather than a corner-based tile. */
+    // True when this badge is a Material 3 Expressive polygon rather than a corner-based tile.
     val isPolygon: Boolean get() = holder != null
 
     /**
@@ -64,7 +64,7 @@ enum class PetalBadgeShape(
     }
 
     companion object {
-        /** Expressive shapes only (no plain circle or square), as in the Expressive Keyboard. */
+        // Expressive shapes only (no plain circle or square), as in the Expressive Keyboard.
         private val mixedPool: List<() -> ExpressiveShapeHolder> = listOf(
             { PetalMaterialShapes.Cookie12Sided },
             { PetalMaterialShapes.Sunny },

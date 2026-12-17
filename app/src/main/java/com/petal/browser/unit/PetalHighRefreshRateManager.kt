@@ -15,7 +15,7 @@ import androidx.preference.PreferenceManager
  * PetalHighRefreshRateManager
  * Provides system-wide 120Hz (and up to 144Hz/165Hz/240Hz) high refresh rate locking and surface pacing.
  *
- * Mechanisms utilized:
+ * Mechanisms used:
  * 1. WindowManager.LayoutParams.preferredDisplayModeId targeting the highest refresh rate Display.Mode.
  * 2. WindowManager.LayoutParams.preferredMinDisplayRefreshRate & preferredMaxDisplayRefreshRate (API 30+).
  * 3. Surface.setFrameRate() for View surfaces and SurfaceFlinger synchronization (API 30+).
@@ -26,9 +26,7 @@ object PetalHighRefreshRateManager {
     private const val TAG = "PetalRefreshRate"
     const val PREF_HIGH_REFRESH_RATE = "sp_high_refresh_rate"
 
-    /**
-     * Queries display modes to determine the highest supported hardware refresh rate.
-     */
+    // Queries display modes to determine the highest supported hardware refresh rate.
     @JvmStatic
     fun getMaxSupportedRefreshRate(context: Context?): Float {
         if (context == null) return 60f
@@ -58,9 +56,7 @@ object PetalHighRefreshRateManager {
     @Volatile
     private var isApplying = false
 
-    /**
-     * Applies high refresh rate parameters to the given Activity's window if enabled by user settings.
-     */
+    // Applies high refresh rate parameters to the given Activity's window if enabled by user settings.
     @JvmStatic
     fun applyHighRefreshRate(activity: Activity?) {
         if (activity == null || activity.isFinishing || activity.isDestroyed) return
@@ -134,9 +130,7 @@ object PetalHighRefreshRateManager {
         }
     }
 
-    /**
-     * Resets the Activity window refresh rate back to system default/variable.
-     */
+    // Resets the Activity window refresh rate back to system default/variable.
     @JvmStatic
     fun resetRefreshRate(activity: Activity?) {
         if (activity == null || activity.isFinishing || activity.isDestroyed) return

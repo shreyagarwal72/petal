@@ -1,6 +1,5 @@
 /*
  * PetalProfileSwitchSheet.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive profile switcher bottom sheet (Issue #23).
  * Allows users to easily switch between profiles (Personal, Work, School, etc.),
  * view avatar status, edit names/colors, or add new profiles.
@@ -36,11 +35,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.layout.ContentScale
+import com.petal.browser.ui.theme.PetalText
 import coil.compose.AsyncImage
 import com.petal.browser.account.PetalUserProfileManager
 import com.petal.browser.account.PetalUserProfile
@@ -114,12 +111,12 @@ fun PetalProfileSwitchSheet(
                 Column {
                     Text(
                         text = stringResource(R.string.ui_profiles),
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                        style = PetalText.sheetTitle,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = stringResource(R.string.ui_switch_or_create_browsing_profiles),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = PetalText.pageSubtitle,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -165,7 +162,6 @@ fun PetalProfileSwitchSheet(
                                 .fillMaxWidth()
                                 .then(if (isGlass) Modifier.liquidGlassChrome(profileShape, enabled = true) else Modifier)
                                 .clickable {
-                                    PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.5f)
                                     onDismissRequest()
                                     onSelectProfile(profile.id)
                                 }
@@ -215,14 +211,14 @@ fun PetalProfileSwitchSheet(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = profile.name,
-                                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                                        style = PetalText.rowTitle,
                                         color = MaterialTheme.colorScheme.onSurface,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
+                                        maxLines = 2,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                     )
                                     Text(
                                         text = if (profile.isDefault) "Default Profile" else "Custom Profile",
-                                        style = MaterialTheme.typography.labelSmall,
+                                        style = PetalText.rowSubtitle,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
@@ -237,7 +233,6 @@ fun PetalProfileSwitchSheet(
                                 } else if (!profile.isDefault) {
                                     IconButton(
                                         onClick = {
-                                            PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.4f)
                                             PetalProfileManager.deleteProfile(context, profile.id)
                                         },
                                         modifier = Modifier.size(32.dp)
@@ -258,28 +253,19 @@ fun PetalProfileSwitchSheet(
                 Spacer(Modifier.height(16.dp))
 
                 // Add Profile Button
-                val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
-                FilledTonalButton(
+                com.petal.browser.ui.containment.PetalSheetPill(
+                    text = stringResource(R.string.ui_add_new_profile),
+                    icon = Icons.Rounded.Add,
+                    tone = com.petal.browser.ui.containment.PetalSheetTone.Primary,
+                    modifier = Modifier.fillMaxWidth(),
                     onClick = {
                         isCreatingNew = true
                         newProfileName = "Profile ${profiles.size + 1}"
                         pendingCropImageUri = null
                         pendingCustomAvatarUri = null
                         pendingAvatarTargetProfileId = null
-                    },
-                    modifier = Modifier.fillMaxWidth().then(
-                        if (isGlass) Modifier.liquidGlassChrome(RoundedCornerShape(14.dp), enabled = true) else Modifier
-                    ),
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHighest,
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    ),
-                    shape = RoundedCornerShape(14.dp), glass = false
-                ) {
-                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.ui_add_new_profile))
-                }
+                    }
+                )
             } else {
                 // Create New Profile Form
                 Column(
@@ -297,7 +283,6 @@ fun PetalProfileSwitchSheet(
                                 .clip(ExpressiveButtonShape)
                                 .background(Color(android.graphics.Color.parseColor(selectedColorHex)).copy(alpha = 0.2f))
                                 .clickable {
-                                    PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.4f)
                                     avatarPickerLauncher.launch(
                                         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                                     )
@@ -359,7 +344,7 @@ fun PetalProfileSwitchSheet(
 
                     Text(
                         text = stringResource(R.string.ui_accent_color),
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                        style = PetalText.sectionHeader,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 

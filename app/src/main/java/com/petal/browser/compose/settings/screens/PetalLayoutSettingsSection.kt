@@ -1,5 +1,9 @@
 package com.petal.browser.compose.settings.screens
 
+import com.petal.browser.ui.theme.PetalText
+
+import com.petal.browser.ui.components.PetalSpring
+
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
@@ -38,14 +42,16 @@ import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.FastForward
 import androidx.compose.material.icons.rounded.Gesture
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material.icons.rounded.LinearScale
 import androidx.compose.material.icons.rounded.Waves
 import com.petal.browser.ui.kit.Button
 import androidx.compose.material3.ButtonDefaults
 import com.petal.browser.ui.kit.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -104,6 +110,8 @@ import com.petal.browser.ui.icons.imagetoolbox.Windows
 import com.petal.browser.ui.theme.layout.PetalBadgeShape
 import com.petal.browser.ui.theme.layout.PetalContainmentShapeChoice
 import com.petal.browser.ui.theme.layout.PetalFlingType
+import com.petal.browser.ui.theme.layout.PetalPullRefreshStyle
+import com.petal.browser.ui.components.pullrefresh.PullRefreshStylePreview
 import com.petal.browser.ui.theme.layout.PetalLayoutState
 import com.petal.browser.ui.theme.layout.PetalShapeType
 import com.petal.browser.ui.theme.layout.PetalSliderType
@@ -113,6 +121,7 @@ import com.petal.browser.ui.theme.layout.petalFlingBehavior
 import com.petal.browser.ui.theme.layout.rememberPetalLayoutSettings
 import kotlinx.coroutines.delay
 import java.util.Locale
+import androidx.compose.material3.Icon
 
 /**
  * Expressive Layout & Controls (ImageToolbox-style).
@@ -130,10 +139,9 @@ fun PetalLayoutSettingsSection(
     val context = LocalContext.current
     val settings = rememberPetalLayoutSettings()
     val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
-    val isMiuix = com.petal.browser.ui.containment.isMiuixEnabled()
 
     var sheet by rememberSaveable { mutableStateOf<String?>(null) }
-    val total = 9
+    val total = 7
     fun pos(i: Int) = petalGroupPositionFor(i, total)
 
     PetalSettingsSection(
@@ -145,26 +153,16 @@ fun PetalLayoutSettingsSection(
     ) {
         Text(
             text = "Switch, slider and shape styles from ImageToolbox - changes apply instantly across Petal.",
-            style = MaterialTheme.typography.bodySmall,
+            style = PetalText.caption,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 6.dp)
         )
 
         PetalGroupRow(
-            icon = ImageToolboxIcons.Outlined.HyperOS,
-            title = "UI Experience",
-            subtitle = "${settings.uiExperience.title} · ${settings.uiExperience.subtitle}",
-            position = pos(0),
-            iconContainer = MaterialTheme.colorScheme.primaryContainer,
-            iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-            trailing = { EditGlyph() },
-            onClick = { sheet = SHEET_UI_EXPERIENCE }
-        )
-        PetalGroupRow(
-            icon = ImageToolboxIcons.Outlined.ToggleOn,
+            icon = ImageToolboxIcons.Rounded.ToggleOn,
             title = "Switch Type",
-            subtitle = if (isGlass) "Liquid Glass toggle (automatic while glass is on)" else if (isMiuix) "HyperOS Switch (active with MiuiX)" else settings.switchType.title,
-            position = pos(1),
+            subtitle = if (isGlass) "Liquid Glass toggle (automatic while glass is on)" else settings.switchType.title,
+            position = pos(0),
             iconContainer = MaterialTheme.colorScheme.primaryContainer,
             iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
             trailing = { EditGlyph() },
@@ -173,8 +171,8 @@ fun PetalLayoutSettingsSection(
         PetalGroupRow(
             icon = ImageToolboxIcons.Rounded.Slider,
             title = "Slider Type",
-            subtitle = if (isMiuix) "HyperOS Slider (active with MiuiX)" else settings.sliderType.title,
-            position = pos(2),
+            subtitle = settings.sliderType.title,
+            position = pos(1),
             iconContainer = MaterialTheme.colorScheme.secondaryContainer,
             iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
             trailing = { EditGlyph() },
@@ -183,8 +181,8 @@ fun PetalLayoutSettingsSection(
         PetalGroupRow(
             icon = ImageToolboxIcons.Rounded.RoundedCorner,
             title = "Shapes Type",
-            subtitle = if (isMiuix) "Continuous Squircle (active with MiuiX)" else settings.shapeType.title,
-            position = pos(3),
+            subtitle = settings.shapeType.title,
+            position = pos(2),
             iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
             iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
             trailing = { EditGlyph() },
@@ -198,7 +196,7 @@ fun PetalLayoutSettingsSection(
             valueText = String.format(Locale.US, "%.2f", settings.cornersSize),
             defaultValue = 1f,
             valueRange = 0f..2f,
-            position = pos(4),
+            position = pos(3),
             onValueChange = { v -> PetalLayoutState.update(context) { it.copy(cornersSize = v) } }
         )
 
@@ -206,11 +204,22 @@ fun PetalLayoutSettingsSection(
             icon = ImageToolboxIcons.Rounded.Animation,
             title = "Fling Type",
             subtitle = "${settings.flingType.title} · Applies to lists & app surfaces",
-            position = pos(5),
+            position = pos(4),
             iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
             iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
             trailing = { EditGlyph() },
             onClick = { sheet = SHEET_FLING }
+        )
+
+        PetalGroupRow(
+            icon = Icons.Rounded.Refresh,
+            title = "Pull to Refresh",
+            subtitle = "${settings.pullRefreshStyle.title} · Pull-down indicator style",
+            position = pos(5),
+            iconContainer = MaterialTheme.colorScheme.secondaryContainer,
+            iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
+            trailing = { EditGlyph() },
+            onClick = { sheet = SHEET_PULL_REFRESH }
         )
 
         EnhancedSliderItem(
@@ -224,26 +233,9 @@ fun PetalLayoutSettingsSection(
             position = pos(6),
             onValueChange = { v -> PetalLayoutState.update(context) { it.copy(motionDurationScale = v) } }
         )
-
-        PetalSettingsToggleRow(
-            title = "Switch Shadows",
-            subtitle = "Soft shadow under switch thumbs",
-            icon = Icons.Rounded.Layers,
-            checked = settings.drawSwitchShadows,
-            position = pos(7),
-            onCheckedChange = { v -> PetalLayoutState.update(context) { it.copy(drawSwitchShadows = v) } }
-        )
-        PetalSettingsToggleRow(
-            title = "Slider Shadows",
-            subtitle = "Soft shadow under slider thumbs",
-            icon = Icons.Rounded.LinearScale,
-            checked = settings.drawSliderShadows,
-            position = pos(8),
-            onCheckedChange = { v -> PetalLayoutState.update(context) { it.copy(drawSliderShadows = v) } }
-        )
     }
 
-    // ── Containment shapes ── containment's own shape style, corner size and icon container shape.
+    // Containment shapes  containment's own shape style, corner size and icon container shape.
     val totalContainment = 4
     fun cpos(i: Int) = petalGroupPositionFor(i, totalContainment)
 
@@ -256,7 +248,7 @@ fun PetalLayoutSettingsSection(
     ) {
         Text(
             text = "Shape of Petal's cards, rows, chips and icon containers. Follows Shapes Type unless you pick your own.",
-            style = MaterialTheme.typography.bodySmall,
+            style = PetalText.caption,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 6.dp)
         )
@@ -303,71 +295,12 @@ fun PetalLayoutSettingsSection(
         )
     }
 
-    // ── Pickers ── selection applies immediately; the sheet stays open to compare styles.
-
-    if (sheet == SHEET_UI_EXPERIENCE) {
-        ChoiceSheet(
-            title = "UI Experience",
-            headerIcon = ImageToolboxIcons.Outlined.HyperOS,
-            items = com.petal.browser.ui.theme.layout.UiExperience.entries,
-            selected = settings.uiExperience,
-            banner = "Select your system UI design experience. Each style changes controls, containment, motion, shapes and surface materials across Petal.",
-            onSelect = { exp ->
-                val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
-                when (exp) {
-                    com.petal.browser.ui.theme.layout.UiExperience.LIQUID_GLASS -> {
-                        sp.edit().putBoolean("sp_liquid_glass_enabled", true).apply()
-                    }
-                    else -> {
-                        sp.edit().putBoolean("sp_liquid_glass_enabled", false).apply()
-                    }
-                }
-                PetalLayoutState.update(context) { current ->
-                    when (exp) {
-                        com.petal.browser.ui.theme.layout.UiExperience.MIUIX -> current.copy(
-                            uiExperience = exp,
-                            useMiuixOs4 = true,
-                            switchType = PetalSwitchType.HYPEROS,
-                            sliderType = PetalSliderType.HYPEROS,
-                            shapeType = PetalShapeType.SQUIRCLE,
-                            containmentShape = PetalContainmentShapeChoice.SQUIRCLE,
-                            badgeShape = PetalBadgeShape.FOLLOW
-                        )
-                        com.petal.browser.ui.theme.layout.UiExperience.LIQUID_GLASS -> current.copy(
-                            uiExperience = exp,
-                        )
-                        com.petal.browser.ui.theme.layout.UiExperience.MATERIAL_EXPRESSIVE -> current.copy(
-                            uiExperience = exp,
-                            switchType = PetalSwitchType.MATERIAL_YOU,
-                            sliderType = PetalSliderType.FANCY,
-                            shapeType = PetalShapeType.ROUNDED,
-                            containmentShape = PetalContainmentShapeChoice.FOLLOW_APP,
-                            badgeShape = PetalBadgeShape.MIXED
-                        )
-                    }
-                }
-            },
-            onDismiss = { sheet = null }
-        ) { item, selected, position, onClick ->
-            ChoiceCard(
-                selected = selected,
-                title = item.title,
-                subtitle = item.subtitle,
-                icon = when (item) {
-                    com.petal.browser.ui.theme.layout.UiExperience.MIUIX -> ImageToolboxIcons.Outlined.HyperOS
-                    com.petal.browser.ui.theme.layout.UiExperience.LIQUID_GLASS -> ImageToolboxIcons.Rounded.AutoAwesome
-                    com.petal.browser.ui.theme.layout.UiExperience.MATERIAL_EXPRESSIVE -> ImageToolboxIcons.Outlined.MaterialDesign
-                },
-                position = position,
-                onClick = onClick
-            )
-        }
-    }
+    // Pickers  selection applies immediately; the sheet stays open to compare styles.
 
     if (sheet == SHEET_SWITCH) {
         ChoiceSheet(
             title = "Switch Type",
-            headerIcon = ImageToolboxIcons.Outlined.ToggleOff,
+            headerIcon = ImageToolboxIcons.Rounded.ToggleOff,
             items = PetalSwitchType.entries,
             selected = settings.switchType,
             banner = if (isGlass) "Liquid Glass is on, so every switch is the glass toggle automatically. " +
@@ -544,33 +477,65 @@ fun PetalLayoutSettingsSection(
             )
         }
     }
+
+    if (sheet == SHEET_PULL_REFRESH) {
+        ChoiceSheet(
+            title = "Pull to Refresh",
+            headerIcon = Icons.Rounded.Refresh,
+            items = PetalPullRefreshStyle.entries,
+            selected = settings.pullRefreshStyle,
+            banner = "Each preview loops a simulated pull and is the same indicator the browser draws - " +
+                "drag on a preview to scrub it yourself. Only the look changes; the gesture is Firefox's.",
+            onSelect = { t -> PetalLayoutState.update(context) { it.copy(pullRefreshStyle = t) } },
+            onDismiss = { sheet = null }
+        ) { item, selected, position, onClick ->
+            ChoiceCard(
+                selected = selected,
+                title = item.title,
+                subtitle = item.subtitle,
+                icon = item.icon(),
+                position = position,
+                onClick = onClick,
+                bottomPreview = { PullRefreshStylePreview(item) }
+            )
+        }
+    }
 }
 
-private const val SHEET_UI_EXPERIENCE = "ui_experience"
 private const val SHEET_SWITCH = "switch"
 private const val SHEET_SLIDER = "slider"
 private const val SHEET_SHAPE = "shape"
 private const val SHEET_FLING = "fling"
+private const val SHEET_PULL_REFRESH = "pull_refresh"
 private const val SHEET_CONTAIN_SHAPE = "containment_shape"
 private const val SHEET_BADGE_SHAPE = "badge_shape"
 
-// ── Icons (ImageToolbox) ─────────────────────────────────────────────────────────────────────
+// Icons (ImageToolbox)
 
 private fun PetalSwitchType.icon(): ImageVector = when (this) {
-    PetalSwitchType.MATERIAL_YOU -> ImageToolboxIcons.Outlined.MaterialDesign
-    PetalSwitchType.COMPOSE -> ImageToolboxIcons.Outlined.Cube
+    PetalSwitchType.MATERIAL_YOU -> ImageToolboxIcons.Rounded.MaterialDesign
+    PetalSwitchType.COMPOSE -> ImageToolboxIcons.Rounded.Cube
     PetalSwitchType.PIXEL -> ImageToolboxIcons.Rounded.Android
     PetalSwitchType.FLUENT -> ImageToolboxIcons.Rounded.Windows
     PetalSwitchType.CUPERTINO -> ImageToolboxIcons.Rounded.IOS
-    PetalSwitchType.HYPEROS -> ImageToolboxIcons.Outlined.HyperOS
-    PetalSwitchType.ONE_UI -> ImageToolboxIcons.Outlined.SamsungLetter
+    PetalSwitchType.HYPEROS -> ImageToolboxIcons.Rounded.HyperOS
+    PetalSwitchType.ONE_UI -> ImageToolboxIcons.Rounded.SamsungLetter
 }
 
 private fun PetalSliderType.icon(): ImageVector = when (this) {
     PetalSliderType.FANCY -> ImageToolboxIcons.Rounded.AutoAwesome
-    PetalSliderType.MATERIAL_YOU -> ImageToolboxIcons.Outlined.MaterialDesign
+    PetalSliderType.MATERIAL_YOU -> ImageToolboxIcons.Rounded.MaterialDesign
     PetalSliderType.MATERIAL -> ImageToolboxIcons.Rounded.Android
-    PetalSliderType.HYPEROS -> ImageToolboxIcons.Outlined.HyperOS
+    PetalSliderType.HYPEROS -> ImageToolboxIcons.Rounded.HyperOS
+}
+
+private fun PetalPullRefreshStyle.icon(): ImageVector = when (this) {
+    PetalPullRefreshStyle.CURRENT -> Icons.Rounded.Refresh
+    PetalPullRefreshStyle.OVERCAST_MORPH -> Icons.Rounded.Category
+    PetalPullRefreshStyle.FIREFOX -> Icons.Rounded.Language
+    PetalPullRefreshStyle.WAVY_ARC -> Icons.Rounded.Waves
+    PetalPullRefreshStyle.MORPH_LADDER -> ImageToolboxIcons.Rounded.AutoAwesome
+    PetalPullRefreshStyle.LIQUID_BRIDGE -> Icons.Rounded.WaterDrop
 }
 
 private fun PetalFlingType.icon(): ImageVector = when (this) {
@@ -592,7 +557,7 @@ private fun EditGlyph() {
     )
 }
 
-// ── Picker sheet ─────────────────────────────────────────────────────────────────────────────
+// Picker sheet
 
 @Composable
 private fun <T> ChoiceSheet(
@@ -622,7 +587,7 @@ private fun <T> ChoiceSheet(
             if (banner != null) {
                 Text(
                     text = banner,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = PetalText.caption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
                 )
@@ -647,7 +612,7 @@ private fun SheetTitle(title: String, icon: ImageVector) {
         Spacer(Modifier.width(8.dp))
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+            style = PetalText.dialogTitle,
             color = MaterialTheme.colorScheme.primary
         )
     }
@@ -670,7 +635,7 @@ private fun RowScope.CloseButton(onClick: () -> Unit) {
     }
 }
 
-/** One selectable option: Petal containment surface, live glass, spring press, animated selection. */
+// One selectable option: Petal containment surface, live glass, spring press, animated selection.
 @Composable
 private fun ChoiceCard(
     selected: Boolean,
@@ -692,12 +657,12 @@ private fun ChoiceCard(
 
     val container by animateColorAsState(
         targetValue = if (selected) scheme.secondaryContainer.copy(alpha = if (isGlass) 0.55f else 1f) else surface,
-        animationSpec = tween(220),
+        animationSpec = PetalSpring.calm(),
         label = "choiceContainer"
     )
     val outline by animateColorAsState(
         targetValue = if (selected) scheme.onSecondaryContainer.copy(alpha = 0.45f) else Color.Transparent,
-        animationSpec = tween(220),
+        animationSpec = PetalSpring.calm(),
         label = "choiceOutline"
     )
 
@@ -711,7 +676,7 @@ private fun ChoiceCard(
             .fillMaxWidth()
             .scale(pressScale)
             .liquidGlassChrome(shape = shape, enabled = isGlass, sheenIntensity = sheen, pressFx = true)
-            .border(1.5.dp, outline, shape), glass = false
+            .then(if (selected) Modifier.border(1.5.dp, outline, shape) else Modifier), glass = false
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -726,13 +691,12 @@ private fun ChoiceCard(
                 Column(Modifier.weight(1f)) {
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold,
+                        style = PetalText.rowTitle,
                         color = scheme.onSurface
                     )
                     Text(
                         text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = PetalText.rowSubtitle,
                         color = scheme.onSurfaceVariant
                     )
                 }
@@ -741,7 +705,7 @@ private fun ChoiceCard(
                     trailingPreview()
                 }
                 Spacer(Modifier.width(8.dp))
-                Crossfade(targetState = selected, label = "choiceRadio") { on ->
+                Crossfade(targetState = selected, animationSpec = PetalSpring.quick(), label = "choiceRadio") { on ->
                     Icon(
                         imageVector = if (on) ImageToolboxIcons.Rounded.RadioButtonChecked
                         else ImageToolboxIcons.Rounded.RadioButtonUnchecked,
@@ -759,9 +723,9 @@ private fun ChoiceCard(
     }
 }
 
-// ── Live previews ────────────────────────────────────────────────────────────────────────────
+// Live previews
 
-/** Flips by itself so each switch style shows its animation; any tap on it also flips it. */
+// Flips by itself so each switch style shows its animation; any tap on it also flips it.
 @Composable
 private fun rememberDemoToggle(): androidx.compose.runtime.MutableState<Boolean> {
     val state = remember { mutableStateOf(false) }

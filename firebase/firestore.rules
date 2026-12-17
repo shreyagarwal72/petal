@@ -1,0 +1,48 @@
+rules_version = '2';
+// Petal ratings & reviews.
+// One review per signed-in (anonymous) user, stored at reviews/{uid}.
+// Anyone can read; only the owner can create/edit/delete their own review.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function validFields(d) {
+      return d.keys().hasOnly(['rating', 'name', 'text', 'source', 'appVersion', 'createdAt', 'updatedAt'])
+        && d.rating is int && d.rating >= 1 && d.rating <= 5
+        && d.name is string && d.name.size() <= 40
+        && d.text is string && d.text.size() <= 1000
+        && d.source in ['web', 'app']
+        && d.appVersion is string && d.appVersion.size() <= 20
+        && d.updatedAt == request.time;
+    }
+
+    // Anti-spam: an anonymous account must be at least 60 s old before it can post.
+    // Scripts that sign up and post instantly are rejected; real users never notice.
+    function accountOldEnough() {
+      return request.time > timestamp.value(request.auth.token.auth_time * 1000) + duration.value(60, 's');
+    }
+
+    match /reviews/{uid} {
+      allow read: if true;
+
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && validFields(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && accountOldEnough();
+
+      // Edits keep createdAt and are throttled to one per 30 seconds.
+      allow update: if request.auth != null
+        && request.auth.uid == uid
+        && validFields(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.time > resource.data.updatedAt + duration.value(30, 's');
+
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Everything else is locked.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

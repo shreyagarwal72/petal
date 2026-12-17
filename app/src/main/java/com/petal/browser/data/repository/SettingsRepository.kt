@@ -2,22 +2,26 @@ package com.petal.browser.data.repository
 
 import com.petal.browser.ui.theme.AppFont
 import com.petal.browser.ui.theme.ColorStyle
+import com.petal.browser.ui.theme.CustomFontSettings
+import com.petal.browser.ui.theme.FontAccentMode
+import com.petal.browser.ui.theme.FontAxes
+import com.petal.browser.ui.theme.FontState
+import com.petal.browser.ui.theme.FontTier
 import com.petal.browser.ui.theme.GSFlexPreset
 import com.petal.browser.ui.theme.ThemeConfig
 import kotlinx.coroutines.flow.Flow
 
-/**
- * Repository interface for managing Petal browser preferences and settings.
- * Mirrors RvSystem-Monitor's SettingsRepository architecture.
- */
+// Repository interface for managing Petal browser preferences and settings. Mirrors RvSystem-Monitor's SettingsRepository architecture.
 interface SettingsRepository {
     // Appearance & Theming
+    val fontState: Flow<FontState>
     val appFont: Flow<AppFont>
-    val fontWidth: Flow<Float>
-    val fontWeight: Flow<Float>
-    val fontRoundness: Flow<Float>
     val gsFlexPreset: Flow<GSFlexPreset>
     val gsFlexSettings: Flow<com.petal.browser.ui.theme.GSFlexSettings>
+    val nunitoWeight: Flow<Int>
+    val customFontSettings: Flow<CustomFontSettings>
+    val fontAccentMode: Flow<FontAccentMode>
+    val readerFollowsAppFont: Flow<Boolean>
     val colorStyle: Flow<ColorStyle>
     val paletteId: Flow<String>
     val dynamicColor: Flow<Boolean>
@@ -31,6 +35,7 @@ interface SettingsRepository {
     val bgShapeRotationMin: Flow<Int>
     val highRefreshRate: Flow<Boolean>
     val customFontName: Flow<String>
+    val launchStyle: Flow<String>
     val launchRippleEnabled: Flow<Boolean>
     val motionBlurEnabled: Flow<Boolean>
     val motionBlurScale: Flow<Float>
@@ -38,16 +43,14 @@ interface SettingsRepository {
     val liquidGlassEnabled: Flow<Boolean>
     val liquidGlassAlpha: Flow<Float>
     val liquidGlassSheen: Flow<Float>
-    /** Refraction strength multiplier (1 = as designed, 0 = lens off). */
+    // Refraction strength multiplier (1 = as designed, 0 = lens off).
     val liquidGlassRefraction: Flow<Float>
-    /** Refraction width multiplier: how far in from the rim the glass bends. */
+    // Refraction width multiplier: how far in from the rim the glass bends.
     val liquidGlassRefractionWidth: Flow<Float>
-    val liquidGlassTint: Flow<String>
     val liquidGlassContainments: Flow<Boolean>
     val liquidGlassBottomNav: Flow<Boolean>
     val liquidGlassAddressBar: Flow<Boolean>
     val liquidGlassOverflowBlurBg: Flow<Boolean>
-    val liquidGlassWidgets: Flow<Boolean>
     val liquidGlassBgMode: Flow<String>
     val liquidGlassBgImageUri: Flow<String>
     val liquidGlassBgDim: Flow<Float>
@@ -72,7 +75,6 @@ interface SettingsRepository {
     val etpStrict: Flow<Boolean>
     val biometricTabLock: Flow<Boolean>
     val sessionPartitioning: Flow<Boolean>
-    val torPrivateWindow: Flow<Boolean>
     val fingerprintProtection: Flow<Boolean>
     val webrtcProtection: Flow<Boolean>
     val dntGpc: Flow<Boolean>
@@ -91,6 +93,8 @@ interface SettingsRepository {
     val canvasLetterboxing: Flow<Boolean>
     val drmEnabled: Flow<Boolean>
     val loginAutofillEnabled: Flow<Boolean>
+    val fetchShortcutFavicons: Flow<Boolean>
+    val clearOnExit: Flow<Boolean>
 
     // Accessibility & Display
     val immersiveFullScreen: Flow<Boolean>
@@ -115,8 +119,19 @@ interface SettingsRepository {
     val mergeTrailing: Flow<String>
     val mergeLayout: Flow<String>
     val barCollapseStyle: Flow<String>
+    val hideBarsOnScroll: Flow<Boolean>
+    val addressBarExtensionChips: Flow<Boolean>
+    val showNavLabels: Flow<Boolean>
+    val urlDisplayMode: Flow<String>
+    val barProgressStyle: Flow<String>
+    val classicOuterAction: Flow<String>
+    val classicShowReload: Flow<Boolean>
+    val navSearchStyle: Flow<String>
+    val navSwipeTabs: Flow<Boolean>
+    val navShowOnPages: Flow<Boolean>
+    val navMidSlot: Flow<String>
 
-    // Experimental & Miscellaneous
+    // Miscellaneous
     val appLanguage: Flow<String>
     val matchWebsiteLanguage: Flow<Boolean>
     val addressBarPosition: Flow<String>
@@ -126,6 +141,7 @@ interface SettingsRepository {
     val autoOpenApps: Flow<Boolean>
     val customTabsEnabled: Flow<Boolean>
     val customTabsEtp: Flow<Boolean>
+    val newMainMenuBeta: Flow<Boolean>
     val checkUpdateOnLaunch: Flow<Boolean>
     val torrentEngineMode: Flow<String>
     val downloadManagerMode: Flow<String>
@@ -133,14 +149,15 @@ interface SettingsRepository {
     val deleteDownloadFile: Flow<Boolean>
     val autoPreviewDownloadedImages: Flow<Boolean>
     val liveUpdates: Flow<Boolean>
-
-    // Petal NowBar & Live Actions Settings
-    val islandMode: Flow<String>
-    val islandAnimationStyle: Flow<String>
-    val islandAnimationSpeed: Flow<String>
-    val islandAnimationBounce: Flow<String>
-    val islandWavyProgress: Flow<Boolean>
-    val islandOverlay: Flow<Boolean>
+    val parallelDownloads: Flow<Boolean>
+    val parallelConnections: Flow<Int>
+    val smartDownloadRouting: Flow<Boolean>
+    val maxConcurrentDownloads: Flow<Int>
+    val wifiOnlyDownloads: Flow<Boolean>
+    val downloadSpeedLimitKBps: Flow<Int>
+    val verifyDownloadChecksums: Flow<Boolean>
+    val postDownloadActionsJson: Flow<String>
+    val offerClipboardImport: Flow<Boolean>
 
     // Apple Duo (BETA) Animation
     val appleDuoEnabled: Flow<Boolean>
@@ -154,11 +171,18 @@ interface SettingsRepository {
 
     // Setters
     suspend fun setAppFont(font: AppFont)
-    suspend fun setFontWidth(width: Float)
-    suspend fun setFontWeight(weight: Float)
-    suspend fun setFontRoundness(roundness: Float)
     suspend fun setGsFlexPreset(preset: GSFlexPreset)
     suspend fun setGsFlexSettings(settings: com.petal.browser.ui.theme.GSFlexSettings)
+    suspend fun setGsFlexAxis(tier: FontTier, axis: FontAxes.Axis, value: Float)
+    suspend fun setAllGsFlexAxes(axis: FontAxes.Axis, value: Float)
+    suspend fun resetGsFlexToPreset(preset: GSFlexPreset)
+    suspend fun setNunitoWeight(weight: Int)
+    suspend fun setCustomFontAxis(tier: FontTier, axis: FontAxes.Axis, value: Float)
+    suspend fun setAllCustomFontAxes(axis: FontAxes.Axis, value: Float)
+    suspend fun setCustomFontSettings(settings: CustomFontSettings)
+    suspend fun setFontAccentMode(mode: FontAccentMode)
+    suspend fun setReaderFollowsAppFont(enabled: Boolean)
+    suspend fun resetAllFontSettings()
     suspend fun setColorStyle(style: ColorStyle)
     suspend fun setPaletteId(id: String)
     suspend fun setDynamicColor(enabled: Boolean)
@@ -172,6 +196,7 @@ interface SettingsRepository {
     suspend fun setBgShapeRotationMin(minutes: Int)
     suspend fun setHighRefreshRate(enabled: Boolean)
     suspend fun setCustomFontName(name: String)
+    suspend fun setLaunchStyle(style: String)
     suspend fun setLaunchRippleEnabled(enabled: Boolean)
     suspend fun setMotionBlurEnabled(enabled: Boolean)
     suspend fun setMotionBlurScale(scale: Float)
@@ -181,12 +206,10 @@ interface SettingsRepository {
     suspend fun setLiquidGlassSheen(sheen: Float)
     suspend fun setLiquidGlassRefraction(strength: Float)
     suspend fun setLiquidGlassRefractionWidth(width: Float)
-    suspend fun setLiquidGlassTint(tint: String)
     suspend fun setLiquidGlassContainments(enabled: Boolean)
     suspend fun setLiquidGlassBottomNav(enabled: Boolean)
     suspend fun setLiquidGlassAddressBar(enabled: Boolean)
     suspend fun setLiquidGlassOverflowBlurBg(enabled: Boolean)
-    suspend fun setLiquidGlassWidgets(enabled: Boolean)
     suspend fun setLiquidGlassBgMode(mode: String)
     suspend fun setLiquidGlassBgImageUri(uri: String)
     suspend fun setLiquidGlassBgDim(dim: Float)
@@ -209,7 +232,6 @@ interface SettingsRepository {
     suspend fun setEtpStrict(enabled: Boolean)
     suspend fun setBiometricTabLock(enabled: Boolean)
     suspend fun setSessionPartitioning(enabled: Boolean)
-    suspend fun setTorPrivateWindow(enabled: Boolean)
     suspend fun setFingerprintProtection(enabled: Boolean)
     suspend fun setWebrtcProtection(enabled: Boolean)
     suspend fun setDntGpc(enabled: Boolean)
@@ -228,6 +250,10 @@ interface SettingsRepository {
     suspend fun setCanvasLetterboxing(enabled: Boolean)
     suspend fun setDrmEnabled(enabled: Boolean)
     suspend fun setLoginAutofillEnabled(enabled: Boolean)
+    suspend fun setFetchShortcutFavicons(enabled: Boolean)
+    suspend fun setClearOnExit(enabled: Boolean)
+    suspend fun setCrossSiteTracking(strict: Boolean)
+    suspend fun resetPrivacyToRecommended()
 
     suspend fun setTouchHaptics(enabled: Boolean)
     suspend fun setImmersiveFullScreen(enabled: Boolean)
@@ -251,6 +277,17 @@ interface SettingsRepository {
     suspend fun setMergeTrailing(trailing: String)
     suspend fun setMergeLayout(layout: String)
     suspend fun setBarCollapseStyle(style: String)
+    suspend fun setHideBarsOnScroll(enabled: Boolean)
+    suspend fun setAddressBarExtensionChips(enabled: Boolean)
+    suspend fun setShowNavLabels(enabled: Boolean)
+    suspend fun setUrlDisplayMode(mode: String)
+    suspend fun setBarProgressStyle(style: String)
+    suspend fun setClassicOuterAction(action: String)
+    suspend fun setClassicShowReload(enabled: Boolean)
+    suspend fun setNavSearchStyle(style: String)
+    suspend fun setNavSwipeTabs(enabled: Boolean)
+    suspend fun setNavShowOnPages(enabled: Boolean)
+    suspend fun setNavMidSlot(slot: String)
 
     suspend fun setAppLanguage(language: String)
     suspend fun setMatchWebsiteLanguage(enabled: Boolean)
@@ -261,20 +298,23 @@ interface SettingsRepository {
     suspend fun setAutoOpenApps(enabled: Boolean)
     suspend fun setCustomTabsEnabled(enabled: Boolean)
     suspend fun setCustomTabsEtp(enabled: Boolean)
+    suspend fun setNewMainMenuBeta(enabled: Boolean)
     suspend fun setCheckUpdateOnLaunch(enabled: Boolean)
     suspend fun setTorrentEngineMode(mode: String)
     suspend fun setDownloadManagerMode(mode: String)
+    suspend fun setParallelDownloads(enabled: Boolean)
+    suspend fun setParallelConnections(count: Int)
+    suspend fun setSmartDownloadRouting(enabled: Boolean)
+    suspend fun setMaxConcurrentDownloads(count: Int)
+    suspend fun setWifiOnlyDownloads(enabled: Boolean)
+    suspend fun setDownloadSpeedLimitKBps(kbps: Int)
+    suspend fun setVerifyDownloadChecksums(enabled: Boolean)
+    suspend fun setPostDownloadActionsJson(json: String)
+    suspend fun setOfferClipboardImport(enabled: Boolean)
     suspend fun setConfirmDownloadDelete(enabled: Boolean)
     suspend fun setDeleteDownloadFile(enabled: Boolean)
     suspend fun setAutoPreviewDownloadedImages(enabled: Boolean)
     suspend fun setLiveUpdates(enabled: Boolean)
-
-    suspend fun setIslandMode(mode: String)
-    suspend fun setIslandAnimationStyle(style: String)
-    suspend fun setIslandAnimationSpeed(speed: String)
-    suspend fun setIslandAnimationBounce(bounce: String)
-    suspend fun setIslandWavyProgress(enabled: Boolean)
-    suspend fun setIslandOverlay(enabled: Boolean)
 
     suspend fun setAppleDuoEnabled(enabled: Boolean)
     suspend fun setAppleDuoWebsites(enabled: Boolean)

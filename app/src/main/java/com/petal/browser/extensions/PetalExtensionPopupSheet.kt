@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import com.petal.browser.ui.containment.liquidGlassChrome
 import androidx.compose.ui.Modifier
@@ -21,10 +20,10 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.petal.browser.engine.gecko.PetalEngineStore
 import com.petal.browser.ui.theme.PetalExpressiveTheme
 import mozilla.components.concept.engine.EngineSession
+import androidx.compose.material3.ModalBottomSheet
 
 /**
  * PetalExtensionPopupSheet
- * ─────────────────────────────────────────────────────────────────────────
  * Pure Compose ModalBottomSheet hosting an [EngineView] to display interactive WebExtension
  * popups (e.g., uBlock Origin dashboard, Bitwarden unlock & vault, Dark Reader toggles).
  */
@@ -63,25 +62,13 @@ object PetalExtensionPopupSheet {
                     com.petal.browser.ui.glass.LocalPetalGlassSource provides hostSource
                 ) {
                     PetalExpressiveTheme {
-                        ModalBottomSheet(
-                            onDismissRequest = dismissAction,
-                            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                            shape = sheetShape,
-                            containerColor = if (isGlass) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
-                            dragHandle = { BottomSheetDefaults.DragHandle() }
-                        ) {
-                            com.petal.browser.ui.glass.PetalGlassContainer(
-                                modifier = Modifier.fillMaxWidth(),
-                                enabled = isGlass,
-                                live = true
-                            ) {
-                                androidx.compose.material3.Surface(
-                                    shape = sheetShape,
-                                    color = if (isGlass) com.petal.browser.ui.containment.petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .then(if (isGlass) Modifier.liquidGlassChrome(sheetShape, enabled = true, sheenIntensity = sheen) else Modifier)
-                                ) {
+                        com.petal.browser.ui.containment.PetalSheet(
+        onDismissRequest = dismissAction,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = if (isGlass) null else MaterialTheme.colorScheme.surfaceContainerHigh,
+        blurSurface = com.petal.browser.ui.blur.PetalBlurSurface.SHEETS,
+    ) {
+
                                     AndroidView(
                                         factory = { ctx ->
                                             val engineView = PetalEngineStore.createEngineView(ctx)
@@ -92,9 +79,8 @@ object PetalExtensionPopupSheet {
                                             .fillMaxWidth()
                                             .heightIn(min = 200.dp, max = 500.dp)
                                     )
-                                }
-                            }
-                        }
+                                
+    }
                     }
                 }
             }

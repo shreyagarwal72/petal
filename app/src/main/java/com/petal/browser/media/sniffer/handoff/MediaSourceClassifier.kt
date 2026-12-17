@@ -29,7 +29,7 @@ object MediaSourceClassifier {
     fun classify(uri: String, mimeType: String? = null): MediaSourceType {
         val lower = uri.lowercase()
 
-        // ── Non-transferable schemes (must be checked first) ────────────────
+        // Non-transferable schemes (must be checked first)
 
         if (lower.startsWith("blob:")) {
             return MediaSourceType.BLOB
@@ -38,19 +38,19 @@ object MediaSourceClassifier {
             return MediaSourceType.DATA
         }
 
-        // ── DRM signals ─────────────────────────────────────────────────────
+        // DRM signals
 
         if (hasDrmSignals(lower, mimeType)) {
             return MediaSourceType.DRM_PROTECTED
         }
 
-        // ── YouTube ─────────────────────────────────────────────────────────
+        // YouTube
 
         if (isYouTubeUrl(lower)) {
             return MediaSourceType.YOUTUBE
         }
 
-        // ── Manifest-based streaming ────────────────────────────────────────
+        // Manifest-based streaming
 
         if (lower.contains(".m3u8") || lower.contains("/hls/") ||
             mimeType.equals("application/vnd.apple.mpegurl", ignoreCase = true) ||
@@ -65,7 +65,7 @@ object MediaSourceClassifier {
             return MediaSourceType.DASH
         }
 
-        // ── Direct file formats ─────────────────────────────────────────────
+        // Direct file formats
 
         if (lower.endsWith(".mp4") || lower.endsWith(".m4v") ||
             lower.contains(".mp4?") || lower.contains(".m4v?") ||
@@ -80,17 +80,15 @@ object MediaSourceClassifier {
             return MediaSourceType.DIRECT_WEBM
         }
 
-        // ── Fallback ────────────────────────────────────────────────────────
+        // Fallback
 
         return MediaSourceType.UNKNOWN
     }
 
-    /**
-     * Returns true if [type] can be handed off to ExoPlayer.
-     */
+    // Returns true if [type] can be handed off to ExoPlayer.
     fun isSupported(type: MediaSourceType): Boolean = type.isSupported
 
-    // ── Internal helpers ───────────────────────────────────────────────────
+    // Internal helpers
 
     private fun isYouTubeUrl(lower: String): Boolean {
         return lower.contains("youtube.com") ||

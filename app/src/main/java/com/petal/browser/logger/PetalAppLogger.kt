@@ -211,9 +211,7 @@ object PetalAppLogger {
         }
     }
 
-    /**
-     * Marks clean shutdown timestamp to prevent false-positive crash prompts on next launch.
-     */
+    // Marks clean shutdown timestamp to prevent false-positive crash prompts on next launch.
     @JvmStatic
     fun markCleanExit(context: Context) {
         try {
@@ -360,25 +358,19 @@ object PetalAppLogger {
         }
     }
 
-    /**
-     * Checks if a previous crash log is available for user reporting.
-     */
+    // Checks if a previous crash log is available for user reporting.
     @JvmStatic
     fun hasPendingCrashReport(): Boolean {
         return !lastCrashReport.isNullOrBlank()
     }
 
-    /**
-     * Retrieves the last crash log content.
-     */
+    // Retrieves the last crash log content.
     @JvmStatic
     fun getLastCrashReport(): String? {
         return lastCrashReport
     }
 
-    /**
-     * Clears the pending crash report and deletes the disk log file.
-     */
+    // Clears the pending crash report and deletes the disk log file.
     @JvmStatic
     fun clearPendingCrashReport(context: Context) {
         lastCrashReport = null
@@ -392,17 +384,13 @@ object PetalAppLogger {
         }
     }
 
-    /**
-     * Simulates a test crash for Developer & Debug validation (like Essentials).
-     */
+    // Simulates a test crash for Developer & Debug validation (like Essentials).
     @JvmStatic
     fun simulateCrash() {
         throw RuntimeException("Simulated test crash from Petal Browser Developer Options")
     }
 
-    /**
-     * Generates a GitHub Issue URL pre-filled with the crash trace and device diagnostics.
-     */
+    // Generates a GitHub Issue URL pre-filled with the crash trace and device diagnostics.
     @JvmStatic
     fun openGitHubCrashIssue(context: Context, crashText: String?) {
         try {

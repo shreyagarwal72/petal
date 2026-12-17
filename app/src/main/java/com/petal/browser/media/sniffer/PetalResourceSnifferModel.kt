@@ -3,9 +3,7 @@ package com.petal.browser.media.sniffer
 import android.net.Uri
 import java.util.Locale
 
-/**
- * Sniffed resource classification matching Soul Browser's 4 core buckets.
- */
+// Sniffed resource classification matching Soul Browser's 4 core buckets.
 enum class PetalResourceCategory(val label: String) {
     ALL("All"),
     VIDEO("Video"),
@@ -84,9 +82,7 @@ enum class PetalResourceCategory(val label: String) {
     }
 }
 
-/**
- * Represents a sniffed resource captured directly from the page or network.
- */
+// Represents a sniffed resource captured directly from the page or network.
 data class SniffedResource(
     val id: String = java.util.UUID.randomUUID().toString(),
     val url: String,

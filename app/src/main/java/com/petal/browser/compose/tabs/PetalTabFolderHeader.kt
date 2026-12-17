@@ -1,5 +1,8 @@
 package com.petal.browser.compose.tabs
 
+import com.petal.browser.ui.components.PetalSpring
+import com.petal.browser.ui.theme.PetalText
+
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
@@ -13,7 +16,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -29,11 +31,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.petal.browser.ui.containment.isLiquidGlassEnabled
 import com.petal.browser.ui.containment.liquidGlassChrome
+import androidx.compose.material3.Icon
 
-/**
- * Zen Browser-style Collapsible Tab Folder Header.
- * Renders an accordion header displaying folder dot, title, count pill, and rotating chevron.
- */
+// Zen Browser-style Collapsible Tab Folder Header. Renders an accordion header displaying folder dot, title, count pill, and rotating chevron.
 @Composable
 fun PetalTabFolderHeader(
     group: PetalTabGroup,
@@ -48,14 +48,13 @@ fun PetalTabFolderHeader(
 
     val rotation by animateFloatAsState(
         targetValue = if (isCollapsed) -90f else 0f,
-        animationSpec = spring(),
+        animationSpec = PetalSpring.calm(),
         label = "folder_chevron_rot"
     )
 
     Surface(
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (isGlass) 0.50f else 0.75f),
-        border = BorderStroke(1.dp, groupColor.copy(alpha = 0.35f)),
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
@@ -88,10 +87,7 @@ fun PetalTabFolderHeader(
 
                 Text(
                     text = group.title,
-                    style = MaterialTheme.typography.labelLarge.copy(
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp
-                    ),
+                    style = PetalText.sectionHeader,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1
                 )
@@ -103,7 +99,7 @@ fun PetalTabFolderHeader(
                 ) {
                     Text(
                         text = if (isCollapsed) "$tabCount tabs (collapsed)" else "$tabCount",
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                        style = PetalText.badge,
                         color = groupColor,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                     )

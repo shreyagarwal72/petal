@@ -100,9 +100,7 @@ class PetalMediaBridge(private val context: Context, var listener: MediaStateLis
             "   hookMediaElements();" +
             "})();"
 
-        /**
-         * Checks if Auto-PiP on home gesture is enabled and attempts entering PiP mode.
-         */
+        // Checks if Auto-PiP on home gesture is enabled and attempts entering PiP mode.
         @JvmStatic
         fun enterPipIfSupported(activity: Activity?, customView: View?): Boolean {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || activity == null) {
@@ -147,6 +145,10 @@ class PetalMediaBridge(private val context: Context, var listener: MediaStateLis
     }
 
     fun evaluateJavascriptOnTab(js: String) {
+        if (context is MainActivity) {
+            context.evaluateJavascriptInActiveTab(js)
+            return
+        }
         if (tabViewController != null) {
             tabViewController?.evaluateJavascript(js, null)
         } else if (context is MainActivity) {

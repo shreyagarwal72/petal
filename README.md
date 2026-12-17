@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/readme/hero-light.png" alt="Petal Browser" width="100%">
+<img src="docs/readme/banner-m3e.png" alt="Petal Browser" width="100%">
 
 <br><br>
 
@@ -11,24 +11,31 @@
 <br>
 
 <p align="center">
-  <a href="https://play.google.com/store/apps/details?id=com.petal.browser"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-playstore.svg"><img src="docs/readme/light/btn-playstore.svg" alt="Google Play Store" height="50"></picture></a>
-  <a href="https://github.com/shreyagarwal72/petal/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-download.svg"><img src="docs/readme/light/btn-download.svg" alt="Download APK" height="50"></picture></a>
-  <a href="https://my-petal-browser.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-website.svg"><img src="docs/readme/light/btn-website.svg" alt="Petal Website" height="50"></picture></a>
-  <a href="https://github.com/shreyagarwal72/petal"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-github.svg"><img src="docs/readme/light/btn-github.svg" alt="GitHub Source" height="50"></picture></a>
-  <a href="https://t.me/championworkspace"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-telegram.svg"><img src="docs/readme/light/btn-telegram.svg" alt="Telegram Channel" height="50"></picture></a>
-  <a href="https://github.com/shreyagarwal72/petal/issues"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-issues.svg"><img src="docs/readme/light/btn-issues.svg" alt="Report an Issue" height="50"></picture></a>
+  <a href="https://play.google.com/store/apps/details?id=com.petal.browser"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-playstore.svg"><img src="docs/readme/light/btn-playstore.svg" alt="Google Play Store" width="31%"></picture></a>
+  <a href="https://appteka.store/app/4ccr317199"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-appteka.svg"><img src="docs/readme/light/btn-appteka.svg" alt="Get it on Appteka" width="31%"></picture></a>
+  <a href="https://apkpure.com/petal-browser-fast-private/com.petal.browser"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-apkpure.svg"><img src="docs/readme/light/btn-apkpure.svg" alt="Get it on APKPure" width="31%"></picture></a>
+  <br>
+  <a href="https://rookieenough.github.io/Orion-Data/app/?id=petal-browser"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-petal-store.svg"><img src="docs/readme/light/btn-petal-store.svg" alt="Get it on Orion Store" width="31%"></picture></a>
+  <a href="https://github.com/shreyagarwal72/petal/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-download.svg"><img src="docs/readme/light/btn-download.svg" alt="Download APK" width="31%"></picture></a>
+  <a href="https://my-petal-browser.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-website.svg"><img src="docs/readme/light/btn-website.svg" alt="Petal Website" width="31%"></picture></a>
+  <br>
+  <a href="https://github.com/shreyagarwal72/petal"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-github.svg"><img src="docs/readme/light/btn-github.svg" alt="GitHub Source" width="31%"></picture></a>
+  <a href="https://t.me/championworkspace"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-telegram.svg"><img src="docs/readme/light/btn-telegram.svg" alt="Telegram Channel" width="31%"></picture></a>
+  <a href="https://github.com/shreyagarwal72/petal/issues"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-issues.svg"><img src="docs/readme/light/btn-issues.svg" alt="Report an Issue" width="31%"></picture></a>
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-gecko.svg"><img src="docs/readme/light/badge-gecko.svg" alt="GeckoView 161" height="28"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-m3e.svg"><img src="docs/readme/light/badge-m3e.svg" alt="Material 3 Expressive" height="28"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-extensions.svg"><img src="docs/readme/light/badge-extensions.svg" alt="Add-ons Ready" height="28"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-android.svg"><img src="docs/readme/light/badge-android.svg" alt="Android 8.0+" height="28"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-kotlin.svg"><img src="docs/readme/light/badge-kotlin.svg" alt="Kotlin 2.4 + Compose" height="28"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-gpl.svg"><img src="docs/readme/light/badge-gpl.svg" alt="GPL-3.0" height="28"></picture>
-  <a href="https://play.google.com/store/apps/details?id=com.petal.browser"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-playstore.svg"><img src="docs/readme/light/badge-playstore.svg" alt="Google Play" height="28"></picture></a>
-  <a href="https://my-petal-browser.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-website.svg"><img src="docs/readme/light/badge-website.svg" alt="Petal Web" height="28"></picture></a>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-prs.svg"><img src="docs/readme/light/badge-prs.svg" alt="PRs Welcome" height="28"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-gecko.svg"><img src="docs/readme/light/badge-gecko.svg" alt="GeckoView 161" height="26"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-m3e.svg"><img src="docs/readme/light/badge-m3e.svg" alt="Material 3 Expressive" height="26"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-extensions.svg"><img src="docs/readme/light/badge-extensions.svg" alt="Add-ons Ready" height="26"></picture>
+  <br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-android.svg"><img src="docs/readme/light/badge-android.svg" alt="Android 8.0+" height="26"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-kotlin.svg"><img src="docs/readme/light/badge-kotlin.svg" alt="Kotlin 2.4 + Compose" height="26"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-gpl.svg"><img src="docs/readme/light/badge-gpl.svg" alt="GPL-3.0" height="26"></picture>
+  <br>
+  <a href="https://play.google.com/store/apps/details?id=com.petal.browser"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-playstore.svg"><img src="docs/readme/light/badge-playstore.svg" alt="Google Play" height="26"></picture></a>
+  <a href="https://my-petal-browser.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-website.svg"><img src="docs/readme/light/badge-website.svg" alt="Petal Web" height="26"></picture></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-prs.svg"><img src="docs/readme/light/badge-prs.svg" alt="PRs Welcome" height="26"></picture>
 </p>
 
 <br>
@@ -64,7 +71,7 @@ Petal is an open-source Android browser built on Mozilla's GeckoView engine and 
 <tr><td><b>UI</b></td><td>Jetpack Compose (BOM 2026.09) and Material 3 Expressive (<code>material3 1.5.0-alpha22</code>)</td></tr>
 <tr><td><b>Ad &amp; tracker blocking</b></td><td>Built-in <code>petal_network_blocker</code> WebExtension with EasyList, uBlock uAssets and Hagezi lists, plus Gecko Enhanced Tracking Protection (Strict by default)</td></tr>
 <tr><td><b>Extensions</b></td><td>Firefox WebExtensions: add-on manager, AMO, .xpi import, 10 built-in add-ons</td></tr>
-<tr><td><b>Sync</b></td><td>Optional Firefox Account (bookmarks, history, passwords, tabs, Send Tab)</td></tr>
+<tr><td><b>Sync</b></td><td>Optional encrypted sync through a folder you own (bookmarks, history, passwords, tabs, Send to device)</td></tr>
 <tr><td><b>Builds</b></td><td>GitHub (in-app updater), Google Play, F-Droid (no ads, no Google code)</td></tr>
 <tr><td><b>Languages</b></td><td>28 translations</td></tr>
 <tr><td><b>License</b></td><td>GNU GPL v3.0</td></tr>
@@ -81,11 +88,11 @@ Petal is an open-source Android browser built on Mozilla's GeckoView engine and 
 ## <img src="docs/readme/shape-2.svg" height="26" align="top"> Screenshots
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/shreyagarwal72/petal-assets/main/screenshots/petal-playstore-1.png" width="19%" alt="Petal home">
-  <img src="https://raw.githubusercontent.com/shreyagarwal72/petal-assets/main/screenshots/petal-playstore-2.png" width="19%" alt="Petal tabs">
-  <img src="https://raw.githubusercontent.com/shreyagarwal72/petal-assets/main/screenshots/petal-playstore-3.png" width="19%" alt="Petal shield">
-  <img src="https://raw.githubusercontent.com/shreyagarwal72/petal-assets/main/screenshots/petal-playstore-4.png" width="19%" alt="Petal AI">
-  <img src="https://raw.githubusercontent.com/shreyagarwal72/petal-assets/main/screenshots/petal-playstore-5.png" width="19%" alt="Petal settings">
+  <img src="docs/readme/petal_mockup_home.png" width="100%" alt="Petal home">
+  <br><br>
+  <img src="docs/readme/petal_mockup_tabs.png" width="100%" alt="Petal tabs">
+  <br><br>
+  <img src="docs/readme/petal_mockup_shield.png" width="100%" alt="Petal shield">
 </div>
 
 <p align="center">
@@ -125,7 +132,7 @@ Downloads use Mozilla's download service, so cookies and private mode carry over
 </td>
 <td width="50%" valign="top">
 <h4><img src="docs/readme/shape-9.svg" height="18" align="top"> Sync &amp; optional AI</h4>
-Sign in with a Firefox Account to sync and send tabs. An optional assistant uses your own key for Gemini, OpenAI, Anthropic, Groq or a local Ollama.
+Sync and send tabs through a folder you own, with no account needed. An optional assistant uses your own key for Gemini, OpenAI, Anthropic, Groq or a local Ollama.
 </td>
 </tr>
 </table>
@@ -169,7 +176,7 @@ Petal asks only when a feature is actively invoked:
 <tr><td><b>Build</b></td><td>Android Gradle Plugin 9.4.0 · Gradle wrapper</td><td>Flavors for GitHub, Play and F-Droid, with ABI splits for arm64-v8a, armeabi-v7a, x86 and x86_64.</td></tr>
 <tr><td><b>UI</b></td><td>Jetpack Compose BOM 2026.09 · Material 3 1.5.0-alpha22</td><td>Expressive components, springs and shape morphing (<code>graphics-shapes</code>), Liquid Glass via <code>backdrop</code>.</td></tr>
 <tr><td><b>Engine</b></td><td>GeckoView 159.0.20261102144711</td><td>Rendering and the WebExtension runtime.</td></tr>
-<tr><td><b>Browser components</b></td><td>Mozilla Android Components 159.0.1</td><td>Engine bridge, <code>BrowserStore</code>, downloads, prompts, site permissions, Firefox Accounts and sync.</td></tr>
+<tr><td><b>Browser components</b></td><td>Mozilla Android Components 159.0.1</td><td>Engine bridge, <code>BrowserStore</code>, downloads, prompts, site permissions, local bookmark, history and password storage.</td></tr>
 <tr><td><b>DI &amp; navigation</b></td><td>Hilt 2.60.1 · Navigation Compose 2.10</td><td>Dependency injection and screen routing.</td></tr>
 <tr><td><b>Media</b></td><td>Media3 1.11 (ExoPlayer, HLS, session) · yt-dlp library</td><td>Playback, background audio and the media grabber.</td></tr>
 <tr><td><b>Storage</b></td><td>SQLite (<code>SQLiteOpenHelper</code>) · Android Keystore · Biometrics</td><td>History, bookmarks and the local password vault.</td></tr>
@@ -212,7 +219,7 @@ graph TD
 
     Privacy --> P1["petal_network_blocker WebExtension"]:::sec
     Privacy --> P2["Biometric password vault"]:::sec
-    Privacy --> P3["Firefox Account sync"]:::sec
+    Privacy --> P3["Folder sync"]:::sec
 
     Media --> M1["Media3 ExoPlayer, PiP"]:::ui
     Media --> M2["Mozilla AbstractFetchDownloadService"]:::ui
@@ -233,7 +240,7 @@ Paths are inside `app/src/main/java/com/petal/browser/` unless noted:
 | **Media** | `media/` | Player, picture-in-picture, playback service. |
 | **Downloads** | `download/` | Download state and UI on top of Mozilla's download service. |
 | **Privacy and vault** | `privacy/` `passwords/` `security/` | Blocking settings, biometric vault and app lock. |
-| **Account** | `account/` | Firefox Account sign-in and sync. |
+| **Account** | `account/` | Profile and sync through a folder you own. |
 | **Built-in add-ons** | `app/src/main/assets/web_extensions/` | Ten bundled WebExtensions, including `petal_network_blocker`. |
 | **Startup profile** | `baselineprofile/` (repo root) | Baseline Profile for faster cold starts. |
 | **Website** | `site/` (repo root) | Static project site, changelog and docs. |

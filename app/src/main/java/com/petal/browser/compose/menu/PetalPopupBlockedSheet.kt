@@ -1,6 +1,7 @@
 package com.petal.browser.compose.menu
 
 import android.app.Dialog
+import com.petal.browser.ui.theme.PetalText
 import android.net.Uri
 import android.view.Gravity
 import android.view.ViewGroup
@@ -65,7 +66,6 @@ private data class PopupAction(
 
 /**
  * PetalPopupBlockedSheet
- * ─────────────────────────────────────────────────────────────────────────────
  * Brave-inspired pop-up blocked sheet built with Material 3 Expressive and Liquid Glass.
  * Surfaces blocked pop-ups with immediate actions: Always Allow, Open in New Tab,
  * Background Tab, Private Tab, Copy Link, or Dismiss.
@@ -95,7 +95,6 @@ fun PetalPopupBlockedSheet(
     fun choose(id: String, action: () -> Unit) {
         if (selectedId != null) return
         selectedId = id
-        PetalHapticEngine.getInstance(context).playIfEnabled(context, PetalHapticEngine.Pattern.CLICK, 0.75f)
         scope.launch {
             delay(120)
             onDismiss()
@@ -156,13 +155,12 @@ fun PetalPopupBlockedSheet(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "Pop-up blocked",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            style = PetalText.sheetTitle,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         Text(
                             text = domain ?: targetUrl,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = PetalText.rowSubtitle,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -255,11 +253,8 @@ private fun PopupBlockedRow(
             Spacer(modifier = Modifier.width(14.dp))
             Text(
                 text = action.label,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
+                style = PetalText.rowTitle,
                 color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -267,14 +262,27 @@ private fun PopupBlockedRow(
 
 object PetalPopupBlockedBridge {
     @JvmStatic
+    @JvmOverloads
     fun show(
         activity: ComponentActivity,
         targetUrl: String,
         isIncognito: Boolean,
         onAllowOnce: () -> Unit,
         onAlwaysAllow: () -> Unit,
+        onDismiss: () -> Unit = {},
     ) {
+        try { com.petal.browser.live.PetalLiveActionBus.postSimple(com.petal.browser.live.LiveEventKind.POPUP_BLOCKED, "popup", "Pop-up blocked", targetUrl.take(60)) } catch (_: Throwable) {}
+        val resolved = java.util.concurrent.atomic.AtomicBoolean(false)
+        fun completeOnce(block: () -> Unit) {
+            if (resolved.compareAndSet(false, true)) {
+                block()
+            }
+        }
         activity.runOnUiThread {
+            if (activity.isFinishing || activity.isDestroyed) {
+                completeOnce(onDismiss)
+                return@runOnUiThread
+            }
             try {
                 val dialog = Dialog(activity, R.style.PetalContextMenuDialogTheme)
                 val composeView = ComposeView(activity).apply {
@@ -284,13 +292,12 @@ object PetalPopupBlockedBridge {
                     setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
                     setContent {
                         val sp = PreferenceManager.getDefaultSharedPreferences(activity)
-                        val fontName = sp.getString("sp_app_font", "GS_FLEX") ?: "GS_FLEX"
                         val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                         val paletteId = sp.getString("sp_palette_id", defaultPaletteId) ?: defaultPaletteId
                         val isAmoled = sp.getBoolean("sp_amoled", false)
                         val dynamicColor = sp.getBoolean("useDynamicColor", isDynamicColorSupported)
 
-                        val appFont = remember(fontName) { AppFont.fromName(fontName) }
+                        val fontState = com.petal.browser.ui.theme.rememberFontState()
                         val colorStyle = remember(styleName) {
                             try { ColorStyle.valueOf(styleName) } catch (_: Throwable) { ColorStyle.TONAL_SPOT }
                         }
@@ -298,7 +305,7 @@ object PetalPopupBlockedBridge {
                         PetalExpressiveTheme(
                             dynamicColor = dynamicColor,
                             useAmoled = isAmoled,
-                            appFont = appFont,
+                            fontState = fontState,
                             colorStyle = colorStyle,
                             paletteId = paletteId,
                         ) {
@@ -316,13 +323,18 @@ object PetalPopupBlockedBridge {
                                     PetalPopupBlockedSheet(
                                         targetUrl = targetUrl,
                                         isIncognito = isIncognito,
-                                        onDismiss = { dialog.dismiss() },
-                                        onAllowOnce = onAllowOnce,
-                                        onAlwaysAllow = onAlwaysAllow,
+                                        onDismiss = {
+                                            dialog.dismiss()
+                                            completeOnce(onDismiss)
+                                        },
+                                        onAllowOnce = { completeOnce(onAllowOnce) },
+                                        onAlwaysAllow = { completeOnce(onAlwaysAllow) },
                                         onOpenInBackground = {
+                                            completeOnce(onDismiss)
                                             (activity as? com.petal.browser.activity.MainActivity)?.addAlbum(null, targetUrl, false, isIncognito)
                                         },
                                         onOpenInIncognito = {
+                                            completeOnce(onDismiss)
                                             (activity as? com.petal.browser.activity.MainActivity)?.addAlbum(null, targetUrl, true, true)
                                         }
                                     )
@@ -343,9 +355,12 @@ object PetalPopupBlockedBridge {
                     window.setDimAmount(0.55f)
                 }
                 dialog.setCanceledOnTouchOutside(true)
+                dialog.setOnCancelListener { completeOnce(onDismiss) }
+                dialog.setOnDismissListener { completeOnce(onDismiss) }
                 dialog.show()
             } catch (e: Exception) {
                 e.printStackTrace()
+                completeOnce(onDismiss)
             }
         }
     }

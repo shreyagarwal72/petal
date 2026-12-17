@@ -3,6 +3,8 @@ package com.petal.browser.ui.containment
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
@@ -26,11 +28,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.petal.browser.ui.theme.PetalText
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
@@ -83,10 +86,10 @@ fun PetalSnackbarHost(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     PetalGroupIconBadge(Icons.Rounded.Info, container = badgeContainer, tint = accent, size = 36.dp, iconSize = 18.dp)
-                    Text(message, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium, lineHeight = 18.sp), maxLines = 2)
+                    Text(message, Modifier.weight(1f), style = PetalText.cardBody, color = MaterialTheme.colorScheme.onSurface, maxLines = 2)
                     data.visuals.actionLabel?.let { label ->
                         TextButton(onClick = data::performAction, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp), colors = ButtonDefaults.textButtonColors(contentColor = actionColor)) {
-                            Text(label, fontWeight = FontWeight.Bold)
+                            Text(label, style = PetalText.button)
                         }
                     }
                     if (data.visuals.withDismissAction) {
@@ -120,12 +123,12 @@ fun PetalPopupMenu(
 
     val menuScale by animateFloatAsState(
         targetValue = if (expanded) 1f else 0.82f,
-        animationSpec = if (expanded) PetalSpring.menuScale() else PetalSpring.menuCloseScale(),
+        animationSpec = if (expanded) PetalSpring.quick() else PetalSpring.quick(),
         label = "menu_scale"
     )
     val itemAlpha by animateFloatAsState(
         targetValue = if (expanded) 1f else 0f,
-        animationSpec = if (expanded) PetalSpring.menuItemFade() else PetalSpring.menuCloseFade(),
+        animationSpec = if (expanded) PetalSpring.quick() else PetalSpring.quick(),
         label = "menu_item_alpha"
     )
 
@@ -243,8 +246,7 @@ fun PetalPopupMenuItem(
         text = {
             Text(
                 text = text,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
+                style = PetalText.button,
                 color = if (destructive) MaterialTheme.colorScheme.error else Color.Unspecified
             )
         },
@@ -274,20 +276,6 @@ fun PetalAlertDialog(
     confirmEnabled: Boolean = true,
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
-    if (isMiuixEnabled()) {
-        com.petal.browser.ui.miuix.dialog.MiuiXDialog(
-            onDismissRequest = onDismissRequest,
-            title = title,
-            message = message,
-            confirmText = confirmText,
-            onConfirm = onConfirm,
-            dismissText = dismissText,
-            onDismiss = onDismiss,
-            modifier = modifier,
-            content = content?.let { c -> { Column { c() } } }
-        )
-        return
-    }
     PetalMaterialAlertDialog(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
@@ -311,20 +299,10 @@ fun PetalAlertDialog(
             }
         },
         title = {
-            Box(
-                modifier = Modifier
-                    .background(
-                        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                        shape = ExpressiveButtonShape
-                    )
-                    .padding(horizontal = 14.dp, vertical = 6.dp)
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
+            Text(
+                text = title,
+                style = PetalText.dialogTitle
+            )
         },
         text = if (message != null || content != null) {
             {
@@ -335,8 +313,7 @@ fun PetalAlertDialog(
                     if (message != null) {
                         Text(
                             text = message,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            style = PetalText.dialogBody
                         )
                     }
                     content?.invoke(this)
@@ -367,7 +344,7 @@ fun PetalAlertDialog(
                     .fillMaxWidth()
                     .heightIn(min = 48.dp),
             ) {
-                Text(confirmText, fontWeight = FontWeight.SemiBold)
+                Text(confirmText, style = PetalText.button)
             }
         },
         dismissButton = dismissText?.let { label ->
@@ -383,7 +360,7 @@ fun PetalAlertDialog(
                         .fillMaxWidth()
                         .heightIn(min = 48.dp),
                 ) {
-                    Text(label, fontWeight = FontWeight.SemiBold)
+                    Text(label, style = PetalText.button)
                 }
             }
         }
@@ -415,14 +392,23 @@ fun PetalMaterialAlertDialog(
         val dialogWindow = (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
         androidx.compose.runtime.SideEffect {
             dialogWindow?.let { win ->
-                if (isGlass) {
-                    win.setDimAmount(0.12f)
-                }
+                com.petal.browser.ui.blur.keepTransparentWindowBackground(win)
             }
         }
+        // Live blur behind the dialog (same in Material 3 Expressive and Liquid Glass). It owns the
+        // window dim: blurred dim when active, the original 0.16 / 0.35 dim otherwise.
+        com.petal.browser.ui.blur.PetalWindowBlurEffect(
+            state = com.petal.browser.ui.blur.rememberPetalBlurState(com.petal.browser.ui.blur.PetalBlurSurface.DIALOGS),
+            fallbackDim = if (isGlass) 0.16f else 0.35f,
+            visible = true
+        )
+        val maxDialogHeight = (LocalConfiguration.current.screenHeightDp * 0.85f).dp
         com.petal.browser.ui.glass.PetalGlassContainer(
             modifier = modifier
+                .windowInsetsPadding(WindowInsets.safeDrawing)
                 .fillMaxWidth(0.92f)
+                .widthIn(max = 520.dp)
+                .heightIn(max = maxDialogHeight)
                 .wrapContentHeight(),
             enabled = isGlass,
             live = true
@@ -430,6 +416,7 @@ fun PetalMaterialAlertDialog(
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .heightIn(max = maxDialogHeight)
                     .wrapContentHeight()
                     .liquidGlassChrome(shape = shape, enabled = isGlass, sheenIntensity = sheen),
                 shape = shape,
@@ -442,6 +429,8 @@ fun PetalMaterialAlertDialog(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                        .imePadding()
                         .padding(24.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
@@ -455,7 +444,7 @@ fun PetalMaterialAlertDialog(
                     if (title != null) {
                         CompositionLocalProvider(
                             LocalContentColor provides titleContentColor,
-                            LocalTextStyle provides MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold)
+                            LocalTextStyle provides PetalText.dialogTitle
                         ) {
                             title()
                         }
@@ -463,7 +452,7 @@ fun PetalMaterialAlertDialog(
                     if (text != null) {
                         CompositionLocalProvider(
                             LocalContentColor provides textContentColor,
-                            LocalTextStyle provides MaterialTheme.typography.bodyMedium
+                            LocalTextStyle provides PetalText.dialogBody
                         ) {
                             text()
                         }
@@ -495,12 +484,12 @@ fun PetalDialog(
     shape: androidx.compose.ui.graphics.Shape = MaterialTheme.shapes.extraLarge,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
     properties: DialogProperties = DialogProperties(usePlatformDefaultWidth = false),
+    scrollable: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
-    val isMiuix = isMiuixEnabled()
-    val effectiveShape = if (isMiuix) com.petal.browser.ui.miuix.theme.MiuiXShapes.Large else shape
-    val effectiveContainerColor = if (isMiuix) com.petal.browser.ui.miuix.theme.MiuiXTheme.colors.surface else containerColor
+    val effectiveShape = shape
+    val effectiveContainerColor = containerColor
     val context = androidx.compose.ui.platform.LocalContext.current
     val sp = androidx.compose.runtime.remember(context) { androidx.preference.PreferenceManager.getDefaultSharedPreferences(context) }
     val sheen = com.petal.browser.ui.glass.rememberGlassSheen(isGlass)
@@ -510,28 +499,35 @@ fun PetalDialog(
         LaunchedEffect(Unit) { isEntering = true }
         val dialogScale by animateFloatAsState(
             targetValue = if (isEntering) 1f else 0.85f,
-            animationSpec = if (isMiuix) com.petal.browser.ui.miuix.theme.MiuiXMotion.gentle() else if (isEntering) PetalSpring.dialogScaleIn() else PetalSpring.dialogScaleOut(),
+            animationSpec = if (isEntering) PetalSpring.calm() else PetalSpring.calm(),
             label = "dialog_scale"
         )
         val dialogAlpha by animateFloatAsState(
             targetValue = if (isEntering) 1f else 0f,
-            animationSpec = if (isMiuix) com.petal.browser.ui.miuix.theme.MiuiXMotion.gentle() else if (isEntering) PetalSpring.dialogFadeIn() else PetalSpring.dialogFadeOut(),
+            animationSpec = if (isEntering) PetalSpring.calm() else PetalSpring.calm(),
             label = "dialog_alpha"
         )
 
         val dialogWindow = (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
         androidx.compose.runtime.SideEffect {
             dialogWindow?.let { win ->
-                if (isGlass) {
-                    win.setDimAmount(0.12f)
-                } else if (isMiuix) {
-                    win.setDimAmount(0.40f)
-                }
+                com.petal.browser.ui.blur.keepTransparentWindowBackground(win)
             }
         }
+        // Live blur behind the dialog (same in Material 3 Expressive and Liquid Glass). It owns the
+        // window dim: blurred dim when active, the original 0.16 / 0.35 dim otherwise.
+        com.petal.browser.ui.blur.PetalWindowBlurEffect(
+            state = com.petal.browser.ui.blur.rememberPetalBlurState(com.petal.browser.ui.blur.PetalBlurSurface.DIALOGS),
+            fallbackDim = if (isGlass) 0.16f else 0.35f,
+            visible = isEntering
+        )
+        val maxDialogHeight = (LocalConfiguration.current.screenHeightDp * 0.85f).dp
         com.petal.browser.ui.glass.PetalGlassContainer(
             modifier = modifier
+                .windowInsetsPadding(WindowInsets.safeDrawing)
                 .fillMaxWidth(0.92f)
+                .widthIn(max = 520.dp)
+                .heightIn(max = maxDialogHeight)
                 .wrapContentHeight()
                 .graphicsLayer {
                     scaleX = dialogScale
@@ -544,17 +540,103 @@ fun PetalDialog(
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .heightIn(max = maxDialogHeight)
                     .wrapContentHeight()
                     .liquidGlassChrome(shape = effectiveShape, enabled = isGlass, sheenIntensity = sheen),
                 shape = effectiveShape,
                 color = if (isGlass) petalGroupSurfaceColor() else effectiveContainerColor,
-                contentColor = if (isMiuix) com.petal.browser.ui.miuix.theme.MiuiXTheme.colors.onSurface else MaterialTheme.colorScheme.onSurface,
+                contentColor = MaterialTheme.colorScheme.onSurface,
                 tonalElevation = 0.dp,
-                shadowElevation = if (isGlass || isMiuix) 0.dp else 12.dp,
-                border = if (isMiuix) androidx.compose.foundation.BorderStroke(0.5.dp, com.petal.browser.ui.miuix.theme.MiuiXTheme.colors.outline) else null,
+                shadowElevation = if (isGlass) 0.dp else 12.dp,
+                border = null,
             ) {
-                Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(
+                            // Content hosting its own lazy list must opt out of scrolling, otherwise the
+                            // list is measured with infinite height and Compose throws.
+                            if (scrollable) Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())
+                            else Modifier
+                        )
+                        .imePadding()
+                        .padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    content = content
+                )
             }
+        }
+    }
+}
+
+/**
+ * Chrome-only dialog shell: the same live blur, spring entry, glass container and Material surface as
+ * [PetalDialog], but with no padding or column so callers with their own layout (full-height lists,
+ * media cards, forms) share one dialog look in both Material 3 Expressive and Liquid Glass.
+ */
+@Composable
+fun PetalDialogFrame(
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    shape: androidx.compose.ui.graphics.Shape = MaterialTheme.shapes.extraLarge,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    properties: DialogProperties = DialogProperties(usePlatformDefaultWidth = false),
+    heightFraction: Float? = null,
+    maxWidth: Dp = 520.dp,
+    content: @Composable () -> Unit,
+) {
+    val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
+    val sheen = com.petal.browser.ui.glass.rememberGlassSheen(isGlass)
+
+    Dialog(onDismissRequest = onDismissRequest, properties = properties) {
+        var isEntering by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) { isEntering = true }
+        val dialogScale by animateFloatAsState(
+            targetValue = if (isEntering) 1f else 0.85f,
+            animationSpec = PetalSpring.calm(),
+            label = "dialog_frame_scale"
+        )
+        val dialogAlpha by animateFloatAsState(
+            targetValue = if (isEntering) 1f else 0f,
+            animationSpec = PetalSpring.calm(),
+            label = "dialog_frame_alpha"
+        )
+        val dialogWindow = (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
+        androidx.compose.runtime.SideEffect {
+            dialogWindow?.let { win -> com.petal.browser.ui.blur.keepTransparentWindowBackground(win) }
+        }
+        com.petal.browser.ui.blur.PetalWindowBlurEffect(
+            state = com.petal.browser.ui.blur.rememberPetalBlurState(com.petal.browser.ui.blur.PetalBlurSurface.DIALOGS),
+            fallbackDim = if (isGlass) 0.16f else 0.35f,
+            visible = isEntering
+        )
+        val maxDialogHeight = (LocalConfiguration.current.screenHeightDp * 0.85f).dp
+        val sizing = if (heightFraction != null) Modifier.fillMaxHeight(heightFraction)
+        else Modifier.heightIn(max = maxDialogHeight).wrapContentHeight()
+        com.petal.browser.ui.glass.PetalGlassContainer(
+            modifier = modifier
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .fillMaxWidth(0.92f)
+                .widthIn(max = maxWidth)
+                .then(sizing)
+                .graphicsLayer {
+                    scaleX = dialogScale
+                    scaleY = dialogScale
+                    alpha = dialogAlpha
+                },
+            enabled = isGlass,
+            live = true
+        ) {
+            Surface(
+                modifier = (if (heightFraction != null) Modifier.fillMaxSize() else Modifier.fillMaxWidth().then(sizing))
+                    .liquidGlassChrome(shape = shape, enabled = isGlass, sheenIntensity = sheen),
+                shape = shape,
+                color = if (isGlass) petalGroupSurfaceColor() else containerColor,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                tonalElevation = 0.dp,
+                shadowElevation = if (isGlass) 0.dp else 12.dp,
+                border = null,
+            ) { content() }
         }
     }
 }
@@ -636,20 +718,11 @@ fun PetalSheetTitleBadge(
     title: String,
     modifier: Modifier = Modifier
 ) {
-    Box(
-        modifier = modifier
-            .background(
-                color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                shape = ExpressiveButtonShape
-            )
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-            color = MaterialTheme.colorScheme.primary
-        )
-    }
+    Text(
+        text = title,
+        style = PetalText.sheetTitle,
+        modifier = modifier.padding(vertical = 4.dp)
+    )
 }
 
 /**
@@ -694,7 +767,7 @@ fun PetalActionRow(
                     .weight(1f)
                     .heightIn(min = 48.dp)
             ) {
-                Text(dismissText, fontWeight = FontWeight.SemiBold)
+                Text(dismissText, style = PetalText.button)
             }
         }
         Button(
@@ -725,7 +798,7 @@ fun PetalActionRow(
                 .weight(1f)
                 .heightIn(min = 48.dp)
         ) {
-            Text(confirmText, fontWeight = FontWeight.SemiBold)
+            Text(confirmText, style = PetalText.button)
         }
     }
 }
@@ -753,43 +826,37 @@ fun PetalSheet(
     containerColor: Color? = null,
     scrimColor: Color? = null,
     dragHandle: (@Composable () -> Unit)? = { BottomSheetDefaults.DragHandle() },
+    blurSurface: com.petal.browser.ui.blur.PetalBlurSurface = com.petal.browser.ui.blur.PetalBlurSurface.SHEETS,
+    // Tall sheets (lyrics, queue) whose content uses weight(1f) / fillMaxHeight inside a height-constrained [modifier].
+    fillMaxContentHeight: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
-    val isMiuix = isMiuixEnabled()
+    val blur = com.petal.browser.ui.blur.rememberPetalBlurState(blurSurface)
     val context = androidx.compose.ui.platform.LocalContext.current
     val sheen = com.petal.browser.ui.glass.rememberGlassSheen(isGlass)
-    val sheetShape = if (isMiuix) {
-        com.petal.browser.ui.miuix.theme.MiuiXSquircleShape(
-            smoothing = 0.68f,
-            topStart = androidx.compose.foundation.shape.CornerSize(28.dp),
-            topEnd = androidx.compose.foundation.shape.CornerSize(28.dp),
-            bottomEnd = androidx.compose.foundation.shape.CornerSize(0.dp),
-            bottomStart = androidx.compose.foundation.shape.CornerSize(0.dp)
-        )
-    } else {
-        com.petal.browser.ui.theme.layout.PetalLayoutState.settings.shapeType.cornerShape(
-            topStart = 28.dp, topEnd = 28.dp, bottomEnd = 0.dp, bottomStart = 0.dp,
-            multiplier = com.petal.browser.ui.theme.layout.PetalLayoutState.displayCorners
-        )
-    }
+    val sheetShape = com.petal.browser.ui.theme.layout.PetalLayoutState.settings.shapeType.cornerShape(
+        topStart = 28.dp, topEnd = 28.dp, bottomEnd = 0.dp, bottomStart = 0.dp,
+        multiplier = com.petal.browser.ui.theme.layout.PetalLayoutState.displayCorners
+    )
     val dark = MaterialTheme.colorScheme.background.luminance() < .5f
-    val fallbackColor = if (isMiuix) {
-        if (dark) Color(0xFF1C1C1E) else Color(0xFFFFFFFF)
-    } else {
-        if (dark) Color(0xE61A1C1E) else Color(0xE6F2F4F7)
-    }
+    val fallbackColor = if (dark) Color(0xE61A1C1E) else Color(0xE6F2F4F7)
 
     val ownWallpaper = com.petal.browser.ui.glass.rememberPetalGlassWallpaper()
     val activeWallpaper = if (isGlass && ownsGlassBackdrop) ownWallpaper else com.petal.browser.ui.glass.LocalPetalGlassWallpaper.current
 
     val resolvedContainerColor = containerColor ?: if (isGlass) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh
-    val resolvedScrimColor = scrimColor ?: if (isGlass) Color.Black.copy(alpha = 0.14f) else BottomSheetDefaults.ScrimColor
+    // With live blur running the scrim is just the light dim over the blurred page; otherwise the original scrim.
+    val resolvedScrimColor = scrimColor ?: when {
+        blur.active -> Color.Black.copy(alpha = blur.dim)
+        isGlass -> Color.Black.copy(alpha = 0.14f)
+        else -> BottomSheetDefaults.ScrimColor
+    }
 
     var sheetDragOffset by remember { mutableStateOf(0f) }
     val animatedDragOffset by animateFloatAsState(
         targetValue = sheetDragOffset,
-        animationSpec = PetalSpring.sheetDragSettle(),
+        animationSpec = PetalSpring.calm(),
         label = "sheet_drag_settle"
     )
 
@@ -801,7 +868,7 @@ fun PetalSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
-        modifier = modifier,
+        modifier = modifier.widthIn(max = 640.dp),
         sheetState = sheetState,
         shape = sheetShape,
         containerColor = resolvedContainerColor,
@@ -810,6 +877,14 @@ fun PetalSheet(
         tonalElevation = 0.dp,
         contentWindowInsets = { androidx.compose.foundation.layout.WindowInsets(0) },
     ) {
+        // Blur behind the sheet window; fades out as soon as the sheet starts to hide. The sheet draws
+        // its own scrim, so the window dim is left alone.
+        com.petal.browser.ui.blur.PetalWindowBlurEffect(
+            state = blur,
+            fallbackDim = 0f,
+            visible = sheetState.targetValue != SheetValue.Hidden,
+            manageDim = false
+        )
         val density = androidx.compose.ui.platform.LocalDensity.current
         val view = androidx.compose.ui.platform.LocalView.current
         val fallbackStatusTop = WindowInsets.statusBars.getTop(density)
@@ -823,6 +898,7 @@ fun PetalSheet(
             Box(
                 Modifier
                     .fillMaxWidth()
+                    .then(if (fillMaxContentHeight) Modifier.fillMaxHeight() else Modifier)
                     .graphicsLayer { translationY = animatedDragOffset }
                     .onGloballyPositioned {
                         val top = it.positionInWindow().y
@@ -836,7 +912,7 @@ fun PetalSheet(
                     // ready a frame or two after the sheet appears, and a hard swap read as a flash.
                     val standInAlpha by androidx.compose.animation.core.animateFloatAsState(
                         targetValue = if (ready) 0f else 1f,
-                        animationSpec = androidx.compose.animation.core.tween(if (ready) 180 else 0),
+                        animationSpec = PetalSpring.calm(),
                         label = "sheet_glass_standin"
                     )
                     Box(
@@ -853,8 +929,10 @@ fun PetalSheet(
                 Column(
                     Modifier
                         .fillMaxWidth()
+                        .then(if (fillMaxContentHeight) Modifier.fillMaxHeight() else Modifier)
                         .padding(top = with(density) { statusOverlapPx.toDp() })
                         .navigationBarsPadding()
+                        .imePadding()
                 ) {
                     if (dragHandle != null) {
                         Box(
@@ -904,6 +982,7 @@ fun PetalSheet(
                     Column(
                         Modifier
                             .fillMaxWidth()
+                            .then(if (fillMaxContentHeight) Modifier.weight(1f) else Modifier)
                             .then(if (hasModernHeaderOrFooter) Modifier.padding(horizontal = 18.dp) else Modifier),
                         content = content
                     )

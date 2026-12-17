@@ -8,7 +8,6 @@ import java.security.MessageDigest
 
 /**
  * PetalStoreCatalog
- * ─────────────────────────────────────────────────────────────────────────
  * Unified catalog and persistence layer for the Petal Browser Store:
  * 1. Curated AMO Add-ons (Firefox WebExtensions)
  * 2. Verified Client Userscripts (with SHA-256 integrity verification)
@@ -16,9 +15,9 @@ import java.security.MessageDigest
  */
 object PetalStoreCatalog {
 
-    // ─────────────────────────────────────────────────────────────────────────
+
     // 1. Curated AMO WebExtensions Catalog
-    // ─────────────────────────────────────────────────────────────────────────
+
     enum class AddonCategory(val displayName: String) {
         ALL("All"),
         PRIVACY("Privacy & Security"),
@@ -520,9 +519,9 @@ object PetalStoreCatalog {
         )
     )
 
-    // ─────────────────────────────────────────────────────────────────────────
+
     // 2. Verified Userscripts ("Toppings") Catalog
-    // ─────────────────────────────────────────────────────────────────────────
+
     data class StoreScript(
         val id: String,
         val name: String,
@@ -711,9 +710,9 @@ object PetalStoreCatalog {
         return StoreScript(id, name, author, version, description, matchPattern, scriptContent, sha256)
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
+
     // 3. Curated Filter List Subscriptions Catalog
-    // ─────────────────────────────────────────────────────────────────────────
+
     data class StoreFilterList(
         val id: String,
         val name: String,
@@ -806,9 +805,9 @@ object PetalStoreCatalog {
         )
     )
 
-    // ─────────────────────────────────────────────────────────────────────────
+
     // Persistent Subscriptions State Manager
-    // ─────────────────────────────────────────────────────────────────────────
+
     private const val PREF_INSTALLED_SCRIPTS = "sp_store_installed_scripts"
 
     fun getInstalledScriptIds(context: Context): Set<String> {
@@ -854,13 +853,13 @@ object PetalStoreCatalog {
         return Regex("^$schemeRegex://$hostRegex$pathRegex$").containsMatchIn(url)
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
+
     // Filter lists are owned by PetalFilterSubscriptionManager (the engine the ad blocker
     // actually reads). The Store used to keep its own, unread preference set, so toggling a
     // list here changed nothing. These now read and write the real subscriptions.
-    // ─────────────────────────────────────────────────────────────────────────
 
-    /** IDs of store lists whose subscription is currently enabled. */
+
+    // IDs of store lists whose subscription is currently enabled.
     fun getSubscribedFilterListIds(context: Context): Set<String> {
         val subs = com.petal.browser.browser.PetalFilterSubscriptionManager.getSubscriptions(context)
         return storeFilterLists

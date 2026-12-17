@@ -6,7 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
-/** Local-only XP and levels. Nothing leaves the device, so it only unlocks cosmetics. */
+// Local-only XP and levels. Nothing leaves the device, so it only unlocks cosmetics.
 object PetalXp {
     fun step(n: Int): Long = 50L + 10L * n + n.toLong() * n
     fun start(level: Int): Long = (1 until level).sumOf { step(it) }
@@ -80,7 +80,7 @@ enum class PetalUnlockable(
     val description: String,
     val levelNeeded: Int,
     val adsNeeded: Int,
-    /** Preference key that turns the feature on. It is forced off while the feature is locked. */
+    // Preference key that turns the feature on. It is forced off while the feature is locked.
     val enabledKey: String,
     val iconName: String
 ) {
@@ -158,10 +158,7 @@ enum class PetalUnlockable(
     )
 }
 
-/**
- * Botanical & Dev Support Milestones inspired by Orion Store's 'Fuel the Code (Beta)' approach.
- * Transforms third-party ad viewing into an indie developer backing journey.
- */
+// Botanical & Dev Support Milestones for Petal's developer quest hub. Transforms third-party ad viewing into an indie developer backing journey.
 data class PetalSupporterMilestone(
     val level: Int,
     val rank: String,
@@ -217,7 +214,7 @@ object PetalSupporterQuest {
         if (adsWatched <= 0L) "Seedling" else currentMilestone(adsWatched).rank
 }
 
-/** Backed by the default SharedPreferences so the existing "sp_liquid_glass_unlocked" flag keeps working. */
+// Backed by the default SharedPreferences so the existing "sp_liquid_glass_unlocked" flag keeps working.
 object PetalProgressStore {
     private const val KEY_XP = "pp_xp"
     private const val KEY_BADGES = "pp_badges"
@@ -252,17 +249,17 @@ object PetalProgressStore {
         migrateFeatureLocks(ctx)
         touchDay(ctx)
 
-        // F-Droid build: permanently unlock all features for free (no ads required)
-        if (com.petal.browser.BuildConfig.IS_FDROID_BUILD) {
-            val ed = p.edit()
-            for (u in PetalUnlockable.values()) {
-                ed.putBoolean("pp_unlocked_" + u.id, true)
-            }
-            ed.apply()
+        // Permanently unlock all features for all users (100% unlocked by default)
+        val ed = p.edit()
+        for (u in PetalUnlockable.values()) {
+            ed.putBoolean("pp_unlocked_" + u.id, true)
+            if (u == PetalUnlockable.LIQUID_GLASS) ed.putBoolean("sp_liquid_glass_unlocked", true)
+            ed.putBoolean(u.enabledKey + "_unlocked", true)
         }
+        ed.apply()
     }
 
-    /** Call from tab, bookmark, download and blocker code. Cheap to call often. */
+    // Call from tab, bookmark, download and blocker code. Cheap to call often.
     fun bump(ctx: Context, c: PetalCounter, by: Long = 1L, xpGain: Long = 0L) {
         init(ctx)
         val next = counter(c) + by
@@ -310,21 +307,9 @@ object PetalProgressStore {
         unlockedBadges = unlockedBadges + fresh
         sp(ctx).edit().putString(KEY_BADGES, unlockedBadges.joinToString(",")).apply()
         newlyUnlocked = newlyUnlocked + fresh
-
-        // Broadcast to Petal NowBar for interactive celebratory pill and tap navigation
-        fresh.forEach { badgeId ->
-            val b = PETAL_BADGES.firstOrNull { it.id == badgeId }
-            if (b != null) {
-                com.petal.browser.live.PetalLiveActionBus.postAchievement(
-                    title = "Badge Unlocked: ${b.title}",
-                    subtitle = b.hint,
-                    badgeId = b.id
-                )
-            }
-        }
     }
 
-    /** Runs after every XP or counter change, so a level-up unlocks features at once. */
+    // Runs after every XP or counter change, so a level-up unlocks features at once.
     private fun refreshUnlocks(ctx: Context) {
         PetalUnlockable.values().forEach { u ->
             val unlocked = isUnlocked(ctx, u)
@@ -370,46 +355,23 @@ object PetalProgressStore {
         }
     }
 
-    /** Ads watched toward this feature, capped at what it needs. */
+    // Ads watched toward this feature, capped at what it needs.
     fun unlockProgress(ctx: Context, u: PetalUnlockable): Int {
         init(ctx)
         val ads = counter(PetalCounter.ADS_WATCHED).toInt()
         return ads.coerceAtMost(u.adsNeeded)
     }
 
-    /**
-     * Checks if a cosmetic feature is unlocked:
-     * - Reached target XP level
-     * - OR watched required supporter ads
-     * - OR previously unlocked / restored via encrypted backup
-     */
+    // All cosmetic and advanced features are 100% unlocked by default.
     fun isUnlocked(ctx: Context, u: PetalUnlockable): Boolean {
-        if (com.petal.browser.BuildConfig.IS_FDROID_BUILD) return true
-        init(ctx)
-        val p = sp(ctx)
-        if (p.getBoolean("pp_unlocked_" + u.id, false)) return true
-        if (level >= u.levelNeeded) {
-            persistUnlock(ctx, u)
-            return true
-        }
-        val ads = counter(PetalCounter.ADS_WATCHED)
-        if (ads >= u.adsNeeded) {
-            persistUnlock(ctx, u)
-            return true
-        }
-        return false
+        return true
     }
 
     fun getRemainingRequirement(ctx: Context, u: PetalUnlockable): String {
-        init(ctx)
-        val curLevel = level
-        val adsWatched = counter(PetalCounter.ADS_WATCHED)
-        val lvDiff = (u.levelNeeded - curLevel).coerceAtLeast(0)
-        val adDiff = (u.adsNeeded - adsWatched).coerceAtLeast(0)
-        return "Unlock at Level ${u.levelNeeded} ($lvDiff levels to go) or with $adDiff more Fuel the Code support"
+        return "Unlocked"
     }
 
-    /** Restores progress, XP, stats, badges, and unlocks from decrypted backup JSON */
+    // Restores progress, XP, stats, badges, and unlocks from decrypted backup JSON
     fun restoreFromBackupJson(ctx: Context, json: org.json.JSONObject) {
         init(ctx)
         val p = sp(ctx)
@@ -478,7 +440,7 @@ object PetalProgressStore {
         refreshUnlocks(ctx)
     }
 
-    /** Call only after the SDK confirms the ad was fully watched. */
+    // Call only after the SDK confirms the ad was fully watched.
     fun onAdCompleted(ctx: Context, now: Long = System.currentTimeMillis()): Boolean {
         init(ctx)
         if (adBlockReason(ctx, now) != null) return false
@@ -504,14 +466,14 @@ object PetalProgressStore {
     }
 }
 
-/** Plug-in point for the ad SDK. The FOSS build keeps the no-op default. */
+// Plug-in point for the ad SDK. The FOSS build keeps the no-op default.
 interface PetalRewardedAds {
     val isAvailable: Boolean
     val isLoaded: Boolean get() = false
     val isLoading: Boolean get() = false
-    /** Why the last load/show attempt failed (already shown to the user via onMessage), or null. */
+    // Why the last load/show attempt failed (already shown to the user via onMessage), or null.
     val lastError: String? get() = null
-    /** Shows one rewarded ad. Calls onResult(true) only if it was fully watched. */
+    // Shows one rewarded ad. Calls onResult(true) only if it was fully watched.
     fun show(activity: android.app.Activity, onResult: (Boolean) -> Unit)
     fun show(activity: android.app.Activity, onMessage: (String) -> Unit, onResult: (Boolean) -> Unit) {
         show(activity, onResult)
@@ -525,6 +487,6 @@ object PetalNoAds : PetalRewardedAds {
 }
 
 object PetalAds {
-    /** The Play variant sets this at startup to its AdMob implementation. */
+    // The Play variant sets this at startup to its AdMob implementation.
     @Volatile var provider: PetalRewardedAds = PetalNoAds
 }

@@ -38,6 +38,8 @@ object PetalBuiltInExtensionManager {
     private val installedExtensions = ConcurrentHashMap<String, WebExtension>()
     private val activeSessions = Collections.newSetFromMap(WeakHashMap<GeckoSession, Boolean>())
     private val sessionPorts = Collections.synchronizedMap(WeakHashMap<GeckoSession, WebExtension.Port>())
+    @Volatile
+    private var blockerPort: WebExtension.Port? = null
     private val pendingEvaluations = ConcurrentHashMap<String, (String?) -> Unit>()
 
     private val defuserPortDelegate = object : WebExtension.PortDelegate {
@@ -132,7 +134,67 @@ object PetalBuiltInExtensionManager {
         }
     }
 
+    private fun buildBlockerConfigJson(ctx: Context, type: String): JSONObject {
+        com.petal.browser.browser.PetalAdBlockEngine.ensureInitialized(ctx)
+        val enabled = com.petal.browser.browser.PetalAdBlockEngine.isAdBlockEnabled(ctx)
+        val mode = com.petal.browser.browser.PetalAdBlockEngine.getAdBlockMode(ctx).id
+        val whitelist = com.petal.browser.browser.PetalAdBlockEngine.getWhitelistedDomains().toList()
+        val privateWhitelist = com.petal.browser.browser.PetalAdBlockEngine.getPrivateWhitelistedDomains().toList()
+        val domainModes = com.petal.browser.browser.PetalAdBlockEngine.getAllDomainOverrides(ctx)
+        val totalBlocked = com.petal.browser.browser.PetalAdBlockEngine.getTotalBlockedCount()
+        return JSONObject().apply {
+            put("type", type)
+            put("enabled", enabled)
+            put("mode", mode)
+            put("whitelist", org.json.JSONArray(whitelist))
+            put("privateWhitelist", org.json.JSONArray(privateWhitelist))
+            put("domainModes", JSONObject(domainModes))
+            put("totalBlocked", totalBlocked)
+        }
+    }
+
+    @JvmStatic
+    fun pushBlockerConfig(context: Context) {
+        val port = blockerPort ?: return
+        runCatching {
+            port.postMessage(buildBlockerConfigJson(context.applicationContext, "UPDATE_BLOCKER_CONFIG"))
+        }.onFailure {
+            Log.w(TAG, "Failed to push UPDATE_BLOCKER_CONFIG to blocker port: ${it.message}")
+        }
+    }
+
+    @JvmStatic
+    fun pushBlockerRulesReload(context: Context) {
+        val port = blockerPort ?: return
+        runCatching {
+            val payload = JSONObject().apply {
+                put("type", "RELOAD_ENGINE")
+                put("rulesVersion", com.petal.browser.browser.PetalFilterSubscriptionManager.getLastUpdatedVersion(context.applicationContext))
+            }
+            port.postMessage(payload)
+        }.onFailure {
+            Log.w(TAG, "Failed to push RELOAD_ENGINE to blocker port: ${it.message}")
+        }
+    }
+
+    private val blockerPortDelegate = object : WebExtension.PortDelegate {
+        override fun onPortMessage(message: Any, port: WebExtension.Port) = Unit
+        override fun onDisconnect(port: WebExtension.Port) {
+            if (blockerPort === port) {
+                blockerPort = null
+            }
+        }
+    }
+
     private val blockerMessageDelegate = object : WebExtension.MessageDelegate {
+        override fun onConnect(port: WebExtension.Port) {
+            blockerPort = port
+            port.setDelegate(blockerPortDelegate)
+            appContext?.let { ctx ->
+                runCatching { port.postMessage(buildBlockerConfigJson(ctx, "UPDATE_BLOCKER_CONFIG")) }
+            }
+        }
+
         override fun onMessage(nativeApp: String, message: Any, sender: WebExtension.MessageSender): GeckoResult<Any>? {
             if (nativeApp != NATIVE_APP) return null
             val json = runCatching { if (message is JSONObject) message else JSONObject(message.toString()) }.getOrNull()
@@ -142,40 +204,56 @@ object PetalBuiltInExtensionManager {
 
             when (msgType) {
                 "GET_BLOCKER_CONFIG" -> {
-                    val enabled = com.petal.browser.browser.PetalAdBlockEngine.isAdBlockEnabled(ctx)
-                    val mode = com.petal.browser.browser.PetalAdBlockEngine.getAdBlockMode(ctx).id
-                    val whitelist = com.petal.browser.browser.PetalAdBlockEngine.getWhitelistedDomains().toList()
-                    val totalBlocked = com.petal.browser.browser.PetalAdBlockEngine.getTotalBlockedCount()
-                    val resp = JSONObject().apply {
-                        put("type", "BLOCKER_CONFIG_RESPONSE")
-                        put("enabled", enabled)
-                        put("mode", mode)
-                        put("whitelist", org.json.JSONArray(whitelist))
-                        put("totalBlocked", totalBlocked)
-                    }
-                    return GeckoResult.fromValue(resp)
+                    return GeckoResult.fromValue(buildBlockerConfigJson(ctx, "BLOCKER_CONFIG_RESPONSE"))
                 }
                 "GET_ENGINE_DATA" -> {
-                    val rawSerialized = com.petal.browser.browser.PetalFilterSubscriptionManager.getCachedEngineBlobBase64(ctx)
-                    val rules = if (rawSerialized.isNullOrEmpty()) com.petal.browser.browser.PetalFilterSubscriptionManager.getCompiledRules(ctx) else emptyList()
+                    val subs = com.petal.browser.browser.PetalFilterSubscriptionManager
+                    // The extension sets "rebuild" when a cached engine could not be loaded
+                    // (for example after an app update changed the engine format).
+                    val rebuild = json.optBoolean("rebuild", false)
+                    val distinctFirstParty = subs.needsDistinctFirstPartyEngine(ctx)
+                    val mainBlob = if (rebuild) null else subs.getCachedEngineBlobBase64(ctx)
+                    val firstPartyBlob =
+                        if (rebuild || !distinctFirstParty) null else subs.getCachedFirstPartyEngineBlobBase64(ctx)
+                    val blobsUsable = !mainBlob.isNullOrEmpty() && (!distinctFirstParty || !firstPartyBlob.isNullOrEmpty())
+                    val rulesJson = org.json.JSONArray()
+                    if (!blobsUsable) {
+                        for (list in subs.getCompiledRuleLists(ctx)) {
+                            rulesJson.put(JSONObject().apply {
+                                put("text", list.text)
+                                put("format", if (list.hosts) "hosts" else "standard")
+                                put("firstParty", list.firstParty)
+                            })
+                        }
+                    }
                     val resp = JSONObject().apply {
                         put("type", "ENGINE_DATA_RESPONSE")
-                        put("serializedEngine", rawSerialized ?: "")
-                        put("rules", org.json.JSONArray(rules))
-                        put("rulesVersion", com.petal.browser.browser.PetalFilterSubscriptionManager.getLastUpdatedVersion(ctx))
+                        put("serializedEngine", if (blobsUsable) mainBlob else "")
+                        put("serializedFirstPartyEngine", if (blobsUsable) (firstPartyBlob ?: "") else "")
+                        put("firstPartyDistinct", distinctFirstParty)
+                        put("rules", rulesJson)
+                        put("generation", subs.getRulesGeneration())
+                        put("rulesVersion", subs.getLastUpdatedVersion(ctx))
                     }
                     return GeckoResult.fromValue(resp)
                 }
                 "SAVE_SERIALIZED_ENGINE" -> {
                     val blobBase64 = json.optString("serializedEngine")
+                    var saved = false
                     if (blobBase64.isNotBlank()) {
-                        com.petal.browser.browser.PetalFilterSubscriptionManager.saveCachedEngineBlobBase64(ctx, blobBase64)
+                        saved = com.petal.browser.browser.PetalFilterSubscriptionManager.saveCachedEngineBlobBase64(
+                            ctx,
+                            blobBase64,
+                            json.optString("serializedFirstPartyEngine").takeIf { it.isNotBlank() },
+                            json.optLong("generation", -1L)
+                        )
                     }
-                    return GeckoResult.fromValue(JSONObject().apply { put("success", true) })
+                    return GeckoResult.fromValue(JSONObject().apply { put("success", saved) })
                 }
                 "RECORD_BLOCK" -> {
                     val pageUrl = json.optString("pageUrl").takeIf { it.isNotBlank() }
-                    com.petal.browser.browser.PetalAdBlockEngine.recordBlock(pageUrl)
+                    val isPrivate = runCatching { sender.session?.settings?.usePrivateMode == true }.getOrDefault(false)
+                    com.petal.browser.browser.PetalAdBlockEngine.recordBlock(pageUrl, isPrivate = isPrivate)
                     return GeckoResult.fromValue(JSONObject().apply { put("success", true) })
                 }
             }
@@ -202,8 +280,21 @@ object PetalBuiltInExtensionManager {
                 val manifestUrl = json.optString("manifestUrl").takeIf { it.isNotBlank() }
                 val pUrl = json.optString("pageUrl", "")
                 val pTitle = json.optString("pageTitle", "")
+                val pwaPrivate = runCatching {
+                    sender.session?.settings?.usePrivateMode == true ||
+                        appContext?.let { ctx ->
+                            val state = com.petal.browser.engine.gecko.PetalEngineStore.getStore(ctx).state
+                            state.tabs.firstOrNull { it.content.url == pUrl }?.content?.private
+                                ?: state.tabs.firstOrNull { it.id == state.selectedTabId }?.content?.private
+                        } == true
+                }.getOrDefault(false)
                 if (!manifestUrl.isNullOrBlank()) {
-                    com.petal.browser.pwa.PetalPwaManager.onManifestDiscovered(manifestUrl, pUrl, pTitle)
+                    com.petal.browser.pwa.PetalPwaManager.onManifestDiscovered(
+                        manifestUrl = manifestUrl,
+                        pageUrl = pUrl,
+                        pageTitle = pTitle,
+                        isPrivate = pwaPrivate
+                    )
                 }
                 return null
             }
@@ -233,27 +324,47 @@ object PetalBuiltInExtensionManager {
             if (pageUrl != null && PetalMediaSniffer.interceptor.isSearchEngineOrInternalUrl(pageUrl)) {
                 return null
             }
-            if (pageUrl != null && cookies != null) {
-                PetalMediaSniffer.recordCookiesForUrl(pageUrl, cookies)
+            val msgTabId = json.optString("tabId").takeIf { it.isNotBlank() }
+            val storeTab = appContext?.let { ctx ->
+                val state = com.petal.browser.engine.gecko.PetalEngineStore.getStore(ctx).state
+                if (msgTabId != null) {
+                    state.tabs.firstOrNull { it.id == msgTabId }
+                } else if (pageUrl != null) {
+                    state.tabs.firstOrNull { it.content.url == pageUrl } ?: state.tabs.firstOrNull { it.id == state.selectedTabId }
+                } else {
+                    state.tabs.firstOrNull { it.id == state.selectedTabId }
+                }
             }
+            val privateSession = runCatching {
+                sender.session?.settings?.usePrivateMode == true || storeTab?.content?.private == true
+            }.getOrDefault(false)
+            val cookiePageUrl = pageUrl
+                ?: storeTab?.content?.url?.takeIf { it.startsWith("http") }
+                ?: json.optString("url").takeIf { it.startsWith("http") }
+            if (cookiePageUrl != null && cookies != null) {
+                // One capture point for every consumer (external managers, yt-dlp, image actions).
+                // Private sessions go to the in-memory private cache only, never to sniffer storage.
+                com.petal.browser.download.PetalGeckoCookieBridge.recordCookies(cookiePageUrl, cookies, privateSession)
+            }
+            val snifferCookies = if (privateSession) null else cookies
 
             when (msgType) {
                 "DOM_RESOURCES_SNIFFED" -> {
                     val items = json.optString("items")
                     val sniffedPageUrl = json.optString("pageUrl", "")
-                    val tabId = json.optString("tabId").takeIf { it.isNotBlank() } ?: com.petal.browser.media.sniffer.PetalNativeSnifferEngine.activeTabId.value
+                    val tabId = msgTabId ?: com.petal.browser.media.sniffer.PetalNativeSnifferEngine.activeTabId.value
                     if (!items.isNullOrBlank()) {
                         com.petal.browser.media.sniffer.PetalNativeSnifferEngine.parseDomScanResult(tabId, sniffedPageUrl, items)
                         com.petal.browser.media.sniffer.PetalMediaCaptureStore.parseDomScanResult(tabId, sniffedPageUrl, items)
                     }
                 }
-                "MEDIA_GRABBED", "REQUEST_DOWNLOAD", "SITE_DOWNLOAD_REQUEST" -> {
+                "MEDIA_GRABBED" -> {
                     val url = json.optString("url").takeIf { it.startsWith("http") } ?: return null
                     if (PetalMediaSniffer.interceptor.isSearchEngineOrInternalUrl(url)) return null
                     val mime = json.optString("mimeType", "video/mp4")
                     val size = json.optLong("sizeBytes", -1L).takeIf { it > 0 }
-                    PetalMediaSniffer.onAggressiveMedia(url, mime, cookies, size)
-                    val tabId = json.optString("tabId").takeIf { it.isNotBlank() } ?: com.petal.browser.media.sniffer.PetalNativeSnifferEngine.activeTabId.value
+                    PetalMediaSniffer.onAggressiveMedia(url, mime, snifferCookies, size)
+                    val tabId = msgTabId ?: com.petal.browser.media.sniffer.PetalNativeSnifferEngine.activeTabId.value
                     com.petal.browser.media.sniffer.PetalNativeSnifferEngine.registerResource(
                         tabId = tabId,
                         url = url,
@@ -266,6 +377,45 @@ object PetalBuiltInExtensionManager {
                         tabId = tabId,
                         pageUrl = pageUrl ?: ""
                     )
+                }
+                "REQUEST_DOWNLOAD", "SITE_DOWNLOAD_REQUEST" -> {
+                    val url = json.optString("url").takeIf { it.startsWith("http") } ?: return null
+                    if (PetalMediaSniffer.interceptor.isSearchEngineOrInternalUrl(url)) return null
+                    val mime = json.optString("mimeType", "video/mp4")
+                    val size = json.optLong("sizeBytes", -1L).takeIf { it > 0 }
+                    val title = json.optString("title").takeIf { it.isNotBlank() } ?: "video_${System.currentTimeMillis()}"
+                    PetalMediaSniffer.onAggressiveMedia(url, mime, snifferCookies, size)
+                    val tabId = msgTabId ?: com.petal.browser.media.sniffer.PetalNativeSnifferEngine.activeTabId.value
+                    com.petal.browser.media.sniffer.PetalNativeSnifferEngine.registerResource(
+                        tabId = tabId,
+                        url = url,
+                        mimeType = mime,
+                        sizeBytes = size,
+                        pageUrl = pageUrl ?: ""
+                    )
+                    com.petal.browser.media.sniffer.PetalMediaCaptureStore.registerMediaCandidate(
+                        url = url,
+                        tabId = tabId,
+                        pageUrl = pageUrl ?: ""
+                    )
+                    appContext?.let { ctx ->
+                        val cleanTitle = title.replace(Regex("[\\\\/:*?\"<>|]"), "_").trim().take(100)
+                        val ext = when {
+                            mime.contains("audio", ignoreCase = true) -> ".mp3"
+                            mime.contains("webm", ignoreCase = true) -> ".webm"
+                            url.contains(".m3u8", ignoreCase = true) -> ".mp4"
+                            else -> ".mp4"
+                        }
+                        val fileName = if (cleanTitle.endsWith(ext, ignoreCase = true)) cleanTitle else "$cleanTitle$ext"
+                        com.petal.browser.compose.downloads.PetalFetchDownloadBridge.enqueueMediaDownload(
+                            context = ctx,
+                            url = url,
+                            fileName = fileName,
+                            mimeType = mime,
+                            cookie = cookies,
+                            isPrivate = privateSession
+                        )
+                    }
                 }
             }
             return null
@@ -360,7 +510,7 @@ object PetalBuiltInExtensionManager {
     )
 
 
-    /** Check if an extension ID belongs to a Petal built-in extension */
+    // Check if an extension ID belongs to a Petal built-in extension
     @JvmStatic
     fun isBuiltIn(extensionId: String?): Boolean {
         if (extensionId.isNullOrBlank()) return false
@@ -368,7 +518,7 @@ object PetalBuiltInExtensionManager {
         return builtIns.any { it.extensionId.equals(clean, ignoreCase = true) }
     }
 
-    /** Attach built-in extension delegates to a specific GeckoSession (e.g. content script messaging) */
+    // Attach built-in extension delegates to a specific GeckoSession (e.g. content script messaging)
     @JvmStatic
     fun attachSession(session: GeckoSession?) {
         if (session == null) return
@@ -401,7 +551,7 @@ object PetalBuiltInExtensionManager {
         }
     }
 
-    /** Install and sync all built-in extensions. Called from MainActivity. */
+    // Install and sync all built-in extensions. Called from MainActivity.
     @JvmStatic
     fun installAll(context: Context) {
         appContext = context.applicationContext
@@ -517,12 +667,25 @@ object PetalBuiltInExtensionManager {
                         }
                     }
                 }
-                controller.setAllowedInPrivateBrowsing(ext, true)
-                val action = if (enabled)
-                    controller.enable(ext, WebExtensionController.EnableSource.APP)
-                else
-                    controller.disable(ext, WebExtensionController.EnableSource.APP)
-                action.accept(
+                controller.setAllowedInPrivateBrowsing(ext, true).then(
+                    { updated ->
+                        val targetExt = updated ?: ext
+                        installedExtensions[spec.extensionId] = targetExt
+                        if (enabled) {
+                            controller.enable(targetExt, WebExtensionController.EnableSource.APP)
+                        } else {
+                            controller.disable(targetExt, WebExtensionController.EnableSource.APP)
+                        }
+                    },
+                    { e ->
+                        Log.w(TAG, "setAllowedInPrivateBrowsing failed for ${spec.label}: ${e?.message}")
+                        if (enabled) {
+                            controller.enable(ext, WebExtensionController.EnableSource.APP)
+                        } else {
+                            controller.disable(ext, WebExtensionController.EnableSource.APP)
+                        }
+                    }
+                ).accept(
                     { Log.d(TAG, "${spec.label} → ${if (enabled) "enabled" else "disabled"}") },
                     { e -> Log.e(TAG, "Failed to set state for ${spec.label}", e) }
                 )
@@ -532,7 +695,7 @@ object PetalBuiltInExtensionManager {
         )
     }
 
-    /** Toggle a built-in extension at runtime. */
+    // Toggle a built-in extension at runtime.
     @JvmStatic
     fun setEnabled(context: Context, prefKey: String, enabled: Boolean) {
         val spec = builtIns.find { it.prefKey == prefKey } ?: return

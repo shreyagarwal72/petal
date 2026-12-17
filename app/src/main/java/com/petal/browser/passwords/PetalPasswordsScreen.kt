@@ -1,5 +1,8 @@
 package com.petal.browser.passwords
 
+import com.petal.browser.ui.components.PetalSpring
+import com.petal.browser.ui.theme.PetalText
+
 import android.app.KeyguardManager
 import android.content.ClipData
 import android.content.ClipDescription
@@ -60,7 +63,6 @@ import com.petal.browser.ui.components.ExpressiveButtonGroup
 import com.petal.browser.ui.components.ExpressiveHeader
 import com.petal.browser.ui.components.ExpressiveSegmentItem
 import com.petal.browser.ui.components.IconSwitch
-import com.petal.browser.ui.components.M3ExpressiveVariableBackground
 import com.petal.browser.ui.components.PetalButtonGroupItem
 import com.petal.browser.ui.components.PetalChoiceButtonGroup
 import com.petal.browser.ui.components.PetalExpressiveScrollBar
@@ -96,7 +98,11 @@ fun PetalPasswordsScreen(
     activity: ComponentActivity,
     onNavigateBack: () -> Unit,
     backgroundSnapshot: androidx.compose.ui.graphics.ImageBitmap? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    // True when a host page (PetalSubPageHost) already owns the back gesture and surface wrapper.
+    embedded: Boolean = false,
+    // True when hosted as the root of PetalPasswordsActivity so Android handles cross-activity back.
+    isStandaloneActivity: Boolean = false
 ) {
     val context = LocalContext.current
     val haptic = remember { PetalHapticEngine.getInstance(context) }
@@ -107,6 +113,9 @@ fun PetalPasswordsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     var credentials by remember { mutableStateOf(emptyList<PetalCredential>()) }
+    // False until the vault's first load completes; drives the loading skeleton.
+    var credentialsLoaded by remember { mutableStateOf(false) }
+    val showCredentialSkeleton = com.petal.browser.ui.components.rememberSkeletonVisible(!credentialsLoaded)
     var neverSaveDomains by remember { mutableStateOf(emptySet<String>()) }
     var searchQuery by remember { mutableStateOf("") }
     var selectedSortMode by remember { mutableIntStateOf(0) } // 0: Domain, 1: Recently Updated, 2: Favorites
@@ -135,6 +144,7 @@ fun PetalPasswordsScreen(
 
     fun reloadData() {
         credentials = PetalCredentialVault.getAll()
+        credentialsLoaded = true
         neverSaveDomains = PetalCredentialVault.getNeverSaveDomains(context)
         isWriteBlocked = PetalCredentialVault.isWriteBlocked()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -158,6 +168,7 @@ fun PetalPasswordsScreen(
         PetalCredentialVault.init(context)
         if (PetalPasswordTermsManager.shouldShow(context)) {
             showTermsDialog = true
+            credentialsLoaded = true
         } else {
             reloadData()
         }
@@ -235,7 +246,6 @@ fun PetalPasswordsScreen(
                 reloadData()
                 isAddingNew = false
                 showAddEditDialog = null
-                haptic.playClick(context)
                 PetalToast.show(context, "Password saved")
             }
         )
@@ -255,7 +265,6 @@ fun PetalPasswordsScreen(
                 PetalCredentialVault.delete(cred.id)
                 reloadData()
                 selectedCredentialForDetails = null
-                haptic.playClick(context)
                 PetalToast.show(context, "Password deleted")
             }
         )
@@ -282,58 +291,60 @@ fun PetalPasswordsScreen(
         }
     }
 
-    PetalPredictiveBackSurface(
+    com.petal.browser.predictive.PetalPredictiveShell(
+        wrap = !embedded && !isStandaloneActivity,
         enabled = !hasSubOverlay,
-        onBack = onNavigateBack
+        onBack = onNavigateBack,
+        backgroundSnapshot = backgroundSnapshot
     ) {
-        PetalScreenWrapper(
-            backgroundSnapshot = backgroundSnapshot,
-            modifier = modifier.fillMaxSize()
-        ) {
+        run {
             CompositionLocalProvider(LocalPetalGlassWallpaper provides wallpaper) {
                 androidx.compose.material3.MaterialExpressiveTheme {
                     Box(modifier = Modifier.fillMaxSize()) {
-                        M3ExpressiveVariableBackground(
-                            pageSeed = "petal_passwords_screen",
-                            modifier = Modifier.matchParentSize()
-                        )
-
                         Scaffold(
                             containerColor = Color.Transparent,
-                            snackbarHost = { SnackbarHost(snackbarHostState) }
-                        ) { innerPadding ->
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(innerPadding)
-                            ) {
-                                ExpressiveHeader(
-                                    title = "Password Manager",
-                                    subtitle = "Encrypted vault & autofill",
-                                    onBack = { if (hasSubOverlay) handleBack() else onNavigateBack() }
-                                )
-
+                            // The header already pads for the status bar itself; letting Scaffold inset too
+                            // doubled it (tall header floating below the status bar).
+                            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+                            snackbarHost = {
+                                SnackbarHost(snackbarHostState, modifier = Modifier.navigationBarsPadding())
+                            }
+                        ) { _ ->
+                            // Header glass refracts the list scrolling under it (LastWave-style); with glass
+                            // off the layout simply stacks the Material 3 Expressive header above the list.
+                            com.petal.browser.ui.components.PetalGlassHeaderLayout(
+                                modifier = Modifier.fillMaxSize(),
+                                pageBackground = { com.petal.browser.ui.components.PetalPageBackground(pageKey = "passwords_settings", modifier = Modifier.fillMaxSize()) },
+                                header = { headerModifier, headerBackdrop ->
+                                    ExpressiveHeader(
+                                        modifier = headerModifier,
+                                        backdrop = headerBackdrop,
+                                        title = "Password Manager",
+                                        subtitle = "Encrypted vault & autofill",
+                                        onBack = { if (hasSubOverlay) handleBack() else onNavigateBack() }
+                                    )
+                                }
+                            ) { topInset ->
                                 val passwordsListState = rememberLazyListState()
-                                Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                                Box(modifier = Modifier.fillMaxSize().navigationBarsPadding()) {
                                     LazyColumn(
                                         state = passwordsListState,
                                         modifier = Modifier
                                             .fillMaxSize()
                                             .padding(horizontal = 16.dp),
                                         verticalArrangement = Arrangement.spacedBy(16.dp),
-                                        contentPadding = PaddingValues(top = 8.dp, bottom = 80.dp)
+                                        contentPadding = PaddingValues(top = topInset + 16.dp, bottom = 96.dp)
                                     ) {
                                         // 1. Vault Security Hero Card
                                         item {
                                             PetalStatusHeroCard(
                                                 title = "Petal Secure Vault",
                                                 subtitle = "${credentials.size} saved logins • Hardware Keystore AES-256",
-                                                statusText = if (isWriteBlocked) "Vault Read-Only" else "Hardware Encrypted",
+                                                statusText = if (isWriteBlocked) "Read-Only" else "Encrypted",
                                                 icon = Icons.Rounded.Security,
                                                 statusActive = !isWriteBlocked,
                                                 actionLabel = if (isAutofillEnabled) "Autofill Enabled" else "Set up Autofill",
                                                 onActionClick = {
-                                                    haptic.playClick(context)
                                                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                                                         try {
                                                             val intent = Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE).apply {
@@ -363,7 +374,6 @@ fun PetalPasswordsScreen(
                                                 options = mainTabs,
                                                 selected = selectedMainTab,
                                                 onSelect = { tab ->
-                                                    haptic.playClick(context)
                                                     selectedMainTab = tab
                                                 },
                                                 modifier = Modifier.fillMaxWidth()
@@ -419,7 +429,6 @@ fun PetalPasswordsScreen(
                                                                 iconContainer = MaterialTheme.colorScheme.primaryContainer,
                                                                 iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
                                                                 onClick = {
-                                                                    haptic.playClick(context)
                                                                     isAddingNew = true
                                                                 }
                                                             )
@@ -431,7 +440,6 @@ fun PetalPasswordsScreen(
                                                                 iconContainer = MaterialTheme.colorScheme.secondaryContainer,
                                                                 iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
                                                                 onClick = {
-                                                                    haptic.playClick(context)
                                                                     showImportSheet = true
                                                                 }
                                                             )
@@ -443,7 +451,6 @@ fun PetalPasswordsScreen(
                                                                 iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
                                                                 iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
                                                                 onClick = {
-                                                                    haptic.playClick(context)
                                                                     showExportDialog = true
                                                                 }
                                                             )
@@ -475,7 +482,18 @@ fun PetalPasswordsScreen(
                                                 }
                                             }
 
-                                            if (groupedLogins.isEmpty()) {
+                                            if (showCredentialSkeleton) {
+                                                item(key = "credential_skeleton") {
+                                                    com.petal.browser.ui.components.PetalSkeletonList(
+                                                        modifier = Modifier.animateItem(
+                                                            fadeInSpec = null,
+                                                            placementSpec = null,
+                                                            fadeOutSpec = com.petal.browser.ui.components.PetalSpring.calm()
+                                                        ),
+                                                        rows = 6
+                                                    )
+                                                }
+                                            } else if (groupedLogins.isEmpty()) {
                                                 item {
                                                     PetalHeroCard(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
                                                         Column(
@@ -501,16 +519,17 @@ fun PetalPasswordsScreen(
                                                             }
                                                             Text(
                                                                 text = if (searchQuery.isBlank()) "No Passwords Stored" else "No Matches Found",
-                                                                style = MaterialTheme.typography.titleMedium,
-                                                                fontWeight = FontWeight.Bold,
+                                                                style = PetalText.emptyState,
                                                                 color = MaterialTheme.colorScheme.onSurface
                                                             )
                                                             Text(
                                                                 text = if (searchQuery.isBlank())
                                                                     "Logins saved in Petal or imported from Chrome, Firefox, or Bitwarden will appear here."
                                                                 else "Try searching for a different domain, username, or note.",
-                                                                style = MaterialTheme.typography.bodySmall,
-                                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                                style = PetalText.pageSubtitle,
+                                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                maxLines = 1,
+                                                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                                             )
                                                         }
                                                     }
@@ -525,7 +544,7 @@ fun PetalPasswordsScreen(
                                                             onToggleFavorite = { cred ->
                                                                 PetalCredentialVault.toggleFavorite(cred.id)
                                                                 reloadData()
-                                                                haptic.playClick(context)
+                                                                com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
                                                             }
                                                         )
                                                     }
@@ -553,11 +572,11 @@ fun PetalPasswordsScreen(
                                                                 )
                                                                 Text(
                                                                     "No Ignored Websites",
-                                                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                                                                    style = PetalText.emptyState
                                                                 )
                                                                 Text(
                                                                     "Websites where you choose 'Never for this site' when prompted will appear here.",
-                                                                    style = MaterialTheme.typography.bodySmall,
+                                                                    style = PetalText.pageSubtitle,
                                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                                 )
                                                             }
@@ -576,7 +595,6 @@ fun PetalPasswordsScreen(
                                                                     IconButton(onClick = {
                                                                         PetalCredentialVault.removeNeverSaveDomain(context, domainItem)
                                                                         reloadData()
-                                                                        haptic.playClick(context)
                                                                         coroutineScope.launch {
                                                                             val res = snackbarHostState.showSnackbar(
                                                                                 message = "Removed $domainItem from ignored list",
@@ -645,19 +663,47 @@ fun PetalPasswordsScreen(
                                     }
 
                                     if (selectedMainTab == 0) {
-                                        ExtendedFloatingActionButton(
-                                            onClick = {
-                                                haptic.playClick(context)
-                                                isAddingNew = true
-                                            },
-                                            icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
-                                            text = { Text("Add Login") },
-                                            containerColor = MaterialTheme.colorScheme.primary,
-                                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                                        var addMenuExpanded by remember { mutableStateOf(false) }
+                                        Box(
                                             modifier = Modifier
                                                 .align(Alignment.BottomEnd)
                                                 .padding(end = 20.dp, bottom = 20.dp)
-                                        )
+                                        ) {
+                                            com.petal.browser.ui.components.ExpressiveSplitButton(
+                                                label = "Add Login",
+                                                icon = Icons.Rounded.Add,
+                                                onPrimaryClick = {
+                                                    addMenuExpanded = false
+                                                    isAddingNew = true
+                                                },
+                                                onMenuClick = { addMenuExpanded = !addMenuExpanded },
+                                                isMenuExpanded = addMenuExpanded,
+                                                role = com.petal.browser.ui.components.PetalGroupRole.Primary,
+                                                menuExpandedRole = com.petal.browser.ui.components.PetalGroupRole.Tertiary,
+                                                height = 56.dp
+                                            )
+                                            com.petal.browser.ui.containment.PetalPopupMenu(
+                                                expanded = addMenuExpanded,
+                                                onDismissRequest = { addMenuExpanded = false }
+                                            ) {
+                                                com.petal.browser.ui.containment.PetalPopupMenuItem(
+                                                    text = { Text("Import passwords") },
+                                                    leadingIcon = { Icon(Icons.Rounded.FileDownload, contentDescription = null) },
+                                                    onClick = {
+                                                        addMenuExpanded = false
+                                                        showImportSheet = true
+                                                    }
+                                                )
+                                                com.petal.browser.ui.containment.PetalPopupMenuItem(
+                                                    text = { Text("Generator & audit") },
+                                                    leadingIcon = { Icon(Icons.Rounded.Key, contentDescription = null) },
+                                                    onClick = {
+                                                        addMenuExpanded = false
+                                                        selectedMainTab = 2
+                                                    }
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -669,9 +715,7 @@ fun PetalPasswordsScreen(
     }
 }
 
-/**
- * Material 3 Expressive Vault-Wide Security Audit Section
- */
+// Material 3 Expressive Vault-Wide Security Audit Section
 @Composable
 private fun VaultSecurityAuditSection(
     credentials: List<PetalCredential>,
@@ -721,11 +765,10 @@ private fun VaultSecurityAuditSection(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                         Text(
                             text = "Vault Health Score",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = PetalText.cardTitle,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         val health = if (credentials.isEmpty()) 100 else {
@@ -734,7 +777,7 @@ private fun VaultSecurityAuditSection(
                         }
                         Text(
                             text = "$health% Protected",
-                            style = MaterialTheme.typography.bodySmall,
+                            style = PetalText.cardBody,
                             color = if (health > 80) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -742,7 +785,6 @@ private fun VaultSecurityAuditSection(
 
                     FilledTonalButton(
                         onClick = {
-                            haptic.playClick(context)
                             isAuditing = true
                             var checked = 0
                             val total = credentials.size
@@ -765,16 +807,17 @@ private fun VaultSecurityAuditSection(
                             }
                         },
                         shape = RoundedCornerShape(50.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                         enabled = !isAuditing && credentials.isNotEmpty()
                     ) {
                         if (isAuditing) {
                             PetalContainedLoadingIndicator(size = 16.dp)
                             Spacer(Modifier.width(8.dp))
-                            Text("Auditing...")
+                            Text("Auditing", maxLines = 1, softWrap = false)
                         } else {
                             Icon(Icons.Rounded.SecurityUpdateGood, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Audit Vault")
+                            Text("Audit", maxLines = 1, softWrap = false)
                         }
                     }
                 }
@@ -787,7 +830,7 @@ private fun VaultSecurityAuditSection(
                     AuditMetricCard(
                         modifier = Modifier.weight(1f),
                         count = compromisedCount,
-                        label = "Compromised",
+                        label = "Breached",
                         isAlert = compromisedCount > 0
                     )
                     AuditMetricCard(
@@ -805,10 +848,15 @@ private fun VaultSecurityAuditSection(
                     AuditMetricCard(
                         modifier = Modifier.weight(1f),
                         count = oldCount,
-                        label = "Old (>180d)",
+                        label = "Old",
                         isAlert = false
                     )
                 }
+                Text(
+                    text = "Old = password not changed in 180+ days",
+                    style = PetalText.caption,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
@@ -827,29 +875,26 @@ private fun AuditMetricCard(
         modifier = modifier
     ) {
         Column(
-            modifier = Modifier.padding(10.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
                 text = count.toString(),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
+                style = PetalText.value,
                 color = if (isAlert) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
+                style = PetalText.badge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                softWrap = false
             )
         }
     }
 }
 
-/**
- * Generator Section with Preset.CUSTOM & genLength fully wired
- */
+// Generator Section with Preset.CUSTOM & genLength fully wired
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PasswordGeneratorSection(
@@ -895,13 +940,11 @@ private fun PasswordGeneratorSection(
                             modifier = Modifier.weight(1f)
                         )
                         IconButton(onClick = {
-                            haptic.playClick(context)
                             onRegenerate()
                         }) {
                             Icon(Icons.Rounded.Refresh, contentDescription = "Regenerate")
                         }
                         IconButton(onClick = {
-                            haptic.playClick(context)
                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                             val clip = ClipData.newPlainText("Password", generatedPassword).apply {
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -928,17 +971,10 @@ private fun PasswordGeneratorSection(
                         FilterChip(
                             selected = genPreset == preset,
                             onClick = {
-                                haptic.playClick(context)
+                                com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
                                 onPresetChange(preset)
                             },
                             label = { Text(preset.displayName.split(" ")[0]) },
-                            shape = RoundedCornerShape(12.dp),
-                            colors = FilterChipDefaults.filterChipColors(
-                                containerColor = MaterialTheme.colorScheme.surface,
-                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                labelColor = MaterialTheme.colorScheme.onSurface,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
                         )
                     }
                 }
@@ -949,7 +985,7 @@ private fun PasswordGeneratorSection(
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             text = "Length: ${genLength.toInt()} characters",
-                            style = MaterialTheme.typography.bodySmall,
+                            style = PetalText.rowSubtitle,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         PetalSlider(
@@ -965,10 +1001,7 @@ private fun PasswordGeneratorSection(
     }
 }
 
-/**
- * DomainCredentialGroup
- * Displays grouped credentials with MaterialShapes domain avatars and 3dp gap styling.
- */
+// DomainCredentialGroup Displays grouped credentials with MaterialShapes domain avatars and 3dp gap styling.
 @Composable
 private fun DomainCredentialGroup(
     primaryDomain: String,
@@ -1015,8 +1048,7 @@ private fun DomainCredentialGroup(
                     } else {
                         Text(
                             text = displayLabel.take(1).uppercase(),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = PetalText.badge,
                             color = badgeFg
                         )
                     }
@@ -1025,17 +1057,12 @@ private fun DomainCredentialGroup(
             content = {
                 Text(
                     text = displayLabel,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    style = PetalText.listItemTitle,
                 )
                 Text(
                     text = cred.username.ifBlank { "Password only" },
-                    style = MaterialTheme.typography.bodySmall,
+                    style = PetalText.listItemMeta,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
                 )
             },
             trailing = {
@@ -1068,10 +1095,7 @@ sealed class BreachState {
     data class Error(val message: String) : BreachState()
 }
 
-/**
- * PasswordDetailsSheet
- * Details sheet with biometric re-authentication for revealing and copying passwords.
- */
+// PasswordDetailsSheet Details sheet with biometric re-authentication for revealing and copying passwords.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PasswordDetailsSheet(
@@ -1158,24 +1182,24 @@ private fun PasswordDetailsSheet(
                 ) {
                     Text(
                         text = credential.domain.take(1).uppercase(),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                        style = PetalText.badge,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = PetalAutofillService.cleanDisplayLabel(context, credential.domain),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        style = PetalText.sheetTitleCompact,
                         color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     if (credential.originUrl.isNotBlank()) {
                         Text(
                             text = credential.originUrl,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = PetalText.pageSubtitle,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -1199,20 +1223,16 @@ private fun PasswordDetailsSheet(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Username", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Username", style = PetalText.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
                             credential.username.ifBlank { "(empty)" },
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            style = PetalText.listItemTitle,
                         )
                     }
                     IconButton(
                         onClick = {
                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                             cm.setPrimaryClip(ClipData.newPlainText("Username", credential.username))
-                            haptic.playClick(context)
                             PetalToast.show(context, "Username copied")
                         }
                     ) {
@@ -1235,16 +1255,14 @@ private fun PasswordDetailsSheet(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Password", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Password", style = PetalText.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
                             text = if (isPasswordVisible) credential.password else "••••••••••••",
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium
+                            style = PetalText.listItemTitle
                         )
                     }
                     Row {
                         IconButton(onClick = {
-                            haptic.playClick(context)
                             if (!isPasswordVisible) {
                                 requestAuth("reveal password") {
                                     isPasswordVisible = true
@@ -1262,7 +1280,6 @@ private fun PasswordDetailsSheet(
                         IconButton(
                             onClick = {
                                 requestAuth("copy password") {
-                                    haptic.playClick(context)
                                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                     val clip = ClipData.newPlainText("Password", credential.password).apply {
                                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -1304,8 +1321,8 @@ private fun PasswordDetailsSheet(
                         .then(if (isGlass) Modifier.liquidGlassChrome(fieldShape, enabled = true, sheenIntensity = 0.45f) else Modifier)
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
-                        Text("Notes", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(credential.notes, style = MaterialTheme.typography.bodySmall)
+                        Text("Notes", style = PetalText.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(credential.notes, style = PetalText.cardBody)
                     }
                 }
             }
@@ -1314,7 +1331,6 @@ private fun PasswordDetailsSheet(
             val checkBtnShape = RoundedCornerShape(50.dp)
             FilledTonalButton(
                 onClick = {
-                    haptic.playClick(context)
                     breachState = BreachState.Checking
                     PasswordBreachAuditManager.checkPassword(credential.password) { isPwned, count ->
                         Handler(Looper.getMainLooper()).post {
@@ -1358,7 +1374,7 @@ private fun PasswordDetailsSheet(
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 text = "Found in ${state.count} public data breaches! Recommended to update.",
-                                style = MaterialTheme.typography.bodySmall,
+                                style = PetalText.cardBody,
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -1379,7 +1395,7 @@ private fun PasswordDetailsSheet(
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 text = "Safe! Not found in known public breaches.",
-                                style = MaterialTheme.typography.bodySmall,
+                                style = PetalText.cardBody,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -1427,10 +1443,7 @@ private fun PasswordDetailsSheet(
     }
 }
 
-/**
- * PasswordEditSheet
- * Editor sheet with flow preset chips and updated originUrl binding.
- */
+// PasswordEditSheet Editor sheet with flow preset chips and updated originUrl binding.
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun PasswordEditSheet(
@@ -1465,8 +1478,7 @@ private fun PasswordEditSheet(
         ) {
             Text(
                 text = if (initial == null) "Add Password" else "Edit Password",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
+                style = PetalText.dialogTitle,
                 color = MaterialTheme.colorScheme.onSurface
             )
 
@@ -1489,7 +1501,7 @@ private fun PasswordEditSheet(
                         originUrl = if (clean.startsWith("app://")) clean else "https://$clean"
                     }
                 },
-                label = { Text("Website Domain (e.g. google.com or app://pkg)") },
+                label = { Text("Website Domain (e.g. google.com or app://pkg)", maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                 singleLine = true,
                 shape = fieldShape,
                 colors = fieldColors,
@@ -1527,7 +1539,6 @@ private fun PasswordEditSheet(
             ) {
                 FilledTonalButton(
                     onClick = {
-                        haptic.playClick(context)
                         password = if (selectedPreset == PetalPasswordGenerator.Preset.CUSTOM) {
                             PetalPasswordGenerator.generate(
                                 length = customLength.toInt(),
@@ -1553,7 +1564,7 @@ private fun PasswordEditSheet(
                 }
             }
 
-            AnimatedVisibility(visible = showGeneratorOptions) {
+            AnimatedVisibility(visible = showGeneratorOptions, enter = androidx.compose.animation.fadeIn(PetalSpring.calm()) + androidx.compose.animation.expandIn(PetalSpring.calm()), exit = androidx.compose.animation.fadeOut(PetalSpring.calm()) + androidx.compose.animation.shrinkOut(PetalSpring.calm())) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1562,7 +1573,7 @@ private fun PasswordEditSheet(
                         .padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("Generator Preset", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                    Text("Generator Preset", style = PetalText.sectionHeader)
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -1573,16 +1584,9 @@ private fun PasswordEditSheet(
                                 selected = selectedPreset == preset,
                                 onClick = {
                                     selectedPreset = preset
-                                    haptic.playClick(context)
+                                    com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
                                 },
-                                label = { Text(preset.name.lowercase().replaceFirstChar { it.uppercaseChar() }, fontSize = 11.sp) },
-                                shape = RoundedCornerShape(12.dp),
-                                colors = FilterChipDefaults.filterChipColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                    labelColor = MaterialTheme.colorScheme.onSurface,
-                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                                ),
+                                label = { Text(preset.name.lowercase().replaceFirstChar { it.uppercaseChar() }, style = PetalText.chip) },
                                 border = null
                             )
                         }
@@ -1590,7 +1594,7 @@ private fun PasswordEditSheet(
 
                     if (selectedPreset == PetalPasswordGenerator.Preset.CUSTOM || selectedPreset == PetalPasswordGenerator.Preset.PIN) {
                         val range = if (selectedPreset == PetalPasswordGenerator.Preset.PIN) 4f..12f else 8f..32f
-                        Text("Length: ${customLength.toInt()} characters", style = MaterialTheme.typography.bodySmall)
+                        Text("Length: ${customLength.toInt()} characters", style = PetalText.rowSubtitle)
                         PetalSlider(
                             value = customLength.coerceIn(range.start, range.endInclusive),
                             onValueChange = { customLength = it },
@@ -1603,7 +1607,7 @@ private fun PasswordEditSheet(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("Include Special Symbols", style = MaterialTheme.typography.bodySmall)
+                                Text("Include Special Symbols", style = PetalText.rowTitle)
                                 IconSwitch(checked = includeSymbols, icon = Icons.Rounded.Check, onCheckedChange = { includeSymbols = it })
                             }
                         }

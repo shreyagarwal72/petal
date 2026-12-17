@@ -1,6 +1,5 @@
 /*
  * PetalLyricsSheet.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive Synchronized Karaoke Lyrics Sheet.
  * Faithfully redesigned with UI/UX, physics, and animations from PixelPlayer:
  *   - Synchronized line auto-scrolling with user drag hold-off (3.5s delay)
@@ -13,6 +12,9 @@
  */
 
 package com.petal.browser.media.lyrics
+
+import com.petal.browser.ui.components.PetalSpring
+import com.petal.browser.ui.theme.PetalText
 
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import android.graphics.Bitmap
@@ -67,11 +69,9 @@ import com.petal.browser.ui.containment.petalSheenIntensity
 import com.petal.browser.ui.kit.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import com.petal.browser.ui.kit.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -103,6 +103,8 @@ import com.petal.browser.haptics.PetalHapticEngine
 import com.petal.browser.media.PetalAudioPalette
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Icon
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -186,33 +188,22 @@ fun PetalLyricsSheet(
     val sheen = petalSheenIntensity("sp_liquid_glass_sheen", default = 0.35f)
     val sheetShape = BottomSheetDefaults.ExpandedShape
 
-    ModalBottomSheet(
+    com.petal.browser.ui.containment.PetalSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        shape = sheetShape,
-        containerColor = if (isGlass) Color.Transparent else audioPalette.surfaceContainerHighest,
-        contentColor = audioPalette.onSurface,
-        dragHandle = { BottomSheetDefaults.DragHandle() },
-        modifier = modifier.fillMaxHeight(0.92f)
+        containerColor = if (isGlass) null else audioPalette.surfaceContainerHighest,
+        blurSurface = com.petal.browser.ui.blur.PetalBlurSurface.MEDIA,
+        fillMaxContentHeight = true,
+        modifier = modifier.fillMaxHeight(0.92f),
     ) {
-        PetalGlassContainer(
-            modifier = Modifier.fillMaxSize(),
-            enabled = isGlass,
-            live = true
-        ) {
-            Surface(
-                shape = sheetShape,
-                color = if (isGlass) petalGroupSurfaceColor() else audioPalette.surfaceContainerHighest,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .liquidGlassChrome(sheetShape, enabled = isGlass, sheenIntensity = sheen)
-            ) {
+androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides audioPalette.onSurface) {
+
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(top = 8.dp)
                 ) {
-            // ── Top Header: Title, Artist, "Synced Lyrics" Badge, Dismiss Button ──
+            // Top Header: Title, Artist, "Synced Lyrics" Badge, Dismiss Button
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -227,8 +218,7 @@ fun PetalLyricsSheet(
                     ) {
                         Text(
                             text = "Lyrics",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
+                            style = PetalText.sheetTitle,
                             color = audioPalette.onSurface
                         )
                         if (lyrics.isSynced) {
@@ -239,8 +229,7 @@ fun PetalLyricsSheet(
                             ) {
                                 Text(
                                     text = "SYNCED",
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.ExtraBold,
+                                    style = PetalText.badge,
                                     color = audioPalette.seed,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                 )
@@ -249,7 +238,7 @@ fun PetalLyricsSheet(
                     }
                     Text(
                         text = "$title • $artist",
-                        style = MaterialTheme.typography.bodySmall,
+                        style = PetalText.pageSubtitle,
                         color = audioPalette.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -296,7 +285,7 @@ fun PetalLyricsSheet(
                 color = audioPalette.onSurface.copy(alpha = 0.08f)
             )
 
-            // ── Lyrics Body: Synced LazyColumn or Plain Text ──
+            // Lyrics Body: Synced LazyColumn or Plain Text
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -320,19 +309,19 @@ fun PetalLyricsSheet(
                             }
                             val animatedColor by animateColorAsState(
                                 targetValue = targetColor,
-                                animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
+                                animationSpec = PetalSpring.calm(),
                                 label = "lyricColor"
                             )
 
                             val scale by animateFloatAsState(
                                 targetValue = if (isActive) 1.05f else 1.0f,
-                                animationSpec = tween(durationMillis = 240),
+                                animationSpec = PetalSpring.calm(),
                                 label = "lyricScale"
                             )
 
                             Text(
                                 text = line.text.ifBlank { "♪" },
-                                fontSize = if (isActive) 23.sp else 18.sp,
+                                style = if (isActive) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
                                 fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium,
                                 color = animatedColor,
                                 lineHeight = if (isActive) 30.sp else 24.sp,
@@ -345,7 +334,6 @@ fun PetalLyricsSheet(
                                     }
                                     .clip(RoundedCornerShape(12.dp))
                                     .clickable {
-                                        PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.4f)
                                         onSeekTo(line.timeMs)
                                     }
                                     .padding(vertical = 4.dp, horizontal = 6.dp)
@@ -361,8 +349,7 @@ fun PetalLyricsSheet(
                         itemsIndexed(lyrics.plain, key = { index, line -> "${index}_${line.hashCode()}" }) { _, line ->
                             Text(
                                 text = line.ifBlank { "♪" },
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.Normal,
+                                style = PetalText.cardBody,
                                 color = audioPalette.onSurface.copy(alpha = 0.85f),
                                 lineHeight = 26.sp,
                                 modifier = Modifier.fillMaxWidth()
@@ -387,13 +374,12 @@ fun PetalLyricsSheet(
                         Spacer(Modifier.height(12.dp))
                         Text(
                             text = "No lyrics found for this track",
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.SemiBold,
+                            style = PetalText.emptyState,
                             color = audioPalette.onSurface
                         )
                         Text(
                             text = "Import a companion .lrc file to view synchronized karaoke lines",
-                            style = MaterialTheme.typography.bodySmall,
+                            style = PetalText.pageSubtitle,
                             color = audioPalette.onSurfaceVariant,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(top = 4.dp, bottom = 16.dp)
@@ -409,7 +395,7 @@ fun PetalLyricsSheet(
                 }
             }
 
-            // ── Bottom Integrated Mini-Player Strip ──
+            // Bottom Integrated Mini-Player Strip
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -464,15 +450,14 @@ fun PetalLyricsSheet(
                     ) {
                         Text(
                             text = title,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = PetalText.listItemTitle,
                             color = audioPalette.onSurface,
                             maxLines = 1,
                             modifier = Modifier.basicMarquee()
                         )
                         Text(
                             text = artist,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = PetalText.listItemMeta,
                             color = audioPalette.onSurfaceVariant,
                             maxLines = 1
                         )
@@ -485,7 +470,6 @@ fun PetalLyricsSheet(
                     ) {
                         IconButton(
                             onClick = {
-                                PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.3f)
                                 onPrevious()
                             },
                             modifier = Modifier.size(36.dp)
@@ -496,7 +480,6 @@ fun PetalLyricsSheet(
                         FilledTonalIconButton(
                             shape = com.petal.browser.ui.theme.ExpressiveButtonShape,
                             onClick = {
-                                PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.5f)
                                 onPlayPauseToggle()
                             },
                             colors = IconButtonDefaults.filledTonalIconButtonColors(
@@ -514,7 +497,6 @@ fun PetalLyricsSheet(
 
                         IconButton(
                             onClick = {
-                                PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.3f)
                                 onNext()
                             },
                             modifier = Modifier.size(36.dp)
@@ -525,7 +507,7 @@ fun PetalLyricsSheet(
                 }
             }
         }
+    
+}
     }
-}
-}
 }

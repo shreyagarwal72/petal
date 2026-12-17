@@ -1,5 +1,12 @@
 package com.petal.browser.compose.tabs
 
+import com.petal.browser.ui.components.PetalSpring
+import com.petal.browser.ui.theme.PetalText
+
+import com.petal.browser.ui.containment.PetalSheetPill
+import com.petal.browser.ui.containment.PetalSheetActionRow
+import com.petal.browser.ui.containment.PetalSheetTone
+import com.petal.browser.ui.containment.petalSheetSurface
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -26,16 +33,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material3.AlertDialog
 import com.petal.browser.ui.kit.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import com.petal.browser.ui.kit.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import com.petal.browser.ui.kit.TextButton
@@ -55,11 +58,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.petal.browser.ui.containment.PetalSheet
+import androidx.compose.material3.Icon
 
-/**
- * Zen Browser-style Workspace Sheet.
- * Bottom sheet interface for creating and customizing workspaces (name, accent color, and vector icon).
- */
+// Zen Browser-style Workspace Sheet. Bottom sheet interface for creating and customizing workspaces (name, accent color, and vector icon).
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun PetalWorkspaceSheet(
@@ -82,6 +83,7 @@ fun PetalWorkspaceSheet(
 
     PetalSheet(
         onDismissRequest = onDismiss,
+        blurSurface = com.petal.browser.ui.blur.PetalBlurSurface.TAB_MANAGER,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) {
         Column(
@@ -101,10 +103,7 @@ fun PetalWorkspaceSheet(
             ) {
                 Text(
                     text = if (isEditMode) "Edit Workspace" else "New Workspace",
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp
-                    ),
+                    style = PetalText.sheetTitle,
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
@@ -119,8 +118,7 @@ fun PetalWorkspaceSheet(
                 // Mini preview pill
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = activeColor.copy(alpha = 0.16f),
-                    border = BorderStroke(1.dp, activeColor.copy(alpha = 0.6f))
+                    color = activeColor.copy(alpha = 0.24f)
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -135,7 +133,7 @@ fun PetalWorkspaceSheet(
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = name.ifBlank { "Workspace" },
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                            style = PetalText.chip,
                             color = activeColor
                         )
                     }
@@ -143,7 +141,7 @@ fun PetalWorkspaceSheet(
             }
 
             // Name field
-            OutlinedTextField(
+            com.petal.browser.ui.kit.TextField(
                 value = name,
                 onValueChange = { name = it },
                 label = { Text("Workspace Name") },
@@ -151,17 +149,13 @@ fun PetalWorkspaceSheet(
                 singleLine = true,
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth(),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
-                )
             )
 
             // Color Palette Selector
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = "Accent Color",
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    style = PetalText.sectionHeader,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
@@ -182,7 +176,7 @@ fun PetalWorkspaceSheet(
 
                         val scale by animateFloatAsState(
                             targetValue = if (isSelected) 1.15f else 1.0f,
-                            animationSpec = spring(),
+                            animationSpec = PetalSpring.calm(),
                             label = "color_scale"
                         )
 
@@ -222,7 +216,7 @@ fun PetalWorkspaceSheet(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = "Icon",
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    style = PetalText.sectionHeader,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
@@ -249,7 +243,7 @@ fun PetalWorkspaceSheet(
                             } else {
                                 MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.50f)
                             },
-                            animationSpec = spring(),
+                            animationSpec = PetalSpring.calm(),
                             label = "icon_bg"
                         )
 
@@ -259,7 +253,7 @@ fun PetalWorkspaceSheet(
                             } else {
                                 Color.Transparent
                             },
-                            animationSpec = spring(),
+                            animationSpec = PetalSpring.calm(),
                             label = "icon_border"
                         )
 
@@ -291,62 +285,39 @@ fun PetalWorkspaceSheet(
             // Delete option for existing custom workspace
             if (isEditMode && targetWorkspace != null && !targetWorkspace.isDefault) {
                 Spacer(modifier = Modifier.height(4.dp))
-                OutlinedButton(
-                    onClick = { showDeleteConfirmDialog = true },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error
-                    ),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.6f))
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Delete,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Delete Workspace", fontWeight = FontWeight.SemiBold)
-                }
+                PetalSheetPill(
+                    text = "Delete Workspace",
+                    icon = Icons.Rounded.Delete,
+                    tone = PetalSheetTone.Danger,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { showDeleteConfirmDialog = true }
+                )
             }
 
             // Actions row: Cancel & Save
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                OutlinedButton(
-                    onClick = onDismiss,
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(50.dp),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Text("Cancel")
-                }
-
-                Button(
+            PetalSheetActionRow {
+                PetalSheetPill(
+                    text = "Cancel",
+                    icon = Icons.Rounded.Close,
+                    tone = PetalSheetTone.Secondary,
+                    modifier = Modifier.weight(0.4f),
+                    onClick = onDismiss
+                )
+                PetalSheetPill(
+                    text = if (isEditMode) "Save" else "Create",
+                    icon = Icons.Rounded.Check,
+                    tone = if (name.isNotBlank()) PetalSheetTone.Primary else PetalSheetTone.Neutral,
+                    modifier = Modifier.weight(0.6f),
                     onClick = {
-                        onSave(name.trim(), selectedIconName, selectedColorHex)
-                    },
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(50.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    enabled = name.isNotBlank()
-                ) {
-                    Text(if (isEditMode) "Save Changes" else "Create Workspace")
-                }
+                        if (name.isNotBlank()) onSave(name.trim(), selectedIconName, selectedColorHex)
+                    }
+                )
             }
         }
     }
 
     if (showDeleteConfirmDialog && targetWorkspace != null) {
-        AlertDialog(
+        com.petal.browser.ui.containment.PetalMaterialAlertDialog(
             onDismissRequest = { showDeleteConfirmDialog = false },
             title = { Text("Delete Workspace?") },
             text = {

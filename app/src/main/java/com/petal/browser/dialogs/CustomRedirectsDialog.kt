@@ -24,6 +24,7 @@
 package com.petal.browser.dialogs
 
 import com.petal.browser.ui.theme.ExpressiveButtonShape
+import com.petal.browser.ui.theme.PetalText
 import android.app.Dialog
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -53,7 +54,6 @@ import com.petal.browser.ui.kit.Button
 import androidx.compose.material3.ButtonDefaults
 import com.petal.browser.ui.kit.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import com.petal.browser.ui.kit.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.petal.browser.ui.kit.TextField
@@ -90,10 +90,9 @@ import com.petal.browser.ui.theme.PetalExpressiveTheme
 import com.petal.browser.view.PetalToast
 import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
+import androidx.compose.material3.Icon
 
-/**
- * Pure Kotlin & Compose Material 3 Expressive implementation of CustomRedirectsDialog.
- */
+// Pure Kotlin & Compose Material 3 Expressive implementation of CustomRedirectsDialog.
 class CustomRedirectsDialog : DialogFragment() {
 
     override fun onCreateView(
@@ -187,12 +186,12 @@ private fun CustomRedirectsDialogContent(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.ui_privacy_redirects),
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                        style = PetalText.dialogTitle,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = stringResource(R.string.ui_automatically_route_tracking_links_to),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = PetalText.dialogBody,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -211,7 +210,7 @@ private fun CustomRedirectsDialogContent(
                 ) {
                     Text(
                         text = stringResource(R.string.ui_no_custom_redirects_configured_yet),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = PetalText.emptyState,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -238,7 +237,7 @@ private fun CustomRedirectsDialogContent(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = redirect.source ?: "",
-                                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                        style = PetalText.listItemTitle,
                                         color = MaterialTheme.colorScheme.primary
                                     )
                                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -251,7 +250,7 @@ private fun CustomRedirectsDialogContent(
                                         Spacer(Modifier.width(4.dp))
                                         Text(
                                             text = redirect.target ?: "",
-                                            style = MaterialTheme.typography.bodySmall,
+                                            style = PetalText.listItemMeta,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
@@ -333,30 +332,17 @@ private fun CreateNewRedirectDialog(
     val sheen = com.petal.browser.ui.glass.rememberGlassSheen(isGlass)
     val dialogShape = MaterialTheme.shapes.extraLarge
 
-    androidx.compose.material3.BasicAlertDialog(
+    com.petal.browser.ui.containment.PetalDialogFrame(
         onDismissRequest = onDismiss,
-        modifier = Modifier.fillMaxWidth(0.90f)
     ) {
-        com.petal.browser.ui.glass.PetalGlassContainer(
-            modifier = Modifier.fillMaxWidth(),
-            enabled = isGlass,
-            live = true
-        ) {
-            Surface(
-                shape = dialogShape,
-                color = if (isGlass) com.petal.browser.ui.containment.petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHigh,
-                tonalElevation = if (isGlass) 0.dp else 8.dp,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .then(if (isGlass) Modifier.liquidGlassChrome(dialogShape, enabled = true, sheenIntensity = sheen) else Modifier)
-            ) {
+
             Column(
                 modifier = Modifier.padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Text(
                     text = stringResource(R.string.ui_new_custom_redirect),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    style = PetalText.dialogTitle,
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
@@ -422,7 +408,6 @@ private fun CreateNewRedirectDialog(
                     }
                 }
             }
-        }
-        }
+        
     }
 }

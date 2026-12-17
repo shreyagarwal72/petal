@@ -1,5 +1,8 @@
 package com.petal.browser.compose.store
 
+import com.petal.browser.ui.components.PetalSpring
+import com.petal.browser.ui.theme.PetalText
+
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import com.petal.browser.ui.components.PetalExpressiveScrollBar
@@ -59,14 +62,12 @@ import com.petal.browser.predictive.PetalPredictiveBackSurface
 import com.petal.browser.predictive.PetalScreenWrapper
 import com.petal.browser.ui.components.ExpressiveHeader
 import com.petal.browser.ui.components.IconSwitch
-import com.petal.browser.ui.components.M3ExpressiveVariableBackground
 import com.petal.browser.ui.containment.*
 import com.petal.browser.ui.theme.PetalExpressiveTheme
 import kotlinx.coroutines.launch
 
 /**
  * PetalBrowserStoreScreen
- * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive Browser Store & Hub:
  * - Redesigned with Petal Containment System (PetalSettingsSection, PetalHeroCard,
  *   PetalGroupListRow, PetalConnectedButtonGroup, PetalGroupIconBadge).
@@ -95,13 +96,12 @@ object PetalBrowserStoreBridge {
                     onDispose { PetalContentSnapshot.clear() }
                 }
                 val sp = PreferenceManager.getDefaultSharedPreferences(activity)
-                val fontName = sp.getString("sp_app_font", "GS_FLEX") ?: "GS_FLEX"
                 val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                 val paletteId = sp.getString("sp_palette_id", com.petal.browser.ui.theme.defaultPaletteId) ?: com.petal.browser.ui.theme.defaultPaletteId
                 val dynamicColor = sp.getBoolean("useDynamicColor", com.petal.browser.ui.theme.isDynamicColorSupported)
                 val isAmoled = sp.getBoolean("sp_amoled", false)
 
-                val appFont = remember(fontName) { com.petal.browser.ui.theme.AppFont.fromName(fontName) }
+                val fontState = com.petal.browser.ui.theme.rememberFontState()
                 val colorStyle = remember(styleName) {
                     try { com.petal.browser.ui.theme.ColorStyle.valueOf(styleName) } catch (e: Exception) { com.petal.browser.ui.theme.ColorStyle.TONAL_SPOT }
                 }
@@ -109,7 +109,7 @@ object PetalBrowserStoreBridge {
                 PetalExpressiveTheme(
                     dynamicColor = dynamicColor,
                     useAmoled = isAmoled,
-                    appFont = appFont,
+                    fontState = fontState,
                     colorStyle = colorStyle,
                     paletteId = paletteId
                 ) {
@@ -179,16 +179,8 @@ fun PetalBrowserStoreScreen(
                 }
             ) { innerPadding ->
                 Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-                    M3ExpressiveVariableBackground(modifier = Modifier.fillMaxSize(), pageSeed = "petal_browser_store")
-
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        // Expressive Header
-                        ExpressiveHeader(
-                            title = stringResource(R.string.ui_browser_store_title),
-                            subtitle = stringResource(R.string.ui_browser_store_subtitle),
-                            onBack = { if (hasSubOverlay) searchQuery = "" else onDismiss() }
-                        )
-
+                    val headerGlassPaneS = com.petal.browser.ui.components.rememberHeaderGlassActive()
+                    val headerExtrasS: @Composable () -> Unit = {
                         // Containment Navigation: Connected Button Group
                         Box(
                             modifier = Modifier
@@ -233,6 +225,24 @@ fun PetalBrowserStoreScreen(
                                 .padding(horizontal = 16.dp, vertical = 4.dp)
                                 .liquidGlassChrome(shape = storeSearchShape, enabled = isGlass, sheenIntensity = 0.45f), glass = false
                         )
+                    }
+                    com.petal.browser.ui.components.PetalGlassHeaderLayout(
+                        modifier = Modifier.fillMaxSize(),
+                        pageBackground = { com.petal.browser.ui.components.PetalPageBackground(pageKey = "petal_browser_store", modifier = Modifier.fillMaxSize()) },
+                        header = { headerModifier, headerBackdrop ->
+                            ExpressiveHeader(
+                                modifier = headerModifier,
+                                backdrop = headerBackdrop,
+
+                            title = stringResource(R.string.ui_browser_store_title),
+                            subtitle = stringResource(R.string.ui_browser_store_subtitle),
+                            onBack = { if (hasSubOverlay) searchQuery = "" else onDismiss() },
+                                bottomContent = if (headerGlassPaneS) { { headerExtrasS() } } else null
+                            )
+                        }
+                    ) { topInset ->
+                        Column(Modifier.fillMaxSize()) {
+                            if (!headerGlassPaneS) headerExtrasS()
 
                         // Content Pages Area with weight(1f) to ensure full layout reach
                         Box(
@@ -243,7 +253,7 @@ fun PetalBrowserStoreScreen(
                             AnimatedContent(
                                 targetState = selectedTabIndex,
                                 transitionSpec = {
-                                    fadeIn() togetherWith fadeOut()
+                                    fadeIn(animationSpec = PetalSpring.calm()) togetherWith fadeOut(animationSpec = PetalSpring.calm())
                                 },
                                 label = "StoreTabContentTransition"
                             ) { tabIndex ->
@@ -255,7 +265,6 @@ fun PetalBrowserStoreScreen(
                                         installedExtensions = installedExtensions,
                                         isBusy = isExtensionBusy,
                                         onInstall = { addon ->
-                                            PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.HEAVY_CLICK, 0.8f)
                                             PetalExtensionManager.install(addon.downloadUrl) { success, message ->
                                                 coroutineScope.launch {
                                                     snackbarHostState.showSnackbar(
@@ -274,7 +283,7 @@ fun PetalBrowserStoreScreen(
                                         searchQuery = searchQuery,
                                         installedScriptIds = installedScriptIds,
                                         onToggleScript = { script, install ->
-                                            PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.5f)
+                                            com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
                                             PetalStoreCatalog.setScriptInstalled(context, script.id, install)
                                             installedScriptIds = PetalStoreCatalog.getInstalledScriptIds(context)
                                             coroutineScope.launch {
@@ -288,7 +297,7 @@ fun PetalBrowserStoreScreen(
                                         searchQuery = searchQuery,
                                         subscribedFilterIds = subscribedFilterIds,
                                         onToggleFilterList = { filter, subscribe ->
-                                            PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.5f)
+                                            com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
                                             coroutineScope.launch {
                                                 val result = PetalStoreCatalog.setFilterListSubscribed(context, filter.id, subscribe)
                                                 subscribedFilterIds = PetalStoreCatalog.getSubscribedFilterListIds(context)
@@ -306,6 +315,7 @@ fun PetalBrowserStoreScreen(
                                 }
                             }
                         }
+                        }
                     }
                 }
             }
@@ -317,9 +327,9 @@ fun PetalBrowserStoreScreen(
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+
 // Subpage 1: Extensions / Add-ons
-// ─────────────────────────────────────────────────────────────────────────────
+
 @Composable
 private fun StoreExtensionsPage(
     searchQuery: String,
@@ -355,7 +365,10 @@ private fun StoreExtensionsPage(
         }
     }
 
+    val featuredAddons = remember(allAddons) { allAddons.sortedByDescending { it.rating }.take(8) }
+
     Column(modifier = Modifier.fillMaxSize()) {
+        Spacer(Modifier.height(com.petal.browser.ui.components.LocalGlassHeaderInset.current))
         // Category Filter Chips
         LazyRow(
             modifier = Modifier
@@ -368,13 +381,6 @@ private fun StoreExtensionsPage(
                     selected = selectedCategory == category,
                     onClick = { onSelectCategory(category) },
                     label = { Text(category.displayName, fontWeight = if (selectedCategory == category) FontWeight.Bold else FontWeight.Medium) },
-                    shape = RoundedCornerShape(14.dp),
-                    colors = FilterChipDefaults.filterChipColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        labelColor = MaterialTheme.colorScheme.onSurface,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    ),
                     border = null
                 )
             }
@@ -419,18 +425,26 @@ private fun StoreExtensionsPage(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = "Firefox WebExtensions",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
+                                    style = PetalText.cardTitle,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
                                     text = "Curated add-ons verified for Petal GeckoView with 1-tap installation.",
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = PetalText.cardBody,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
                     }
+                }
+
+                item(key = "featured_addons") {
+                    FeaturedAddonsRow(
+                        addons = featuredAddons,
+                        installedExtensions = installedExtensions,
+                        isBusy = isBusy,
+                        onInstall = onInstall
+                    )
                 }
 
                 // Render each categorized PetalSettingsSection
@@ -500,6 +514,75 @@ private fun StoreExtensionsPage(
     }
 }
 
+// Top-rated add-ons in a horizontal uncontained carousel (fixed width cards, no mask).
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun FeaturedAddonsRow(
+    addons: List<PetalStoreCatalog.StoreAddon>,
+    installedExtensions: List<PetalExtensionManager.InstalledExtension>,
+    isBusy: Boolean,
+    onInstall: (PetalStoreCatalog.StoreAddon) -> Unit
+) {
+    if (addons.isEmpty()) return
+    val context = LocalContext.current
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = stringResource(R.string.ui_store_featured),
+            style = PetalText.sectionHeader,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
+        )
+        val state = androidx.compose.material3.carousel.rememberCarouselState { addons.size }
+        androidx.compose.material3.carousel.HorizontalUncontainedCarousel(
+            state = state,
+            itemWidth = 156.dp,
+            itemSpacing = 8.dp,
+            modifier = Modifier.fillMaxWidth().height(148.dp),
+            contentPadding = PaddingValues(horizontal = 0.dp),
+        ) { index ->
+            val addon = addons[index]
+            val isInstalled = installedExtensions.any { PetalStoreCatalog.isAddonInstalled(addon, it) }
+            val iconUrl = PetalCuratedExtensionsData.getAmoIconUrl(addon.amoSlug) ?: PetalCuratedExtensionsData.getAmoIconUrl(addon.id)
+            val visual = PetalCuratedExtensionsData.getVisual(addon.amoSlug)
+            Surface(
+                onClick = { if (!isInstalled && !isBusy) onInstall(addon) },
+                shape = MaterialTheme.shapes.extraLarge,
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.fillMaxSize()
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(14.dp),
+                    verticalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Box(
+                        modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (!iconUrl.isNullOrBlank()) {
+                            AsyncImage(
+                                model = ImageRequest.Builder(context).data(iconUrl).crossfade(true).build(),
+                                contentDescription = addon.name,
+                                modifier = Modifier.size(32.dp)
+                            )
+                        } else {
+                            Icon(visual?.icon ?: Icons.Rounded.Extension, null, tint = visual?.accentColor ?: MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
+                        }
+                    }
+                    Column {
+                        Text(addon.name, style = PetalText.cardTitle, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        Text(
+                            text = if (isInstalled) stringResource(R.string.ui_store_installed_short) else addon.category.displayName,
+                            style = PetalText.cardBody,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun StoreAddonRow(
     addon: PetalStoreCatalog.StoreAddon,
@@ -548,10 +631,10 @@ private fun StoreAddonRow(
             ) {
                 Text(
                     text = addon.name,
-                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
+                    style = PetalText.rowTitle,
+                    modifier = Modifier.weight(1f, fill = false),
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
                 Surface(
                     shape = RoundedCornerShape(50),
@@ -563,16 +646,14 @@ private fun StoreAddonRow(
                         horizontalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         Icon(Icons.Rounded.Star, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(11.dp))
-                        Text(addon.rating.toString(), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onTertiaryContainer)
+                        Text(addon.rating.toString(), style = PetalText.badge, color = MaterialTheme.colorScheme.onTertiaryContainer)
                     }
                 }
             }
             Text(
                 text = addon.description,
-                style = MaterialTheme.typography.bodySmall,
+                style = PetalText.cardBody,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
             )
         },
         trailing = {
@@ -603,9 +684,9 @@ private fun StoreAddonRow(
     )
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+
 // Subpage 2: Petal Scripts ("Toppings")
-// ─────────────────────────────────────────────────────────────────────────────
+
 @Composable
 private fun StoreScriptsPage(
     searchQuery: String,
@@ -628,7 +709,7 @@ private fun StoreScriptsPage(
             contentPadding = PaddingValues(
             start = 16.dp,
             end = 16.dp,
-            top = 8.dp,
+            top = 8.dp + com.petal.browser.ui.components.LocalGlassHeaderInset.current,
             bottom = 32.dp
         ),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -655,13 +736,12 @@ private fun StoreScriptsPage(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(R.string.ui_store_verified_by_petal),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = PetalText.cardTitle,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
                         Text(
                             text = stringResource(R.string.ui_store_scripts_catalog_desc),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = PetalText.cardBody,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -711,10 +791,10 @@ private fun StoreScriptsPage(
                                 ) {
                                     Text(
                                         text = script.name,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f, fill = false)
+                                        style = PetalText.rowTitle,
+                                        modifier = Modifier.weight(1f, fill = false),
+                                        maxLines = 2,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                     )
                                     if (isVerified) {
                                         Surface(
@@ -723,8 +803,7 @@ private fun StoreScriptsPage(
                                         ) {
                                             Text(
                                                 text = "SHA-256",
-                                                fontSize = 9.sp,
-                                                fontWeight = FontWeight.Bold,
+                                                style = PetalText.badge,
                                                 color = MaterialTheme.colorScheme.primary,
                                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                             )
@@ -733,10 +812,8 @@ private fun StoreScriptsPage(
                                 }
                                 Text(
                                     text = script.description,
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = PetalText.rowSubtitle,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
                                 )
                             },
                             trailing = {
@@ -765,9 +842,9 @@ private fun StoreScriptsPage(
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+
 // Subpage 3: Filter Lists
-// ─────────────────────────────────────────────────────────────────────────────
+
 @Composable
 private fun StoreFilterListsPage(
     searchQuery: String,
@@ -790,7 +867,7 @@ private fun StoreFilterListsPage(
             contentPadding = PaddingValues(
             start = 16.dp,
             end = 16.dp,
-            top = 8.dp,
+            top = 8.dp + com.petal.browser.ui.components.LocalGlassHeaderInset.current,
             bottom = 32.dp
         ),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -817,13 +894,12 @@ private fun StoreFilterListsPage(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "Petal Shield Filters",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = PetalText.cardTitle,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = stringResource(R.string.ui_store_filter_catalog_desc),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = PetalText.cardBody,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -872,10 +948,10 @@ private fun StoreFilterListsPage(
                                 ) {
                                     Text(
                                         text = filter.name,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f, fill = false)
+                                        style = PetalText.rowTitle,
+                                        modifier = Modifier.weight(1f, fill = false),
+                                        maxLines = 2,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                     )
                                     Surface(
                                         shape = RoundedCornerShape(50),
@@ -883,8 +959,7 @@ private fun StoreFilterListsPage(
                                     ) {
                                         Text(
                                             text = filter.ruleCount,
-                                            fontSize = 9.sp,
-                                            fontWeight = FontWeight.Bold,
+                                            style = PetalText.badge,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                         )
@@ -892,10 +967,8 @@ private fun StoreFilterListsPage(
                                 }
                                 Text(
                                     text = filter.description,
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = PetalText.rowSubtitle,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
                                 )
                             },
                             trailing = {
@@ -924,9 +997,7 @@ private fun StoreFilterListsPage(
     }
 }
 
-/**
- * Clean Material 3 Expressive empty state card for store pages
- */
+// Clean Material 3 Expressive empty state card for store pages
 @Composable
 private fun StoreEmptyStateCard(
     message: String,
@@ -962,7 +1033,7 @@ private fun StoreEmptyStateCard(
             }
             Text(
                 text = message,
-                style = MaterialTheme.typography.bodyMedium,
+                style = PetalText.emptyState,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = FontWeight.Medium
             )

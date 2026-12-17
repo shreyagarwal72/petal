@@ -49,14 +49,13 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.petal.browser.ui.theme.PetalText
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
@@ -76,7 +75,7 @@ enum class PetalPermissionType(
     val title: String,
     val description: String,
     val icon: ImageVector,
-    /** Kept for other callers (recording indicators). The dialog itself uses theme colours. */
+    // Kept for other callers (recording indicators). The dialog itself uses theme colours.
     val accentColor: Color
 ) {
     LOCATION(
@@ -141,7 +140,7 @@ enum class PetalPermissionType(
     )
 }
 
-/** Theme-driven colours for each permission type, so the dialog follows the app palette. */
+// Theme-driven colours for each permission type, so the dialog follows the app palette.
 private data class PermissionAccent(val container: Color, val onContainer: Color, val strong: Color)
 
 @Composable
@@ -159,7 +158,7 @@ private fun PetalPermissionType.accent(): PermissionAccent {
     }
 }
 
-/** "Allow <host> ..." split around the host so the host can be highlighted. */
+// "Allow <host> ..." split around the host so the host can be highlighted.
 private fun PetalPermissionType.titleSuffix(): String = when (this) {
     PetalPermissionType.LOCATION -> " to use your location?"
     PetalPermissionType.CAMERA -> " to use your camera?"
@@ -173,7 +172,7 @@ private fun PetalPermissionType.titleSuffix(): String = when (this) {
     PetalPermissionType.TRACKING -> " to track your browsing across sites?"
 }
 
-/** A softly scalloped circle: the expressive "cookie" badge shape. */
+// A softly scalloped circle: the expressive "cookie" badge shape.
 internal class ScallopShape(private val bumps: Int = 9, private val amplitude: Float = 0.055f) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
         val path = Path()
@@ -240,9 +239,9 @@ fun PetalPermissionDialog(
     ) {
         AnimatedVisibility(
             visibleState = enter,
-            enter = fadeIn(PetalSpring.fadeIn()) + scaleIn(PetalSpring.dialog(), initialScale = 0.9f),
-            exit = androidx.compose.animation.fadeOut(PetalSpring.fadeOut()) +
-                androidx.compose.animation.scaleOut(PetalSpring.exit(), targetScale = 0.94f)
+            enter = fadeIn(PetalSpring.calm()) + scaleIn(PetalSpring.calm(), initialScale = 0.9f),
+            exit = androidx.compose.animation.fadeOut(PetalSpring.calm()) +
+                androidx.compose.animation.scaleOut(PetalSpring.calm(), targetScale = 0.94f)
         ) {
             Surface(
                 modifier = Modifier
@@ -307,7 +306,7 @@ fun PetalPermissionDialog(
                             )
                             Text(
                                 text = displayHost,
-                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                                style = PetalText.chip,
                                 color = scheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -323,19 +322,13 @@ fun PetalPermissionDialog(
                             withStyle(SpanStyle(color = accent.strong)) { append(displayHost) }
                             append(type.titleSuffix())
                         },
-                        style = MaterialTheme.typography.headlineSmall.copy(
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 24.sp,
-                            lineHeight = 30.sp
-                        ),
-                        color = scheme.onSurface,
+                        style = PetalText.dialogTitle,
                         textAlign = TextAlign.Center
                     )
 
                     Text(
                         text = type.description,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 20.sp),
-                        color = scheme.onSurfaceVariant,
+                        style = PetalText.dialogBody,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(horizontal = 4.dp)
                     )
@@ -353,7 +346,7 @@ fun PetalPermissionDialog(
                                 value = rememberDecision,
                                 role = Role.Switch,
                                 onValueChange = {
-                                    PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.6f)
+                                    com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
                                     rememberDecision = it
                                 }
                             )
@@ -378,13 +371,11 @@ fun PetalPermissionDialog(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "Remember for this site",
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                color = scheme.onSurface
+                                style = PetalText.rowTitle
                             )
                             Text(
                                 text = "Don't ask again on future visits",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = scheme.onSurfaceVariant
+                                style = PetalText.rowSubtitle
                             )
                         }
                         PetalSwitch(
@@ -403,7 +394,6 @@ fun PetalPermissionDialog(
                     ) {
                         Button(
                             onClick = {
-                                PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.7f)
                                 onDeny(rememberDecision)
                             },
                             shape = RoundedCornerShape(topStart = 50.dp, bottomStart = 50.dp, topEnd = 6.dp, bottomEnd = 6.dp),
@@ -419,14 +409,13 @@ fun PetalPermissionDialog(
                             Spacer(Modifier.width(6.dp))
                             Text(
                                 text = "Don't allow",
-                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold, fontSize = 15.sp),
+                                style = PetalText.button,
                                 maxLines = 1
                             )
                         }
 
                         Button(
                             onClick = {
-                                PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.8f)
                                 onAllow(rememberDecision)
                             },
                             shape = RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 50.dp, bottomEnd = 50.dp),
@@ -442,7 +431,7 @@ fun PetalPermissionDialog(
                             Spacer(Modifier.width(6.dp))
                             Text(
                                 text = "Allow",
-                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold, fontSize = 15.sp),
+                                style = PetalText.button,
                                 maxLines = 1
                             )
                         }
@@ -453,7 +442,7 @@ fun PetalPermissionDialog(
     }
 }
 
-/** Pill button whose corners tighten while pressed (Material 3 Expressive press morph). */
+// Pill button whose corners tighten while pressed (Material 3 Expressive press morph).
 @Composable
 internal fun PermissionActionButton(
     text: String,
@@ -467,14 +456,14 @@ internal fun PermissionActionButton(
     val pressed by interaction.collectIsPressedAsState()
     val corner by animateDpAsState(
         targetValue = if (pressed) 16.dp else 28.dp,
-        animationSpec = PetalSpring.press(),
+        animationSpec = PetalSpring.quick(),
         label = "perm_btn_corner"
     )
     val shape = RoundedCornerShape(corner)
     val content: @Composable RowScope.() -> Unit = {
         Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(8.dp))
-        Text(text, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold, fontSize = 16.sp), maxLines = 1)
+        Text(text, style = PetalText.button, maxLines = 1)
     }
     if (filled) {
         Button(
@@ -502,9 +491,7 @@ internal fun PermissionActionButton(
     }
 }
 
-/**
- * Java interop: shows the permission prompt in its own transparent, centred window.
- */
+// Java interop: shows the permission prompt in its own transparent, centred window.
 object PetalPermissionDialogBridge {
 
     @JvmStatic
@@ -526,14 +513,27 @@ object PetalPermissionDialogBridge {
         onAllow: (remember: Boolean) -> Unit,
         onDeny: (remember: Boolean) -> Unit
     ) {
+        val resolved = java.util.concurrent.atomic.AtomicBoolean(false)
+        fun completeOnce(block: () -> Unit) {
+            if (resolved.compareAndSet(false, true)) {
+                block()
+            }
+        }
+
         var currContext = context
         while (currContext is android.content.ContextWrapper) {
             if (currContext is androidx.activity.ComponentActivity) break
             currContext = currContext.baseContext
         }
 
-        val activity = currContext as? androidx.activity.ComponentActivity ?: return
-        if (activity.isFinishing || activity.isDestroyed) return
+        val activity = currContext as? androidx.activity.ComponentActivity ?: run {
+            completeOnce { onDeny(false) }
+            return
+        }
+        if (activity.isFinishing || activity.isDestroyed) {
+            completeOnce { onDeny(false) }
+            return
+        }
 
         val dialog = android.app.Dialog(activity)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
@@ -556,11 +556,11 @@ object PetalPermissionDialogBridge {
                             origin = origin,
                             onAllow = { remember ->
                                 try { dialog.dismiss() } catch (_: Exception) {}
-                                onAllow(remember)
+                                completeOnce { onAllow(remember) }
                             },
                             onDeny = { remember ->
                                 try { dialog.dismiss() } catch (_: Exception) {}
-                                onDeny(remember)
+                                completeOnce { onDeny(remember) }
                             }
                         )
                     }
@@ -568,20 +568,34 @@ object PetalPermissionDialogBridge {
             }
         }
 
+        var unbindBlur: (() -> Unit)? = null
         dialog.setContentView(composeView)
         dialog.setCancelable(true)
         dialog.setCanceledOnTouchOutside(true)
-        dialog.setOnCancelListener { onDeny(false) }
+        dialog.setOnCancelListener { completeOnce { onDeny(false) } }
         dialog.window?.let { win ->
             win.setBackgroundDrawableResource(android.R.color.transparent)
             win.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             win.setGravity(Gravity.CENTER)
             win.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            // Light dim so the live page stays vivid through the glass.
+            // Live blur behind the dialog; falls back to the light dim (page stays vivid through the glass).
             win.setDimAmount(0.12f)
+            unbindBlur = com.petal.browser.ui.blur.bindPetalWindowBlur(
+                context = activity,
+                window = win,
+                surface = com.petal.browser.ui.blur.PetalBlurSurface.DIALOGS,
+                fallbackDim = 0.12f,
+            )
+        }
+        dialog.setOnDismissListener {
+            unbindBlur?.invoke()
+            unbindBlur = null
+            completeOnce { onDeny(false) }
         }
         try {
             dialog.show()
-        } catch (_: Exception) {}
+        } catch (_: Exception) {
+            completeOnce { onDeny(false) }
+        }
     }
 }

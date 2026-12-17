@@ -22,7 +22,6 @@ import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -38,6 +37,7 @@ import com.petal.browser.ui.containment.isLiquidGlassEnabled
 import com.petal.browser.ui.containment.liquidGlassChrome
 import com.petal.browser.ui.containment.petalGroupSurfaceColor
 import com.petal.browser.ui.glass.rememberGlassSheen
+import androidx.compose.material3.Icon
 
 /**
  * A collapsing Medium Top App Bar with Zenith-style animated title transitions.
@@ -65,12 +65,12 @@ fun PetalCollapsingTopAppBar(
     val collapsedFraction = scrollBehavior.state.collapsedFraction
     val titleStartPadding = animateDpAsState(
         targetValue = if (collapsedFraction > 0.5f) 8.dp else 0.dp,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        animationSpec = PetalSpring.calm(),
         label = "petalHeaderTitleStartPadding",
     )
     val buttonScale by animateFloatAsState(
         targetValue = if (collapsedFraction > 0.5f) 1.0f else 0.94f,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        animationSpec = PetalSpring.calm(),
         label = "petalHeaderBackButtonScale"
     )
 
@@ -104,19 +104,16 @@ fun PetalCollapsingTopAppBar(
             AnimatedContent(
                 targetState = title,
                 transitionSpec = {
-                    (fadeIn(animationSpec = spring(stiffness = Spring.StiffnessLow)) +
+                    (fadeIn(animationSpec = PetalSpring.calm()) +
                             scaleIn(
                                 initialScale = 0.92f,
-                                animationSpec = spring(
-                                    dampingRatio = Spring.DampingRatioLowBouncy,
-                                    stiffness = Spring.StiffnessLow
-                                )
+                                animationSpec = PetalSpring.calm()
                             ))
                         .togetherWith(
-                            fadeOut(animationSpec = spring(stiffness = Spring.StiffnessLow)) +
+                            fadeOut(animationSpec = PetalSpring.calm()) +
                                     scaleOut(
                                         targetScale = 0.92f,
-                                        animationSpec = spring(stiffness = Spring.StiffnessLow)
+                                        animationSpec = PetalSpring.calm()
                                     )
                         )
                 },
@@ -133,7 +130,7 @@ fun PetalCollapsingTopAppBar(
         navigationIcon = {
             Crossfade(
                 targetState = collapsedFraction > 0.5f,
-                animationSpec = PetalSpring.crossfade(),
+                animationSpec = PetalSpring.calm(),
                 label = "petalHeaderBackButtonMorph",
             ) { scrolled ->
                 val btnModifier = Modifier.graphicsLayer {

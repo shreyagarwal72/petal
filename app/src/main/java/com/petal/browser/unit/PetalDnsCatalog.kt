@@ -65,14 +65,14 @@ object PetalDnsCatalog {
     @JvmStatic
     fun isValidNextDnsProfileId(id: String?): Boolean = id != null && profileIdRegex.matches(id.trim())
 
-    /** Personal NextDNS endpoint when a valid profile ID is set, otherwise the generic one. */
+    // Personal NextDNS endpoint when a valid profile ID is set, otherwise the generic one.
     @JvmStatic
     fun nextDnsUrl(profileId: String?): String {
         val id = profileId?.trim()
         return if (isValidNextDnsProfileId(id)) "https://dns.nextdns.io/$id" else "https://dns.nextdns.io/dns-query"
     }
 
-    /** Only catalog modes are valid presets; CUSTOM and OFF are handled by the caller. */
+    // Only catalog modes are valid presets; CUSTOM and OFF are handled by the caller.
     @JvmStatic
     fun validateCatalog(): List<String> {
         val problems = mutableListOf<String>()

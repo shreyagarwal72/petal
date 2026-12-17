@@ -1,5 +1,8 @@
 package com.petal.browser.compose.tabs
 
+import com.petal.browser.ui.components.PetalSpring
+import com.petal.browser.ui.theme.PetalText
+
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import androidx.compose.ui.graphics.asImageBitmap
 import com.petal.browser.predictive.PetalPredictiveBackSurface
@@ -47,7 +50,6 @@ import com.petal.browser.security.BiometricLockManager
 import com.petal.browser.ui.components.ExpressiveHeader
 import com.petal.browser.ui.components.ExpressiveTabGroupPill
 import com.petal.browser.ui.components.HeaderActionIcon
-import com.petal.browser.ui.components.M3ExpressiveVariableBackground
 import com.petal.browser.ui.components.PetalShapedPasswordInput
 import com.petal.browser.ui.containment.PetalAlertDialog
 import com.petal.browser.ui.containment.PetalGroupIconBadge
@@ -72,12 +74,10 @@ fun PetalRecentlyClosedVault(
     onDismiss: () -> Unit,
     onRestoreTab: (ClosedTabRecord) -> Unit,
     accentColor: Color,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRestoreAll: ((List<ClosedTabRecord>) -> Unit)? = null
 ) {
     val context = LocalContext.current
-    LaunchedEffect(Unit) {
-        PetalRecentlyClosedManager.init(context)
-    }
 
     var lockType by remember { mutableStateOf(PetalRecentlyClosedManager.getLockType(context)) }
     var hasPassword by remember { mutableStateOf(PetalRecentlyClosedManager.hasPasswordConfigured(context)) }
@@ -86,11 +86,13 @@ fun PetalRecentlyClosedVault(
     // Whether vault is currently unlocked
     var isUnlocked by remember { mutableStateOf(lockType == "none") }
 
-    // Authentication UI state
+    // Authentication & UI state
     var passwordInput by remember { mutableStateOf("") }
     var passwordError by remember { mutableStateOf(false) }
     var showSettingsPage by remember { mutableStateOf(false) }
     var showForgotLockDialog by remember { mutableStateOf(false) }
+    var showClearAllConfirm by remember { mutableStateOf(false) }
+    var vaultSearchQuery by remember { mutableStateOf("") }
 
     // List of records
     var records by remember { mutableStateOf(PetalRecentlyClosedManager.getRecentlyClosedTabs()) }
@@ -98,14 +100,21 @@ fun PetalRecentlyClosedVault(
         records = PetalRecentlyClosedManager.getRecentlyClosedTabs()
     }
 
+    LaunchedEffect(Unit) {
+        PetalRecentlyClosedManager.init(context)
+        PetalRecentlyClosedManager.pruneExpiredTabs(context)
+        refreshRecords()
+        lockType = PetalRecentlyClosedManager.getLockType(context)
+        hasPassword = PetalRecentlyClosedManager.hasPasswordConfigured(context)
+        isUnlocked = (lockType == "none")
+    }
+
     // Back navigation: dialog / settings sub-page -> vault page (vault dismissal handled by PetalPredictiveBackSurface)
-    val hasSubOverlay = showForgotLockDialog || showSettingsPage
-    androidx.activity.compose.BackHandler(enabled = hasSubOverlay) {
-        if (showForgotLockDialog) {
-            showForgotLockDialog = false
-        } else if (showSettingsPage) {
-            showSettingsPage = false
-        }
+    val hasSubOverlay = showForgotLockDialog || showClearAllConfirm || showSettingsPage
+    // The settings sub-page is a real layer with its own predictive back (PetalSubPageHost); dialogs use BackHandler.
+    androidx.activity.compose.BackHandler(enabled = showForgotLockDialog || showClearAllConfirm) {
+        showForgotLockDialog = false
+        showClearAllConfirm = false
     }
 
     // Trigger biometric if lockType is biometric
@@ -119,7 +128,6 @@ fun PetalRecentlyClosedVault(
                     subtitle = "Verify your identity to access recently closed tabs",
                     onSuccess = {
                         isUnlocked = true
-                        PetalHapticEngine.getInstance(context).playClick(context)
                     },
                     onError = {
                         // Keep locked on error/cancel
@@ -140,27 +148,31 @@ fun PetalRecentlyClosedVault(
                 modifier = modifier.fillMaxSize(),
                 color = MaterialTheme.colorScheme.background
             ) {
+        com.petal.browser.predictive.PetalSubPageHost(
+            visible = showSettingsPage,
+            onBack = { showSettingsPage = false },
+            parent = {
         Box(Modifier.fillMaxSize()) {
-            M3ExpressiveVariableBackground(
+            com.petal.browser.ui.components.PetalGlassHeaderLayout(
                 modifier = Modifier.fillMaxSize(),
-                pageSeed = if (showSettingsPage) "vault_settings" else "vault_page"
-            )
-
-            Column(modifier = Modifier.fillMaxSize()) {
+                pageBackground = {
+                    com.petal.browser.ui.components.PetalPageBackground(pageKey = "vault_page", modifier = Modifier.fillMaxSize())
+                },
+                header = { headerModifier, headerBackdrop ->
                 ExpressiveHeader(
+                    modifier = headerModifier,
+                    backdrop = headerBackdrop,
                     title = when {
-                        showSettingsPage -> "Vault Settings"
                         isUnlocked -> "Closed Tabs Vault"
                         else -> "Locked Vault"
                     },
                     subtitle = when {
-                        showSettingsPage -> "Retention & protection"
                         isUnlocked -> if (records.size == 1) "1 tab saved" else "${records.size} tabs saved"
                         else -> "Unlock to view closed tabs"
                     },
-                    onBack = { if (showForgotLockDialog) showForgotLockDialog = false else if (showSettingsPage) showSettingsPage = false else onDismiss() },
+                    onBack = { if (showForgotLockDialog) showForgotLockDialog = false else onDismiss() },
                     actions = {
-                        if (isUnlocked && !showSettingsPage) {
+                        if (isUnlocked) {
                             HeaderActionIcon(
                                 icon = Icons.Rounded.Settings,
                                 contentDescription = stringResource(R.string.ui_vault_settings),
@@ -181,16 +193,17 @@ fun PetalRecentlyClosedVault(
                         }
                     }
                 )
-
+                }
+            ) { topInset ->
+            Column(modifier = Modifier.fillMaxSize().padding(top = topInset)) {
                 AnimatedContent(
                     targetState = when {
-                        showSettingsPage -> VaultPage.SETTINGS
                         isUnlocked -> VaultPage.TABS
                         else -> VaultPage.LOCKED
                     },
                     transitionSpec = {
-                        fadeIn(animationSpec = tween(300)) + scaleIn(initialScale = 0.96f) togetherWith
-                            fadeOut(animationSpec = tween(200))
+                        fadeIn(animationSpec = PetalSpring.calm()) + scaleIn(initialScale = 0.96f) togetherWith
+                            fadeOut(animationSpec = PetalSpring.calm())
                     },
                     label = "VaultContent",
                     modifier = Modifier.weight(1f).fillMaxWidth()
@@ -206,10 +219,8 @@ fun PetalRecentlyClosedVault(
                             },
                             onUnlockAttempt = {
                                 if (PetalRecentlyClosedManager.verifyPassword(context, passwordInput)) {
-                                    PetalHapticEngine.getInstance(context).playIfEnabled(context, PetalHapticEngine.Pattern.HEAVY_CLICK, 1.0f)
                                     isUnlocked = true
                                 } else {
-                                    PetalHapticEngine.getInstance(context).playTick(context)
                                     passwordError = true
                                 }
                             },
@@ -222,7 +233,6 @@ fun PetalRecentlyClosedVault(
                                         subtitle = "Verify your identity to access recently closed tabs",
                                         onSuccess = {
                                             isUnlocked = true
-                                            PetalHapticEngine.getInstance(context).playClick(context)
                                         },
                                         onError = {}
                                     )
@@ -235,6 +245,8 @@ fun PetalRecentlyClosedVault(
 
                         VaultPage.TABS -> UnlockedVaultContent(
                             records = records,
+                            searchQuery = vaultSearchQuery,
+                            onSearchQueryChange = { vaultSearchQuery = it },
                             accentColor = accentColor,
                             onRestore = { rec ->
                                 PetalRecentlyClosedManager.removeClosedTab(rec.id)
@@ -249,51 +261,81 @@ fun PetalRecentlyClosedVault(
                                 val all = records.toList()
                                 PetalRecentlyClosedManager.clear()
                                 refreshRecords()
-                                all.forEach { onRestoreTab(it) }
+                                if (onRestoreAll != null) {
+                                    onRestoreAll.invoke(all)
+                                } else {
+                                    all.forEach { onRestoreTab(it) }
+                                }
                             },
                             onClearAll = {
-                                PetalRecentlyClosedManager.clear()
-                                refreshRecords()
+                                showClearAllConfirm = true
                             }
                         )
 
-                        VaultPage.SETTINGS -> VaultSettingsPage(
-                            currentRetention = PreferenceManager.getDefaultSharedPreferences(context)
-                                .getString(PetalRecentlyClosedManager.PREF_RETENTION_DAYS, "7") ?: "7",
-                            currentLockType = lockType,
-                            hasPassword = hasPassword,
-                            canBiometric = canBiometric,
-                            onCancel = { showSettingsPage = false },
-                            onSave = { newRetention, newLockType, newPassword ->
-                                PreferenceManager.getDefaultSharedPreferences(context).edit()
-                                    .putString(PetalRecentlyClosedManager.PREF_RETENTION_DAYS, newRetention)
-                                    .apply()
-                                PetalRecentlyClosedManager.pruneExpiredTabs(context)
-
-                                if (newPassword.isNotBlank()) {
-                                    PetalRecentlyClosedManager.setPassword(context, newPassword)
-                                }
-                                PetalRecentlyClosedManager.setLockType(context, newLockType)
-                                lockType = newLockType
-                                hasPassword = PetalRecentlyClosedManager.hasPasswordConfigured(context)
-                                refreshRecords()
-                                showSettingsPage = false
-                            }
-                        )
+                        VaultPage.SETTINGS -> Unit // rendered as its own layer by PetalSubPageHost
                     }
                 }
             }
+            }
         }
+            },
+            subPage = {
+        Box(Modifier.fillMaxSize()) {
+            com.petal.browser.ui.components.PetalGlassHeaderLayout(
+                modifier = Modifier.fillMaxSize(),
+                pageBackground = {
+                    com.petal.browser.ui.components.PetalPageBackground(pageKey = "vault_settings", modifier = Modifier.fillMaxSize())
+                },
+                header = { headerModifier, headerBackdrop ->
+                    ExpressiveHeader(
+                        modifier = headerModifier,
+                        backdrop = headerBackdrop,
+                        title = "Vault Settings",
+                        subtitle = "Retention & protection",
+                        onBack = { showSettingsPage = false },
+                    )
+                }
+            ) { topInset ->
+            Column(modifier = Modifier.fillMaxSize().padding(top = topInset)) {
+                VaultSettingsPage(
+                    currentRetention = PreferenceManager.getDefaultSharedPreferences(context)
+                        .getString(PetalRecentlyClosedManager.PREF_RETENTION_DAYS, "7") ?: "7",
+                    currentLockType = lockType,
+                    hasPassword = hasPassword,
+                    canBiometric = canBiometric,
+                    onCancel = { showSettingsPage = false },
+                    onSave = { newRetention, newLockType, newPassword ->
+                        PreferenceManager.getDefaultSharedPreferences(context).edit()
+                            .putString(PetalRecentlyClosedManager.PREF_RETENTION_DAYS, newRetention)
+                            .apply()
+                        PetalRecentlyClosedManager.pruneExpiredTabs(context)
+
+                        if (newPassword.isNotBlank()) {
+                            PetalRecentlyClosedManager.setPassword(context, newPassword)
+                        }
+                        PetalRecentlyClosedManager.setLockType(context, newLockType)
+                        lockType = newLockType
+                        hasPassword = PetalRecentlyClosedManager.hasPasswordConfigured(context)
+                        refreshRecords()
+                        showSettingsPage = false
+                    }
+                        )
+            }
+            }
+        }
+            }
+        )
     }
         }
     }
 
-    // ── Forgot Lock / Reset Vault Dialog ──
+    // Forgot Lock / Reset Vault Dialog
     if (showForgotLockDialog) {
         PetalAlertDialog(
             onDismissRequest = { showForgotLockDialog = false },
             title = stringResource(R.string.ui_reset_vault_clear_data),
-            message = stringResource(R.string.ui_for_security_and_privacy_resetting, records.size),
+            // Never leak closed tab count before unlocking the vault.
+            message = "For security and privacy, resetting the vault lock will permanently erase all saved closed tabs and remove protection. You will regain immediate access to the vault.\n\nThis cannot be undone.",
             icon = Icons.Rounded.WarningAmber,
             destructive = true,
             confirmText = stringResource(R.string.ui_clear_all_data_unlock),
@@ -306,7 +348,24 @@ fun PetalRecentlyClosedVault(
                 passwordInput = ""
                 passwordError = false
                 refreshRecords()
-                PetalHapticEngine.getInstance(context).playIfEnabled(context, PetalHapticEngine.Pattern.DOUBLE_CLICK, 0.9f)
+            },
+        )
+    }
+
+    // Clear All Confirmation Dialog
+    if (showClearAllConfirm) {
+        PetalAlertDialog(
+            onDismissRequest = { showClearAllConfirm = false },
+            title = stringResource(R.string.ui_clear_all),
+            message = "Permanently erase all ${records.size} closed tabs from the vault?",
+            icon = Icons.Rounded.DeleteSweep,
+            destructive = true,
+            confirmText = stringResource(R.string.ui_clear_all),
+            onConfirm = {
+                showClearAllConfirm = false
+                PetalRecentlyClosedManager.clear()
+                vaultSearchQuery = ""
+                refreshRecords()
             },
         )
     }
@@ -314,9 +373,7 @@ fun PetalRecentlyClosedVault(
 
 private enum class VaultPage { LOCKED, TABS, SETTINGS }
 
-/**
- * Animated Material 3 Expressive Lock View with spring morphing and shaped passcode input.
- */
+// Animated Material 3 Expressive Lock View with spring morphing and shaped passcode input.
 @Composable
 private fun LockScreenContent(
     lockType: String,
@@ -365,7 +422,7 @@ private fun LockScreenContent(
 
         Text(
             text = stringResource(R.string.ui_closed_tabs_vault),
-            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+            style = PetalText.pageTitle,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
         )
@@ -373,10 +430,13 @@ private fun LockScreenContent(
         Spacer(Modifier.height(8.dp))
 
         Text(
-            text = if (lockType == "password") "Enter your vault passcode to unlock"
-            else if (lockType == "biometric") "Verify your biometric identity to unlock"
-            else "Vault is ready to access",
-            style = MaterialTheme.typography.bodyMedium,
+            text = when {
+                lockType == "password" -> "Enter your vault passcode to unlock"
+                lockType == "biometric" && canBiometric -> "Verify your biometric identity to unlock"
+                lockType == "biometric" -> "Biometric authentication is unavailable on this device. Re-enroll biometrics in Android settings or reset the vault below."
+                else -> "Vault is ready to access"
+            },
+            style = PetalText.pageSubtitle,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
@@ -399,7 +459,7 @@ private fun LockScreenContent(
                 Text(
                     text = stringResource(R.string.ui_incorrect_passcode_try_again),
                     color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.labelMedium
+                    style = PetalText.caption
                 )
             }
 
@@ -419,15 +479,6 @@ private fun LockScreenContent(
             }
 
             Spacer(Modifier.height(12.dp))
-
-            TextButton(
-                onClick = onForgotLock,
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = MaterialTheme.colorScheme.error
-                )
-            ) {
-                Text(stringResource(R.string.ui_forgot_passcode), fontWeight = FontWeight.SemiBold)
-            }
         }
 
         if (canBiometric && lockType == "biometric") {
@@ -445,25 +496,32 @@ private fun LockScreenContent(
             }
 
             Spacer(Modifier.height(12.dp))
+        }
 
+        if (lockType != "none") {
             TextButton(
                 onClick = onForgotLock,
                 colors = ButtonDefaults.textButtonColors(
                     contentColor = MaterialTheme.colorScheme.error
                 )
             ) {
-                Text(stringResource(R.string.ui_forgot_lock_reset_vault), fontWeight = FontWeight.SemiBold)
+                Text(
+                    text = stringResource(
+                        if (lockType == "password") R.string.ui_forgot_passcode else R.string.ui_forgot_lock_reset_vault
+                    ),
+                    fontWeight = FontWeight.SemiBold
+                )
             }
         }
     }
 }
 
-/**
- * Unlocked Vault tab records view.
- */
+// Unlocked Vault tab records view.
 @Composable
 private fun UnlockedVaultContent(
     records: List<ClosedTabRecord>,
+    searchQuery: String,
+    onSearchQueryChange: (String) -> Unit,
     accentColor: Color,
     onRestore: (ClosedTabRecord) -> Unit,
     onDelete: (ClosedTabRecord) -> Unit,
@@ -489,19 +547,28 @@ private fun UnlockedVaultContent(
             Spacer(Modifier.height(18.dp))
             Text(
                 text = stringResource(R.string.ui_no_recently_closed_tabs),
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                style = PetalText.emptyState,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(6.dp))
             Text(
                 text = stringResource(R.string.ui_when_you_close_tabs_their),
-                style = MaterialTheme.typography.bodyMedium,
+                style = PetalText.pageSubtitle,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
         }
         return
+    }
+
+    val filteredRecords = remember(records, searchQuery) {
+        if (searchQuery.isBlank()) records
+        else records.filter { rec ->
+            rec.title.contains(searchQuery, ignoreCase = true) ||
+                rec.url.contains(searchQuery, ignoreCase = true) ||
+                rec.groupTitle?.contains(searchQuery, ignoreCase = true) == true
+        }
     }
 
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -534,11 +601,39 @@ private fun UnlockedVaultContent(
             )
         }
 
+        TextField(
+            value = searchQuery,
+            onValueChange = onSearchQueryChange,
+            placeholder = { Text("Search closed tabs...", color = MaterialTheme.colorScheme.onSurfaceVariant) },
+            leadingIcon = {
+                Icon(Icons.Rounded.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+            },
+            trailingIcon = {
+                if (searchQuery.isNotEmpty()) {
+                    IconButton(onClick = { onSearchQueryChange("") }) {
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_clear_search), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                    }
+                }
+            },
+            singleLine = true,
+            shape = RoundedCornerShape(24.dp),
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+                disabledIndicatorColor = Color.Transparent,
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 6.dp)
+        )
+
         Text(
-            text = "Only titles and links are kept. No page previews are stored.",
-            style = MaterialTheme.typography.bodySmall,
+            text = "Only titles, links, and session navigation history are kept. No page previews are stored.",
+            style = PetalText.caption,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+            modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
         )
 
         LazyColumn(
@@ -546,8 +641,8 @@ private fun UnlockedVaultContent(
             verticalArrangement = Arrangement.spacedBy(3.dp),
             modifier = Modifier.fillMaxSize()
         ) {
-            items(records.size, key = { "${records[it].id}_$it" }) { index ->
-                val rec = records[index]
+            items(filteredRecords.size, key = { "${filteredRecords[it].id}_${filteredRecords[it].closedTimestamp}" }) { index ->
+                val rec = filteredRecords[index]
                 val timeAgo = remember(rec.closedTimestamp) {
                     val diff = System.currentTimeMillis() - rec.closedTimestamp
                     when {
@@ -559,7 +654,7 @@ private fun UnlockedVaultContent(
                 }
 
                 PetalGroupListRow(
-                    position = petalGroupPositionFor(index, records.size),
+                    position = petalGroupPositionFor(index, filteredRecords.size),
                     onClick = { onRestore(rec) },
                     leading = {
                         PetalGroupIconBadge(
@@ -572,9 +667,9 @@ private fun UnlockedVaultContent(
                     content = {
                         Text(
                             text = rec.title.ifBlank { rec.url },
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                            style = PetalText.listItemTitle,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                         )
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -582,7 +677,7 @@ private fun UnlockedVaultContent(
                         ) {
                             Text(
                                 text = rec.url,
-                                style = MaterialTheme.typography.bodySmall,
+                                style = PetalText.listItemMeta,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -590,7 +685,7 @@ private fun UnlockedVaultContent(
                             )
                             Text(
                                 text = "· $timeAgo",
-                                style = MaterialTheme.typography.bodySmall,
+                                style = PetalText.caption,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                                 maxLines = 1,
                                 softWrap = false
@@ -654,7 +749,7 @@ private fun VaultActionButton(
             Spacer(Modifier.width(6.dp))
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold, fontSize = 13.sp),
+                style = PetalText.chip,
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis
@@ -684,10 +779,10 @@ private fun VaultSettingsPage(
     val canSave = !(needsNewPassword && newPasswordInput.isBlank())
 
     val retentionOptions = listOf(
-        Triple("1", "1 day", Icons.Rounded.Today),
-        Triple("7", "7 days", Icons.Rounded.DateRange),
-        Triple("14", "14 days", Icons.Rounded.EventRepeat),
-        Triple("30", "30 days", Icons.Rounded.CalendarMonth),
+        Triple("1", "1 day", Icons.Rounded.Schedule),
+        Triple("7", "7 days", Icons.Rounded.Schedule),
+        Triple("14", "14 days", Icons.Rounded.Schedule),
+        Triple("30", "30 days", Icons.Rounded.Schedule),
         Triple("never", "Never", Icons.Rounded.AllInclusive),
     )
     data class LockOption(val key: String, val title: String, val subtitle: String, val icon: ImageVector)
@@ -714,7 +809,7 @@ private fun VaultSettingsPage(
             ) {
                 Text(
                     text = "How long closed tabs stay in the vault before they are removed.",
-                    style = MaterialTheme.typography.bodySmall,
+                    style = PetalText.rowSubtitle,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
                 )
@@ -735,7 +830,7 @@ private fun VaultSettingsPage(
             ) {
                 Text(
                     text = "Choose how the vault is unlocked.",
-                    style = MaterialTheme.typography.bodySmall,
+                    style = PetalText.rowSubtitle,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
                 )
@@ -752,8 +847,8 @@ private fun VaultSettingsPage(
 
                 AnimatedVisibility(
                     visible = selectedLockType == "password",
-                    enter = expandVertically() + fadeIn(),
-                    exit = shrinkVertically() + fadeOut()
+                    enter = expandVertically(animationSpec = PetalSpring.calm()) + fadeIn(animationSpec = PetalSpring.calm()),
+                    exit = shrinkVertically(animationSpec = PetalSpring.calm()) + fadeOut(animationSpec = PetalSpring.calm())
                 ) {
                     Surface(
                         shape = petalGroupShape(PetalGroupPosition.SINGLE),
@@ -810,7 +905,7 @@ private fun VaultSettingsPage(
                     ),
                     modifier = Modifier.weight(1f).height(52.dp)
                 ) {
-                    Text(stringResource(R.string.ui_cancel), maxLines = 1)
+                    Text(stringResource(R.string.ui_cancel), style = PetalText.button, maxLines = 1)
                 }
                 Button(
                     onClick = { onSave(selectedRetention, selectedLockType, newPasswordInput) },
@@ -822,14 +917,14 @@ private fun VaultSettingsPage(
                     ),
                     modifier = Modifier.weight(1f).height(52.dp)
                 ) {
-                    Text(stringResource(R.string.ui_save), fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text(stringResource(R.string.ui_save), style = PetalText.button, maxLines = 1)
                 }
             }
         }
     }
 }
 
-/** Single-choice row in the containment style: tonal badge, label, and a check when selected. */
+// Single-choice row in the containment style: tonal badge, label, and a check when selected.
 @Composable
 private fun VaultChoiceRow(
     title: String,
@@ -846,39 +941,31 @@ private fun VaultChoiceRow(
         leading = {
             PetalGroupIconBadge(
                 icon = icon,
-                container = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
-                tint = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
+                variant = if (selected) com.petal.browser.ui.containment.PetalBadgeVariant.PRIMARY
+                else com.petal.browser.ui.containment.PetalBadgeVariant.SURFACE_TONAL,
             )
         },
         content = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                style = PetalText.rowTitle,
             )
             if (subtitle != null) {
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = PetalText.rowSubtitle,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
                 )
             }
         },
         trailing = {
+            // Same selection mark as the Privacy page rows: a check only on the chosen row, no empty placeholder.
             if (selected) {
-                Box(
-                    Modifier.size(28.dp).clip(ExpressiveButtonShape).background(MaterialTheme.colorScheme.primary),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(16.dp))
-                }
-            } else {
-                Box(
-                    Modifier.size(28.dp).clip(ExpressiveButtonShape).background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                Icon(
+                    Icons.Rounded.CheckCircle,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(22.dp)
                 )
             }
         }

@@ -30,9 +30,9 @@ import androidx.graphics.shapes.RoundedPolygon
 import androidx.graphics.shapes.rectangle
 import kotlinx.coroutines.delay
 
-// ─────────────────────────────────────────────────────────────────────────────
+
 // SmoothRoundedShape
-// ─────────────────────────────────────────────────────────────────────────────
+
 
 /**
  * A rounded rectangle with continuous-curvature ("squircle") corners.
@@ -92,7 +92,7 @@ private fun Size.toRect() = androidx.compose.ui.geometry.Rect(0f, 0f, width, hei
 
 internal fun RoundedPolygon.toComposePath(path: Path = Path()): Path = cubics.toComposePath(path)
 
-/** Snapshot of this morph at [progress] as a Compose [Path] (same coordinate space as the source shapes). */
+// Snapshot of this morph at [progress] as a Compose [Path] (same coordinate space as the source shapes).
 internal fun Morph.toComposePath(progress: Float, path: Path = Path()): Path =
     asCubics(progress).toComposePath(path)
 
@@ -111,9 +111,9 @@ private fun List<Cubic>.toComposePath(path: Path): Path {
     return path
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+
 // MorphShape
-// ─────────────────────────────────────────────────────────────────────────────
+
 
 /**
  * A shape partway between two Material Expressive shapes.
@@ -143,9 +143,9 @@ class MorphShape(
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+
 // PetalBrowserShapes  —  browser-adapted design tokens
-// ─────────────────────────────────────────────────────────────────────────────
+
 
 /**
  * Petal's browser shape family, ported from Relay's design token system and
@@ -177,13 +177,12 @@ typealias PetalSmoothShapes = PetalBrowserShapes
 
 object PetalBrowserShapes {
 
-    // ── Cards ─────────────────────────────────────────────────────────────────
+    // Cards
 
-    /** Standard browser card (downloads, bookmarks, history items). */
+    // Standard browser card (downloads, bookmarks, history items).
     val Card: Shape = SmoothRoundedShape(32.dp)
 
-    /** The most relevant / active tab or hero content card.
-     *  Asymmetric: bottom-start corner is tucked so the eye flows downward. */
+    // The most relevant / active tab or hero content card. Asymmetric: bottom-start corner is tucked so the eye flows downward.
     val CardHero: Shape = SmoothRoundedShape(
         topStart = 44.dp,
         topEnd = 44.dp,
@@ -191,12 +190,12 @@ object PetalBrowserShapes {
         bottomStart = 18.dp,
     )
 
-    /** Card shape while pressed — softens uniformly to signal "giving". */
+    // Card shape while pressed — softens uniformly to signal "giving".
     val CardPressed: Shape = SmoothRoundedShape(44.dp)
 
-    // ── Sheets & Dialogs ──────────────────────────────────────────────────────
+    // Sheets & Dialogs
 
-    /** Bottom sheets: top corners only, flat bottom. */
+    // Bottom sheets: top corners only, flat bottom.
     val Sheet: Shape = SmoothRoundedShape(
         topStart = 36.dp,
         topEnd = 36.dp,
@@ -204,36 +203,36 @@ object PetalBrowserShapes {
         bottomStart = 0.dp,
     )
 
-    /** Dialogs and modal overlays. */
+    // Dialogs and modal overlays.
     val Dialog: Shape = SmoothRoundedShape(36.dp)
 
-    // ── Actions ───────────────────────────────────────────────────────────────
+    // Actions
 
-    /** Large action tiles, FAB, speed-dial arcs. */
+    // Large action tiles, FAB, speed-dial arcs.
     val Action: Shape = SmoothRoundedShape(32.dp)
 
-    /** Compact action buttons, small icon buttons. */
+    // Compact action buttons, small icon buttons.
     val ActionCompact: Shape = SmoothRoundedShape(24.dp)
 
-    // ── Pills & Chips ─────────────────────────────────────────────────────────
+    // Pills & Chips
 
-    /** Fully rounded pill — address bar chips, status pills, search chips. */
+    // Fully rounded pill — address bar chips, status pills, search chips.
     val Pill: Shape = RoundedCornerShape(percent = 50)
 
-    // ── List & Row Surfaces ───────────────────────────────────────────────────
+    // List & Row Surfaces
 
-    /** Activity rows, list surfaces, grouped item containers. */
+    // Activity rows, list surfaces, grouped item containers.
     val Small: Shape = SmoothRoundedShape(20.dp)
 
-    /** Inline tags, micro badges, tiny labels. */
+    // Inline tags, micro badges, tiny labels.
     val ExtraSmall: Shape = RoundedCornerShape(10.dp)
 
-    // ── Browser-Specific Surfaces ─────────────────────────────────────────────
+    // Browser-Specific Surfaces
 
-    /** Omnibox / address bar input field. */
+    // Omnibox / address bar input field.
     val OmniboxField: Shape = SmoothRoundedShape(28.dp)
 
-    /** Tab strip items: top corners rounded, bottom flat so they sit on the bar. */
+    // Tab strip items: top corners rounded, bottom flat so they sit on the bar.
     val TabItem: Shape = SmoothRoundedShape(
         topStart = 20.dp,
         topEnd = 20.dp,
@@ -241,21 +240,18 @@ object PetalBrowserShapes {
         bottomStart = 0.dp,
     )
 
-    /** Toast / Snackbar surface. */
+    // Toast / Snackbar surface.
     val Snackbar: Shape = SmoothRoundedShape(16.dp)
 
-    /** Popup menus, overflow menus, context menus. */
+    // Popup menus, overflow menus, context menus.
     val MenuSurface: Shape = SmoothRoundedShape(24.dp)
 
-    /** Quick-action row pills (tab swipe pill, speed dial). */
+    // Quick-action row pills (tab swipe pill, speed dial).
     val QuickActions: Shape = SmoothRoundedShape(28.dp)
 
-    // ── Corner Radii for Animatable Variants ──────────────────────────────────
+    // Corner Radii for Animatable Variants
 
-    /**
-     * Raw corner radii for components that animate between resting and pressed states
-     * using [SmoothRoundedShape] directly (avoids boxing overhead in animation loops).
-     */
+    // Raw corner radii for components that animate between resting and pressed states using [SmoothRoundedShape] directly (avoids boxing overhead in animation loops).
     object Radius {
         val Card = 32.dp
         val CardPressed = 44.dp
@@ -266,7 +262,7 @@ object PetalBrowserShapes {
         val MenuSurface = 24.dp
     }
 
-    // ── Organic Icon Shapes (M3 Expressive catalog) ───────────────────────────
+    // Organic Icon Shapes (M3 Expressive catalog)
 
     /**
      * Organic per-category avatar shapes from PetalMaterialShapes, mapped to
@@ -292,24 +288,22 @@ object PetalBrowserShapes {
         PetalIconCategory.Tools         -> PetalMaterialShapes.Diamond
     }
 
-    /**
-     * Resolves the Category [Shape] as authentic Material 3 Expressive shapes unconditionally.
-     */
+    // Resolves the Category [Shape] as authentic Material 3 Expressive shapes unconditionally.
     @Composable
     fun iconShapeAsShape(category: PetalIconCategory, fallback: Shape = RoundedCornerShape(14.dp)): Shape {
         return iconShapeFor(category).toShape()
     }
 }
 
-/** Content category for [PetalBrowserShapes.iconShapeFor]. */
+// Content category for [PetalBrowserShapes.iconShapeFor].
 enum class PetalIconCategory {
     Web, Download, History, Bookmark, Settings, Extension, Media, Privacy,
     Appearance, Security, Performance, Search, Sync, Accessibility, Tools
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+
 // Modifier extensions  —  press feedback + entrance animation
-// ─────────────────────────────────────────────────────────────────────────────
+
 
 /**
  * Press feedback for large tappable browser surfaces.

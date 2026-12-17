@@ -1,5 +1,9 @@
 package com.petal.browser.ui.containment
 
+import com.petal.browser.ui.components.PetalSpring
+import com.petal.browser.ui.theme.PetalIconAccent
+import com.petal.browser.ui.theme.PetalIconBadge
+
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.AnimatedContent
@@ -51,7 +55,6 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
@@ -85,6 +88,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.petal.browser.ui.theme.PetalText
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.LaunchedEffect
@@ -115,66 +119,37 @@ import com.petal.browser.ui.glass.LocalPetalGlassRevision
 import com.petal.browser.ui.glass.petalGlassPanel
 import com.petal.browser.ui.glass.glassPressOverlay
 import com.petal.browser.ui.glass.glassPressScale
+import androidx.compose.material3.Icon
 
 enum class PetalGroupPosition { SINGLE, TOP, MIDDLE, BOTTOM }
 
 val LocalPetalSectionHighlighted = compositionLocalOf { false }
 
-/**
- * Direct non-composable check for Liquid Glass UI enabled status.
- * Safe to use from Android Dialog windows, callbacks, and non-Compose contexts.
- */
+// Direct non-composable check for Liquid Glass UI enabled status. Safe to use from Android Dialog windows, callbacks, and non-Compose contexts.
+fun isLiquidGlassMaster(sp: android.content.SharedPreferences): Boolean {
+    return sp.getBoolean("sp_liquid_glass_enabled", false) ||
+        sp.getString("sp_ui_experience", null) == com.petal.browser.ui.theme.layout.UiExperience.LIQUID_GLASS.key
+}
+
+internal fun defaultGlassComponentValue(context: android.content.Context, componentKey: String): Boolean =
+    if (componentKey == "sp_liquid_glass_address_bar" || componentKey == "sp_liquid_glass_bottom_nav") {
+        com.petal.browser.ui.glass.GeckoGlassBackend.defaultBarGlassEnabled(context)
+    } else {
+        true
+    }
+
 fun isLiquidGlassDirect(context: android.content.Context, componentKey: String = "sp_liquid_glass_containments"): Boolean {
     val sp = PreferenceManager.getDefaultSharedPreferences(context)
-    val exp = sp.getString("sp_ui_experience", null)
-    val isMiuix = exp == com.petal.browser.ui.theme.layout.UiExperience.MIUIX.key
-    if (isMiuix) return false
-    val master = sp.getBoolean("sp_liquid_glass_enabled", false) || (exp == com.petal.browser.ui.theme.layout.UiExperience.LIQUID_GLASS.key)
-    return master && sp.getBoolean(componentKey, true)
+    return isLiquidGlassMaster(sp) && sp.getBoolean(componentKey, defaultGlassComponentValue(context, componentKey))
 }
 
-/**
- * Checks whether the Xiaomi HyperOS / MiuiX UI Experience is active.
- */
-@Composable
-fun isMiuixEnabled(): Boolean {
-    val layout = com.petal.browser.ui.theme.layout.rememberPetalLayoutSettings()
-    return layout.uiExperience == com.petal.browser.ui.theme.layout.UiExperience.MIUIX
-}
-
-/**
- * Checks whether Liquid Glass UI is enabled system-wide.
- */
+// Checks whether Liquid Glass UI is enabled system-wide.
 @Composable
 fun isLiquidGlassEnabled(componentKey: String = "sp_liquid_glass_containments"): Boolean {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val sp = remember(context) { PreferenceManager.getDefaultSharedPreferences(context) }
-    var enabled by remember(sp, componentKey) {
-        val exp = sp.getString("sp_ui_experience", null)
-        val isMiuix = exp == com.petal.browser.ui.theme.layout.UiExperience.MIUIX.key
-        val master = !isMiuix && (sp.getBoolean("sp_liquid_glass_enabled", false) || (exp == com.petal.browser.ui.theme.layout.UiExperience.LIQUID_GLASS.key))
-        val comp = sp.getBoolean(componentKey, true)
-        mutableStateOf(master && comp)
-    }
-    DisposableEffect(sp, componentKey) {
-        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == "sp_ui_experience" || key == "sp_liquid_glass_unlocked" || key == "sp_liquid_glass_enabled" || key == componentKey) {
-                val exp = sp.getString("sp_ui_experience", null)
-                val isMiuix = exp == com.petal.browser.ui.theme.layout.UiExperience.MIUIX.key
-                val master = !isMiuix && (sp.getBoolean("sp_liquid_glass_enabled", false) || (exp == com.petal.browser.ui.theme.layout.UiExperience.LIQUID_GLASS.key))
-                val comp = sp.getBoolean(componentKey, true)
-                enabled = master && comp
-            }
-        }
-        sp.registerOnSharedPreferenceChangeListener(listener)
-        onDispose { sp.unregisterOnSharedPreferenceChangeListener(listener) }
-    }
-    return enabled
+    return com.petal.browser.ui.glass.LocalGlassPrefs.current.isEnabled(componentKey)
 }
 
-/**
- * Specular highlight, frosted refraction gradient, and chromatic reflection border for Liquid Glass containments.
- */
+// Specular highlight, frosted refraction gradient, and chromatic reflection border for Liquid Glass containments.
 @Composable
 fun Modifier.liquidGlassChrome(
     shape: Shape,
@@ -189,17 +164,11 @@ fun Modifier.liquidGlassChrome(
     sheenOverride: Float? = null,
     refractionOverride: Float? = null,
     refractionWidthOverride: Float? = null,
-    /** Kyant's press effects (swell + a light under the finger) for tappable glass. */
+    // Kyant's press effects (swell + a light under the finger) for tappable glass.
     pressFx: Boolean = false
 ): Modifier {
     val fx = com.petal.browser.ui.glass.rememberGlassFx()
-    val masterOn = PreferenceManager
-        .getDefaultSharedPreferences(androidx.compose.ui.platform.LocalContext.current)
-        .let { sp ->
-            val exp = sp.getString("sp_ui_experience", null)
-            val isMiuix = exp == com.petal.browser.ui.theme.layout.UiExperience.MIUIX.key
-            !isMiuix && (sp.getBoolean("sp_liquid_glass_enabled", false) || (exp == com.petal.browser.ui.theme.layout.UiExperience.LIQUID_GLASS.key))
-        }
+    val masterOn = com.petal.browser.ui.glass.LocalGlassPrefs.current.masterEnabled
     val press = if (pressFx && enabled && masterOn && fx.any) {
         com.petal.browser.ui.glass.rememberGlassPress(fx)
     } else null
@@ -230,9 +199,7 @@ private fun Modifier.liquidGlassChromeBase(
     val context = androidx.compose.ui.platform.LocalContext.current
     val sp = PreferenceManager.getDefaultSharedPreferences(context)
     val tuning = com.petal.browser.ui.glass.rememberRefractionTuning(refractionOverride, refractionWidthOverride)
-    val exp = sp.getString("sp_ui_experience", null)
-    val isMiuix = exp == com.petal.browser.ui.theme.layout.UiExperience.MIUIX.key
-    val masterGlass = !isMiuix && (sp.getBoolean("sp_liquid_glass_enabled", false) || (exp == com.petal.browser.ui.theme.layout.UiExperience.LIQUID_GLASS.key))
+    val masterGlass = isLiquidGlassMaster(sp)
     if (!enabled || !masterGlass) return this
     // See liquidGlass(): never drop to a flat fill mid-transition, that causes the glass flash.
     if (com.petal.browser.motion.MotionGate.isLowEndDevice(context)) {
@@ -247,7 +214,7 @@ private fun Modifier.liquidGlassChromeBase(
     if (backdrop != null && petalRealGlassSupported) {
         val dark = isDark || (MaterialTheme.colorScheme.background.luminance() < .5f)
         val effectiveSheen = sheenOverride ?: sheenIntensity
-        return this.petalRealGlass(backdrop, shape, dark, tuning, backdropOpacity)
+        return this.petalRealGlass(backdrop, shape, dark, tuning, backdropOpacity, com.petal.browser.ui.glass.readGlassBlurDp(sp))
             .liquidGlassSheen(shape, effectiveSheen, tintColor)
     }
     val wp = LocalPetalGlassWallpaper.current
@@ -275,11 +242,11 @@ private fun Modifier.liquidGlassChromeBase(
         return this.background(tint.copy(alpha = baseAlpha.coerceIn(0f, 0.96f)), shape)
             .liquidGlassSheen(shape, effectiveSheen, tintColor)
     }
-    return this.petalRealGlass(backdrop, shape, isDark, tuning, backdropOpacity)
+    return this.petalRealGlass(backdrop, shape, isDark, tuning, backdropOpacity, com.petal.browser.ui.glass.readGlassBlurDp(sp))
         .liquidGlassSheen(shape, effectiveSheen, tintColor)
 }
 
-/** Specular highlight + rim stroke only (the original Petal "glass" look). */
+// Specular highlight + rim stroke only (the original Petal "glass" look).
 private fun Modifier.liquidGlassSheen(
     shape: Shape,
     sheenIntensity: Float,
@@ -323,20 +290,14 @@ private fun Modifier.liquidGlassSheen(
 }
 
 @Composable
-fun petalGroupSurfaceColor(): Color {
+fun petalGroupSurfaceColor(
+    enableLiquidGlass: Boolean = isLiquidGlassEnabled("sp_liquid_glass_containments"),
+): Color {
     val context = androidx.compose.ui.platform.LocalContext.current
     val sp = remember(context) { PreferenceManager.getDefaultSharedPreferences(context) }
-    val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
-    val isMiuix = isMiuixEnabled()
+    val isGlass = enableLiquidGlass
     LocalPetalGlassRevision.current
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-
-    if (isMiuix) {
-        val target = if (LocalPetalSectionHighlighted.current) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-        else if (dark) Color(0xFF1C1C1E) else Color(0xFFFFFFFF)
-        val color by animateColorAsState(target, label = "petalGroupSurface")
-        return color
-    }
 
     if (isGlass && LocalPetalGlassWallpaper.current?.ready == true) {
         return if (LocalPetalSectionHighlighted.current) MaterialTheme.colorScheme.primaryContainer.copy(alpha = .45f) else Color.Transparent
@@ -353,7 +314,7 @@ fun petalGroupSurfaceColor(): Color {
         isGlass -> baseGlassColor
         else -> MaterialTheme.colorScheme.surfaceContainerHigh
     }
-    val color by animateColorAsState(target, label = "petalGroupSurface")
+    val color by animateColorAsState(target, animationSpec = PetalSpring.calm(), label = "petalGroupSurface")
     return color
 }
 
@@ -396,28 +357,6 @@ fun rememberPetalGroupShape(position: PetalGroupPosition): androidx.compose.foun
  * the live corner size. Reads snapshot state, so every caller recomposes when the style/size changes.
  */
 fun petalGroupShape(position: PetalGroupPosition): androidx.compose.foundation.shape.CornerBasedShape {
-    val isMiuix = com.petal.browser.ui.theme.layout.PetalLayoutState.settings.uiExperience == com.petal.browser.ui.theme.layout.UiExperience.MIUIX
-    if (isMiuix) {
-        val r = 20.dp
-        return when (position) {
-            PetalGroupPosition.SINGLE -> com.petal.browser.ui.miuix.theme.MiuiXSquircleShape(r, smoothing = 0.68f)
-            PetalGroupPosition.TOP -> com.petal.browser.ui.miuix.theme.MiuiXSquircleShape(
-                smoothing = 0.68f,
-                topStart = androidx.compose.foundation.shape.CornerSize(r),
-                topEnd = androidx.compose.foundation.shape.CornerSize(r),
-                bottomEnd = androidx.compose.foundation.shape.CornerSize(4.dp),
-                bottomStart = androidx.compose.foundation.shape.CornerSize(4.dp)
-            )
-            PetalGroupPosition.MIDDLE -> com.petal.browser.ui.miuix.theme.MiuiXSquircleShape(4.dp, smoothing = 0.68f)
-            PetalGroupPosition.BOTTOM -> com.petal.browser.ui.miuix.theme.MiuiXSquircleShape(
-                smoothing = 0.68f,
-                topStart = androidx.compose.foundation.shape.CornerSize(4.dp),
-                topEnd = androidx.compose.foundation.shape.CornerSize(4.dp),
-                bottomEnd = androidx.compose.foundation.shape.CornerSize(r),
-                bottomStart = androidx.compose.foundation.shape.CornerSize(r)
-            )
-        }
-    }
     val type = com.petal.browser.ui.theme.layout.PetalLayoutState.settings.containmentShapeType
     val m = com.petal.browser.ui.theme.layout.PetalLayoutState.containmentCorners
     return when (position) {
@@ -433,16 +372,12 @@ fun petalGroupShape(position: PetalGroupPosition): androidx.compose.foundation.s
  * Shapes Type) scaled by the containment corner size. Reads snapshot state, so callers recompose on change.
  */
 fun petalContainmentShape(radius: Dp): androidx.compose.foundation.shape.CornerBasedShape {
-    val isMiuix = com.petal.browser.ui.theme.layout.PetalLayoutState.settings.uiExperience == com.petal.browser.ui.theme.layout.UiExperience.MIUIX
-    if (isMiuix) {
-        return com.petal.browser.ui.miuix.theme.MiuiXSquircleShape(radius, smoothing = 0.68f)
-    }
     return com.petal.browser.ui.theme.layout.PetalLayoutState.settings.containmentShapeType.cornerShape(
         radius, multiplier = com.petal.browser.ui.theme.layout.PetalLayoutState.containmentCorners,
     )
 }
 
-/** Shape for chips and other small containment controls (14dp base radius). */
+// Shape for chips and other small containment controls (14dp base radius).
 fun petalChipShape(): Shape = petalContainmentShape(14.dp)
 
 /**
@@ -450,14 +385,30 @@ fun petalChipShape(): Shape = petalContainmentShape(14.dp)
  * clover...) when the user chose one in Appearance > Containment shapes, otherwise the classic 14dp tile in
  * the containment shape style.
  */
+/**
+ * When set, every icon badge below it uses this key to pick its shape, so a whole screen shows one
+ * consistent badge shape instead of a different random shape per icon.
+ */
+val LocalPetalBadgeShapeKey = androidx.compose.runtime.compositionLocalOf<Any?> { null }
+
+fun resolveBadgeShape(
+    badgeShape: com.petal.browser.ui.theme.layout.PetalBadgeShape,
+    type: com.petal.browser.ui.theme.layout.PetalShapeType,
+    cornerMultiplier: Float,
+    key: Any?
+): Shape {
+    val effectiveKey = key ?: "petal_badge_default"
+    val seed = Math.abs(effectiveKey.hashCode())
+    return badgeShape.shape(type, cornerMultiplier, seed)
+}
+
 @androidx.compose.runtime.Composable
 fun petalBadgeShape(key: Any? = null): Shape {
     val state = com.petal.browser.ui.theme.layout.PetalLayoutState
-    // Stable per icon: seeded by the icon's name when known (same icon, same shape on every launch);
-    // otherwise a random seed remembered for as long as this badge stays composed, so it never flickers.
-    val fallback = androidx.compose.runtime.remember { kotlin.random.Random.nextInt() }
-    val seed = key?.hashCode() ?: fallback
-    return state.settings.badgeShape.shape(state.settings.containmentShapeType, state.containmentCorners, seed)
+    // Deterministic per icon: seeded by the icon's name/key when known; otherwise a stable
+    // default seed so shapes never randomly change or flicker between launches.
+    val effectiveKey = LocalPetalBadgeShapeKey.current ?: key ?: "petal_badge_default"
+    return resolveBadgeShape(state.settings.badgeShape, state.settings.containmentShapeType, state.containmentCorners, effectiveKey)
 }
 
 fun petalGroupPositionFor(index: Int, count: Int): PetalGroupPosition = when {
@@ -475,11 +426,14 @@ fun PetalGroup(rowCount: Int, modifier: Modifier = Modifier, content: @Composabl
 }
 
 @Composable
-fun rememberPetalGroupPressScale(interactionSource: MutableInteractionSource): Float {
+fun rememberPetalGroupPressScale(
+    interactionSource: MutableInteractionSource,
+    pressedScale: Float = 0.94f,
+): Float {
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        if (pressed) 0.97f else 1f,
-        com.petal.browser.ui.components.PetalSpring.segment(),
+        targetValue = if (pressed) pressedScale else 1f,
+        animationSpec = PetalSpring.quick(),
         label = "petalGroupPressScale",
     )
     return scale
@@ -491,18 +445,19 @@ enum class PetalBadgeVariant {
     TERTIARY,
     SURFACE_TONAL,
     OUTLINE,
-    ERROR
+    ERROR;
+
+    fun toAccent(): PetalIconAccent = when (this) {
+        PRIMARY -> PetalIconAccent.PRIMARY
+        SECONDARY -> PetalIconAccent.SECONDARY
+        TERTIARY -> PetalIconAccent.TERTIARY
+        SURFACE_TONAL, OUTLINE -> PetalIconAccent.NEUTRAL
+        ERROR -> PetalIconAccent.ERROR
+    }
 }
 
 @Composable
-fun PetalBadgeVariant.colors(): Pair<Color, Color> = when (this) {
-    PetalBadgeVariant.PRIMARY -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
-    PetalBadgeVariant.SECONDARY -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
-    PetalBadgeVariant.TERTIARY -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
-    PetalBadgeVariant.SURFACE_TONAL -> MaterialTheme.colorScheme.surfaceContainerHighest to MaterialTheme.colorScheme.onSurfaceVariant
-    PetalBadgeVariant.OUTLINE -> MaterialTheme.colorScheme.surface to MaterialTheme.colorScheme.primary
-    PetalBadgeVariant.ERROR -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
-}
+fun PetalBadgeVariant.colors(): Pair<Color, Color> = toAccent().resolveColors(MaterialTheme.colorScheme)
 
 @Composable
 fun PetalGroupIconBadge(
@@ -513,16 +468,14 @@ fun PetalGroupIconBadge(
     iconSize: Dp = 22.dp,
     shape: Shape = petalBadgeShape(icon.name),
 ) {
-    val (container, tint) = variant.colors()
-    Box(
-        modifier = modifier
-            .size(size)
-            .clip(shape)
-            .background(container),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(iconSize))
-    }
+    PetalIconBadge(
+        icon = icon,
+        accent = variant.toAccent(),
+        modifier = modifier,
+        size = size,
+        iconSize = iconSize,
+        shape = shape
+    )
 }
 
 @Composable
@@ -532,18 +485,17 @@ fun PetalGroupIconBadge(
     modifier: Modifier = Modifier,
     size: Dp = 44.dp,
     iconSize: Dp = 22.dp,
-    shape: Shape = petalBadgeShape(),
+    shape: Shape = petalBadgeShape("painter_badge"),
 ) {
-    val (container, tint) = variant.colors()
-    Box(
-        modifier = modifier
-            .size(size)
-            .clip(shape)
-            .background(container),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(painter, contentDescription = null, tint = tint, modifier = Modifier.size(iconSize))
-    }
+    PetalIconBadge(
+        painter = painter,
+        accent = variant.toAccent(),
+        shapeKey = "painter_badge",
+        modifier = modifier,
+        size = size,
+        iconSize = iconSize,
+        shape = shape
+    )
 }
 
 @Composable
@@ -569,7 +521,7 @@ fun PetalGroupIconBadge(
     size: Dp = 44.dp,
     iconSize: Dp = 22.dp,
 ) {
-    Box(modifier.size(size).clip(petalBadgeShape()).background(container), contentAlignment = Alignment.Center) {
+    Box(modifier.size(size).clip(petalBadgeShape("painter_badge")).background(container), contentAlignment = Alignment.Center) {
         Icon(painter, contentDescription = null, tint = tint, modifier = Modifier.size(iconSize))
     }
 }
@@ -636,14 +588,16 @@ fun PetalGroupRow(
             .scale(scale)
             .liquidGlassChrome(shape = shape, enabled = isGlass, sheenIntensity = sheen, pressFx = true),
     ) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 70.dp).padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             PetalGroupIconBadge(icon, iconContainer, iconTint)
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium,
-                    color = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
-                subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f).padding(end = 6.dp)) {
+                Text(
+                    title,
+                    style = PetalText.rowTitle,
+                    color = if (danger) MaterialTheme.colorScheme.error else Color.Unspecified
+                )
+                subtitle?.let { Text(it, style = PetalText.rowSubtitle) }
             }
             if (trailing != null) trailing() else Icon(Icons.Rounded.ChevronRight, null,
                 tint = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
@@ -704,19 +658,28 @@ fun PetalGroupControlRow(
             .scale(scale)
             .liquidGlassChrome(shape = shape, enabled = isGlass, sheenIntensity = sheen),
     ) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 70.dp).padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             if (leadingIcon != null) {
                 PetalGroupIconBadge(
                     shape = petalBadgeShape(),
                     containerColor = containerColor,
                     contentColor = contentColor,
                 ) { leadingIcon() }
-                Spacer(Modifier.width(14.dp))
+                Spacer(Modifier.width(16.dp))
             }
-            Column(Modifier.weight(1f).padding(end = 8.dp)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f))
-                if (subtitle.isNotBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Column(Modifier.weight(1f).padding(end = 6.dp)) {
+                Text(
+                    title,
+                    style = PetalText.rowTitle,
+                    color = if (enabled) Color.Unspecified else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                )
+                if (subtitle.isNotBlank()) {
+                    Text(
+                        subtitle,
+                        style = PetalText.rowSubtitle,
+                        color = if (enabled) Color.Unspecified else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
+                    )
+                }
             }
             com.petal.browser.ui.components.IconSwitch(
                 checked = checked,
@@ -754,8 +717,8 @@ fun PetalGroupNavigationRow(
             else PetalGroupIconBadge(Icons.Rounded.Settings, variant = variant)
         },
         content = {
-            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            if (subtitle.isNotBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(title, style = PetalText.rowTitle)
+            if (subtitle.isNotBlank()) Text(subtitle, style = PetalText.rowSubtitle)
         },
         trailing = trailingIcon ?: { Icon(Icons.Rounded.ChevronRight, null, tint = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)) },
     )
@@ -800,12 +763,12 @@ fun PetalGroupToggleRow(
             .scale(scale)
             .liquidGlassChrome(shape = shape, enabled = isGlass, sheenIntensity = sheen, pressFx = true),
     ) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 70.dp).padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             leadingIcon()
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f).padding(end = 6.dp)) {
+                Text(title, style = PetalText.rowTitle)
+                subtitle?.let { Text(it, style = PetalText.rowSubtitle) }
             }
             com.petal.browser.ui.components.IconSwitch(
                 checked = checked,
@@ -827,17 +790,26 @@ fun PetalSettingsToggleRow(
     enabled: Boolean = true,
     position: PetalGroupPosition = PetalGroupPosition.SINGLE,
     modifier: Modifier = Modifier,
+    // When set, the badge uses this variant's colours (like the Settings hub / Account rows) instead of the on/off colours.
+    variant: PetalBadgeVariant? = null,
+    // Optional small label drawn right after the title (for example a "Beta" badge).
+    titleSuffix: (@Composable () -> Unit)? = null,
+    // Optional custom shape (such as an animated morph shape) for the leading icon badge.
+    badgeShape: Shape? = null,
+    // Controls whether Liquid Glass chrome & translucent surface are active for this row.
+    enableLiquidGlass: Boolean = isLiquidGlassEnabled("sp_liquid_glass_containments"),
 ) {
     val source = remember { MutableInteractionSource() }
     val scale = rememberPetalGroupPressScale(source)
-    val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
+    val isGlass = enableLiquidGlass
     val context = androidx.compose.ui.platform.LocalContext.current
     val sp = remember(context) { PreferenceManager.getDefaultSharedPreferences(context) }
     val sheen = com.petal.browser.ui.glass.rememberGlassSheen(isGlass)
     val shape = rememberPetalGroupShape(position)
-    val badgeContainer = if (checked) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer
-    val badgeTint = if (checked) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer
-    val activeSurfaceColor = petalGroupSurfaceColor()
+    val variantColors = variant?.colors()
+    val badgeContainer = variantColors?.first ?: if (checked) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer
+    val badgeTint = variantColors?.second ?: if (checked) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer
+    val activeSurfaceColor = petalGroupSurfaceColor(enableLiquidGlass = isGlass)
     val disabledContainerColor = if (isGlass) {
         activeSurfaceColor.copy(alpha = (activeSurfaceColor.alpha * 0.7f).coerceAtLeast(0.12f))
     } else {
@@ -859,27 +831,37 @@ fun PetalSettingsToggleRow(
             .liquidGlassChrome(shape = shape, enabled = isGlass, sheenIntensity = sheen, pressFx = true),
     ) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+            Modifier.fillMaxWidth().heightIn(min = 70.dp).padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            PetalGroupIconBadge(icon, badgeContainer, badgeTint)
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f).padding(end = 8.dp)) {
-                Text(
-                    title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+            if (badgeShape != null) {
+                PetalGroupIconBadge(
+                    shape = badgeShape,
+                    containerColor = badgeContainer,
+                    contentColor = badgeTint,
+                    iconSize = 22.dp,
+                ) {
+                    Icon(icon, contentDescription = null, tint = badgeTint, modifier = Modifier.size(22.dp))
+                }
+            } else {
+                PetalGroupIconBadge(icon, badgeContainer, badgeTint)
+            }
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f).padding(end = 6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        title,
+                        style = PetalText.rowTitle,
+                        color = if (enabled) Color.Unspecified else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    titleSuffix?.invoke()
+                }
                 if (subtitle.isNotBlank()) {
                     Text(
                         subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (enabled) 1f else 0.38f),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
+                        style = PetalText.rowSubtitle,
+                        color = if (enabled) Color.Unspecified else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
                     )
                 }
             }
@@ -936,7 +918,7 @@ fun PetalSettingsToggleRow(
             .liquidGlassChrome(shape = shape, enabled = isGlass, sheenIntensity = sheen, pressFx = true),
     ) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+            Modifier.fillMaxWidth().heightIn(min = 70.dp).padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             PetalGroupIconBadge(
@@ -944,23 +926,18 @@ fun PetalSettingsToggleRow(
                 container = badgeContainer,
                 tint = badgeTint
             )
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f).padding(end = 8.dp)) {
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f).padding(end = 6.dp)) {
                 Text(
                     title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                    style = PetalText.rowTitle,
+                    color = if (enabled) Color.Unspecified else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
                 )
                 if (subtitle.isNotBlank()) {
                     Text(
                         subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (enabled) 1f else 0.38f),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
+                        style = PetalText.rowSubtitle,
+                        color = if (enabled) Color.Unspecified else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
                     )
                 }
             }
@@ -980,8 +957,8 @@ fun PetalGroupListRow(
     modifier: Modifier = Modifier,
     selected: Boolean = false,
     onLongClick: (() -> Unit)? = null,
-    minHeight: Dp = 64.dp,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+    minHeight: Dp = 70.dp,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
     leading: @Composable () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
     trailing: (@Composable () -> Unit)? = null,
@@ -1016,15 +993,14 @@ fun PetalGroupListRow(
             .combinedClickable(interactionSource = source, indication = ripple(), onClick = onClick, onLongClick = onLongClick?.let { { haptics.performHapticFeedback(HapticFeedbackType.LongPress); it() } })
     ) {
         Row(Modifier.fillMaxWidth().heightIn(min = minHeight).padding(contentPadding), verticalAlignment = Alignment.CenterVertically) {
-            leading(); Spacer(Modifier.width(10.dp)); Column(Modifier.weight(1f), content = content); trailing?.invoke()
+            leading(); Spacer(Modifier.width(16.dp)); Column(Modifier.weight(1f).padding(end = 6.dp), content = content); trailing?.invoke()
         }
     }
 }
 
 @Composable
 fun PetalSectionLabel(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier = modifier.fillMaxWidth().padding(start = 4.dp, bottom = 8.dp), style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+    Text(text, modifier = modifier.fillMaxWidth().padding(start = 4.dp, bottom = 8.dp), style = PetalText.sectionHeader)
 }
 
 data class PetalConnectedButtonItem(val label: String, val icon: ImageVector? = null, val selected: Boolean = false)
@@ -1044,6 +1020,7 @@ fun PetalConnectedButtonGroup(
     modifier: Modifier = Modifier
 ) {
     val haptics = LocalHapticFeedback.current
+    val hapticContext = androidx.compose.ui.platform.LocalContext.current
     var pressedIndex by remember { mutableStateOf<Int?>(null) }
     var clickedIndex by remember { mutableStateOf<Int?>(null) }
 
@@ -1083,14 +1060,14 @@ fun PetalConnectedButtonGroup(
 
             val animatedWeight by animateFloatAsState(
                 targetValue = targetWeight,
-                animationSpec = com.petal.browser.ui.components.PetalSpring.segment(),
+                animationSpec = com.petal.browser.ui.components.PetalSpring.quick(),
                 label = "connectedButtonWeight"
             )
 
             Surface(
                 onClick = {
                     clickedIndex = index
-                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    if (!selected) com.petal.browser.haptics.PetalHapticEngine.getInstance(hapticContext).selectionChanged(hapticContext)
                     onSelect(index)
                 },
                 modifier = Modifier
@@ -1116,8 +1093,7 @@ fun PetalConnectedButtonGroup(
                     }
                     Text(
                         text = item.label,
-                        style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        style = (if (compact) PetalText.tabLabel else PetalText.chip).copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold),
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis
@@ -1164,9 +1140,7 @@ internal fun PetalSheetGlassBackdrop(
         while (c is android.content.ContextWrapper && c !is android.app.Activity) c = c.baseContext
         (c as? android.app.Activity)?.let { act ->
             act.findViewById<android.view.View>(com.petal.browser.R.id.main)
-                ?: if (act !is com.petal.browser.apk.PetalApkInstallActivity) {
-                    act.findViewById<android.view.View>(android.R.id.content)
-                } else null
+                ?: act.findViewById<android.view.View>(android.R.id.content)
         }
     }
     val frameTick = remember { androidx.compose.runtime.mutableLongStateOf(0L) }
@@ -1189,7 +1163,7 @@ internal fun PetalSheetGlassBackdrop(
         }
     } else {
         Box(modifier.captureGlassWallpaper(wallpaper)) {
-            com.petal.browser.ui.glass.PetalGlassPattern(Modifier.fillMaxSize())
+            com.petal.browser.ui.components.PetalBloomBackground(pageSeed = "glass_containment", modifier = Modifier.fillMaxSize())
         }
     }
 }
@@ -1226,7 +1200,7 @@ fun PetalFilterChip(
             selected = selected,
             onClick = {
                 try {
-                    PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.TICK, 0.35f)
+                    com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
                 } catch (_: Exception) {}
                 onClick()
             },
@@ -1287,7 +1261,6 @@ fun PetalAssistChip(
         AssistChip(
             onClick = {
                 try {
-                    PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.TICK, 0.35f)
                 } catch (_: Exception) {}
                 onClick()
             },
@@ -1337,7 +1310,6 @@ fun PetalSuggestionChip(
         SuggestionChip(
             onClick = {
                 try {
-                    PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.TICK, 0.35f)
                 } catch (_: Exception) {}
                 onClick()
             },
@@ -1390,7 +1362,7 @@ fun PetalInputChip(
             selected = selected,
             onClick = {
                 try {
-                    PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.TICK, 0.35f)
+                    com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
                 } catch (_: Exception) {}
                 onClick()
             },
@@ -1434,23 +1406,26 @@ fun PetalSelectableOptionCard(title: String, selected: Boolean, onClick: () -> U
     val context = androidx.compose.ui.platform.LocalContext.current
     val sp = remember(context) { PreferenceManager.getDefaultSharedPreferences(context) }
     val sheen = com.petal.browser.ui.glass.rememberGlassSheen(isGlass)
-    val cardShape = petalContainmentShape(20.dp)
+    val cardShape = petalContainmentShape(24.dp)
+    val source = remember { MutableInteractionSource() }
+    val scale = rememberPetalGroupPressScale(source)
     val defaultContainer = if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHigh
-    val container by animateColorAsState(if (selected) MaterialTheme.colorScheme.primaryContainer else defaultContainer, label = "petalOptionContainer")
-    val border = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+    val container by animateColorAsState(if (selected) MaterialTheme.colorScheme.primaryContainer else defaultContainer, animationSpec = PetalSpring.quick(), label = "petalOptionContainer")
+    val border = MaterialTheme.colorScheme.primary
     Surface(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth().liquidGlassChrome(shape = cardShape, enabled = isGlass, sheenIntensity = sheen),
+        modifier = modifier.fillMaxWidth().scale(scale).liquidGlassChrome(shape = cardShape, enabled = isGlass, sheenIntensity = sheen, pressFx = true),
         shape = cardShape,
         color = container,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(if (selected) 2.dp else 1.dp, border)
+        interactionSource = source,
+        border = if (selected) BorderStroke(2.dp, border) else null
     ) {
-        Row(Modifier.heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            leading?.invoke(); if (leading != null) Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        Row(Modifier.heightIn(min = 70.dp).padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            leading?.invoke(); if (leading != null) Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f).padding(end = 6.dp)) {
+                Text(title, style = PetalText.rowTitle)
+                subtitle?.let { Text(it, style = PetalText.rowSubtitle) }
             }
             if (selected) Box(Modifier.size(28.dp).clip(ExpressiveButtonShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(16.dp))
@@ -1538,11 +1513,11 @@ fun PetalStatusHeroCard(
 ) {
     PetalHeroCard(modifier = modifier, shape = PetalContainmentShapes.Hero, containerColor = MaterialTheme.colorScheme.secondaryContainer) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 PetalGroupIconBadge(icon, MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.onSecondary, size = 46.dp, iconSize = 24.dp)
                 Column(Modifier.weight(1f)) {
-                    Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSecondaryContainer)
-                    Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                    Text(title, style = PetalText.cardTitle, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                    Text(subtitle, style = PetalText.cardBody, color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f))
                 }
             }
             Row(
@@ -1568,8 +1543,7 @@ fun PetalStatusHeroCard(
                         )
                         Text(
                             text = statusText,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
+                            style = PetalText.badge,
                             maxLines = 1,
                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                         )
@@ -1583,7 +1557,7 @@ fun PetalStatusHeroCard(
                     ) {
                         Text(
                             text = actionLabel,
-                            fontWeight = FontWeight.Bold,
+                            style = PetalText.button,
                             maxLines = 1,
                             softWrap = false
                         )

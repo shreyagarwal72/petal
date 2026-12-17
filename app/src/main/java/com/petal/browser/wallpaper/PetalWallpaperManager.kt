@@ -1,6 +1,5 @@
 /*
  * PetalWallpaperManager.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Wallpaper management engine for Petal Browser (ported from OmniBrowser).
  * Supports profile-scoped home screen wallpapers, presets, live videos,
  * dim levels, and blur levels.
@@ -45,7 +44,7 @@ object PetalWallpaperManager {
         loadingUri = uri
     }
 
-    /** Called by the wallpaper background when [uri] is showing, or has failed. */
+    // Called by the wallpaper background when [uri] is showing, or has failed.
     fun markReady(uri: String) {
         if (loadingUri == uri) loadingUri = null
     }

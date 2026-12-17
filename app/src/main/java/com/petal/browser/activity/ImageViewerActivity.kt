@@ -1,6 +1,5 @@
 /*
  * ImageViewerActivity.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Standalone activity for Petal Image Viewer.
  * Declared with android:label="@string/petal_image_viewer_name" so Android's
  * system chooser shows "Petal Image Viewer" explicitly when opening images.

@@ -39,7 +39,7 @@ class ScaledMotionScheme(private val base: MotionScheme, private val timeScale: 
     override fun <T> slowEffectsSpec(): FiniteAnimationSpec<T> = base.slowEffectsSpec<T>().scaled()
 }
 
-/** Friction multiplier per fling style (higher = stops sooner). DEFAULT keeps Android's own physics. */
+// Friction multiplier per fling style (higher = stops sooner). DEFAULT keeps Android's own physics.
 private fun PetalFlingType.friction(): Float? = when (this) {
     PetalFlingType.DEFAULT -> null
     PetalFlingType.SMOOTH -> 0.75f
@@ -65,7 +65,7 @@ private class PetalDecayFling(private val decay: DecayAnimationSpec<Float>) : Fl
     }
 }
 
-/** The fling behaviour matching the user's chosen [PetalFlingType]; follows changes live. */
+// The fling behaviour matching the user's chosen [PetalFlingType]; follows changes live.
 @Composable
 fun petalFlingBehavior(): FlingBehavior {
     val type = PetalLayoutState.settings.flingType

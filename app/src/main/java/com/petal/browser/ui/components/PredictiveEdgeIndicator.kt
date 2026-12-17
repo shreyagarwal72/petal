@@ -44,7 +44,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -66,11 +65,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
+import androidx.compose.material3.Icon
 
-/**
- * State holder for Predictive Back and Forward Edge Indicators.
- * Tracks edge (left vs right), normalized gesture progress (0.0 .. 1.0), and active visibility.
- */
+// State holder for Predictive Back and Forward Edge Indicators. Tracks edge (left vs right), normalized gesture progress (0.0 .. 1.0), and active visibility.
 @Stable
 class PredictiveEdgeIndicatorState {
     var isActive by mutableStateOf(false)
@@ -114,7 +111,7 @@ fun PredictiveEdgeIndicator(
     val density = LocalDensity.current
     val animatedProgress by animateFloatAsState(
         targetValue = progress,
-        animationSpec = spring(dampingRatio = 0.8f, stiffness = 400f),
+        animationSpec = PetalSpring.calm(),
         label = "edge_indicator_progress"
     )
 
@@ -128,8 +125,8 @@ fun PredictiveEdgeIndicator(
 
     AnimatedVisibility(
         visible = isVisible && progress > 0.05f,
-        enter = fadeIn(tween(120)) + scaleIn(spring(dampingRatio = 0.75f, stiffness = 500f)),
-        exit = fadeOut(tween(160)) + scaleOut(tween(160, easing = FastOutSlowInEasing))
+        enter = fadeIn(PetalSpring.calm()) + scaleIn(PetalSpring.calm()),
+        exit = fadeOut(PetalSpring.calm()) + scaleOut(PetalSpring.calm())
     ) {
         Surface(
             modifier = modifier
@@ -168,9 +165,7 @@ fun PredictiveEdgeIndicator(
     }
 }
 
-/**
- * Full-screen overlay composable that mounts left or right edge bubble based on in-flight gesture.
- */
+// Full-screen overlay composable that mounts left or right edge bubble based on in-flight gesture.
 @Composable
 fun PredictiveEdgeIndicatorOverlay(
     state: PredictiveEdgeIndicatorState,

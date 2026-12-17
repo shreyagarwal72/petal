@@ -8,9 +8,7 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import java.util.UUID
 
-/**
- * Single item inside a saved Tab Collection.
- */
+// Single item inside a saved Tab Collection.
 data class SavedTabItem(
     val id: String = UUID.randomUUID().toString(),
     val title: String,
@@ -18,9 +16,7 @@ data class SavedTabItem(
     val timestamp: Long = System.currentTimeMillis()
 )
 
-/**
- * Tab Collection model representing a named group of saved research/reading tabs.
- */
+// Tab Collection model representing a named group of saved research/reading tabs.
 data class PetalTabCollection(
     val id: String = UUID.randomUUID().toString(),
     val name: String,
@@ -29,9 +25,7 @@ data class PetalTabCollection(
     val colorHex: String = "#3B82F6"
 )
 
-/**
- * Persistent manager for Home Screen Tab Collections (mirroring Firefox for Android Collections).
- */
+// Persistent manager for Home Screen Tab Collections (mirroring Firefox for Android Collections).
 object PetalCollectionManager {
     private const val PREFS_NAME = "petal_tab_collections_prefs"
     private const val KEY_COLLECTIONS_JSON = "key_tab_collections_json"

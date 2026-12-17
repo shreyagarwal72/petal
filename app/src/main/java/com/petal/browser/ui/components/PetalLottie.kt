@@ -11,10 +11,7 @@ import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.petal.browser.R
 
-/**
- * Reusable Lottie animation wrapper for Petal Browser.
- * Loads a raw resource JSON Lottie file and plays it with optional looping.
- */
+// Reusable Lottie animation wrapper for Petal Browser. Loads a raw resource JSON Lottie file and plays it with optional looping.
 @Composable
 fun PetalLottieAnimation(
     @RawRes resId: Int,
@@ -39,7 +36,7 @@ fun PetalLottieAnimation(
     )
 }
 
-/** Infinite-loop orbital loading animation. */
+// Infinite-loop orbital loading animation.
 @Composable
 fun PetalLoadingLottie(modifier: Modifier = Modifier) {
     PetalLottieAnimation(
@@ -49,7 +46,7 @@ fun PetalLoadingLottie(modifier: Modifier = Modifier) {
     )
 }
 
-/** Gentle floating empty-tabs illustration (loops). */
+// Gentle floating empty-tabs illustration (loops).
 @Composable
 fun PetalEmptyTabsLottie(modifier: Modifier = Modifier) {
     PetalLottieAnimation(
@@ -59,7 +56,7 @@ fun PetalEmptyTabsLottie(modifier: Modifier = Modifier) {
     )
 }
 
-/** Bouncy shield entrance for welcome screen (plays once). */
+// Bouncy shield entrance for welcome screen (plays once).
 @Composable
 fun PetalWelcomeLottie(modifier: Modifier = Modifier) {
     PetalLottieAnimation(
@@ -69,7 +66,7 @@ fun PetalWelcomeLottie(modifier: Modifier = Modifier) {
     )
 }
 
-/** Check success animation (plays once). */
+// Check success animation (plays once).
 @Composable
 fun PetalSuccessLottie(modifier: Modifier = Modifier) {
     PetalLottieAnimation(
@@ -79,7 +76,7 @@ fun PetalSuccessLottie(modifier: Modifier = Modifier) {
     )
 }
 
-/** Pulsing search magnifying glass (loops). */
+// Pulsing search magnifying glass (loops).
 @Composable
 fun PetalSearchLottie(modifier: Modifier = Modifier) {
     PetalLottieAnimation(

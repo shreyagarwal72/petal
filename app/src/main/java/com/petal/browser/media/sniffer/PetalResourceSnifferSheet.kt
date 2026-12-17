@@ -1,6 +1,7 @@
 package com.petal.browser.media.sniffer
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.petal.browser.ui.theme.PetalText
 
 import com.petal.browser.media.PetalVideoPlayerOverlayBridge
 import com.petal.browser.ui.theme.ExpressiveButtonShape
@@ -26,6 +27,10 @@ import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.petal.browser.ui.kit.TextButton
 import com.petal.browser.ui.kit.FilledTonalButton
+import com.petal.browser.ui.containment.petalSheetSurface
+import com.petal.browser.ui.containment.PetalSheetPill
+import com.petal.browser.ui.containment.PetalSheetTone
+import androidx.compose.foundation.shape.CircleShape
 import com.petal.browser.ui.kit.Button
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -93,31 +98,32 @@ fun PetalResourceSnifferSheet(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    val headerBadgeShape = ExpressiveButtonShape
                     Box(
                         modifier = Modifier
-                            .size(38.dp)
-                            .clip(headerBadgeShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer),
+                            .size(64.dp)
+                            .petalSheetSurface(
+                                com.petal.browser.ui.theme.SmoothRoundedShape(22.dp),
+                                MaterialTheme.colorScheme.primaryContainer
+                            ),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.TravelExplore,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(30.dp)
                         )
                     }
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(14.dp))
                     Column {
                         Text(
                             text = "Resource Sniffer",
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            style = PetalText.sheetTitle,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = "${filteredResources.size} detected (${selectedIds.size} selected)",
-                            style = MaterialTheme.typography.labelSmall,
+                            style = PetalText.pageSubtitle,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -127,7 +133,7 @@ fun PetalResourceSnifferSheet(
                     if (filteredResources.isNotEmpty()) {
                         TextButton(
                             onClick = {
-                                PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.4f)
+                                com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
                                 if (selectedIds.size == filteredResources.size) {
                                     selectedIds.clear()
                                 } else {
@@ -138,7 +144,7 @@ fun PetalResourceSnifferSheet(
                         ) {
                             Text(
                                 text = if (selectedIds.size == filteredResources.size) "Deselect" else "Select All",
-                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
+                                style = PetalText.button
                             )
                         }
                     }
@@ -201,7 +207,7 @@ fun PetalResourceSnifferSheet(
                             Text(
                                 text = "${category.label} ($count)",
                                 maxLines = 1,
-                                style = MaterialTheme.typography.labelMedium.copy(
+                                style = PetalText.chip.copy(
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                 )
                             )
@@ -231,7 +237,7 @@ fun PetalResourceSnifferSheet(
                         Spacer(Modifier.height(8.dp))
                         Text(
                             text = "No ${selectedCategory.label.lowercase()} streams found yet",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = PetalText.emptyState,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -294,8 +300,8 @@ fun PetalResourceSnifferSheet(
             // Bottom Batch Action floating bar (Download selected / Copy selected)
             AnimatedVisibility(
                 visible = selectedIds.isNotEmpty(),
-                enter = fadeIn() + expandVertically() + slideInVertically { it / 2 },
-                exit = fadeOut() + shrinkVertically() + slideOutVertically { it / 2 }
+                enter = fadeIn(animationSpec = PetalSpring.calm()) + expandVertically(animationSpec = PetalSpring.calm()) + slideInVertically { it / 2 },
+                exit = fadeOut(animationSpec = PetalSpring.calm()) + shrinkVertically(animationSpec = PetalSpring.calm()) + slideOutVertically { it / 2 }
             ) {
                 val dockShape = RoundedCornerShape(24.dp)
                 Surface(
@@ -334,13 +340,13 @@ fun PetalResourceSnifferSheet(
                             ) {
                                 Text(
                                     text = "${selectedIds.size}",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                    style = PetalText.badge,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
                             }
                             Text(
                                 text = "${selectedIds.size} selected",
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                style = PetalText.sheetTitle,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
@@ -349,38 +355,31 @@ fun PetalResourceSnifferSheet(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            FilledTonalButton(
+                            PetalSheetPill(
+                                text = "Copy URLs",
+                                icon = Icons.Rounded.ContentCopy,
+                                tone = PetalSheetTone.Secondary,
+                                modifier = Modifier.weight(0.42f),
                                 onClick = {
                                     val urls = filteredResources.filter { selectedIds.contains(it.id) }.joinToString("\n") { it.url }
                                     val cb = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                     cb.setPrimaryClip(ClipData.newPlainText("URLs", urls))
-                                    PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.4f)
                                     PetalToast.show(context, "Copied ${selectedIds.size} links")
-                                },
-                                shape = RoundedCornerShape(14.dp),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
-                            ) {
-                                Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("Copy URLs", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold), maxLines = 1)
-                            }
-
-                            Button(
+                                }
+                            )
+                            PetalSheetPill(
+                                text = "Download",
+                                icon = Icons.Rounded.Download,
+                                tone = PetalSheetTone.Primary,
+                                modifier = Modifier.weight(0.58f),
                                 onClick = {
                                     val toDownload = filteredResources.filter { selectedIds.contains(it.id) }
                                     PetalNativeSnifferEngine.downloadBatch(context, toDownload)
-                                    PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.5f)
                                     PetalToast.show(context, "Downloading ${toDownload.size} items")
                                     selectedIds.clear()
                                     onDismiss()
-                                },
-                                shape = RoundedCornerShape(14.dp),
-                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
-                            ) {
-                                Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("Download all selected", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), maxLines = 1)
-                            }
+                                }
+                            )
                         }
                     }
                 }
@@ -411,10 +410,10 @@ private fun SniffedResourceRow(
     val categoryShape = ExpressiveButtonShape
 
     val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
-    val itemShape = RoundedCornerShape(18.dp)
+    val itemShape = RoundedCornerShape(30.dp)
     val scale by animateFloatAsState(
         targetValue = if (isSelected) 0.98f else 1.0f,
-        animationSpec = PetalSpring.spatial(),
+        animationSpec = PetalSpring.calm(),
         label = "item_scale"
     )
 
@@ -477,10 +476,10 @@ private fun SniffedResourceRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = resource.title,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                    style = PetalText.listItemTitle,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -492,7 +491,7 @@ private fun SniffedResourceRow(
                     ) {
                         Text(
                             text = resource.fileExtension,
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
+                            style = PetalText.badge,
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                         )
@@ -501,7 +500,7 @@ private fun SniffedResourceRow(
                     if (resource.displaySize.isNotBlank()) {
                         Text(
                             text = resource.displaySize,
-                            style = MaterialTheme.typography.labelSmall,
+                            style = PetalText.caption,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -514,12 +513,12 @@ private fun SniffedResourceRow(
             if (resource.category == PetalResourceCategory.VIDEO || resource.category == PetalResourceCategory.AUDIO) {
                 FilledTonalIconButton(
                     onClick = onPlay,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = CircleShape,
                     colors = IconButtonDefaults.filledTonalIconButtonColors(
                         containerColor = MaterialTheme.colorScheme.primaryContainer,
                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                     ),
-                    modifier = Modifier.size(34.dp)
+                    modifier = Modifier.size(38.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.PlayArrow,
@@ -530,12 +529,12 @@ private fun SniffedResourceRow(
 
                 FilledTonalIconButton(
                     onClick = onPip,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = CircleShape,
                     colors = IconButtonDefaults.filledTonalIconButtonColors(
                         containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = if (isGlass) 0.6f else 1f),
                         contentColor = MaterialTheme.colorScheme.onTertiaryContainer
                     ),
-                    modifier = Modifier.size(34.dp)
+                    modifier = Modifier.size(38.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.PictureInPictureAlt,
@@ -547,12 +546,12 @@ private fun SniffedResourceRow(
 
             FilledTonalIconButton(
                 onClick = onDownload,
-                shape = RoundedCornerShape(10.dp),
+                shape = CircleShape,
                 colors = IconButtonDefaults.filledTonalIconButtonColors(
                     containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = if (isGlass) 0.6f else 1f),
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                 ),
-                modifier = Modifier.size(34.dp)
+                modifier = Modifier.size(38.dp)
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Download,
@@ -563,12 +562,12 @@ private fun SniffedResourceRow(
 
             FilledTonalIconButton(
                 onClick = onCopyUrl,
-                shape = RoundedCornerShape(10.dp),
+                shape = CircleShape,
                 colors = IconButtonDefaults.filledTonalIconButtonColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = if (isGlass) 0.6f else 1f),
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                 ),
-                modifier = Modifier.size(34.dp)
+                modifier = Modifier.size(38.dp)
             ) {
                 Icon(
                     imageVector = Icons.Rounded.ContentCopy,

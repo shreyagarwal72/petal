@@ -45,6 +45,7 @@ import com.petal.browser.ui.containment.PetalBadgeVariant
 import com.petal.browser.ui.containment.PetalGroupIconBadge
 import com.petal.browser.ui.containment.petalGroupSurfaceColor
 import com.petal.browser.ui.theme.PetalMaterialShapes
+import com.petal.browser.ui.theme.PetalText
 import com.petal.browser.ui.theme.toShape
 
 /**
@@ -109,14 +110,13 @@ fun PetalDeveloperHeroSection(
             // App Title & Tagline
             Text(
                 text = "Petal v$versionName",
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Black,
+                style = PetalText.pageTitle,
                 color = MaterialTheme.colorScheme.onSurface
             )
 
             Text(
                 text = "Fast, private, and customizable browser for Android",
-                style = MaterialTheme.typography.bodyMedium,
+                style = PetalText.pageSubtitle,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 8.dp)
@@ -133,11 +133,9 @@ fun PetalDeveloperHeroSection(
                     .background(MaterialTheme.colorScheme.primaryContainer)
                     .combinedClickable(
                         onClick = {
-                            haptics.playClick(context)
                             onOpenUrl("https://github.com/shreyagarwal72")
                         },
                         onLongClick = {
-                            haptics.playHeavyClick(context)
                             Toast.makeText(context, "Vanshu Agarwal • @shreyagarwal72", Toast.LENGTH_SHORT).show()
                         }
                     ),
@@ -158,11 +156,9 @@ fun PetalDeveloperHeroSection(
             // Crafted by Vanshu Agarwal with heart from India
             Text(
                 text = "Crafted by Vanshu Agarwal\nwith ❤️ from 🇮🇳",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = PetalText.cardTitle,
                 color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-                lineHeight = 22.sp
+                textAlign = TextAlign.Center
             )
 
             // Connected contact group (M3 Expressive): outer corners pill, inner corners 6dp,
@@ -187,7 +183,6 @@ fun PetalDeveloperHeroSection(
                     )
                     Button(
                         onClick = {
-                            haptics.playClick(context)
                             when (i) {
                                 0 -> onOpenUrl("https://my-petal-browser.vercel.app/")
                                 1 -> {
@@ -201,11 +196,11 @@ fun PetalDeveloperHeroSection(
                                         Toast.makeText(context, "No email client installed", Toast.LENGTH_SHORT).show()
                                     }
                                 }
-                                else -> onOpenUrl("https://t.me/hereyourchampion")
+                                else -> onOpenUrl("https://t.me/hereyourchampion?text=I%20want%20to%20support%20Petal%20Browser")
                             }
                         },
                         shape = shape,
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 14.dp),
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 12.dp),
                         modifier = Modifier
                             .weight(1f)
                             .then(if (isGlass) Modifier.liquidGlassChrome(shape = shape, enabled = true, sheenIntensity = 0.4f, tintColor = colors.first) else Modifier),
@@ -214,9 +209,21 @@ fun PetalDeveloperHeroSection(
                             contentColor = colors.second
                         ), glass = false
                     ) {
-                        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        // Icon stacked above the label so the full word always fits,
+                        // whatever the font scale or button width.
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Text(
+                                label,
+                                style = PetalText.button,
+                                textAlign = TextAlign.Center,
+                                softWrap = false,
+                                overflow = TextOverflow.Visible
+                            )
+                        }
                     }
                 }
             }
@@ -228,7 +235,6 @@ fun PetalDeveloperHeroSection(
             ) {
                 HeroGlassButton(
                     onClick = {
-                        haptics.playClick(context)
                         onOpenUrl(com.petal.browser.util.PetalWebLinks.SUPPORT)
                     },
                     isGlass = isGlass,
@@ -238,12 +244,11 @@ fun PetalDeveloperHeroSection(
                 ) {
                     Icon(Icons.Rounded.Favorite, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Support", fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    Text("Support", style = PetalText.button, maxLines = 1)
                 }
 
                 HeroGlassButton(
                     onClick = {
-                        haptics.playClick(context)
                         isOtherAppsExpanded = !isOtherAppsExpanded
                     },
                     isGlass = isGlass,
@@ -253,7 +258,7 @@ fun PetalDeveloperHeroSection(
                 ) {
                     Icon(Icons.Rounded.Apps, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Projects", fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    Text("Projects", style = PetalText.button, maxLines = 1)
                     Spacer(Modifier.width(2.dp))
                     Icon(
                         imageVector = if (isOtherAppsExpanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
@@ -266,8 +271,8 @@ fun PetalDeveloperHeroSection(
             // Projects drawer: one connected list group (outer 22dp, inner 6dp corners)
             AnimatedVisibility(
                 visible = isOtherAppsExpanded,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut()
+                enter = expandVertically(animationSpec = PetalSpring.calm()) + fadeIn(animationSpec = PetalSpring.calm()),
+                exit = shrinkVertically(animationSpec = PetalSpring.calm()) + fadeOut(animationSpec = PetalSpring.calm())
             ) {
                 val projects = listOf(
                     HeroLink(Icons.Rounded.Public, "Petal Browser", "Official website", PetalBadgeVariant.PRIMARY, com.petal.browser.util.PetalWebLinks.WEBSITE),
@@ -280,7 +285,7 @@ fun PetalDeveloperHeroSection(
                             link = link,
                             shape = heroGroupShape(i, projects.size),
                             isGlass = isGlass,
-                            onClick = { haptics.playClick(context); onOpenUrl(link.url) }
+                            onClick = { onOpenUrl(link.url) }
                         )
                     }
                 }
@@ -297,7 +302,7 @@ fun PetalDeveloperHeroSection(
                         link = link,
                         shape = heroGroupShape(i, links.size),
                         isGlass = isGlass,
-                        onClick = { haptics.playClick(context); onOpenUrl(link.url) }
+                        onClick = { onOpenUrl(link.url) }
                     )
                 }
             }
@@ -324,7 +329,7 @@ private fun heroGroupShape(index: Int, count: Int): RoundedCornerShape {
     )
 }
 
-/** Tonal action button (role colours) that becomes a single-rim glass pill when Liquid Glass is on. */
+// Tonal action button (role colours) that becomes a single-rim glass pill when Liquid Glass is on.
 @Composable
 private fun HeroGlassButton(
     onClick: () -> Unit,
@@ -350,7 +355,7 @@ private fun HeroGlassButton(
     )
 }
 
-/** M3 Expressive list row: colour-role icon badge, title + subtitle, trailing open-in-new. */
+// M3 Expressive list row: colour-role icon badge, title + subtitle, trailing open-in-new.
 @Composable
 private fun HeroListRow(
     link: HeroLink,
@@ -378,18 +383,15 @@ private fun HeroListRow(
             Column(Modifier.weight(1f)) {
                 Text(
                     text = link.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    style = PetalText.rowTitle,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
                 Text(
                     text = link.subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    style = PetalText.rowSubtitle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Icon(

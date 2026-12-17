@@ -4,10 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.preference.PreferenceManager
 
-/**
- * Modern DNS-over-HTTPS (DoH) configuration helper for Petal Browser.
- * Modernized from legacy PrivateDnsUnit.
- */
+// Modern DNS-over-HTTPS (DoH) configuration helper for Petal Browser. Modernized from legacy PrivateDnsUnit.
 object PetalPrivateDnsHelper {
     const val DNS_OFF = "OFF"
     const val DNS_CLOUDFLARE = "CLOUDFLARE"

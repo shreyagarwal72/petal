@@ -34,7 +34,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BasicAlertDialog
 import com.petal.browser.ui.kit.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -57,8 +56,10 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.petal.browser.ui.theme.PetalExpressiveTheme
+import com.petal.browser.ui.theme.PetalText
 import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
+import androidx.compose.material3.Icon
 
 @Composable
 fun PetalExitConfirmationDialog(
@@ -79,14 +80,13 @@ fun PetalExitConfirmationDialog(
             title = {
                 Text(
                     text = stringResource(R.string.ui_leave_petal_browser),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+                    style = PetalText.dialogTitle
                 )
             },
             text = {
                 Text(
                     text = stringResource(R.string.ui_do_you_want_to_exit),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = PetalText.dialogBody
                 )
             },
             confirmButton = {
@@ -97,12 +97,12 @@ fun PetalExitConfirmationDialog(
                         contentColor = MaterialTheme.colorScheme.onError
                     )
                 ) {
-                    Text(stringResource(R.string.ui_exit), fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.ui_exit), style = PetalText.button)
                 }
             },
             dismissButton = {
                 TextButton(onClick = onDismissRequest) {
-                    Text(stringResource(R.string.ui_stay), fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.ui_stay), style = PetalText.button)
                 }
             }
         )
@@ -172,16 +172,15 @@ object PetalExitConfirmationDialog {
                 decor.setViewTreeSavedStateRegistryOwner(owner)
             }
         }
-        dialog.setOnDismissListener { }
+        var unbindBlur: (() -> Unit)? = null
+        dialog.setOnDismissListener {
+            unbindBlur?.invoke()
+            unbindBlur = null
+            com.petal.browser.predictive.PetalContentSnapshot.clear()
+        }
         dialog.setOnShowListener {
             val window = dialog.window ?: return@setOnShowListener
             window.setBackgroundDrawable(ColorDrawable(AndroidColor.TRANSPARENT))
-            window.setDimAmount(0.68f)
-            window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-                window.setBackgroundBlurRadius(34)
-            }
             window.setGravity(Gravity.CENTER)
             window.setLayout(
                 (activity.resources.displayMetrics.widthPixels * 0.84f).toInt().coerceAtMost(dp(activity, 360)),
@@ -204,20 +203,22 @@ object PetalExitConfirmationDialog {
         }
         dialog.show()
 
-        // Dialog.show() creates the window after setOnShowListener registration.
-        val isGlass = com.petal.browser.ui.containment.isLiquidGlassDirect(activity)
+        // Live blur behind the dialog (Petal's shared engine: OS blur, or in-app capture incl. the page).
+        // It owns the window dim: blurred dim when active, the old dim otherwise.
         dialog.window?.let { window ->
             window.setBackgroundDrawable(ColorDrawable(AndroidColor.TRANSPARENT))
-            window.setDimAmount(if (isGlass) 0.12f else 0.68f)
-            window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
             window.setLayout(
                 (activity.resources.displayMetrics.widthPixels * 0.84f).toInt().coerceAtMost(dp(activity, 360)),
                 WindowManager.LayoutParams.WRAP_CONTENT
             )
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-                window.setBackgroundBlurRadius(34)
-            }
+            val isGlass = com.petal.browser.ui.containment.isLiquidGlassDirect(activity)
+            unbindBlur?.invoke()
+            unbindBlur = com.petal.browser.ui.blur.bindPetalWindowBlur(
+                context = activity,
+                window = window,
+                surface = com.petal.browser.ui.blur.PetalBlurSurface.DIALOGS,
+                fallbackDim = if (isGlass) 0.12f else 0.68f,
+            )
         }
     }
 
@@ -275,7 +276,7 @@ private fun ExitDialogContent(
             ) {
                 Text(
                     text = stringResource(R.string.ui_leave_petal_browser),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    style = PetalText.dialogTitle,
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
@@ -284,8 +285,7 @@ private fun ExitDialogContent(
 
             Text(
                 text = stringResource(R.string.ui_do_you_want_to_exit),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = PetalText.dialogBody,
             )
 
             Spacer(Modifier.height(22.dp))
@@ -309,7 +309,7 @@ private fun ExitDialogContent(
                 ) {
                     Text(
                         stringResource(R.string.ui_stay),
-                        fontWeight = FontWeight.SemiBold
+                        style = PetalText.button
                     )
                 }
 
@@ -327,7 +327,7 @@ private fun ExitDialogContent(
                 ) {
                     Text(
                         stringResource(R.string.ui_exit),
-                        fontWeight = FontWeight.SemiBold
+                        style = PetalText.button
                     )
                 }
             }

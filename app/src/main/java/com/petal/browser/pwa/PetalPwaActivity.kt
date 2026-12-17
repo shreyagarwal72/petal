@@ -16,20 +16,34 @@ import android.webkit.WebChromeClient
 import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.preference.PreferenceManager
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.petal.browser.R
 import com.petal.browser.activity.MainActivity
 import com.petal.browser.browser.PetalTabViewController
-import com.petal.browser.compose.file.PetalUploadChooser
 import com.petal.browser.engine.gecko.PetalEngineStore
 import com.petal.browser.engine.gecko.PetalGeckoRuntime
 import com.petal.browser.ui.components.PetalAlertDialogBuilder
 import com.petal.browser.ui.components.PetalRuntimePermissionBridge
+import com.petal.browser.ui.theme.PetalExpressiveTheme
 import com.petal.browser.unit.PetalAndroidUtils
 import java.io.File
 
@@ -64,6 +78,8 @@ class PetalPwaActivity : AppCompatActivity() {
     private var displayMode = "standalone"
     private var offlineArchivePath: String? = null
     private var pwaTabId: String? = null
+    private var pwaLoadProgress by mutableIntStateOf(0)
+    private var pwaIsLoading by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -94,14 +110,50 @@ class PetalPwaActivity : AppCompatActivity() {
         setupFabMenu()
     }
 
+    private fun sanitizePwaUrl(raw: String?): String {
+        val candidate = raw?.trim().orEmpty()
+        if (candidate.isEmpty()) return "about:blank"
+        val scheme = runCatching { Uri.parse(candidate).scheme?.lowercase() }.getOrNull()
+        return if (scheme == "http" || scheme == "https") candidate else "about:blank"
+    }
+
+    private fun resolveValidatedArchiveFile(path: String?): File? {
+        if (path.isNullOrBlank()) return null
+        return try {
+            val archiveRoot = File(filesDir, "offline_web_archives").canonicalFile
+            val candidate = File(path).canonicalFile
+            val rootPath = archiveRoot.path + File.separator
+            if (candidate.path.startsWith(rootPath) && candidate.isFile && candidate.exists()) {
+                candidate
+            } else {
+                null
+            }
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    private fun resolveEffectiveUrl(): String {
+        val archive = if (!PetalAndroidUtils.isNetworkAvailable(this)) {
+            resolveValidatedArchiveFile(offlineArchivePath)
+        } else {
+            null
+        }
+        if (archive != null) {
+            return "file://" + archive.absolutePath
+        }
+        return sanitizePwaUrl(pwaUrl)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         handleIntent(intent)
         applyWindowConfiguration()
         pwaRoot?.let { ViewCompat.requestApplyInsets(it) }
-        if (geckoView != null && pwaUrl.isNotEmpty() && !"about:blank".equals(pwaUrl, ignoreCase = true)) {
-            geckoView?.loadUrl(pwaUrl)
+        val effective = resolveEffectiveUrl()
+        if (geckoView != null && !"about:blank".equals(effective, ignoreCase = true)) {
+            geckoView?.loadUrl(effective)
         }
     }
 
@@ -109,26 +161,36 @@ class PetalPwaActivity : AppCompatActivity() {
         if (intent == null) return
 
         val dataUri: Uri? = intent.data
-        if (dataUri != null) {
-            pwaUrl = dataUri.toString()
-        } else if (intent.hasExtra(EXTRA_URL)) {
-            pwaUrl = intent.getStringExtra(EXTRA_URL) ?: "about:blank"
-        } else if (intent.hasExtra("url")) {
-            pwaUrl = intent.getStringExtra("url") ?: "about:blank"
+        pwaUrl = when {
+            dataUri != null -> sanitizePwaUrl(dataUri.toString())
+            intent.hasExtra(EXTRA_URL) -> sanitizePwaUrl(intent.getStringExtra(EXTRA_URL))
+            intent.hasExtra("url") -> sanitizePwaUrl(intent.getStringExtra("url"))
+            else -> pwaUrl
         }
 
-        if (intent.hasExtra(EXTRA_TITLE)) {
-            pwaTitle = intent.getStringExtra(EXTRA_TITLE) ?: "Web App"
-            title = pwaTitle
+        pwaTitle = if (intent.hasExtra(EXTRA_TITLE)) {
+            intent.getStringExtra(EXTRA_TITLE) ?: "Web App"
+        } else if (intent.action == Intent.ACTION_VIEW) {
+            "Web App"
+        } else {
+            pwaTitle
         }
-        if (intent.hasExtra(EXTRA_THEME_COLOR)) {
-            themeColorHex = intent.getStringExtra(EXTRA_THEME_COLOR) ?: "#FFFFFF"
+        title = pwaTitle
+
+        themeColorHex = if (intent.hasExtra(EXTRA_THEME_COLOR)) {
+            intent.getStringExtra(EXTRA_THEME_COLOR) ?: "#FFFFFF"
+        } else {
+            "#FFFFFF"
         }
-        if (intent.hasExtra(EXTRA_DISPLAY)) {
-            displayMode = intent.getStringExtra(EXTRA_DISPLAY) ?: "standalone"
+        displayMode = if (intent.hasExtra(EXTRA_DISPLAY)) {
+            intent.getStringExtra(EXTRA_DISPLAY) ?: "standalone"
+        } else {
+            "standalone"
         }
-        if (intent.hasExtra(EXTRA_OFFLINE_ARCHIVE)) {
-            offlineArchivePath = intent.getStringExtra(EXTRA_OFFLINE_ARCHIVE)
+        offlineArchivePath = if (intent.hasExtra(EXTRA_OFFLINE_ARCHIVE)) {
+            intent.getStringExtra(EXTRA_OFFLINE_ARCHIVE)
+        } else {
+            null
         }
     }
 
@@ -183,7 +245,7 @@ class PetalPwaActivity : AppCompatActivity() {
 
     private fun isPwaFullscreenMode(): Boolean {
         return "fullscreen".equals(displayMode, ignoreCase = true) ||
-                PreferenceManager.getDefaultSharedPreferences(this).getBoolean("sp_pwa_default_fullscreen", true) ||
+                PreferenceManager.getDefaultSharedPreferences(this).getBoolean("sp_pwa_default_fullscreen", false) ||
                 PreferenceManager.getDefaultSharedPreferences(this).getBoolean("sp_immersive_fullscreen", false)
     }
 
@@ -211,6 +273,7 @@ class PetalPwaActivity : AppCompatActivity() {
                 )
             }
             fabBubbleView?.let { fab ->
+                fab.animate().cancel()
                 if (isFullscreen) {
                     if (isBarsVisible) {
                         fab.visibility = View.VISIBLE
@@ -241,32 +304,32 @@ class PetalPwaActivity : AppCompatActivity() {
     private fun setupGeckoView() {
         val frame = contentFrame ?: return
 
-        var targetUrl = pwaUrl
-        if (offlineArchivePath != null && !PetalAndroidUtils.isNetworkAvailable(this)) {
-            val archive = File(offlineArchivePath!!)
-            if (archive.exists()) {
-                targetUrl = "file://" + archive.absolutePath
-            }
-        }
-
-        val effectiveUrl = if (targetUrl.isNotEmpty() && !"about:blank".equals(targetUrl, ignoreCase = true)) {
-            targetUrl
-        } else {
-            "about:blank"
-        }
+        val effectiveUrl = resolveEffectiveUrl()
         pwaTabId = "pwa_" + System.currentTimeMillis()
         val sessionPair = PetalEngineStore.createTabSession(
             this,
             pwaTabId!!,
-            effectiveUrl,
+            "about:blank",
             pwaTitle,
             false,
-            true
+            false
         )
 
         val gv = PetalTabViewController(this).apply {
             bindTab(sessionPair.first)
             attachLifecycle(this@PetalPwaActivity)
+            activate()
+            onBrowserStateChanged = { state ->
+                pwaLoadProgress = state.progress
+                pwaIsLoading = state.loading && state.progress < 100
+                if (state.url.isNotBlank() && !state.url.equals("about:blank", ignoreCase = true)) {
+                    pwaUrl = state.url
+                }
+                if (state.title.isNotBlank()) {
+                    pwaTitle = state.title
+                    this@PetalPwaActivity.title = state.title
+                }
+            }
             layoutParams = FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -274,6 +337,24 @@ class PetalPwaActivity : AppCompatActivity() {
         }
         geckoView = gv
         frame.addView(gv)
+        (progressBarComposeView as? ComposeView)?.apply {
+            setViewTreeLifecycleOwner(this@PetalPwaActivity)
+            setViewTreeViewModelStoreOwner(this@PetalPwaActivity)
+            setViewTreeSavedStateRegistryOwner(this@PetalPwaActivity)
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                PetalExpressiveTheme {
+                    if (pwaIsLoading && pwaLoadProgress in 1..99) {
+                        LinearProgressIndicator(
+                            progress = { pwaLoadProgress / 100f },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(3.dp)
+                        )
+                    }
+                }
+            }
+        }
         // The tab view's default spinner is never drawn; show Petal's Compose pull indicator instead.
         com.petal.browser.compose.composable.PetalRefreshBarBridge.attachTo(frame, this, gv)
 
@@ -286,8 +367,13 @@ class PetalPwaActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 val gv = geckoView
-                if (gv != null && gv.canGoBack()) {
-                    gv.goBack(true)
+                if (gv != null) {
+                    gv.processBackPressed {
+                        runOnUiThread {
+                            isEnabled = false
+                            onBackPressedDispatcher.onBackPressed()
+                        }
+                    }
                 } else {
                     isEnabled = false
                     onBackPressedDispatcher.onBackPressed()
@@ -372,19 +458,6 @@ class PetalPwaActivity : AppCompatActivity() {
             permissions as Array<String>,
             grantResults
         )
-    }
-
-    fun showFileChooser(
-        filePathCallback: ValueCallback<Array<Uri>>?,
-        fileChooserParams: WebChromeClient.FileChooserParams?
-    ) {
-        PetalUploadChooser.show(
-            this,
-            filePathCallback,
-            fileChooserParams
-        ) {
-            Log.e("PetalPwaActivity", "Petal pickers failed to open")
-        }
     }
 
     override fun onDestroy() {

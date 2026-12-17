@@ -59,7 +59,7 @@ State synchronization is strictly unidirectional and reactive:
 
 ## 4. ComposeView Bridging Pattern & ViewTree Requirements
 Petal embeds Jetpack Compose modular screens into `BrowserActivity` using dynamic `ComposeView` bridging:
-- Primary container is a plain `FrameLayout contentFrame` in `activity_main.xml`; pull-to-refresh is Mozilla's `SwipeRefreshFeature` on each `PetalTabViewController`.
+- Primary container is a plain `FrameLayout contentFrame` in `activity_main.xml`; pull-to-refresh is Mozilla's `SwipeRefreshFeature` on each `PetalTabViewController` (see "Pull-to-refresh" below).
 - Sub-screens (Settings, Tab Switcher, Downloads, History, Bookmarks, Omnibox, Credits, Reader, Incognito Home) are generated via companion bridge objects.
 - ViewTree lifecycle, ViewModel store, and saved state registry owners are explicitly wired:
 ```kotlin
@@ -85,3 +85,31 @@ composeView.apply {
 - `com.petal.browser.passwords`: Hardware-backed credential vault and autofill.
 - `com.petal.browser.ui.glass`: Liquid glass material rendering and background blurs.
 - `com.petal.browser.ui.theme`: Material 3 Expressive theme tokens and anti-slop design system.
+
+
+## Pull-to-refresh
+
+Gesture and behavior are Mozilla's: `PetalVerticalSwipeRefreshLayout` (port of Fenix's `VerticalSwipeRefreshLayout`) + `SwipeRefreshFeature`, Gecko's `canOverscrollTop`, and the refresh watchdog. Only the visuals are selectable (`PetalPullRefreshStyle`, pref `sp_pull_refresh_style`, snapshot state in `PetalLayoutState`):
+
+- `PetalPullRefreshIndicator` (ui/components) is the Compose dispatcher used by `ComposeEngineViewport`, `PetalRefreshBarBridge.bindRefreshBar` and `PetalCustomTabActivity`. `CURRENT` delegates to `RefreshBarLoadingIndicatorLazy`; the other Compose styles share one `PullRefreshTimeline` (`shown`, `ready` haptic + pop, bouncy settle, soft exit; progress read in the draw phase only) and live in `ui/components/pullrefresh/` (OvercastMorph, WavyArc, MorphLadder, LiquidBridge).
+- `FIREFOX` is not drawn by Compose. In that style `PetalVerticalSwipeRefreshLayout` shows SwipeRefreshLayout's own circle (child 0, found by position because R8 renames `CircleImageView`), offset below the status/top bar with `setProgressViewOffset` and colored from MaterialTheme via `PetalPullRefreshNativeTheme`. In every other style the circle stays hidden (alpha 0, elevation 0, skipped in `drawChild`).
+- The layout observes `PetalLayoutState` itself (`SnapshotStateObserver`, re-checked at each `ACTION_DOWN`), so a style change, even mid-refresh, never leaves two spinners or none.
+- Settings previews (`PullRefreshStylePreview`) run the same composables on a fake progress; the Firefox preview is a Compose replica because the real view cannot be hosted in the sheet.
+
+## Liquid Glass Architecture & Performance Rules
+
+1. **Single Glass State Holder (`GlassPrefs` & `LocalGlassPrefs`)**:
+   - `com.petal.browser.ui.glass.GlassPrefs` is initialized in `PetalApplication.onCreate()` (main process only) and registers a single strong-referenced `SharedPreferences.OnSharedPreferenceChangeListener`.
+   - `LocalGlassPrefs.current` reads `GlassPrefs.state` directly (no `compositionLocalOf` default caching), so live preference updates propagate immediately without a restart.
+   - `@Composable` functions must never call `PreferenceManager.getDefaultSharedPreferences` or `registerOnSharedPreferenceChangeListener` directly.
+2. **Glass Tiers (`GlassTier`)**:
+   - **Full**: Live backdrop recording, full blur, and `TextureView` page sampling (`wantTextureFromSettings`).
+   - **Balanced** (default on mid-range): `SurfaceView` page rendering, backdrop frozen during scroll/fling and simplified with a smooth crossfade during transitions.
+   - **Performance** (default on low-end): Solid tonal fill, no backdrop recording, `SurfaceView` page rendering.
+3. **Jank & Motion Gating (`PetalJankTracker` & `MotionGate`)**:
+   - `PetalJankTracker` samples every frame on API 24+ using a primitive ring buffer (allocation-free) and hysteresis (raises `isRollingJankHigh` above 15% over >= 30 frames, clears below 8%, resets on background).
+   - `MotionGate.trackOnly(name)` records screen-level JankStats without driving `isAnimating`.
+4. **Backdrop Recording Rules**:
+   - `GlassBackdrop.recordSource()` records the source view once into `pageNode` and draws the page plus top/bottom mirrored strips from `pageNode`.
+   - `GlassBackdrop.refresh()` skips recording during scroll/fling, when bars are collapsed or hidden, or when the window is unfocused.
+   - `liveGlassWallpaperImpl` only re-records when `tick()` changes and respects `LIVE_RECORD_MIN_INTERVAL_NS`.

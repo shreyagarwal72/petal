@@ -1,6 +1,5 @@
 /*
  * PetalUploadChooser.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Single entry point for every website <input type="file"> request.
  * It fully replaces the Android system chooser (Camera / Video / Files / More).
  *
@@ -17,6 +16,7 @@
 package com.petal.browser.compose.file
 
 import com.petal.browser.ui.containment.liquidGlassChrome
+import com.petal.browser.ui.theme.PetalText
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import android.net.Uri
 import android.webkit.ValueCallback
@@ -38,7 +38,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.PhotoLibrary
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -67,6 +66,7 @@ import com.petal.browser.ui.theme.ColorStyle
 import com.petal.browser.ui.theme.PetalExpressiveTheme
 import com.petal.browser.ui.theme.defaultPaletteId
 import com.petal.browser.ui.theme.isDynamicColorSupported
+import androidx.compose.material3.Icon
 
 object PetalUploadChooser {
 
@@ -133,7 +133,7 @@ object PetalUploadChooser {
         }
     }
 
-    // ── Routing helpers ────────────────────────────────────────────────────
+    // Routing helpers
 
     private fun classify(acceptTypes: Array<String>?): RequestKind {
         val types = acceptTypes
@@ -190,7 +190,7 @@ object PetalUploadChooser {
         }
     }
 
-    // ── Choice sheet (only for "any file" requests) ────────────────────────
+    // Choice sheet (only for "any file" requests)
 
     private fun showChoiceSheet(
         activity: ComponentActivity,
@@ -198,7 +198,11 @@ object PetalUploadChooser {
         params: WebChromeClient.FileChooserParams?,
         onFatalFallback: () -> Unit
     ) {
-        val decorView = activity.window?.decorView as? android.view.ViewGroup ?: return
+        val decorView = activity.window?.decorView as? android.view.ViewGroup ?: run {
+            cb?.onReceiveValue(null)
+            onFatalFallback()
+            return
+        }
         var chosen = false
         lateinit var composeView: ComposeView
 
@@ -221,18 +225,12 @@ object PetalUploadChooser {
 
             setContent {
                 val sp = remember { PreferenceManager.getDefaultSharedPreferences(activity) }
-                val fontName by remember { mutableStateOf(sp.getString("sp_app_font", "PETAL") ?: "PETAL") }
                 val styleName by remember { mutableStateOf(sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT") }
                 val paletteId by remember { mutableStateOf(sp.getString("sp_palette_id", defaultPaletteId) ?: defaultPaletteId) }
                 val dynamicColor by remember { mutableStateOf(sp.getBoolean("useDynamicColor", isDynamicColorSupported)) }
                 val isAmoled by remember { mutableStateOf(sp.getBoolean("sp_amoled", false)) }
-                val fontWidthVal by remember { mutableFloatStateOf(sp.getFloat("sp_font_width", 92f)) }
-                val fontWeightVal by remember { mutableIntStateOf(sp.getInt("sp_font_weight", 750)) }
-                val fontRoundnessVal by remember { mutableFloatStateOf(sp.getFloat("sp_font_roundness", 100f)) }
 
-                val appFont = remember(fontName) {
-                    try { AppFont.valueOf(fontName) } catch (_: Exception) { AppFont.PETAL }
-                }
+                val fontState = com.petal.browser.ui.theme.rememberFontState()
                 val colorStyle = remember(styleName) {
                     try { ColorStyle.valueOf(styleName) } catch (_: Exception) { ColorStyle.TONAL_SPOT }
                 }
@@ -241,10 +239,7 @@ object PetalUploadChooser {
                     darkTheme = isSystemInDarkTheme(),
                     dynamicColor = dynamicColor,
                     useAmoled = isAmoled,
-                    appFont = appFont,
-                    fontWidth = fontWidthVal,
-                    fontWeight = fontWeightVal,
-                    fontRoundness = fontRoundnessVal,
+                    fontState = fontState,
                     colorStyle = colorStyle,
                     paletteId = paletteId
                 ) {
@@ -255,33 +250,25 @@ object PetalUploadChooser {
                     androidx.compose.runtime.CompositionLocalProvider(
                         com.petal.browser.ui.glass.LocalPetalGlassSource provides hostSource
                     ) {
-                        androidx.compose.material3.ModalBottomSheet(
+                        com.petal.browser.ui.containment.PetalSheet(
                             onDismissRequest = {
                                 dismissAction()
                             },
                             sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                            shape = androidx.compose.material3.BottomSheetDefaults.ExpandedShape,
-                            containerColor = if (isGlass) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
                             dragHandle = { androidx.compose.material3.BottomSheetDefaults.DragHandle() }
                         ) {
-                            com.petal.browser.ui.glass.PetalGlassContainer(
-                                modifier = Modifier.fillMaxWidth(),
-                                enabled = isGlass,
-                                live = true
-                            ) {
-                                ChoiceContent(
-                                    onPickFiles = {
-                                        chosen = true
-                                        dismissAction()
-                                        openFiles(activity, cb, params, onFatalFallback)
-                                    },
-                                    onPickMedia = {
-                                        chosen = true
-                                        dismissAction()
-                                        openMedia(activity, cb, params, onFatalFallback)
-                                    }
-                                )
-                            }
+                            ChoiceContent(
+                                onPickFiles = {
+                                    chosen = true
+                                    dismissAction()
+                                    openFiles(activity, cb, params, onFatalFallback)
+                                },
+                                onPickMedia = {
+                                    chosen = true
+                                    dismissAction()
+                                    openMedia(activity, cb, params, onFatalFallback)
+                                }
+                            )
                         }
                     }
                 }
@@ -327,7 +314,7 @@ private fun ChoiceContent(onPickFiles: () -> Unit, onPickMedia: () -> Unit) {
         ) {
             Text(
                 text = stringResource(R.string.upload_chooser_title),
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                style = PetalText.sheetTitle,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(Modifier.height(4.dp))
@@ -377,12 +364,12 @@ private fun ChoiceRow(icon: ImageVector, title: String, subtitle: String, onClic
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    style = PetalText.rowTitle,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = PetalText.rowSubtitle,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }

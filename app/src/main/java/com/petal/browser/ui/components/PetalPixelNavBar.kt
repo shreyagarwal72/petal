@@ -6,8 +6,7 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.Dp
-import com.petal.browser.ui.theme.ExpressiveButtonShape
-import kotlinx.coroutines.delay
+import com.petal.browser.ui.theme.GhostishSearchShape
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,15 +14,18 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -52,25 +54,33 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.petal.browser.ui.theme.PetalText
 import com.petal.browser.R
 import com.petal.browser.ui.glass.TabWeights
 import com.petal.browser.ui.glass.bouncyClickable
 import com.petal.browser.ui.glass.navIconMotion
 import kotlin.math.roundToInt
+import androidx.compose.material3.Icon
 
-private val PixelNavOrder = listOf(PetalNavTab.HOME, PetalNavTab.NEW_TAB, PetalNavTab.TABS, PetalNavTab.MENU)
+private val PixelNavOrderWithAi = listOf(PetalNavTab.HOME, PetalNavTab.AI, PetalNavTab.NEW_TAB, PetalNavTab.TABS, PetalNavTab.MENU)
+private val PixelNavOrderNoAi = listOf(PetalNavTab.HOME, PetalNavTab.NEW_TAB, PetalNavTab.TABS, PetalNavTab.MENU)
+private val PixelNavOrderWithSearch = listOf(PetalNavTab.HOME, PetalNavTab.NEW_TAB, PetalNavTab.SEARCH, PetalNavTab.TABS, PetalNavTab.MENU)
+private val PixelNavOrderFull = listOf(PetalNavTab.HOME, PetalNavTab.AI, PetalNavTab.NEW_TAB, PetalNavTab.SEARCH, PetalNavTab.TABS, PetalNavTab.MENU)
 
 /**
  * Material 3 Expressive floating nav pill in PixelMusic's style (used when liquid glass is off).
  *
  * One filled capsule slides between the tabs and the selected tab's label opens, both driven by the
- * same spring ([TabWeights]) as the glass bar, so the capsule, the label and the icon colours move as one.
+ * same PetalSpring.quick() as the glass bar, so the capsule, the label and the icon colours move as one.
  * Every colour comes from [MaterialTheme.colorScheme], so light, dark and dynamic themes all work.
  * Holds no one-shot intro animation, so it can be swapped in and out of the glass bar without replaying.
  */
@@ -80,47 +90,82 @@ internal fun PetalPixelNavPill(
     tabCount: Int,
     badgeScale: Float,
     onHomeClick: () -> Unit,
+    onAiClick: () -> Unit = {},
     onNewTabClick: () -> Unit,
     onTabsClick: () -> Unit,
     onMenuClick: () -> Unit,
     onSwipeTabLeft: () -> Unit,
     onSwipeTabRight: () -> Unit,
     modifier: Modifier = Modifier,
+    onSearchClick: () -> Unit = {},
+    onHistoryClick: () -> Unit = {},
+    onBookmarksClick: () -> Unit = {},
+    onDownloadsClick: () -> Unit = {},
+    includeSearch: Boolean = false,
+    includeAi: Boolean = true,
+    swipeTabsEnabled: Boolean = true,
+    midSlot: NavMidSlot = NavMidSlot.NEW_TAB,
+    enabled: Boolean = true,
+    showLabels: Boolean = true,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val PixelNavOrder = when {
+        includeAi && includeSearch -> PixelNavOrderFull
+        includeAi -> PixelNavOrderWithAi
+        includeSearch -> PixelNavOrderWithSearch
+        else -> PixelNavOrderNoAi
+    }
+    val midSlotSpec = resolveNavMidSlot(
+        slot = midSlot,
+        onNewTabClick = onNewTabClick,
+        onBookmarksClick = onBookmarksClick,
+        onHistoryClick = onHistoryClick,
+        onDownloadsClick = onDownloadsClick
+    )
 
-    // Swiping along the pill switches tabs; the pill follows the finger with resistance.
+    // Swiping along the pill switches tabs when enabled; the pill follows the finger with resistance.
     var dragAccumulator by remember { mutableFloatStateOf(0f) }
     var isDragging by remember { mutableStateOf(false) }
     val maxDragPx = with(LocalDensity.current) { 28.dp.toPx() }
     val dragOffsetPx by animateFloatAsState(
         targetValue = if (isDragging) (dragAccumulator * 0.35f).coerceIn(-maxDragPx, maxDragPx) else 0f,
-        animationSpec = if (isDragging) snap() else PetalSpring.sheetDragSettle(),
+        animationSpec = if (isDragging) snap() else PetalSpring.calm(),
         label = "pixel_nav_rubber_band"
     )
 
+    // Read through updated state so the long-lived pointerInput never calls a stale lambda.
+    val currentSwipeLeft by androidx.compose.runtime.rememberUpdatedState(onSwipeTabLeft)
+    val currentSwipeRight by androidx.compose.runtime.rememberUpdatedState(onSwipeTabRight)
+    val currentEnabled by androidx.compose.runtime.rememberUpdatedState(enabled && swipeTabsEnabled)
+
     Surface(
         shape = RoundedCornerShape(32.dp),
-        color = scheme.primaryContainer,
-        contentColor = scheme.onPrimaryContainer,
-        shadowElevation = 6.dp,
+        color = scheme.surfaceContainerHigh,
+        contentColor = scheme.onSurface,
+        tonalElevation = 3.dp,
+        shadowElevation = 1.dp,
         modifier = modifier
             .height(64.dp)
             .graphicsLayer { translationX = dragOffsetPx }
-            .pointerInput(Unit) {
+            .pointerInput(swipeTabsEnabled) {
+                if (!swipeTabsEnabled) return@pointerInput
                 detectHorizontalDragGestures(
-                    onDragStart = { isDragging = true },
+                    onDragStart = { if (currentEnabled) isDragging = true },
                     onDragEnd = {
+                        if (currentEnabled && isDragging) {
+                            // 90dp like AddressPill, so the threshold is the same distance on every density.
+                            val threshold = 90.dp.toPx()
+                            if (dragAccumulator > threshold) currentSwipeLeft()
+                            else if (dragAccumulator < -threshold) currentSwipeRight()
+                        }
                         isDragging = false
-                        if (dragAccumulator > 70f) onSwipeTabLeft()
-                        else if (dragAccumulator < -70f) onSwipeTabRight()
                         dragAccumulator = 0f
                     },
                     onDragCancel = {
                         isDragging = false
                         dragAccumulator = 0f
                     },
-                    onHorizontalDrag = { _, dragAmount -> dragAccumulator += dragAmount }
+                    onHorizontalDrag = { _, dragAmount -> if (currentEnabled) dragAccumulator += dragAmount }
                 )
             }
     ) {
@@ -135,7 +180,7 @@ internal fun PetalPixelNavPill(
             val labelMaxPx = with(LocalDensity.current) {
                 (maxWidth - minUnselectedWidth - selectedFixedParts).coerceIn(54.dp, 120.dp).roundToPx()
             }
-            val weights = remember { TabWeights(PixelNavOrder, selectedTab) }
+            val weights = remember(PixelNavOrder) { TabWeights(PixelNavOrder, selectedTab) }
             LaunchedEffect(selectedTab) { weights.animateTo(selectedTab) }
             // Item positions in the root, and the row's own origin, so the capsule can be drawn
             // behind the row at the blend of the item positions.
@@ -179,19 +224,31 @@ internal fun PetalPixelNavPill(
                     val selected = selectedTab == tab
                     val weight = { weights[tab].coerceIn(0f, 1f) }
                     val label = when (tab) {
-                        PetalNavTab.HOME -> "Home"
-                        PetalNavTab.NEW_TAB -> "New"
-                        PetalNavTab.TABS -> "Tabs"
-                        else -> "Menu"
+                        PetalNavTab.HOME -> stringResource(R.string.bar_home)
+                        PetalNavTab.AI -> stringResource(R.string.bar_ai)
+                        PetalNavTab.NEW_TAB -> stringResource(midSlotSpec.labelRes)
+                        PetalNavTab.SEARCH -> stringResource(R.string.bar_search)
+                        PetalNavTab.TABS -> stringResource(R.string.bar_tabs)
+                        else -> stringResource(R.string.bar_menu)
+                    }
+                    val contentLabel = if (tab == PetalNavTab.TABS) stringResource(R.string.bar_tabs_count, tabCount) else label
+                    val onLongClick: (() -> Unit)? = when (tab) {
+                        PetalNavTab.HOME -> onHistoryClick
+                        PetalNavTab.NEW_TAB -> midSlotSpec.onLongClick
+                        PetalNavTab.TABS -> onNewTabClick
+                        PetalNavTab.MENU -> onBookmarksClick
+                        else -> null
                     }
                     val onClick = when (tab) {
                         PetalNavTab.HOME -> onHomeClick
-                        PetalNavTab.NEW_TAB -> onNewTabClick
+                        PetalNavTab.AI -> onAiClick
+                        PetalNavTab.NEW_TAB -> midSlotSpec.onClick
+                        PetalNavTab.SEARCH -> onSearchClick
                         PetalNavTab.TABS -> onTabsClick
                         else -> onMenuClick
                     }
                     // Colour follows the capsule: it is on-primary as the capsule arrives.
-                    val tint = lerp(scheme.onPrimaryContainer, scheme.onPrimary, weight())
+                    val tint = lerp(scheme.onSurfaceVariant, scheme.onPrimary, weight())
                     val padH = if (isCompact) {
                         if (selected) 12.dp else 8.dp
                     } else {
@@ -203,12 +260,27 @@ internal fun PetalPixelNavPill(
                                 val p = it.positionInRoot()
                                 itemBounds[tab] = Rect(p.x, p.y, p.x + it.size.width, p.y + it.size.height)
                             }
-                            .bouncyClickable(scaleDown = 0.90f, onClick = onClick)
+                            .bouncyClickable(
+                                scaleDown = 0.90f,
+                                enabled = enabled,
+                                role = androidx.compose.ui.semantics.Role.Tab,
+                                onLongClick = onLongClick,
+                                onClick = onClick
+                            )
                             .clip(RoundedCornerShape(26.dp))
-                            .semantics { contentDescription = label }
+                            // One announcement per item (label / tab count, selected, Tab role); icons are silent.
+                            .semantics(mergeDescendants = true) {
+                                contentDescription = contentLabel
+                                this.selected = selected
+                                if (tab == PetalNavTab.TABS) liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite
+                            }
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = padH, vertical = 12.dp),
+                            modifier = Modifier
+                                .widthIn(min = 48.dp) // 48dp touch target; the capsule visual is unchanged
+                                .heightIn(min = 48.dp)
+                                .padding(horizontal = padH, vertical = 12.dp),
+                            horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(
@@ -222,8 +294,17 @@ internal fun PetalPixelNavPill(
                                         tint = tint,
                                         modifier = Modifier.size(24.dp)
                                     )
+                                    PetalNavTab.AI -> Icon(
+                                        Icons.Rounded.AutoAwesome, contentDescription = null, tint = tint,
+                                        modifier = Modifier.size(24.dp)
+                                    )
                                     PetalNavTab.NEW_TAB -> Icon(
-                                        Icons.Rounded.Add, contentDescription = null, tint = tint,
+                                        midSlotSpec.icon, contentDescription = null, tint = tint,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                    PetalNavTab.SEARCH -> Icon(
+                                        painter = painterResource(R.drawable.ic_petal_search),
+                                        contentDescription = null, tint = tint,
                                         modifier = Modifier.size(24.dp)
                                     )
                                     PetalNavTab.TABS -> TabCountBadge(color = tint, count = tabCount, scale = badgeScale)
@@ -233,37 +314,38 @@ internal fun PetalPixelNavPill(
                                     )
                                 }
                             }
-                            // Opens by its item's weight: measured at full width, laid out at that
-                            // fraction of it and clipped. Read in layout and draw only.
-                            // Uses BasicText with StepBased auto-sizing so custom variable fonts
-                            // or large display scaling adapt gracefully without truncating labels.
-                            BasicText(
-                                text = label,
-                                style = MaterialTheme.typography.labelMedium.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    color = scheme.onPrimary,
-                                    letterSpacing = 0.sp
-                                ),
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis,
-                                autoSize = TextAutoSize.StepBased(
-                                    minFontSize = 9.sp,
-                                    maxFontSize = 13.sp,
-                                    stepSize = 0.5.sp
-                                ),
-                                modifier = Modifier
-                                    .graphicsLayer {
-                                        alpha = weight()
-                                        clip = true
-                                    }
-                                    .layout { measurable, _ ->
-                                        val text = measurable.measure(Constraints(maxWidth = labelMaxPx))
-                                        val gap = 6.dp.roundToPx()
-                                        val width = ((text.width + gap) * weight()).roundToInt()
-                                        layout(width, text.height) { text.placeRelative(gap, 0) }
-                                    }
-                            )
+                            if (showLabels) {
+                                // Opens by its item's weight: measured at full width, laid out at that
+                                // fraction of it and clipped. Read in layout and draw only.
+                                // Uses BasicText with StepBased auto-sizing so custom variable fonts
+                                // or large display scaling adapt gracefully without truncating labels.
+                                BasicText(
+                                    text = label,
+                                    style = PetalText.tabLabel.copy(
+                                        color = scheme.onPrimary,
+                                        letterSpacing = 0.sp
+                                    ),
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
+                                    autoSize = TextAutoSize.StepBased(
+                                        minFontSize = 9.sp,
+                                        maxFontSize = 13.sp,
+                                        stepSize = 0.5.sp
+                                    ),
+                                    modifier = Modifier
+                                        .graphicsLayer {
+                                            alpha = weight()
+                                            clip = true
+                                        }
+                                        .layout { measurable, _ ->
+                                            val text = measurable.measure(Constraints(maxWidth = labelMaxPx))
+                                            val gap = 6.dp.roundToPx()
+                                            val width = ((text.width + gap) * weight()).roundToInt()
+                                            layout(width, text.height) { text.placeRelative(gap, 0) }
+                                        }
+                                )
+                            }
                         }
                     }
                 }
@@ -273,41 +355,37 @@ internal fun PetalPixelNavPill(
 }
 
 /**
- * Separate ghost-shaped search button for the floating nav bar when liquid glass is off.
+ * Separate fixed ghost-shaped search button for the floating nav bar when liquid glass is off.
  *
- * Sits to the right of [PetalPixelNavPill] and morphs its corners to [ExpressiveButtonShape].
- * Uses a safe convex shadow hull to prevent HWUI concave shadow ANRs.
+ * Sits to the right of [PetalPixelNavPill] and always uses [GhostishSearchShape] regardless of
+ * the user's button shape preset or expressive-shapes-off setting.
  */
 @Composable
 internal fun PetalGhostSearchButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    size: Dp = 64.dp
+    size: Dp = 64.dp,
+    enabled: Boolean = true
 ) {
     val scheme = MaterialTheme.colorScheme
-    val enter = remember { Animatable(0f) }
-    LaunchedEffect(Unit) {
-        delay(140L)
-        enter.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 320f))
-    }
-
+    val searchLabel = stringResource(R.string.bar_search)
     Surface(
-        shape = ExpressiveButtonShape,
+        shape = GhostishSearchShape,
         color = scheme.primaryContainer,
         contentColor = scheme.onPrimaryContainer,
-        shadowElevation = 0.dp,
+        tonalElevation = 2.dp,
+        shadowElevation = 1.dp,
         modifier = modifier
-            .graphicsLayer {
-                val s = enter.value.coerceAtLeast(0f)
-                scaleX = s
-                scaleY = s
-                alpha = enter.value.coerceIn(0f, 1f)
-            }
+            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
             .size(size)
-            .shadow(6.dp, ExpressiveButtonShape.shadowShape, clip = false)
-            .clip(ExpressiveButtonShape)
-            .bouncyClickable(scaleDown = 0.86f, onClick = onClick)
-            .semantics { contentDescription = "Search" }
+            .clip(GhostishSearchShape)
+            .bouncyClickable(
+                scaleDown = 0.86f,
+                enabled = enabled,
+                role = androidx.compose.ui.semantics.Role.Button,
+                onClick = onClick
+            )
+            .semantics { contentDescription = searchLabel }
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(

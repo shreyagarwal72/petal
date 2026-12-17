@@ -25,7 +25,7 @@ object PetalOmniboxOrigin {
     private var markedAt = 0L
     private var valid = false
 
-    /** [boundsInWindow] is the bar's bounds in window coordinates; [radiusPx] < 0 means fully round. */
+    // [boundsInWindow] is the bar's bounds in window coordinates; [radiusPx] < 0 means fully round.
     @JvmStatic
     fun mark(boundsInWindow: Rect?, radiusPx: Float = -1f) {
         if (boundsInWindow == null || boundsInWindow.isEmpty) return
@@ -38,7 +38,7 @@ object PetalOmniboxOrigin {
         valid = true
     }
 
-    /** Returns [left, top, right, bottom, radiusPx] in window coordinates, or null. Clears the mark. */
+    // Returns [left, top, right, bottom, radiusPx] in window coordinates, or null. Clears the mark.
     @JvmStatic
     fun take(): FloatArray? {
         val ok = valid && SystemClock.uptimeMillis() - markedAt <= MAX_AGE_MS

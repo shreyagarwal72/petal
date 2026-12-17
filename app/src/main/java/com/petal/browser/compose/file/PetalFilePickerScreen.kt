@@ -1,6 +1,5 @@
 /*
  * PetalFilePickerScreen.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Built-in native Material 3 Expressive File Selector & Browser for Petal Browser.
  * Inspired by Morphe-Manager's file browser and enhanced with:
  *   • Pure Material 3 Expressive design (rounded pill chips, fluid animations, liquid glass chrome header)
@@ -16,6 +15,9 @@
  */
 
 package com.petal.browser.compose.file
+
+import com.petal.browser.ui.components.PetalSpring
+import com.petal.browser.ui.theme.PetalText
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import com.petal.browser.ui.components.HeaderActionIcon
 import com.petal.browser.ui.components.PetalButtonGroupItem
@@ -92,7 +94,7 @@ import com.petal.browser.predictive.PetalPredictiveBackSurface
 import com.petal.browser.predictive.PetalScreenWrapper
 import com.petal.browser.ui.components.ExpressiveHeader
 import com.petal.browser.ui.components.IconSwitch
-import com.petal.browser.ui.components.M3ExpressiveVariableBackground
+import com.petal.browser.ui.components.PetalPageBackground
 import com.petal.browser.ui.containment.PetalBadgeVariant
 import com.petal.browser.ui.containment.PetalGroupIconBadge
 import com.petal.browser.ui.containment.PetalGroupListRow
@@ -124,9 +126,7 @@ private val DOC_EXTENSIONS = setOf("pdf", "docx", "doc", "xlsx", "xls", "pptx", 
 private val apkPackageInfoCache = LruCache<String, PackageInfo>(100)
 private val imageThumbnailCache = LruCache<String, ImageBitmap>(50)
 
-/**
- * Returns external storage roots as (Label to Root File) pairs.
- */
+// Returns external storage roots as (Label to Root File) pairs.
 fun getStorageRoots(context: Context): List<Pair<String, File>> {
     val roots = mutableListOf<Pair<String, File>>()
     val primary = Environment.getExternalStorageDirectory()
@@ -174,15 +174,14 @@ fun hasStoragePermission(context: Context): Boolean {
     }
 }
 
-/**
- * Fullscreen Material 3 Expressive Built-in File Picker & Selector.
- */
+// Fullscreen Material 3 Expressive Built-in File Picker & Selector.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PetalFilePickerScreen(
     mimeTypes: Array<String> = emptyArray(),
     allowFolderSelection: Boolean = false,
     allowMultiple: Boolean = false,
+    backgroundSnapshot: ImageBitmap? = null,
     onDismissRequest: () -> Unit,
     onFileSelected: (File) -> Unit,
     onMultipleFilesSelected: ((List<File>) -> Unit)? = null,
@@ -206,7 +205,6 @@ fun PetalFilePickerScreen(
     }
 
     fun requestPermissions() {
-        haptics.playClick(context)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             try {
                 val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
@@ -230,13 +228,17 @@ fun PetalFilePickerScreen(
         enabled = true,
         onBack = onDismissRequest
     ) {
-        PetalScreenWrapper {
+        PetalScreenWrapper(backgroundSnapshot = backgroundSnapshot) {
           CompositionLocalProvider(LocalPetalGlassWallpaper provides wallpaper) {
             Box(modifier = Modifier.fillMaxSize()) {
-                M3ExpressiveVariableBackground(
-                    modifier = Modifier.fillMaxSize(),
-                    pageSeed = "petal_file_picker"
-                )
+                // With storage access the background lives inside the glass header layout (so the header
+                // refracts it); only the permission prompt draws it here.
+                if (!hasPerms) {
+                    PetalPageBackground(
+                        modifier = Modifier.fillMaxSize(),
+                        pageKey = "petal_file_picker"
+                    )
+                }
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = Color.Transparent
@@ -298,13 +300,13 @@ private fun StoragePermissionRequestState(
         Spacer(Modifier.height(20.dp))
         Text(
             text = stringResource(R.string.file_picker_title),
-            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+            style = PetalText.pageTitle,
             color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(Modifier.height(8.dp))
         Text(
             text = stringResource(R.string.file_picker_grant_permission),
-            style = MaterialTheme.typography.bodyMedium,
+            style = PetalText.pageSubtitle,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp)
         )
@@ -316,7 +318,7 @@ private fun StoragePermissionRequestState(
         ) {
             Icon(Icons.Rounded.LockOpen, contentDescription = null, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.file_picker_grant_button), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.file_picker_grant_button), style = PetalText.button)
         }
 
         if (onBrowseSystemFallback != null) {
@@ -325,7 +327,7 @@ private fun StoragePermissionRequestState(
                 onClick = onBrowseSystemFallback,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
             ) {
-                Text(stringResource(R.string.ui_open_system_file_picker), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.ui_open_system_file_picker), style = PetalText.button)
             }
         }
 
@@ -408,7 +410,6 @@ private fun FilePickerBrowserContent(
     val hasSubOverlay = showSortMenu || isSearching || searchQuery.isNotEmpty() || selectedFiles.isNotEmpty() || canNavigateUp
 
     androidx.activity.compose.BackHandler(enabled = hasSubOverlay) {
-        haptics.playClick(context)
         when {
             showSortMenu -> showSortMenu = false
             selectedFiles.isNotEmpty() -> selectedFiles.clear()
@@ -421,99 +422,10 @@ private fun FilePickerBrowserContent(
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        // Expressive Header
-        ExpressiveHeader(
-            title = if (allowFolderSelection) stringResource(R.string.file_picker_select_folder_title) else stringResource(R.string.file_picker_title),
-            subtitle = currentDir.name.ifEmpty { currentDir.absolutePath },
-            onBack = {
-                haptics.playClick(context)
-                if (showSortMenu) {
-                    showSortMenu = false
-                } else if (selectedFiles.isNotEmpty()) {
-                    selectedFiles.clear()
-                } else if (isSearching || searchQuery.isNotEmpty()) {
-                    isSearching = false
-                    searchQuery = ""
-                } else if (canNavigateUp) {
-                    currentDir = currentDir.parentFile!!
-                } else {
-                    onDismissRequest()
-                }
-            },
-            actions = {
-                // Only two header actions so the title keeps its width ("Select File" no longer
-                // truncates). The system picker moved into the sort/options menu.
-                HeaderActionIcon(
-                    icon = if (isSearching) Icons.Rounded.Close else Icons.Rounded.Search,
-                    contentDescription = stringResource(R.string.ui_search),
-                    onClick = {
-                        haptics.playClick(context)
-                        isSearching = !isSearching
-                        if (!isSearching) searchQuery = ""
-                    },
-                    emphasized = isSearching
-                )
-
-                Box {
-                    HeaderActionIcon(
-                        icon = Icons.AutoMirrored.Rounded.Sort,
-                        contentDescription = stringResource(R.string.ui_sort),
-                        onClick = {
-                            haptics.playClick(context)
-                            showSortMenu = true
-                        },
-                        emphasized = showSortMenu
-                    )
-
-                    PetalPopupMenu(
-                        expanded = showSortMenu,
-                        onDismissRequest = { showSortMenu = false }
-                    ) {
-                        @Composable
-                        fun SortItem(mode: FileSortMode, labelRes: Int) {
-                            com.petal.browser.ui.containment.PetalPopupMenuItem(
-                                text = stringResource(labelRes),
-                                leadingIcon = { if (sortMode == mode) Icon(Icons.Rounded.Check, null) },
-                                onClick = { sortMode = mode; showSortMenu = false }
-                            )
-                        }
-                        SortItem(FileSortMode.NAME_ASC, R.string.file_picker_sort_name_asc)
-                        SortItem(FileSortMode.NAME_DESC, R.string.file_picker_sort_name_desc)
-                        com.petal.browser.ui.containment.PetalMenuDivider()
-                        SortItem(FileSortMode.SIZE_DESC, R.string.file_picker_sort_size_desc)
-                        SortItem(FileSortMode.SIZE_ASC, R.string.file_picker_sort_size_asc)
-                        com.petal.browser.ui.containment.PetalMenuDivider()
-                        SortItem(FileSortMode.DATE_DESC, R.string.file_picker_sort_date_desc)
-                        SortItem(FileSortMode.DATE_ASC, R.string.file_picker_sort_date_asc)
-                        com.petal.browser.ui.containment.PetalMenuDivider()
-                        com.petal.browser.ui.containment.PetalPopupMenuItem(
-                            text = { Text(stringResource(R.string.file_picker_show_hidden_files), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold) },
-                            trailingIcon = {
-                                IconSwitch(
-                                    checked = showHiddenFiles,
-                                    icon = Icons.Rounded.Check,
-                                    onCheckedChange = null,
-                                    modifier = Modifier.scale(0.8f)
-                                )
-                            },
-                            onClick = { showHiddenFiles = !showHiddenFiles; showSortMenu = false }
-                        )
-                        if (onBrowseSystemFallback != null) {
-                            com.petal.browser.ui.containment.PetalMenuDivider()
-                            com.petal.browser.ui.containment.PetalPopupMenuItem(
-                                text = stringResource(R.string.ui_system_picker),
-                                leadingIcon = { Icon(Icons.Rounded.OpenInBrowser, null) },
-                                onClick = { showSortMenu = false; onBrowseSystemFallback() }
-                            )
-                        }
-                    }
-                }
-            }
-        )
-
-        // Search Bar Input
-        AnimatedVisibility(visible = isSearching) {
+    val headerGlassPaneF = com.petal.browser.ui.components.rememberHeaderGlassActive()
+    // Search Bar Input
+    val headerExtrasF: @Composable () -> Unit = {
+        AnimatedVisibility(visible = isSearching, enter = androidx.compose.animation.fadeIn(PetalSpring.calm()) + androidx.compose.animation.expandIn(PetalSpring.calm()), exit = androidx.compose.animation.fadeOut(PetalSpring.calm()) + androidx.compose.animation.shrinkOut(PetalSpring.calm())) {
             val isGlass = isLiquidGlassEnabled("sp_liquid_glass_address_bar") || isLiquidGlassEnabled("sp_liquid_glass_containments")
             val pickerSearchShape = RoundedCornerShape(16.dp)
             Surface(
@@ -572,7 +484,6 @@ private fun FilePickerBrowserContent(
                     // Not a volume root (we're inside a subfolder) -> nothing selected, all segments neutral.
                     selected = currentDir.absolutePath.takeIf { it in volumePaths } ?: "",
                     onSelect = { path ->
-                        haptics.playClick(context)
                         currentDir = File(path)
                     }
                 )
@@ -580,13 +491,115 @@ private fun FilePickerBrowserContent(
             PickerBreadcrumbs(
                 crumbs = breadcrumbs,
                 onNavigate = { dir ->
-                    haptics.playClick(context)
                     currentDir = dir
                 }
             )
         }
+    }
+    com.petal.browser.ui.components.PetalGlassHeaderLayout(
+        modifier = Modifier.fillMaxSize(),
+        pageBackground = {
+            PetalPageBackground(
+                modifier = Modifier.fillMaxSize(),
+                pageKey = "petal_file_picker"
+            )
+        },
+        header = { headerModifier, headerBackdrop ->
+            ExpressiveHeader(
+                modifier = headerModifier,
+                backdrop = headerBackdrop,
 
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
+            title = if (allowFolderSelection) stringResource(R.string.file_picker_select_folder_title) else stringResource(R.string.file_picker_title),
+            subtitle = currentDir.name.ifEmpty { currentDir.absolutePath },
+            onBack = {
+                if (showSortMenu) {
+                    showSortMenu = false
+                } else if (selectedFiles.isNotEmpty()) {
+                    selectedFiles.clear()
+                } else if (isSearching || searchQuery.isNotEmpty()) {
+                    isSearching = false
+                    searchQuery = ""
+                } else if (canNavigateUp) {
+                    currentDir = currentDir.parentFile!!
+                } else {
+                    onDismissRequest()
+                }
+            },
+            actions = {
+                // Only two header actions so the title keeps its width ("Select File" no longer
+                // truncates). The system picker moved into the sort/options menu.
+                HeaderActionIcon(
+                    icon = if (isSearching) Icons.Rounded.Close else Icons.Rounded.Search,
+                    contentDescription = stringResource(R.string.ui_search),
+                    onClick = {
+                        isSearching = !isSearching
+                        if (!isSearching) searchQuery = ""
+                    },
+                    emphasized = isSearching
+                )
+
+                Box {
+                    HeaderActionIcon(
+                        icon = Icons.AutoMirrored.Rounded.Sort,
+                        contentDescription = stringResource(R.string.ui_sort),
+                        onClick = {
+                            showSortMenu = true
+                        },
+                        emphasized = showSortMenu
+                    )
+
+                    PetalPopupMenu(
+                        expanded = showSortMenu,
+                        onDismissRequest = { showSortMenu = false }
+                    ) {
+                        @Composable
+                        fun SortItem(mode: FileSortMode, labelRes: Int) {
+                            com.petal.browser.ui.containment.PetalPopupMenuItem(
+                                text = stringResource(labelRes),
+                                leadingIcon = { if (sortMode == mode) Icon(Icons.Rounded.Check, null) },
+                                onClick = { sortMode = mode; showSortMenu = false }
+                            )
+                        }
+                        SortItem(FileSortMode.NAME_ASC, R.string.file_picker_sort_name_asc)
+                        SortItem(FileSortMode.NAME_DESC, R.string.file_picker_sort_name_desc)
+                        com.petal.browser.ui.containment.PetalMenuDivider()
+                        SortItem(FileSortMode.SIZE_DESC, R.string.file_picker_sort_size_desc)
+                        SortItem(FileSortMode.SIZE_ASC, R.string.file_picker_sort_size_asc)
+                        com.petal.browser.ui.containment.PetalMenuDivider()
+                        SortItem(FileSortMode.DATE_DESC, R.string.file_picker_sort_date_desc)
+                        SortItem(FileSortMode.DATE_ASC, R.string.file_picker_sort_date_asc)
+                        com.petal.browser.ui.containment.PetalMenuDivider()
+                        com.petal.browser.ui.containment.PetalPopupMenuItem(
+                            text = { Text(stringResource(R.string.file_picker_show_hidden_files), style = PetalText.listItemTitle) },
+                            trailingIcon = {
+                                IconSwitch(
+                                    checked = showHiddenFiles,
+                                    icon = Icons.Rounded.Check,
+                                    onCheckedChange = null,
+                                    modifier = Modifier.scale(0.8f)
+                                )
+                            },
+                            onClick = { showHiddenFiles = !showHiddenFiles; showSortMenu = false }
+                        )
+                        if (onBrowseSystemFallback != null) {
+                            com.petal.browser.ui.containment.PetalMenuDivider()
+                            com.petal.browser.ui.containment.PetalPopupMenuItem(
+                                text = stringResource(R.string.ui_system_picker),
+                                leadingIcon = { Icon(Icons.Rounded.OpenInBrowser, null) },
+                                onClick = { showSortMenu = false; onBrowseSystemFallback() }
+                            )
+                        }
+                    }
+                }
+            },
+                bottomContent = if (headerGlassPaneF) { { headerExtrasF() } } else null
+            )
+        }
+    ) { topInset ->
+        Column(Modifier.fillMaxSize()) {
+            if (!headerGlassPaneF) headerExtrasF()
+
+        if (!headerGlassPaneF) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
 
         // Files List
         val listState = rememberLazyListState()
@@ -603,7 +616,7 @@ private fun FilePickerBrowserContent(
                         Spacer(Modifier.height(8.dp))
                         Text(
                             text = stringResource(R.string.file_picker_no_files),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = PetalText.emptyState,
                             color = MaterialTheme.colorScheme.outline
                         )
                     }
@@ -613,7 +626,7 @@ private fun FilePickerBrowserContent(
                     state = listState,
                     // Clears the gesture/nav bar so the last row is never cut off; no scrollbar overlay.
                     contentPadding = PaddingValues(
-                        top = 8.dp,
+                        top = 8.dp + topInset,
                         bottom = 16.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
                     ),
                     modifier = Modifier.fillMaxSize()
@@ -625,7 +638,6 @@ private fun FilePickerBrowserContent(
                             PetalGroupListRow(
                                 position = PetalGroupPosition.SINGLE,
                                 onClick = {
-                                    haptics.playClick(context)
                                     currentDir = currentDir.parentFile!!
                                 },
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 1.5.dp),
@@ -639,7 +651,7 @@ private fun FilePickerBrowserContent(
                                 content = {
                                     Text(
                                         text = stringResource(R.string.file_picker_previous_directory),
-                                        style = MaterialTheme.typography.bodyLarge,
+                                        style = PetalText.rowTitle,
                                         color = MaterialTheme.colorScheme.onSurface,
                                     )
                                 }
@@ -658,7 +670,6 @@ private fun FilePickerBrowserContent(
                             allowMultiple = allowMultiple,
                             position = position,
                             onClick = {
-                                haptics.playClick(context)
                                 if (isDir) {
                                     currentDir = file
                                 } else {
@@ -670,7 +681,6 @@ private fun FilePickerBrowserContent(
                                 }
                             },
                             onPreview = {
-                                haptics.playClick(context)
                                 onPreviewFile?.invoke(file)
                             }
                         )
@@ -702,12 +712,12 @@ private fun FilePickerBrowserContent(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = stringResource(R.string.ui_current_directory),
-                                style = MaterialTheme.typography.labelSmall,
+                                style = PetalText.caption,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 text = currentDir.name.ifEmpty { currentDir.absolutePath },
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                style = PetalText.sheetTitle,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -715,7 +725,6 @@ private fun FilePickerBrowserContent(
                         }
                         Button(
                             onClick = {
-                                haptics.playClick(context)
                                 onFileSelected(currentDir)
                             },
                             modifier = Modifier.heightIn(min = 48.dp)
@@ -727,12 +736,11 @@ private fun FilePickerBrowserContent(
                     } else if (allowMultiple) {
                         Text(
                             text = stringResource(R.string.ui_selected_2, selectedFiles.size),
-                            style = MaterialTheme.typography.titleMedium,
+                            style = PetalText.sheetTitle,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Button(
                             onClick = {
-                                haptics.playClick(context)
                                 onMultipleFilesSelected?.invoke(selectedFiles.toList())
                             },
                             modifier = Modifier.heightIn(min = 48.dp)
@@ -742,6 +750,7 @@ private fun FilePickerBrowserContent(
                     }
                 }
             }
+        }
         }
     }
 }
@@ -777,7 +786,7 @@ private fun PickerBreadcrumbs(
                 val isLast = index == crumbs.lastIndex
                 Text(
                     text = name,
-                    style = MaterialTheme.typography.labelLarge,
+                    style = PetalText.tabLabel,
                     fontWeight = if (isLast) FontWeight.Bold else FontWeight.Medium,
                     color = if (isLast) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -869,6 +878,10 @@ private fun FilePickerRowItem(
         selected = isSelected,
         leading = {
             when {
+                allowMultiple && isSelected -> PetalGroupIconBadge(
+                    Icons.Rounded.Check,
+                    variant = PetalBadgeVariant.PRIMARY
+                )
                 isDir -> PetalGroupIconBadge(
                     Icons.Rounded.Folder,
                     variant = PetalBadgeVariant.SECONDARY
@@ -896,13 +909,11 @@ private fun FilePickerRowItem(
             }
         },
         content = {
-            Text(file.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(detailText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(file.name, style = PetalText.listItemTitle, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(detailText, style = PetalText.listItemMeta, color = MaterialTheme.colorScheme.onSurfaceVariant)
         },
         trailing = {
-            if (allowMultiple) {
-                Checkbox(checked = isSelected, onCheckedChange = { onClick() })
-            } else if (!isDir) {
+            if (!allowMultiple && !isDir) {
                 IconButton(onClick = onPreview, modifier = Modifier.size(36.dp)) {
                     Icon(Icons.Rounded.Visibility, contentDescription = stringResource(R.string.file_picker_preview), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                 }

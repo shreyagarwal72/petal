@@ -1,6 +1,5 @@
 /*
  * PetalPdfViewerScreen.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Built-in native Material 3 Expressive PDF viewer & editor for Petal Browser.
  * Features:
  *   • Smooth multi-page continuous vertical viewing with LazyColumn
@@ -22,6 +21,9 @@
 
 package com.petal.browser.compose.pdf
 
+import com.petal.browser.ui.components.PetalSpring
+import com.petal.browser.ui.theme.PetalText
+
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import com.petal.browser.ui.components.petalContainerEnter
 import android.content.Context
@@ -41,6 +43,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.animation.*
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -127,7 +130,7 @@ import java.util.Locale
 import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
 
-// ─── Annotation Data Models ──────────────────────────────────────────────────
+// Annotation Data Models
 
 enum class AnnotationTool {
     NONE, PEN, HIGHLIGHTER, TEXT, ERASER
@@ -160,7 +163,7 @@ data class PageAnnotations(
     val strokes: MutableList<StrokePath> = mutableListOf(),
     val textNotes: MutableList<TextAnnotation> = mutableListOf()
 ) {
-    /** Deep copy used for undo snapshots — the live lists must not be aliased. */
+    // Deep copy used for undo snapshots — the live lists must not be aliased.
     fun snapshot(): PageAnnotations = PageAnnotations(
         strokes = strokes.toMutableList(),
         textNotes = textNotes.toMutableList()
@@ -178,7 +181,7 @@ private data class AnnotationUndoStep(
     val previousState: PageAnnotations
 )
 
-// ─── Java-Callable Bridge Entry Point ────────────────────────────────────────
+// Java-Callable Bridge Entry Point
 
 object PetalPdfViewerBridge {
 
@@ -197,13 +200,12 @@ object PetalPdfViewerBridge {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
                 val sp = PreferenceManager.getDefaultSharedPreferences(activity)
-                val fontName = sp.getString("sp_app_font", "GS_FLEX") ?: "GS_FLEX"
                 val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                 val paletteId = sp.getString("sp_palette_id", defaultPaletteId) ?: defaultPaletteId
                 val dynamicColor = sp.getBoolean("useDynamicColor", isDynamicColorSupported)
                 val isAmoled = sp.getBoolean("sp_amoled", false)
 
-                val appFont = remember(fontName) { AppFont.fromName(fontName) }
+                val fontState = rememberFontState()
                 val colorStyle = remember(styleName) {
                     try { ColorStyle.valueOf(styleName) } catch (_: Exception) { ColorStyle.TONAL_SPOT }
                 }
@@ -211,7 +213,7 @@ object PetalPdfViewerBridge {
                 PetalExpressiveTheme(
                     dynamicColor = dynamicColor,
                     useAmoled = isAmoled,
-                    appFont = appFont,
+                    fontState = fontState,
                     colorStyle = colorStyle,
                     paletteId = paletteId,
                 ) {
@@ -228,7 +230,7 @@ object PetalPdfViewerBridge {
     }
 }
 
-// ─── Main PDF Viewer Screen Composable ───────────────────────────────────────
+// Main PDF Viewer Screen Composable
 
 @Composable
 fun PetalPdfViewerScreen(
@@ -315,7 +317,7 @@ private fun PetalPdfViewerScreenImpl(
         }
     }
 
-    // ── Universal PDF text editing (real embedded text, via PDFBox) ──
+    // Universal PDF text editing (real embedded text, via PDFBox)
     // Separate mode from the draw/annotate mode above: this edits the
     // document's actual text content, not an overlay drawn on top.
     var isTextEditMode by remember { mutableStateOf(false) }
@@ -371,19 +373,19 @@ private fun PetalPdfViewerScreenImpl(
     val zoomBy: (Float) -> Unit = { factor ->
         coroutineScope.launch {
             val targetScale = (scaleAnim.value * factor).coerceIn(0.5f, 6.0f)
-            scaleAnim.animateTo(targetScale, spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMedium))
+            scaleAnim.animateTo(targetScale, PetalSpring.bouncy())
             if (targetScale <= 1f) {
-                offsetXAnim.animateTo(0f, spring(Spring.DampingRatioMediumBouncy))
-                offsetYAnim.animateTo(0f, spring(Spring.DampingRatioMediumBouncy))
+                offsetXAnim.animateTo(0f, PetalSpring.bouncy())
+                offsetYAnim.animateTo(0f, PetalSpring.bouncy())
             }
         }
     }
 
     val resetZoom: () -> Unit = {
         coroutineScope.launch {
-            scaleAnim.animateTo(1f, spring(Spring.DampingRatioMediumBouncy))
-            offsetXAnim.animateTo(0f, spring(Spring.DampingRatioMediumBouncy))
-            offsetYAnim.animateTo(0f, spring(Spring.DampingRatioMediumBouncy))
+            scaleAnim.animateTo(1f, PetalSpring.bouncy())
+            offsetXAnim.animateTo(0f, PetalSpring.bouncy())
+            offsetYAnim.animateTo(0f, PetalSpring.bouncy())
         }
     }
 
@@ -740,7 +742,7 @@ private fun PetalPdfViewerScreenImpl(
                             Spacer(Modifier.height(16.dp))
                             Text(
                                 text = stringResource(R.string.ui_loading_pdf),
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = PetalText.cardBody,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -778,13 +780,13 @@ private fun PetalPdfViewerScreenImpl(
                                 Spacer(Modifier.height(12.dp))
                                 Text(
                                     text = stringResource(R.string.ui_cannot_display_pdf),
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                    style = PetalText.cardTitle,
                                     color = MaterialTheme.colorScheme.onErrorContainer
                                 )
                                 Spacer(Modifier.height(6.dp))
                                 Text(
                                     text = loadError ?: "",
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = PetalText.cardBody,
                                     textAlign = TextAlign.Center,
                                     color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.8f)
                                 )
@@ -802,7 +804,7 @@ private fun PetalPdfViewerScreenImpl(
                 }
 
                 else -> {
-                    // ── Multi-Page Lazy Column with Interactive Zoom & Pan ──
+                    // Multi-Page Lazy Column with Interactive Zoom & Pan
                     val gestureModifier = if (!isEditMode && !isTextEditMode) {
                         Modifier
                             .fillMaxSize()
@@ -812,21 +814,21 @@ private fun PetalPdfViewerScreenImpl(
                                     onDoubleTap = { tapOffset ->
                                         coroutineScope.launch {
                                             if (scaleAnim.value > 1.2f) {
-                                                scaleAnim.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium))
-                                                offsetXAnim.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium))
-                                                offsetYAnim.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium))
+                                                scaleAnim.animateTo(1f, PetalSpring.bouncy())
+                                                offsetXAnim.animateTo(0f, PetalSpring.bouncy())
+                                                offsetYAnim.animateTo(0f, PetalSpring.bouncy())
                                             } else {
                                                 val targetScale = 2.4f
                                                 val centreX = size.width / 2f
                                                 val centreY = size.height / 2f
-                                                scaleAnim.animateTo(targetScale, spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMedium))
+                                                scaleAnim.animateTo(targetScale, PetalSpring.bouncy())
                                                 offsetXAnim.animateTo(
                                                     ((centreX - tapOffset.x) * (targetScale - 1f)).coerceIn(-centreX, centreX),
-                                                    spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMedium)
+                                                    PetalSpring.bouncy()
                                                 )
                                                 offsetYAnim.animateTo(
                                                     ((centreY - tapOffset.y) * (targetScale - 1f)).coerceIn(-centreY, centreY),
-                                                    spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMedium)
+                                                    PetalSpring.bouncy()
                                                 )
                                             }
                                         }
@@ -843,9 +845,9 @@ private fun PetalPdfViewerScreenImpl(
                                         offsetXAnim.snapTo(if (newScale > 1f) (offsetXAnim.value + pan.x).coerceIn(-maxX, maxX) else 0f)
                                         offsetYAnim.snapTo(if (newScale > 1f) (offsetYAnim.value + pan.y).coerceIn(-maxY, maxY) else 0f)
                                         if (newScale < 1f) {
-                                            scaleAnim.animateTo(1f, spring(Spring.DampingRatioMediumBouncy))
-                                            offsetXAnim.animateTo(0f, spring(Spring.DampingRatioMediumBouncy))
-                                            offsetYAnim.animateTo(0f, spring(Spring.DampingRatioMediumBouncy))
+                                            scaleAnim.animateTo(1f, PetalSpring.bouncy())
+                                            offsetXAnim.animateTo(0f, PetalSpring.bouncy())
+                                            offsetYAnim.animateTo(0f, PetalSpring.bouncy())
                                         }
                                     }
                                 }
@@ -854,6 +856,11 @@ private fun PetalPdfViewerScreenImpl(
                         Modifier.fillMaxSize()
                     }
 
+                    val pageTopPadding by animateDpAsState(
+                        targetValue = statusBarInset + if (isEditMode || isTextEditMode) 124.dp else 72.dp,
+                        animationSpec = PetalSpring.calm(),
+                        label = "pdfPageTopPad"
+                    )
                     Box(
                         modifier = gestureModifier.then(
                             if (glassOn) Modifier
@@ -874,7 +881,7 @@ private fun PetalPdfViewerScreenImpl(
                                         translationY = offsetYAnim.value
                                     },
                                 contentPadding = PaddingValues(
-                                    top = statusBarInset + 72.dp,
+                                    top = pageTopPadding,
                                     bottom = navBarInset + 104.dp,
                                     start = if (isCropMarginsEnabled) 0.dp else 12.dp,
                                     end = if (isCropMarginsEnabled) 0.dp else 12.dp
@@ -920,7 +927,7 @@ private fun PetalPdfViewerScreenImpl(
                                         translationY = offsetYAnim.value
                                     },
                                 contentPadding = PaddingValues(
-                                    top = statusBarInset + 72.dp,
+                                    top = pageTopPadding,
                                     bottom = navBarInset + 104.dp,
                                     start = if (isCropMarginsEnabled) 0.dp else 12.dp,
                                     end = if (isCropMarginsEnabled) 0.dp else 12.dp
@@ -959,7 +966,7 @@ private fun PetalPdfViewerScreenImpl(
                         }
                     }
 
-                    // ── Top App Bar (M3 Expressive Floating Surface) ──
+                    // Top App Bar (M3 Expressive Floating Surface)
                     AnimatedVisibility(
                         visible = controlsVisible && !showFindBar && !isEditMode && !isTextEditMode,
                         modifier = Modifier.align(Alignment.TopCenter),
@@ -989,7 +996,7 @@ private fun PetalPdfViewerScreenImpl(
                         )
                     }
 
-                    // ── Find in Document Floating Island ──
+                    // Find in Document Floating Island
                     AnimatedVisibility(
                         visible = showFindBar,
                         modifier = Modifier.align(Alignment.TopCenter),
@@ -1042,7 +1049,7 @@ private fun PetalPdfViewerScreenImpl(
                         )
                     }
 
-                    // ── Document Edit & Annotation Floating Toolbar ──
+                    // Document Edit & Annotation Floating Toolbar
                     AnimatedVisibility(
                         visible = isEditMode,
                         modifier = Modifier.align(Alignment.TopCenter),
@@ -1070,7 +1077,7 @@ private fun PetalPdfViewerScreenImpl(
                         )
                     }
 
-                    // ── Universal Text Edit Mode Top Bar ──
+                    // Universal Text Edit Mode Top Bar
                     AnimatedVisibility(
                         visible = isTextEditMode,
                         modifier = Modifier.align(Alignment.TopCenter),
@@ -1089,7 +1096,7 @@ private fun PetalPdfViewerScreenImpl(
                         )
                     }
 
-                    // ── Bottom Floating Pill Action Bar ──
+                    // Bottom Floating Pill Action Bar
                     AnimatedVisibility(
                         visible = controlsVisible && !isEditMode && !isTextEditMode,
                         modifier = Modifier.align(Alignment.BottomCenter),
@@ -1138,7 +1145,7 @@ private fun PetalPdfViewerScreenImpl(
     }
             }
 
-    // ── Jump to Page Dialog ──
+    // Jump to Page Dialog
     if (showJumpDialog && pageCount > 0) {
         PdfJumpToPageDialog(
             currentPage = currentVisiblePage.value + 1,
@@ -1157,128 +1164,27 @@ private fun PetalPdfViewerScreenImpl(
         )
     }
 
-    // ── Reading Options Sheet (glass sheet + PetalSlider + IconSwitch) ──
+    // Reading Options Sheet (Petal sheet language, M3 Expressive / Liquid Glass / background blur)
     if (showReadingToneDialog) {
-        com.petal.browser.ui.containment.PetalSheet(
-            onDismissRequest = { showReadingToneDialog = false }
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp)
-                    .padding(top = 4.dp, bottom = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.ui_pdf_reading_settings),
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-
-                // View mode — two equal glass cards
-                PdfOptionLabel(stringResource(R.string.ui_pdf_view_mode))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    com.petal.browser.ui.containment.PetalSelectableOptionCard(
-                        title = stringResource(R.string.ui_pdf_continuous),
-                        selected = viewMode == PdfViewMode.CONTINUOUS_VERTICAL,
-                        onClick = { viewMode = PdfViewMode.CONTINUOUS_VERTICAL },
-                        modifier = Modifier.weight(1f),
-                        leading = { Icon(Icons.Rounded.ViewDay, null, Modifier.size(20.dp)) }
-                    )
-                    com.petal.browser.ui.containment.PetalSelectableOptionCard(
-                        title = stringResource(R.string.ui_pdf_page_by_page),
-                        selected = viewMode == PdfViewMode.PAGE_PAGER_HORIZONTAL,
-                        onClick = {
-                            isAutoScrolling = false
-                            viewMode = PdfViewMode.PAGE_PAGER_HORIZONTAL
-                        },
-                        modifier = Modifier.weight(1f),
-                        leading = { Icon(Icons.Rounded.ViewCarousel, null, Modifier.size(20.dp)) }
-                    )
-                }
-
-                // Color tone — full-width rows, so long names never wrap into 3-4 lines
-                PdfOptionLabel(stringResource(R.string.ui_pdf_reading_tone))
-                com.petal.browser.ui.containment.PetalSelectableOptionCard(
-                    title = stringResource(R.string.ui_pdf_tone_default),
-                    selected = readingTone == PdfReadingTone.DEFAULT,
-                    onClick = { readingTone = PdfReadingTone.DEFAULT },
-                    leading = { Icon(Icons.Rounded.LightMode, null, Modifier.size(20.dp)) }
-                )
-                com.petal.browser.ui.containment.PetalSelectableOptionCard(
-                    title = stringResource(R.string.ui_pdf_tone_sepia),
-                    selected = readingTone == PdfReadingTone.SEPIA,
-                    onClick = { readingTone = PdfReadingTone.SEPIA },
-                    leading = { Icon(Icons.Rounded.Coffee, null, Modifier.size(20.dp)) }
-                )
-                com.petal.browser.ui.containment.PetalSelectableOptionCard(
-                    title = stringResource(R.string.ui_pdf_tone_night),
-                    selected = readingTone == PdfReadingTone.DARK_INVERTED,
-                    onClick = { readingTone = PdfReadingTone.DARK_INVERTED },
-                    leading = { Icon(Icons.Rounded.DarkMode, null, Modifier.size(20.dp)) }
-                )
-
-                // Auto-scroll + speed (continuous mode only)
-                if (viewMode == PdfViewMode.CONTINUOUS_VERTICAL) {
-                    PdfGlassControlCard {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    text = stringResource(R.string.ui_pdf_auto_scroll),
-                                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = stringResource(R.string.ui_pdf_scroll_speed) + ": " +
-                                        String.format(Locale.getDefault(), "%.1fx", autoScrollSpeed),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                            com.petal.browser.ui.components.IconSwitch(
-                                checked = isAutoScrolling,
-                                icon = Icons.Rounded.PlayArrow,
-                                onCheckedChange = { isAutoScrolling = it }
-                            )
-                        }
-                        Spacer(Modifier.height(10.dp))
-                        com.petal.browser.ui.components.PetalSlider(
-                            value = autoScrollSpeed,
-                            onValueChange = { autoScrollSpeed = (Math.round(it * 10f) / 10f) },
-                            valueRange = 0.5f..5.0f,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-                }
-
-                // Crop margins
-                PdfGlassControlCard {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.ui_pdf_crop_margins),
-                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.weight(1f)
-                        )
-                        com.petal.browser.ui.components.IconSwitch(
-                            checked = isCropMarginsEnabled,
-                            icon = Icons.Rounded.CropFree,
-                            onCheckedChange = { isCropMarginsEnabled = it }
-                        )
-                    }
-                }
-            }
-        }
+        PdfReadingOptionsSheet(
+            viewMode = viewMode,
+            onViewModeChange = {
+                if (it == PdfViewMode.PAGE_PAGER_HORIZONTAL) isAutoScrolling = false
+                viewMode = it
+            },
+            readingTone = readingTone,
+            onReadingToneChange = { readingTone = it },
+            isAutoScrolling = isAutoScrolling,
+            onAutoScrollChange = { isAutoScrolling = it },
+            autoScrollSpeed = autoScrollSpeed,
+            onAutoScrollSpeedChange = { autoScrollSpeed = it },
+            isCropMarginsEnabled = isCropMarginsEnabled,
+            onCropMarginsChange = { isCropMarginsEnabled = it },
+            onDismiss = { showReadingToneDialog = false },
+        )
     }
 
-    // ── Add Text Note Dialog ──
+    // Add Text Note Dialog
     if (showAddNoteDialog) {
         var noteInput by remember { mutableStateOf("") }
         com.petal.browser.ui.containment.PetalMaterialAlertDialog(
@@ -1294,7 +1200,7 @@ private fun PetalPdfViewerScreenImpl(
                 )
             },
             title = {
-                Text(stringResource(R.string.ui_add_text_note), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+                Text(stringResource(R.string.ui_add_text_note), style = PetalText.dialogTitle)
             },
             text = {
                 TextField(
@@ -1348,7 +1254,7 @@ private fun PetalPdfViewerScreenImpl(
         )
     }
 
-    // ── Thumbnail Grid Skimmer Bottom Sheet ──
+    // Thumbnail Grid Skimmer Bottom Sheet
     if (showThumbnailSheet && pdfRenderer != null && pageCount > 0) {
         PdfThumbnailSheet(
             renderer = pdfRenderer!!,
@@ -1364,7 +1270,7 @@ private fun PetalPdfViewerScreenImpl(
         )
     }
 
-    // ── Document Info Bottom Sheet ──
+    // Document Info Bottom Sheet
     if (showInfoSheet) {
         PdfInfoBottomSheet(
             uri = pdfUri,
@@ -1374,7 +1280,7 @@ private fun PetalPdfViewerScreenImpl(
         )
     }
 
-    // ── Edit Text Line Dialog (Universal PDF Text Edit) ──
+    // Edit Text Line Dialog (Universal PDF Text Edit)
     val lineBeingEdited = selectedTextLine
     if (lineBeingEdited != null) {
         var editedText by remember(lineBeingEdited) { mutableStateOf(lineBeingEdited.text) }
@@ -1391,7 +1297,7 @@ private fun PetalPdfViewerScreenImpl(
                 )
             },
             title = {
-                Text(stringResource(R.string.ui_edit_text), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+                Text(stringResource(R.string.ui_edit_text), style = PetalText.dialogTitle)
             },
             text = {
                 Column {
@@ -1412,7 +1318,7 @@ private fun PetalPdfViewerScreenImpl(
                     Text(
                         text = "This replaces the line's actual text in the PDF using a standard font. " +
                             "Characters outside basic Latin/Western punctuation may be dropped.",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = PetalText.caption,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 8.dp)
                     )
@@ -1452,33 +1358,7 @@ private fun PetalPdfViewerScreenImpl(
     }
 }
 
-@Composable
-private fun PdfOptionLabel(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = 6.dp)
-    )
-}
-
-/** Glass card that holds a control group (toggle / slider) inside the sheet. */
-@Composable
-private fun PdfGlassControlCard(content: @Composable ColumnScope.() -> Unit) {
-    val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
-    val shape = RoundedCornerShape(24.dp)
-    Surface(
-        shape = shape,
-        color = if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier
-            .fillMaxWidth()
-            .then(if (isGlass) Modifier.liquidGlassChrome(shape, enabled = true) else Modifier)
-    ) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), content = content)
-    }
-}
-
-// ─── Single Page Renderer View with Drawing Layer ────────────────────────────
+// Single Page Renderer View with Drawing Layer
 
 @Composable
 private fun PdfPageView(
@@ -1492,7 +1372,7 @@ private fun PdfPageView(
     pageAnnotations: PageAnnotations? = null,
     onAddTextNoteRequest: () -> Unit = {},
     onBeforeMutate: () -> Unit = {},
-    /** Bump this to force the page bitmap to re-render, e.g. after PDFBox edits the file on disk. */
+    // Bump this to force the page bitmap to re-render, e.g. after PDFBox edits the file on disk.
     bitmapRefreshKey: Int = 0,
     isTextEditMode: Boolean = false,
     textLines: List<PdfTextLine> = emptyList(),
@@ -1726,7 +1606,7 @@ private fun PdfPageView(
                 ) {
                     Text(
                         text = note.text,
-                        style = MaterialTheme.typography.bodySmall.copy(
+                        style = PetalText.caption.copy(
                             color = note.color,
                             fontWeight = FontWeight.Bold
                         ),
@@ -1777,7 +1657,7 @@ private fun PdfPageView(
     }
 }
 
-// ─── Universal Text Edit Mode Top Bar ─────────────────────────────────────────
+// Universal Text Edit Mode Top Bar
 
 @Composable
 private fun PdfTextEditTopBar(
@@ -1820,8 +1700,13 @@ private fun PdfTextEditTopBar(
 
                     Text(
                         text = stringResource(R.string.ui_edit_document_text),
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onSurface
+                        style = PetalText.sectionHeader,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = 8.dp)
                     )
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1848,7 +1733,7 @@ private fun PdfTextEditTopBar(
                 Text(
                     text = "Tap a highlighted line to edit it. Edited lines use a standard font " +
                         "and may look slightly different from the surrounding text.",
-                    style = MaterialTheme.typography.labelSmall,
+                    style = PetalText.caption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 12.dp, top = 2.dp, end = 12.dp)
                 )
@@ -1857,7 +1742,7 @@ private fun PdfTextEditTopBar(
     }
 }
 
-// ─── Expressive Top Bar ──────────────────────────────────────────────────────
+// Expressive Top Bar
 
 @Composable
 private fun PdfViewerTopBar(
@@ -1913,7 +1798,7 @@ private fun PdfViewerTopBar(
             ) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    style = PetalText.sheetTitle,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -1921,7 +1806,7 @@ private fun PdfViewerTopBar(
                 if (totalPages > 0) {
                     Text(
                         text = stringResource(R.string.ui_page_of, currentPage, totalPages),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = PetalText.caption,
                         color = MaterialTheme.colorScheme.primary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -1955,7 +1840,7 @@ private fun PdfViewerTopBar(
             Spacer(Modifier.width(4.dp))
             val menuRotation by animateFloatAsState(
                 targetValue = if (menuExpanded) 180f else 0f,
-                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
+                animationSpec = PetalSpring.bouncy(),
                 label = "pdf_menu_rot"
             )
             Box {
@@ -2012,7 +1897,7 @@ private fun PdfViewerTopBar(
     }
 }
 
-// ─── Find Text Bar (Material 3 Expressive Search Island) ─────────────────────
+// Find Text Bar (Material 3 Expressive Search Island)
 
 @Composable
 private fun PdfFindBar(
@@ -2062,7 +1947,7 @@ private fun PdfFindBar(
                 TextField(
                     value = query,
                     onValueChange = onQueryChange,
-                    placeholder = { Text(stringResource(R.string.ui_find_text_or_page), fontSize = 14.sp) },
+                    placeholder = { Text(stringResource(R.string.ui_find_text_or_page), style = PetalText.listItemMeta) },
                     singleLine = true,
                     colors = TextFieldDefaults.colors(
                         focusedContainerColor = Color.Transparent,
@@ -2076,8 +1961,10 @@ private fun PdfFindBar(
                 if (query.isNotBlank()) {
                     Text(
                         text = if (resultCount > 0) "$currentIndex of $resultCount" else "0 found",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = PetalText.badge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false,
                         modifier = Modifier.padding(horizontal = 4.dp)
                     )
 
@@ -2110,7 +1997,7 @@ private fun PdfFindBar(
     }
 }
 
-// ─── Document Edit & Annotation Floating Toolbar ─────────────────────────────
+// Document Edit & Annotation Floating Toolbar
 
 @Composable
 private fun PdfEditTopBar(
@@ -2159,7 +2046,7 @@ private fun PdfEditTopBar(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     PetalLiquidIconButton(
                         onClick = onCancel,
@@ -2169,120 +2056,108 @@ private fun PdfEditTopBar(
                         Icon(Icons.Rounded.Close, contentDescription = null)
                     }
 
-                    val annotationChipColors = FilterChipDefaults.filterChipColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        labelColor = MaterialTheme.colorScheme.onSurface,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    com.petal.browser.ui.components.PetalChoiceButtonGroup(
+                        options = listOf(
+                            com.petal.browser.ui.components.PetalButtonGroupItem(AnnotationTool.PEN, stringResource(R.string.ui_pen), icon = Icons.Rounded.Draw),
+                            com.petal.browser.ui.components.PetalButtonGroupItem(AnnotationTool.HIGHLIGHTER, stringResource(R.string.ui_highlighter), icon = Icons.Rounded.Highlight),
+                            com.petal.browser.ui.components.PetalButtonGroupItem(AnnotationTool.TEXT, stringResource(R.string.ui_text), icon = Icons.Rounded.TextFields),
+                        ),
+                        selected = selectedTool,
+                        onSelect = onToolChange,
+                        collapseUnselected = true,
+                        modifier = Modifier.weight(1f)
                     )
-
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        FilterChip(
-                            selected = selectedTool == AnnotationTool.PEN,
-                            onClick = { onToolChange(AnnotationTool.PEN) },
-                            label = { Text(stringResource(R.string.ui_pen)) },
-                            leadingIcon = { Icon(Icons.Rounded.Draw, null, Modifier.size(16.dp)) },
-                            shape = RoundedCornerShape(12.dp),
-                            colors = annotationChipColors,
-                            border = null
-                        )
-
-                        FilterChip(
-                            selected = selectedTool == AnnotationTool.HIGHLIGHTER,
-                            onClick = { onToolChange(AnnotationTool.HIGHLIGHTER) },
-                            label = { Text(stringResource(R.string.ui_highlighter)) },
-                            leadingIcon = { Icon(Icons.Rounded.Highlight, null, Modifier.size(16.dp)) },
-                            shape = RoundedCornerShape(12.dp),
-                            colors = annotationChipColors,
-                            border = null
-                        )
-
-                        FilterChip(
-                            selected = selectedTool == AnnotationTool.TEXT,
-                            onClick = { onToolChange(AnnotationTool.TEXT) },
-                            label = { Text(stringResource(R.string.ui_text)) },
-                            leadingIcon = { Icon(Icons.Rounded.TextFields, null, Modifier.size(16.dp)) },
-                            shape = RoundedCornerShape(12.dp),
-                            colors = annotationChipColors,
-                            border = null
-                        )
-
-                        PetalLiquidIconButton(
-                            onClick = onUndo,
-                            enabled = canUndo,
-                            size = 38.dp,
-                            contentDescription = stringResource(R.string.ui_undo),
-                        ) {
-                            Icon(
-                                Icons.AutoMirrored.Rounded.Undo,
-                                contentDescription = null,
-                                tint = if (canUndo) LocalContentColor.current else LocalContentColor.current.copy(alpha = 0.35f)
-                            )
-                        }
-
-                        PetalLiquidIconButton(
-                            onClick = onClearAnnotations,
-                            size = 38.dp,
-                            contentDescription = stringResource(R.string.ui_clear),
-                        ) {
-                            Icon(Icons.Rounded.DeleteSweep, contentDescription = null)
-                        }
-                    }
 
                     PetalLiquidButton(
                         onClick = onSave,
                         enabled = !isSaving,
                         shape = RoundedCornerShape(16.dp),
                         variant = PetalButtonVariant.Filled,
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                     ) {
                         if (isSaving) {
                             PetalContainedLoadingIndicator(size = 18.dp)
                         } else {
-                            Text(stringResource(R.string.ui_save), fontWeight = FontWeight.Bold)
+                            Text(
+                                text = stringResource(R.string.ui_save),
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                softWrap = false
+                            )
                         }
                     }
                 }
 
-                // Color Palette Row
+                // Color Palette & Edit Actions Row
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 6.dp, start = 12.dp, end = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        .padding(top = 6.dp, start = 6.dp, end = 2.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = stringResource(R.string.ui_color),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    colors.forEach { color ->
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .size(24.dp)
-                                .clip(ExpressiveButtonShape)
-                                .background(color)
-                                .clickable { onColorChange(color) }
-                        ) {
-                            if (selectedColor == color) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Check,
-                                    contentDescription = null,
-                                    tint = if (color == Color.White || color == Color.Yellow) Color.Black else Color.White,
-                                    modifier = Modifier.size(16.dp)
-                                )
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.ui_color),
+                            style = PetalText.caption,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                        colors.forEach { color ->
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .size(26.dp)
+                                    .clip(ExpressiveButtonShape)
+                                    .background(color)
+                                    .clickable { onColorChange(color) }
+                            ) {
+                                if (selectedColor == color) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Check,
+                                        contentDescription = null,
+                                        tint = if (color == Color.White || color == Color(0xFFFDD835)) Color.Black else Color.White,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
                             }
                         }
                     }
+
+                    Spacer(Modifier.width(6.dp))
+
+                    com.petal.browser.ui.components.PetalOverflowActionRow(
+                        actions = listOf(
+                            com.petal.browser.ui.components.PetalOverflowAction(
+                                id = "undo",
+                                label = stringResource(R.string.ui_undo),
+                                icon = Icons.AutoMirrored.Rounded.Undo,
+                                enabled = canUndo,
+                                onClick = onUndo
+                            ),
+                            com.petal.browser.ui.components.PetalOverflowAction(
+                                id = "clear",
+                                label = stringResource(R.string.ui_clear),
+                                icon = Icons.Rounded.DeleteSweep,
+                                onClick = onClearAnnotations
+                            ),
+                        ),
+                        maxVisible = 2
+                    )
                 }
             }
         }
     }
 }
 
-// ─── Expressive Floating Bottom Bar with Zoom In / Out ───────────────────────
+// Expressive Floating Bottom Bar with Zoom In / Out
 
 @Composable
 private fun PdfViewerBottomBar(
@@ -2352,7 +2227,7 @@ private fun PdfViewerBottomBar(
                         Spacer(Modifier.width(4.dp))
                         Text(
                             text = "$currentPage / $totalPages",
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            style = PetalText.badge,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     }
@@ -2492,7 +2367,7 @@ private fun PdfViewerBottomBar(
                             Spacer(Modifier.width(3.dp))
                             Text(
                                 text = "${(scale * 100).toInt()}%",
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                style = PetalText.badge,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer
                             )
                         }
@@ -2503,7 +2378,7 @@ private fun PdfViewerBottomBar(
     }
 }
 
-// ─── Jump to Page Dialog ─────────────────────────────────────────────────────
+// Jump to Page Dialog
 
 @Composable
 private fun PdfJumpToPageDialog(
@@ -2528,7 +2403,7 @@ private fun PdfJumpToPageDialog(
             )
         },
         title = {
-            Text(stringResource(R.string.ui_jump_to_page_2), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+            Text(stringResource(R.string.ui_jump_to_page_2), style = PetalText.dialogTitle)
         },
         text = {
             Column(
@@ -2537,7 +2412,7 @@ private fun PdfJumpToPageDialog(
             ) {
                 Text(
                     text = stringResource(R.string.ui_page_of, targetPage, totalPages),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = PetalText.dialogBody,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(16.dp))
@@ -2609,7 +2484,7 @@ private fun PdfJumpToPageDialog(
     )
 }
 
-// ─── Thumbnail Skimmer Bottom Sheet ──────────────────────────────────────────
+// Thumbnail Skimmer Bottom Sheet
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -2631,7 +2506,7 @@ private fun PdfThumbnailSheet(
         ) {
             Text(
                 text = stringResource(R.string.ui_pages, pageCount),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                style = PetalText.sheetTitle,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
             )
@@ -2733,13 +2608,13 @@ private fun PdfThumbnailItem(
         Spacer(Modifier.height(4.dp))
         Text(
             text = "" + (pageIndex + 1),
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal),
+            style = PetalText.caption.copy(fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal),
             color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
 
-// ─── Document Info Bottom Sheet ──────────────────────────────────────────────
+// Document Info Bottom Sheet
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -2785,7 +2660,7 @@ private fun PdfInfoBottomSheet(
         ) {
             Text(
                 text = stringResource(R.string.ui_document_info_2),
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                style = PetalText.sheetTitle,
                 modifier = Modifier.padding(bottom = 16.dp)
             )
 
@@ -2815,17 +2690,15 @@ private fun PdfInfoRow(label: String, value: String) {
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelMedium,
+            style = PetalText.caption,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.SemiBold
         )
         Spacer(Modifier.height(2.dp))
         Text(
             text = value,
-            style = MaterialTheme.typography.bodyMedium,
+            style = PetalText.listItemTitle,
             color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis
         )
         HorizontalDivider(
             modifier = Modifier.padding(top = 8.dp),
@@ -2834,7 +2707,7 @@ private fun PdfInfoRow(label: String, value: String) {
     }
 }
 
-// ─── Helpers: Print, Share, File Formatting ──────────────────────────────────
+// Helpers: Print, Share, File Formatting
 
 private fun printPdfDocument(context: Context, uri: Uri, title: String) {
     try {

@@ -50,16 +50,11 @@ import com.petal.browser.ui.components.expressive.support.rememberRipple
 import com.petal.browser.ui.components.expressive.support.ShapeDefaults
 import com.petal.browser.ui.components.expressive.support.materialShadow
 
-/**
- * Object to hold defaults used by [CustomSlider]
- */
+// Object to hold defaults used by [CustomSlider]
 @Stable
 object CustomSliderDefaults {
 
-    /**
-     * Creates a [CustomSliderColors] that represents the different colors used in parts of the
-     * [CustomSlider] in different states.
-     */
+    // Creates a [CustomSliderColors] that represents the different colors used in parts of the [CustomSlider] in different states.
     @Composable
     fun colors() = colors(
         activeTickColor = MaterialTheme.colorScheme.inverseSurface,

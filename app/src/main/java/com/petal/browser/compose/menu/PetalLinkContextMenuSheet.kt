@@ -1,5 +1,11 @@
 package com.petal.browser.compose.menu
 
+import com.petal.browser.ui.components.PetalSpring
+import com.petal.browser.ui.components.formatDisplayUrl
+import com.petal.browser.ui.components.formatMiddleEllipsisFileName
+import com.petal.browser.ui.components.looksLikeFileName
+import com.petal.browser.ui.theme.PetalText
+
 import com.petal.browser.ui.containment.liquidGlassChrome
 import android.graphics.Color as AndroidColor
 import androidx.activity.ComponentActivity
@@ -8,6 +14,10 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
@@ -29,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -52,6 +63,7 @@ import com.petal.browser.ui.theme.ColorStyle
 import com.petal.browser.ui.theme.PetalExpressiveTheme
 import com.petal.browser.ui.theme.defaultPaletteId
 import com.petal.browser.ui.theme.isDynamicColorSupported
+import com.petal.browser.ui.theme.layout.cornerShape
 import com.petal.browser.unit.PetalAndroidUtils
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -74,14 +86,13 @@ interface PetalLinkContextMenuHandler {
     fun onViewInPetalViewer() {}
     fun onOpenImageInNewTab() {}
     fun onOpenImageInBackgroundTab() {}
-    /** Copies the actual image (pixels) to the clipboard. */
+    // Copies the actual image (pixels) to the clipboard.
     fun onCopyImage() {}
-    /** Copies the image's URL to the clipboard. */
+    // Copies the image's URL to the clipboard.
     fun onCopyImageAddress() { onCopyLinkAddress() }
     fun onDownloadImage() {}
     fun onShareImage() {}
     fun onScanImage() {}
-    fun onSearchWithGoogleLens() {}
     fun onAnalyzeWithPetalAi() {}
 
     // Video actions
@@ -147,13 +158,13 @@ private enum class MenuKind(val label: String, val icon: ImageVector) {
     PAGE("Page actions", Icons.Rounded.Web),
 }
 
-/** Colour role of an action's icon badge. Groups related features visually. */
+// Colour role of an action's icon badge. Groups related features visually.
 private enum class MenuTone { OPEN, COPY, SAVE, SEARCH }
 
 private data class MenuAction(
     val id: String,
     val title: String,
-    /** One dedicated icon per feature - the icon describes the action, it is never decoration. */
+    // One dedicated icon per feature - the icon describes the action, it is never decoration.
     val icon: ImageVector,
     val tone: MenuTone,
     val onClick: () -> Unit,
@@ -216,7 +227,6 @@ private fun buildSections(
                 MenuAction("save_image", "Save image", Icons.Rounded.SaveAlt, MenuTone.SAVE) { handler.onDownloadImage() },
                 MenuAction("share_image", "Share image", Icons.Rounded.Share, MenuTone.SAVE) { handler.onShareImage() },
                 MenuAction("ai_analyze", "Analyze with Petal AI", Icons.Rounded.AutoAwesome, MenuTone.SEARCH) { handler.onAnalyzeWithPetalAi() },
-                MenuAction("lens", "Search with Google Lens", Icons.Rounded.TravelExplore, MenuTone.SEARCH) { handler.onSearchWithGoogleLens() },
                 MenuAction("scan_qr", "Scan QR / Barcode", Icons.Rounded.QrCodeScanner, MenuTone.SEARCH) { handler.onScanImage() },
             ),
         ),
@@ -227,7 +237,7 @@ private fun buildSections(
             MenuSection(
                 "Search & AI",
                 listOf(
-                    MenuAction("research_ai", "Research with Petal AI", Icons.Rounded.AutoAwesome, MenuTone.SEARCH) { handler.onResearchWithPetalAi(text) },
+                    MenuAction("research_ai", "Ask Petal AI", Icons.Rounded.AutoAwesome, MenuTone.SEARCH) { handler.onResearchWithPetalAi(text) },
                     MenuAction("search_text", "Search the web", Icons.Rounded.Search, MenuTone.SEARCH) { handler.onSearchWebText(text) },
                     MenuAction("search_background", "Search in background tab", Icons.Rounded.OpenInBrowser, MenuTone.SEARCH) { handler.onSearchWebTextInBackground(text) },
                     MenuAction("translate_text", "Translate text", Icons.Rounded.Translate, MenuTone.SEARCH) { handler.onTranslateText(text) },
@@ -359,7 +369,6 @@ private fun buildSections(
             "Search & AI",
             listOf(
                 MenuAction("ai_analyze", "Analyze with Petal AI", Icons.Rounded.AutoAwesome, MenuTone.SEARCH) { handler.onAnalyzeWithPetalAi() },
-                MenuAction("lens", "Search with Google Lens", Icons.Rounded.TravelExplore, MenuTone.SEARCH) { handler.onSearchWithGoogleLens() },
                 MenuAction("scan_qr", "Scan QR / Barcode", Icons.Rounded.QrCodeScanner, MenuTone.SEARCH) { handler.onScanImage() },
             ),
         ),
@@ -401,9 +410,9 @@ private fun buildSections(
             listOf(
                 MenuAction("bookmark_page", "Bookmark this page", Icons.Rounded.BookmarkAdd, MenuTone.SAVE) { handler.onBookmarkPage() },
                 MenuAction("share_page", "Share page", Icons.Rounded.Share, MenuTone.SAVE) { handler.onSharePage() },
+                MenuAction("send_to_device", "Send to device", Icons.Rounded.Devices, MenuTone.SAVE) { handler.onSendToDevice() },
                 MenuAction("save_page", "Save page offline", Icons.Rounded.Download, MenuTone.SAVE) { handler.onSavePageAs() },
                 MenuAction("add_to_home", "Add to Home screen", Icons.Rounded.Home, MenuTone.OPEN) { handler.onAddToHomeScreen() },
-                MenuAction("send_to_device", "Send to Device", Icons.Rounded.SendToMobile, MenuTone.SAVE) { handler.onSendToDevice() },
                 MenuAction("print_page", "Save as PDF / Print", Icons.Rounded.Print, MenuTone.SAVE) { handler.onPrintPagePdf() },
                 MenuAction("reader_mode", "Toggle Reader Mode", Icons.Rounded.MenuBook, MenuTone.OPEN) { handler.onToggleReaderMode() },
                 MenuAction("find_in_page", "Find in page", Icons.Rounded.FindInPage, MenuTone.SEARCH) { handler.onFindInPage() },
@@ -419,10 +428,7 @@ private fun buildSections(
 // Motion
 // ---------------------------------------------------------------------------------------------
 
-/**
- * Staggered spring entrance: each element fades, rises and scales in slightly after the one before it.
- * Capped so long menus never feel slow.
- */
+// Staggered spring entrance: each element fades, rises and scales in slightly after the one before it. Capped so long menus never feel slow.
 @Composable
 private fun Modifier.petalStaggerIn(index: Int): Modifier {
     val progress = remember { Animatable(0f) }
@@ -474,7 +480,6 @@ fun PetalLinkContextMenuSheet(
     fun choose(action: MenuAction) {
         if (selectedId != null) return
         selectedId = action.id
-        PetalHapticEngine.getInstance(context).playIfEnabled(context, PetalHapticEngine.Pattern.CLICK, 0.75f)
         scope.launch {
             delay(120)
             onDismiss()
@@ -501,15 +506,57 @@ fun PetalLinkContextMenuSheet(
     }
 
     val isGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
-    val menuShape = RoundedCornerShape(32.dp)
+    // Same top-rounded sheet shape the other Petal bottom sheets use.
+    val menuShape = com.petal.browser.ui.theme.layout.PetalLayoutState.settings.shapeType.cornerShape(
+        topStart = 28.dp, topEnd = 28.dp, bottomEnd = 0.dp, bottomStart = 0.dp,
+        multiplier = com.petal.browser.ui.theme.layout.PetalLayoutState.displayCorners
+    )
 
+    // Bottom-sheet motion: slides up on a calm spring, follows the finger while the handle or
+    // header is dragged, and slides back down before the window closes.
+    val enter = remember { Animatable(0f) }
+    var dragPx by remember { mutableFloatStateOf(0f) }
+    var sheetHeightPx by remember { mutableIntStateOf(0) }
+    var closing by remember { mutableStateOf(false) }
+    LaunchedEffect(sheetHeightPx > 0) {
+        if (sheetHeightPx > 0) enter.animateTo(1f, com.petal.browser.ui.components.PetalSpring.calm())
+    }
+    fun closeAnimated() {
+        if (closing) return
+        closing = true
+        scope.launch {
+            enter.animateTo(0f, com.petal.browser.ui.components.PetalSpring.calm())
+            onDismiss()
+        }
+    }
+    val dragState = rememberDraggableState { delta -> dragPx = (dragPx + delta).coerceAtLeast(0f) }
+    val dragFraction = (dragPx / sheetHeightPx.coerceAtLeast(1)).coerceIn(0f, 1f)
+    val scrimAlpha = (0.55f * enter.value * (1f - dragFraction)).coerceIn(0f, 1f)
+
+    // The window is full screen: the scrim below is drawn here so it can fade with the sheet,
+    // and tapping it closes the sheet with the same slide-down.
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = scrimAlpha))
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { closeAnimated() }
+            .statusBarsPadding(),
+        contentAlignment = Alignment.BottomCenter,
+    ) {
     // Live backdrop: the dialog is its own window, so it records the browser behind it every
     // frame. The glass panel lives INSIDE the container, on the Surface, and every row/header
     // inside is its own refracting panel over the same backdrop.
     com.petal.browser.ui.glass.PetalGlassContainer(
         modifier = Modifier
-            .fillMaxWidth(0.92f)
-            .heightIn(max = 560.dp),
+            .fillMaxWidth()
+            .heightIn(max = 640.dp)
+            .onSizeChanged { sheetHeightPx = it.height }
+            .graphicsLayer {
+                val h = sheetHeightPx.toFloat()
+                translationY = if (h == 0f) 100000f else (1f - enter.value) * h + dragPx
+            }
+            // Taps on the sheet itself must not reach the scrim.
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
         enabled = isGlass,
         live = true,
     ) {
@@ -523,51 +570,92 @@ fun PetalLinkContextMenuSheet(
             .fillMaxWidth()
             .then(if (isGlass) Modifier.liquidGlassChrome(menuShape, enabled = true) else Modifier),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(vertical = 16.dp),
-        ) {
-
-            PetalMenuHeader(
-                kind = kind,
-                title = title,
-                subtitle = subtitle,
-                imageUrl = if (kind == MenuKind.IMAGE || kind == MenuKind.IMAGE_LINK) (imageUrl ?: linkUrl) else null,
-                faviconUrl = if (kind == MenuKind.LINK || kind == MenuKind.IMAGE_LINK || kind == MenuKind.PAGE) faviconUrl else null,
+        Column(modifier = Modifier.fillMaxWidth()) {
+            // Pinned top: drag handle + header. Dragging here swipes the sheet down to dismiss.
+            Column(
                 modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .petalStaggerIn(0),
-            )
-
-            var offset = 1
-            val showLabels = sections.size > 1
-            sections.forEach { section ->
-                Spacer(Modifier.height(if (showLabels) 14.dp else 10.dp))
-                if (showLabels) {
-                    PetalSectionLabel(
-                        section.label,
+                    .fillMaxWidth()
+                    .draggable(
+                        state = dragState,
+                        orientation = Orientation.Vertical,
+                        onDragStopped = { velocity ->
+                            if (dragPx > sheetHeightPx * 0.3f || velocity > 1400f) {
+                                closeAnimated()
+                            } else {
+                                androidx.compose.animation.core.animate(
+                                    initialValue = dragPx,
+                                    targetValue = 0f,
+                                    animationSpec = com.petal.browser.ui.components.PetalSpring.calm(),
+                                ) { value, _ -> dragPx = value }
+                            }
+                        },
+                    ),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(28.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(
                         modifier = Modifier
-                            .padding(horizontal = 20.dp)
-                            .petalStaggerIn(offset),
+                            .width(36.dp)
+                            .height(4.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)),
                     )
                 }
-                val base = offset
-                PetalGroup(rowCount = section.actions.size, modifier = Modifier.padding(horizontal = 16.dp)) { index, position ->
-                    val action = section.actions[index]
-                    PetalMenuRow(
-                        action = action,
-                        position = position,
-                        enterIndex = base + index,
-                        selected = selectedId == action.id,
-                        dimmed = selectedId != null && selectedId != action.id,
-                        onClick = { choose(action) },
-                    )
+                PetalMenuHeader(
+                    kind = kind,
+                    title = title,
+                    subtitle = subtitle,
+                    isUrlSubtitle = kind != MenuKind.TEXT && kind != MenuKind.LOCATION,
+                    imageUrl = if (kind == MenuKind.IMAGE || kind == MenuKind.IMAGE_LINK) (imageUrl ?: linkUrl) else null,
+                    faviconUrl = if (kind == MenuKind.LINK || kind == MenuKind.IMAGE_LINK || kind == MenuKind.PAGE) faviconUrl else null,
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .petalStaggerIn(0),
+                )
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
+                    .padding(bottom = 8.dp),
+            ) {
+                var offset = 1
+                val showLabels = sections.size > 1
+                sections.forEach { section ->
+                    Spacer(Modifier.height(if (showLabels) 14.dp else 10.dp))
+                    if (showLabels) {
+                        PetalSectionLabel(
+                            section.label,
+                            modifier = Modifier
+                                .padding(horizontal = 20.dp)
+                                .petalStaggerIn(offset),
+                        )
+                    }
+                    val base = offset
+                    PetalGroup(rowCount = section.actions.size, modifier = Modifier.padding(horizontal = 16.dp)) { index, position ->
+                        val action = section.actions[index]
+                        PetalMenuRow(
+                            action = action,
+                            position = position,
+                            enterIndex = base + index,
+                            selected = selectedId == action.id,
+                            dimmed = selectedId != null && selectedId != action.id,
+                            onClick = { choose(action) },
+                        )
+                    }
+                    offset += section.actions.size
                 }
-                offset += section.actions.size
+                // Keep the last row clear of the gesture / navigation bar.
+                Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
             }
         }
+    }
     }
     }
 }
@@ -577,6 +665,7 @@ private fun PetalMenuHeader(
     kind: MenuKind,
     title: String,
     subtitle: String?,
+    isUrlSubtitle: Boolean,
     imageUrl: String?,
     faviconUrl: String?,
     modifier: Modifier = Modifier,
@@ -584,6 +673,14 @@ private fun PetalMenuHeader(
     var previewLoaded by remember(imageUrl, faviconUrl) { mutableStateOf(false) }
     val previewModel = imageUrl ?: faviconUrl
     val isImage = imageUrl != null
+    val displayTitle = remember(title) {
+        if (looksLikeFileName(title)) formatMiddleEllipsisFileName(title) else title
+    }
+    val displaySubtitle = remember(subtitle, isUrlSubtitle) {
+        if (subtitle.isNullOrBlank()) null
+        else if (isUrlSubtitle) formatDisplayUrl(subtitle)
+        else subtitle
+    }
 
     val headerGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
     val headerShape = MaterialTheme.shapes.extraLarge
@@ -596,7 +693,7 @@ private fun PetalMenuHeader(
     ) {
         Row(
             modifier = Modifier.padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Box(
@@ -627,24 +724,22 @@ private fun PetalMenuHeader(
             Column(Modifier.weight(1f)) {
                 Text(
                     text = kind.label,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = PetalText.badge,
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    text = displayTitle,
+                    style = PetalText.sheetTitleCompact,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (!subtitle.isNullOrBlank()) {
+                if (!displaySubtitle.isNullOrBlank()) {
                     Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
+                        text = displaySubtitle,
+                        style = if (isUrlSubtitle) PetalText.urlText else PetalText.rowSubtitle,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = if (kind == MenuKind.TEXT) 3 else 2,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -745,12 +840,11 @@ private fun PetalMenuRow(
             Spacer(Modifier.width(14.dp))
             Text(
                 text = action.title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
+                style = PetalText.rowTitle,
                 color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
+                maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
         }
     }
@@ -815,13 +909,12 @@ object PetalLinkContextMenuBridge {
                     setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
                     setContent {
                         val sp = PreferenceManager.getDefaultSharedPreferences(activity)
-                        val fontName = sp.getString("sp_app_font", "GS_FLEX") ?: "GS_FLEX"
                         val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                         val paletteId = sp.getString("sp_palette_id", defaultPaletteId) ?: defaultPaletteId
                         val isAmoled = sp.getBoolean("sp_amoled", false)
                         val dynamicColor = sp.getBoolean("useDynamicColor", isDynamicColorSupported)
 
-                        val appFont = remember(fontName) { AppFont.fromName(fontName) }
+                        val fontState = com.petal.browser.ui.theme.rememberFontState()
                         val colorStyle = remember(styleName) {
                             try { ColorStyle.valueOf(styleName) } catch (e: Exception) { ColorStyle.TONAL_SPOT }
                         }
@@ -829,7 +922,7 @@ object PetalLinkContextMenuBridge {
                         PetalExpressiveTheme(
                             dynamicColor = dynamicColor,
                             useAmoled = isAmoled,
-                            appFont = appFont,
+                            fontState = fontState,
                             colorStyle = colorStyle,
                             paletteId = paletteId,
                         ) {
@@ -838,12 +931,7 @@ object PetalLinkContextMenuBridge {
                             CompositionLocalProvider(
                                 com.petal.browser.ui.glass.LocalPetalGlassSource provides hostSource
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .wrapContentHeight(),
-                                    contentAlignment = Alignment.Center,
-                                ) {
+                                Box(modifier = Modifier.fillMaxSize()) {
                                     PetalLinkContextMenuSheet(
                                         linkTitle = linkTitle,
                                         linkUrl = linkUrl,
@@ -865,13 +953,20 @@ object PetalLinkContextMenuBridge {
                 dialog.setContentView(composeView)
                 dialog.window?.let { window ->
                     window.setBackgroundDrawableResource(android.R.color.transparent)
+                    // Full-screen window: the sheet draws its own scrim and sits at the bottom.
                     window.setLayout(
                         android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                        android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                        android.view.ViewGroup.LayoutParams.MATCH_PARENT,
                     )
-                    window.setGravity(android.view.Gravity.CENTER)
-                    window.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-                    window.setDimAmount(0.55f)
+                    window.setGravity(android.view.Gravity.BOTTOM)
+                    window.setDimAmount(0f)
+                    window.setWindowAnimations(0)
+                    androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
+                    window.statusBarColor = android.graphics.Color.TRANSPARENT
+                    window.navigationBarColor = android.graphics.Color.TRANSPARENT
+                    if (android.os.Build.VERSION.SDK_INT >= 29) {
+                        window.isNavigationBarContrastEnforced = false
+                    }
                 }
                 dialog.setCanceledOnTouchOutside(true)
                 dialog.show()

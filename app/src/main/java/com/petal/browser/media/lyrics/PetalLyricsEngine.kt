@@ -1,6 +1,5 @@
 /*
  * PetalLyricsEngine.kt
- * ─────────────────────────────────────────────────────────────────────────
  * High-performance LRC and Synchronized Lyrics Parser & Loader for Petal Browser.
  * Inspired by PixelPlayer's lyrics architecture:
  *   - Precision millisecond LRC parser ([mm:ss.xx] and [mm:ss.xxx])
@@ -38,9 +37,7 @@ object PetalLyricsEngine {
     private val LRC_LINE_PATTERN = Pattern.compile("^\\[(\\d{1,3}):(\\d{2})[.:](\\d{2,3})\\](.*)")
     private val LRC_METADATA_PATTERN = Pattern.compile("^\\[(ar|ti|al|by|offset|length|re|ve|la):.*\\].*", Pattern.CASE_INSENSITIVE)
 
-    /**
-     * Parses raw LRC string into structured PetalLyrics (synced and/or plain).
-     */
+    // Parses raw LRC string into structured PetalLyrics (synced and/or plain).
     fun parseLrc(content: String?): PetalLyrics {
         if (content.isNullOrBlank()) {
             return PetalLyrics()
@@ -126,9 +123,7 @@ object PetalLyricsEngine {
         PetalLyrics()
     }
 
-    /**
-     * Lightweight scanner for embedded USLT (Unsynchronized lyrics) frame in ID3v2 tags.
-     */
+    // Lightweight scanner for embedded USLT (Unsynchronized lyrics) frame in ID3v2 tags.
     private fun extractEmbeddedId3Lyrics(stream: InputStream): String? {
         try {
             val header = ByteArray(10)

@@ -14,11 +14,12 @@ import com.petal.browser.ui.theme.ColorStyle
 import com.petal.browser.ui.theme.PetalCustomPalette
 import com.petal.browser.ui.theme.applyAmoled
 import com.petal.browser.ui.theme.applyStyle
+import com.petal.browser.ui.theme.defaultPaletteId
 import com.petal.browser.ui.theme.isDynamicColorSupported
 import com.petal.browser.ui.theme.paletteById
 import kotlin.math.roundToInt
 
-/** A background and the color its content is drawn in. */
+// A background and the color its content is drawn in.
 internal class PetalTone(val bg: Int, val fg: Int)
 
 /**
@@ -28,10 +29,10 @@ internal class PetalTone(val bg: Int, val fg: Int)
  */
 internal class PetalWidgetPalette(
     val isDark: Boolean,
-    /** The bar's fill, with the Transparency setting already applied. */
+    // The bar's fill, with the Transparency setting already applied.
     val bar: Int,
     val ring: Int,
-    /** The nested search field's fill; always visibly different from [bar]. */
+    // The nested search field's fill; always visibly different from [bar].
     val field: Int,
     val onBar: Int,
     val onBarMuted: Int,
@@ -76,7 +77,7 @@ private fun buildWidgetScheme(context: Context, cfg: PetalWidgetConfig): ColorSc
         // The widget's own seed, run through the same HCT algorithm the app's custom palette uses.
         scheme = PetalCustomPalette.scheme(PetalCustomPalette.Spec(cfg.seedColor), colorStyle, isDark)
     } else {
-        val paletteId = sp.getString("sp_palette_id", "petal") ?: "petal"
+        val paletteId = sp.getString("sp_palette_id", defaultPaletteId) ?: defaultPaletteId
         val useDynamic = sp.getBoolean("useDynamicColor", isDynamicColorSupported)
         scheme = if (useDynamic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
@@ -113,7 +114,7 @@ private fun withAlpha(color: Int, alpha: Float): Int =
 
 private fun opaque(color: Int): Int = color or (0xFF shl 24)
 
-/** [preferred] if it reads on [bg] (WCAG AA, 4.5:1), otherwise whichever of black or white does. */
+// [preferred] if it reads on [bg] (WCAG AA, 4.5:1), otherwise whichever of black or white does.
 private fun readable(preferred: Int, bg: Int): Int {
     val solid = opaque(bg)
     if (ColorUtils.calculateContrast(opaque(preferred), solid) >= 4.5) return opaque(preferred)
@@ -127,30 +128,29 @@ private fun toneOf(bg: Int, preferredFg: Int): PetalTone {
     return PetalTone(solid, readable(preferredFg, solid))
 }
 
-/** A user-picked color as a tone; the text on it is whichever of dark or light reads. */
+// A user-picked color as a tone; the text on it is whichever of dark or light reads.
 private fun customTone(color: Int): PetalTone = toneOf(color, if (ColorUtils.calculateLuminance(opaque(color)) > 0.5) 0xFF1B1B1F.toInt() else 0xFFFFFFFF.toInt())
 
 internal fun buildPalette(context: Context, cfg: PetalWidgetConfig): PetalWidgetPalette {
     val scheme = resolveWidgetScheme(context, cfg)
     val isDark = isWidgetDark(context)
-    val glass = PetalGlassWidgets.isLiquidGlassEnabled(context)
 
     val barSolid = opaque(scheme.surfaceContainer.toArgb())
     val onSurface = scheme.onSurface.toArgb()
     val onSurfaceVariant = scheme.onSurfaceVariant.toArgb()
 
-    // The bar itself: the Transparency slider, unless liquid glass is on (then the glass tile is the bar).
-    val barAlpha = if (glass) 1f else 1f - cfg.transparency / 100f
+    // The bar itself: the Transparency slider.
+    val barAlpha = 1f - cfg.transparency / 100f
     val bar = withAlpha(barSolid, barAlpha)
 
     // A field/pill tone derived from the bar rather than read from the scheme: with "expressive colors" every
     // surface container is the same white, which made the nested search field vanish into the bar.
     val fieldSolid = ColorUtils.blendARGB(barSolid, onSurface, if (isDark) 0.11f else 0.07f)
-    val field = if (glass) (if (isDark) 0x3D000000 else 0x59FFFFFF) else withAlpha(fieldSolid, barAlpha.coerceAtLeast(0.55f))
+    val field = withAlpha(fieldSolid, barAlpha.coerceAtLeast(0.55f))
 
     // The text must stay legible however see-through the bar is, so it is checked against the opaque tones and
     // pulled to the stronger on-surface color once the bar goes translucent.
-    val translucent = barAlpha < 0.7f && !glass
+    val translucent = barAlpha < 0.7f
     val onBar = readable(onSurface, barSolid)
     val onBarMuted = readable(if (translucent) onSurface else onSurfaceVariant, barSolid)
     val onField = readable(onSurface, fieldSolid)

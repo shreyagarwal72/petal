@@ -1,5 +1,8 @@
 package com.petal.browser.compose.incognito
 
+import com.petal.browser.ui.components.PetalSpring
+import com.petal.browser.ui.theme.PetalText
+
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.*
@@ -44,7 +47,6 @@ import com.petal.browser.haptics.PetalHapticEngine
 import com.petal.browser.lens.PetalLensBridge
 import com.petal.browser.ui.components.ExpressiveHeader
 import com.petal.browser.ui.components.IconSwitch
-import com.petal.browser.ui.components.M3ExpressiveVariableBackground
 import com.petal.browser.ui.components.PetalVoiceSearchBridge
 import com.petal.browser.ui.components.entrance
 import com.petal.browser.ui.containment.*
@@ -128,46 +130,47 @@ fun PetalIncognitoHomeScreen(
                     .background(MaterialTheme.colorScheme.background)
             ) {
                 // Background morphing shapes & wallpaper recorder (sibling to content)
-                M3ExpressiveVariableBackground(
+                com.petal.browser.ui.components.PetalGlassHeaderLayout(
                     modifier = Modifier.fillMaxSize(),
-                    pageSeed = "incognito_firefox_stealth"
-                )
-
-                Column(modifier = Modifier.fillMaxSize()) {
-                    ExpressiveHeader(
-                        title = stringResource(R.string.private_browsing_title),
-                        subtitle = if (liveIncognitoCount > 1) {
-                            "$liveIncognitoCount isolated tabs open • Zero traces"
-                        } else {
-                            "Isolated session • Zero traces"
-                        },
-                        maxTitleLines = 1,
-                        maxSubtitleLines = 2,
-                        onBack = null,
-                        actions = {
-                            IconButton(
-                                onClick = {
-                                    PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.75f)
-                                    onCloseIncognito()
-                                },
-                                modifier = Modifier.size(40.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Close,
-                                    contentDescription = stringResource(R.string.private_browsing_close_all),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                    pageBackground = { com.petal.browser.ui.components.PetalPageBackground(pageKey = "incognito_page", modifier = Modifier.fillMaxSize()) },
+                    header = { headerModifier, headerBackdrop ->
+                        ExpressiveHeader(
+                            modifier = headerModifier,
+                            backdrop = headerBackdrop,
+                            title = stringResource(R.string.private_browsing_title),
+                            subtitle = if (liveIncognitoCount > 1) {
+                                "$liveIncognitoCount isolated tabs open • Zero traces"
+                            } else {
+                                "Isolated session • Zero traces"
+                            },
+                            maxTitleLines = 1,
+                            maxSubtitleLines = 2,
+                            onBack = null,
+                            actions = {
+                                IconButton(
+                                    onClick = {
+                                        onCloseIncognito()
+                                    },
+                                    modifier = Modifier.size(40.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Close,
+                                        contentDescription = stringResource(R.string.private_browsing_close_all),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
-                        }
-                    )
+                        )
+                    }
+                ) { topInset ->
 
                     // Scrollable main content column
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .weight(1f)
+                            .fillMaxSize()
                             .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 20.dp),
+                            .padding(start = 20.dp, end = 20.dp, top = topInset),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Column(
@@ -176,7 +179,7 @@ fun PetalIncognitoHomeScreen(
                         ) {
                             Spacer(Modifier.height(18.dp))
 
-                            // ── 1. Hero Firefox Private Browsing Mask Badge with M3 Cookie Shape ──
+                            // 1. Hero Firefox Private Browsing Mask Badge with M3 Cookie Shape
                             Box(
                                 contentAlignment = Alignment.Center,
                                 modifier = Modifier
@@ -220,11 +223,10 @@ fun PetalIncognitoHomeScreen(
 
                             Spacer(Modifier.height(16.dp))
 
-                            // ── 2. Hero Headline & Subtitle ──
+                            // 2. Hero Headline & Subtitle
                             Text(
                                 text = stringResource(R.string.private_browsing_title),
-                                style = MaterialTheme.typography.headlineMedium.copy(
-                                    fontWeight = FontWeight.Bold,
+                                style = PetalText.pageTitle.copy(
                                     letterSpacing = (-0.3).sp
                                 ),
                                 color = MaterialTheme.colorScheme.onSurface,
@@ -236,8 +238,7 @@ fun PetalIncognitoHomeScreen(
 
                             Text(
                                 text = stringResource(R.string.private_browsing_subtitle),
-                                style = MaterialTheme.typography.bodyMedium.copy(
-                                    lineHeight = 21.sp,
+                                style = PetalText.pageSubtitle.copy(
                                     letterSpacing = 0.1.sp
                                 ),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -250,7 +251,7 @@ fun PetalIncognitoHomeScreen(
 
                             Spacer(Modifier.height(24.dp))
 
-                            // ── 3. Stealth Decoy Search Bar in Pill Liquid Glass ──
+                            // 3. Stealth Decoy Search Bar in Pill Liquid Glass
                             IncognitoDecoySearchBar(
                                 onSearch = onSearchClick,
                                 activity = activity,
@@ -260,7 +261,7 @@ fun PetalIncognitoHomeScreen(
 
                             Spacer(Modifier.height(24.dp))
 
-                            // ── 4. Containment Status Section: Firefox Tracking Protection Hero Card ──
+                            // 4. Containment Status Section: Firefox Tracking Protection Hero Card
                             PetalStatusHeroCard(
                                 title = stringResource(R.string.private_browsing_tracking_protection),
                                 subtitle = stringResource(R.string.private_browsing_tracking_protection_desc),
@@ -269,7 +270,6 @@ fun PetalIncognitoHomeScreen(
                                 statusActive = true,
                                 actionLabel = stringResource(R.string.ui_learn_more),
                                 onActionClick = {
-                                    PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.5f)
                                     showLearnMoreDialog = true
                                 },
                                 modifier = Modifier.entrance(index = 4)
@@ -277,7 +277,7 @@ fun PetalIncognitoHomeScreen(
 
                             Spacer(Modifier.height(20.dp))
 
-                            // ── 5. Containment Settings Section: M3 Expressive Privacy Controls ──
+                            // 5. Containment Settings Section: M3 Expressive Privacy Controls
                             PetalSettingsSection(
                                 title = stringResource(R.string.ui_security_privacy),
                                 icon = Icons.Rounded.Security,
@@ -290,7 +290,6 @@ fun PetalIncognitoHomeScreen(
                                         val nextVal = !blockThirdPartyCookies
                                         blockThirdPartyCookies = nextVal
                                         sp.edit().putBoolean("sp_incognito_block_3p_cookies", nextVal).apply()
-                                        PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.6f)
                                     },
                                     leading = {
                                         PetalGroupIconBadge(
@@ -308,18 +307,13 @@ fun PetalIncognitoHomeScreen(
                                     content = {
                                         Text(
                                             text = stringResource(R.string.ui_block_third_party_cookies),
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            fontWeight = FontWeight.Medium,
+                                            style = PetalText.rowTitle,
                                             color = MaterialTheme.colorScheme.onSurface,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
                                             text = stringResource(R.string.ui_when_on_sites_can_t),
-                                            style = MaterialTheme.typography.bodySmall,
+                                            style = PetalText.rowSubtitle,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 2,
-                                            overflow = TextOverflow.Ellipsis
                                         )
                                     },
                                     trailing = {
@@ -329,7 +323,7 @@ fun PetalIncognitoHomeScreen(
                                             onCheckedChange = { checked ->
                                                 blockThirdPartyCookies = checked
                                                 sp.edit().putBoolean("sp_incognito_block_3p_cookies", checked).apply()
-                                                PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.6f)
+                                                com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
                                             }
                                         )
                                     }
@@ -342,7 +336,6 @@ fun PetalIncognitoHomeScreen(
                                         val nextVal = !biometricLockEnabled
                                         biometricLockEnabled = nextVal
                                         sp.edit().putBoolean("sp_biometric_incognito_tab_lock", nextVal).apply()
-                                        PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.6f)
                                     },
                                     leading = {
                                         PetalGroupIconBadge(
@@ -360,18 +353,13 @@ fun PetalIncognitoHomeScreen(
                                     content = {
                                         Text(
                                             text = "Biometric Tab Lock",
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            fontWeight = FontWeight.Medium,
+                                            style = PetalText.rowTitle,
                                             color = MaterialTheme.colorScheme.onSurface,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
                                             text = "Require fingerprint or unlock to view private tabs",
-                                            style = MaterialTheme.typography.bodySmall,
+                                            style = PetalText.rowSubtitle,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 2,
-                                            overflow = TextOverflow.Ellipsis
                                         )
                                     },
                                     trailing = {
@@ -381,7 +369,7 @@ fun PetalIncognitoHomeScreen(
                                             onCheckedChange = { checked ->
                                                 biometricLockEnabled = checked
                                                 sp.edit().putBoolean("sp_biometric_incognito_tab_lock", checked).apply()
-                                                PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.6f)
+                                                com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
                                             }
                                         )
                                     }
@@ -394,7 +382,6 @@ fun PetalIncognitoHomeScreen(
                                         val nextVal = !httpsOnlyEnabled
                                         httpsOnlyEnabled = nextVal
                                         sp.edit().putBoolean("sp_https_only", nextVal).apply()
-                                        PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.6f)
                                     },
                                     leading = {
                                         PetalGroupIconBadge(
@@ -412,18 +399,13 @@ fun PetalIncognitoHomeScreen(
                                     content = {
                                         Text(
                                             text = stringResource(R.string.ui_https_only_mode),
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            fontWeight = FontWeight.Medium,
+                                            style = PetalText.rowTitle,
                                             color = MaterialTheme.colorScheme.onSurface,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
                                             text = "Automatically upgrade connections to secure HTTPS",
-                                            style = MaterialTheme.typography.bodySmall,
+                                            style = PetalText.rowSubtitle,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 2,
-                                            overflow = TextOverflow.Ellipsis
                                         )
                                     },
                                     trailing = {
@@ -433,7 +415,7 @@ fun PetalIncognitoHomeScreen(
                                             onCheckedChange = { checked ->
                                                 httpsOnlyEnabled = checked
                                                 sp.edit().putBoolean("sp_https_only", checked).apply()
-                                                PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.6f)
+                                                com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
                                             }
                                         )
                                     }
@@ -442,7 +424,7 @@ fun PetalIncognitoHomeScreen(
 
                             Spacer(Modifier.height(20.dp))
 
-                            // ── 6. Containment Section: Privacy Guarantees (Firefox Model) ──
+                            // 6. Containment Section: Privacy Guarantees (Firefox Model)
                             PetalSettingsSection(
                                 title = stringResource(R.string.private_browsing_privacy_guarantees),
                                 icon = Icons.Rounded.Lock,
@@ -461,8 +443,7 @@ fun PetalIncognitoHomeScreen(
                                     content = {
                                         Text(
                                             text = stringResource(R.string.private_browsing_not_saved),
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            fontWeight = FontWeight.SemiBold,
+                                            style = PetalText.rowTitle,
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Spacer(Modifier.height(4.dp))
@@ -471,7 +452,7 @@ fun PetalIncognitoHomeScreen(
                                                     "\n• " + stringResource(R.string.private_browsing_not_saved_cookies) +
                                                     "\n• " + stringResource(R.string.private_browsing_not_saved_forms) +
                                                     "\n• Screenshots & app switcher previews (FLAG_SECURE)",
-                                            style = MaterialTheme.typography.bodySmall.copy(lineHeight = 18.sp),
+                                            style = PetalText.rowSubtitle,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     },
@@ -491,8 +472,7 @@ fun PetalIncognitoHomeScreen(
                                     content = {
                                         Text(
                                             text = stringResource(R.string.private_browsing_visible_to),
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            fontWeight = FontWeight.SemiBold,
+                                            style = PetalText.rowTitle,
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Spacer(Modifier.height(4.dp))
@@ -500,7 +480,7 @@ fun PetalIncognitoHomeScreen(
                                             text = "• " + stringResource(R.string.private_browsing_visible_network) +
                                                     "\n• " + stringResource(R.string.private_browsing_visible_employer) +
                                                     "\n• " + stringResource(R.string.private_browsing_visible_sites),
-                                            style = MaterialTheme.typography.bodySmall.copy(lineHeight = 18.sp),
+                                            style = PetalText.rowSubtitle,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     },
@@ -510,10 +490,9 @@ fun PetalIncognitoHomeScreen(
 
                             Spacer(Modifier.height(20.dp))
 
-                            // ── 7. Close All Private Tabs Action Card ──
+                            // 7. Close All Private Tabs Action Card
                             PetalActionCard(
                                 onClick = {
-                                    PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.75f)
                                     onCloseIncognito()
                                 },
                                 shape = petalGroupShape(PetalGroupPosition.SINGLE),
@@ -537,18 +516,13 @@ fun PetalIncognitoHomeScreen(
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = stringResource(R.string.private_browsing_close_all),
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            fontWeight = FontWeight.Medium,
+                                            style = PetalText.rowTitle,
                                             color = MaterialTheme.colorScheme.error,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
                                             text = stringResource(R.string.ui_automatically_purge_cache_history_and),
-                                            style = MaterialTheme.typography.bodySmall,
+                                            style = PetalText.rowSubtitle,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
                                         )
                                     }
                                     Icon(
@@ -566,7 +540,7 @@ fun PetalIncognitoHomeScreen(
                     }
                 }
 
-                // ── Learn More Expressive Containment Dialog ──
+                // Learn More Expressive Containment Dialog
                 if (showLearnMoreDialog) {
                     PetalAlertDialog(
                         onDismissRequest = { showLearnMoreDialog = false },
@@ -574,7 +548,6 @@ fun PetalIncognitoHomeScreen(
                         icon = Icons.Rounded.Security,
                         confirmText = stringResource(R.string.ui_got_it),
                         onConfirm = {
-                            PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.5f)
                             showLearnMoreDialog = false
                         },
                         dismissText = null,
@@ -585,13 +558,13 @@ fun PetalIncognitoHomeScreen(
                             ) {
                                 Text(
                                     text = stringResource(R.string.ui_petal_won_t_remember_your),
-                                    style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 20.sp),
+                                    style = PetalText.cardBody,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                                 Text(
                                     text = stringResource(R.string.ui_important_safeguards),
-                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                    style = PetalText.sheetTitle,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 BulletItem("GeckoView private engine session isolates cookies, IndexedDB, and cache into an ephemeral sandbox.")
@@ -619,7 +592,7 @@ private fun IncognitoDecoySearchBar(
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (pressed) 0.98f else 1f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+        animationSpec = PetalSpring.quick(),
         label = "incognito_search_scale"
     )
     val pillBounds = remember { arrayOfNulls<androidx.compose.ui.geometry.Rect>(1) }
@@ -649,7 +622,7 @@ private fun IncognitoDecoySearchBar(
         Spacer(Modifier.width(12.dp))
         Text(
             text = stringResource(R.string.ui_search_or_type_web_address),
-            style = MaterialTheme.typography.bodyLarge,
+            style = PetalText.rowTitle.copy(fontWeight = FontWeight.Normal),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -660,7 +633,7 @@ private fun IncognitoDecoySearchBar(
         IconButton(
             onClick = {
                 if (activity != null) {
-                    PetalLensBridge.showLensBottomSheet(activity)
+                    PetalLensBridge.showPetalScannerDirectly(activity)
                 } else {
                     onSearch()
                 }
@@ -712,18 +685,12 @@ private fun BulletItem(
     ) {
         Text(
             text = "•",
-            style = MaterialTheme.typography.bodyMedium.copy(
-                fontWeight = FontWeight.Bold,
-                lineHeight = 20.sp
-            ),
+            style = PetalText.cardBody.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text(
             text = text,
-            style = MaterialTheme.typography.bodyMedium.copy(
-                lineHeight = 20.sp,
-                letterSpacing = 0.1.sp
-            ),
+            style = PetalText.cardBody,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }

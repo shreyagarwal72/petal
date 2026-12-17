@@ -5,7 +5,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import com.petal.browser.ui.components.PetalSpring
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.Composable
@@ -25,30 +25,32 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.sqrt
 
-/**
- * Tap feedback the expressive way, from Stride: the element itself squashes on press and
- * springs back on release. Replaces the ripple.
- */
+// Tap feedback the expressive way, from Stride: the element itself squashes on press and springs back on release. Replaces the ripple.
 @Composable
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 fun Modifier.bouncyClickable(
     scaleDown: Float = 0.9f,
     enabled: Boolean = true,
+    role: androidx.compose.ui.semantics.Role? = null,
+    onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit
 ): Modifier {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (pressed) scaleDown else 1f,
-        animationSpec = PetalSpring.press(),
+        animationSpec = PetalSpring.quick(),
         label = "bouncyPress"
     )
     return graphicsLayer {
         scaleX = scale
         scaleY = scale
-    }.clickable(
+    }.combinedClickable(
         interactionSource = interaction,
         indication = null,
         enabled = enabled,
+        role = role,
+        onLongClick = onLongClick,
         onClick = onClick
     )
 }
@@ -73,20 +75,20 @@ fun Modifier.navIconMotion(selected: Boolean): Modifier {
             if (selected) {
                 launch {
                     scale.snapTo(0.55f)
-                    scale.animateTo(1f, PetalSpring.spatial())
+                    scale.animateTo(1f, PetalSpring.calm())
                 }
                 launch {
                     tilt.snapTo(-18f)
-                    tilt.animateTo(0f, PetalSpring.spatial())
+                    tilt.animateTo(0f, PetalSpring.calm())
                 }
                 launch {
                     hop.snapTo(-8f)
-                    hop.animateTo(0f, PetalSpring.spatial())
+                    hop.animateTo(0f, PetalSpring.calm())
                 }
             } else {
                 launch {
                     scale.snapTo(0.82f)
-                    scale.animateTo(1f, PetalSpring.spatial())
+                    scale.animateTo(1f, PetalSpring.calm())
                 }
             }
         }

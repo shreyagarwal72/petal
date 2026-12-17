@@ -18,9 +18,8 @@ import mozilla.components.feature.downloads.DownloadMiddleware
 import mozilla.components.feature.prompts.PromptMiddleware
 import mozilla.components.feature.prompts.file.FileUploadsDirCleaner
 import mozilla.components.feature.prompts.file.FileUploadsDirCleanerMiddleware
-import mozilla.components.feature.recentlyclosed.RecentlyClosedMiddleware
-import mozilla.components.feature.recentlyclosed.RecentlyClosedTabsStorage
 import mozilla.components.feature.readerview.ReaderViewMiddleware
+import mozilla.components.feature.session.middleware.LastAccessMiddleware
 import mozilla.components.support.utils.DefaultDownloadFileUtils
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
@@ -38,9 +37,43 @@ import mozilla.components.support.base.android.NotificationsDelegate
 import androidx.core.app.NotificationManagerCompat
 import mozilla.components.feature.webnotifications.WebNotificationFeature
 
+/*
+ * Mozilla Android Components 161.0b5: wiring audit (read this before adding a feature)
+ * Audited against app/build.gradle (feature-* / support-*) and a repo-wide grep for instantiation.
+ *
+ *  WIRED
+ *   feature-session ...... SessionUseCases / TabsUseCases / HistoryDelegate (PetalBrowserViewModel, PetalTabViewController)
+ *   feature-prompts ...... PromptFeature (PetalBrowserFeatures) + PromptMiddleware; file picker via PetalFileUploadMiddleware
+ *   feature-downloads .... DownloadMiddleware + AbstractFetchDownloadService (PetalMozillaDownloadService), the only downloader
+ *   feature-recentlyclosed  intentionally NOT used: PetalRecentlyClosedManager is the single recently-closed store
+ *   feature-search ....... SearchUseCases (getSearchUseCases)
+ *   feature-top-sites .... PinnedSiteStorage + DefaultTopSitesStorage (getPinnedSiteStorage / getDefaultTopSitesStorage)
+ *   feature-app-links .... AppLinksUseCases inside PetalAppLinksBridge (no AppLinksFeature: Petal's Compose prompt decides)
+ *   feature-webcompat .... WebCompatFeature.install(engine) via PetalBuiltInExtensions
+ *   feature-media ........ MediaSessionFullscreenFeature (PetalBrowserFeatures); media state mirrored into the store below
+ *   feature-readerview ... ReaderViewMiddleware (store) ; UI is PetalReaderBridge / PetalReaderScreen
+ *   feature-addons ....... AddonManager + AMOAddonsProvider(PetalOkHttpFetchClient) + DefaultAddonUpdater (getAddonManager /
+ *                          getAddonUpdater), driven by PetalExtensionManager
+ *   support-webextensions  WebExtensionSupport.initialize through PetalWebExtensionWiring -> PetalWebExtensionDelegate
+ *                          (this replaces the WebExtensionPopupFeature role: popups open via onToggleActionPopup)
+ *   feature-contextmenu .. out of scope, untouched
+ *
+ *  DECLARED BUT NEVER INSTANTIATED (and why)
+ *   SitePermissionsFeature . covered by PetalSitePermissionsBridge (OnDiskSitePermissionsStorage + SitePermissionsRules behind
+ *                            Petal's own GeckoSession PermissionDelegate and Compose prompt). Adding the feature would be a
+ *                            second prompter on the same requests.
+ *   WebNotificationFeature . covered by PetalWebNotificationDelegate (set on the GeckoRuntime); the field below is unused.
+ *   MediaSessionFeature .... GAP: web media state reaches the store (updateMedia*), but no AbstractMediaSessionService
+ *                            subclass exists to post the notification. Needs a service + manifest entry; not added blind.
+ *   WebAppFeature / PWA .... covered by PetalPwaManager + PetalPwaActivity; only ManifestStorage comes from feature-pwa.
+ *   ReaderViewFeature ...... covered by PetalReaderBridge; only the middleware is used.
+ *   AppLinksFeature ........ see above (use cases only).
+ *
+ * Tab events: tabs are created, selected and removed only through the store (createTabSession / materializeTabSession /
+ * adoptPreparedSession / selectTab / removeTab), so WebExtensionSupport sees every tab natively.
+ */
 /**
  * PetalEngineStore
- * ─────────────────────────────────────────────────────────────────────────
  * Thread-safe singleton managing Mozilla Android Components [GeckoEngine],
  * [BrowserStore], and [SessionStorage].
  *
@@ -59,9 +92,6 @@ object PetalEngineStore {
 
     @Volatile
     private var sessionStorage: SessionStorage? = null
-
-    @Volatile
-    private var recentlyClosedStorage: RecentlyClosedTabsStorage? = null
 
     @Volatile
     private var thumbnailStorage: ThumbnailStorage? = null
@@ -85,6 +115,9 @@ object PetalEngineStore {
     private var searchUseCases: mozilla.components.feature.search.SearchUseCases? = null
 
     @Volatile
+    private var trackingProtectionUseCases: mozilla.components.feature.session.TrackingProtectionUseCases? = null
+
+    @Volatile
     private var pinnedSiteStorage: mozilla.components.feature.top.sites.PinnedSiteStorage? = null
 
     @Volatile
@@ -98,6 +131,21 @@ object PetalEngineStore {
 
     @Volatile
     private var addonManager: mozilla.components.feature.addons.AddonManager? = null
+
+    @Volatile
+    private var addonUpdater: mozilla.components.feature.addons.update.DefaultAddonUpdater? = null
+
+    @Volatile
+    private var customTabsServiceStore: mozilla.components.feature.customtabs.store.CustomTabsServiceStore? = null
+
+    @JvmStatic
+    fun getCustomTabsServiceStore(): mozilla.components.feature.customtabs.store.CustomTabsServiceStore {
+        return customTabsServiceStore ?: synchronized(this) {
+            customTabsServiceStore ?: mozilla.components.feature.customtabs.store.CustomTabsServiceStore().also {
+                customTabsServiceStore = it
+            }
+        }
+    }
 
     @Volatile
     private var autoSaveStarted = false
@@ -119,7 +167,57 @@ object PetalEngineStore {
         val runtime = PetalGeckoRuntime.getOrCreate(appContext)
 
         val defaultSettings = DefaultSettings(
+            useContentBlockingDatabase = true,
+            // Official Firefox history tracking: types visits (link/reload/redirect), skips error
+            // pages and non-top-level loads, and records page titles, all into Places.
+            historyTrackingDelegate = mozilla.components.feature.session.HistoryDelegate(
+                lazy { com.petal.browser.database.PetalPlacesProvider.getHistoryStorage(appContext) }
+            ),
             requestInterceptor = object : RequestInterceptor {
+                override fun onLoadRequest(
+                    engineSession: EngineSession,
+                    uri: String,
+                    lastUri: String?,
+                    hasUserGesture: Boolean,
+                    isSameDomain: Boolean,
+                    isRedirect: Boolean,
+                    isDirectNavigation: Boolean,
+                    isSubframeRequest: Boolean
+                ): RequestInterceptor.InterceptionResponse? {
+                    if (isSubframeRequest) return null
+                    val act = PetalGeckoRuntime.getForegroundActivity() ?: return null
+                    val matchedTab = store?.state?.tabs?.firstOrNull {
+                        it.engineState.engineSession === engineSession
+                    }
+                    val isPrivate = matchedTab?.content?.private ?: false
+                    var fallbackLoadedUrl: String? = null
+                    var interceptReturned = false
+                    val handled = PetalAppLinksBridge.handleExternalLoadRequest(
+                        activity = act,
+                        uri = uri,
+                        hasUserGesture = hasUserGesture,
+                        isIncognito = isPrivate,
+                        isRedirect = isRedirect,
+                        isDirectNavigation = isDirectNavigation,
+                        onLoadFallbackUrl = { fallback ->
+                            if (!interceptReturned) {
+                                fallbackLoadedUrl = fallback
+                            } else {
+                                act.runOnUiThread {
+                                    (act as? com.petal.browser.activity.MainActivity)?.viewModel?.loadUrl(fallback)
+                                        ?: engineSession.loadUrl(fallback)
+                                }
+                            }
+                        }
+                    )
+                    interceptReturned = true
+                    return when {
+                        fallbackLoadedUrl != null -> RequestInterceptor.InterceptionResponse.Url(fallbackLoadedUrl!!)
+                        handled -> RequestInterceptor.InterceptionResponse.Deny
+                        else -> null
+                    }
+                }
+
                 override fun onErrorRequest(
                     session: EngineSession,
                     errorType: ErrorType,
@@ -131,11 +229,8 @@ object PetalEngineStore {
                         Log.w(TAG, "Offline game hook failed", t)
                     }
                     return try {
-                        val errorPageUri = mozilla.components.browser.errorpages.ErrorPages.createUrlEncodedErrorPage(
-                            appContext,
-                            errorType,
-                            uri
-                        )
+                        // Mozilla's page recolored with the live Petal theme (see PetalErrorPageTheme).
+                        val errorPageUri = PetalErrorPageTheme.createErrorPageUri(appContext, errorType, uri)
                         RequestInterceptor.ErrorResponse(errorPageUri)
                     } catch (t: Throwable) {
                         Log.e(TAG, "Failed to create url-encoded error page", t)
@@ -184,42 +279,6 @@ object PetalEngineStore {
             Log.w(TAG, "Could not register ServiceWorkerDelegate on GeckoEngine: ${t.message}")
         }
 
-        // Web Notification + Web Push feature wiring when Phase 1 is active
-        val sp = PreferenceManager.getDefaultSharedPreferences(appContext)
-        if (sp.getBoolean("sp_ac_phase1", false)) {
-            try {
-                val icons = getBrowserIcons(appContext)
-                val delegate = getNotificationsDelegate(appContext)
-                val permissionsStorage = mozilla.components.feature.sitepermissions.OnDiskSitePermissionsStorage(
-                    appContext,
-                    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO)
-                )
-                webNotificationFeature = WebNotificationFeature(
-                    context = appContext,
-                    engine = newEngine,
-                    browserIcons = icons,
-                    smallIcon = com.petal.browser.R.drawable.icon_live_notification,
-                    sitePermissionsStorage = permissionsStorage,
-                    activityClass = com.petal.browser.activity.MainActivity::class.java,
-                    notificationsDelegate = delegate
-                )
-                Log.i(TAG, "Registered Mozilla WebNotificationFeature on GeckoEngine")
-            } catch (t: Throwable) {
-                Log.w(TAG, "Could not register WebNotificationFeature: ${t.message}")
-            }
-        }
-
-        if (sp.getBoolean("sp_ac_phase3", false)) {
-            try {
-                val historyStorage = com.petal.browser.database.PetalPlacesProvider.getHistoryStorage(appContext)
-                val historyDelegate = mozilla.components.feature.session.HistoryDelegate(lazy { historyStorage })
-                newEngine.settings.historyTrackingDelegate = historyDelegate
-                Log.i(TAG, "Registered Mozilla HistoryDelegate on GeckoEngine.settings")
-            } catch (t: Throwable) {
-                Log.w(TAG, "Could not register HistoryDelegate: ${t.message}")
-            }
-        }
-
         try {
             com.petal.browser.extensions.PetalBuiltInExtensions.installAll(newEngine)
         } catch (t: Throwable) {
@@ -239,39 +298,22 @@ object PetalEngineStore {
         val engineMiddleware = EngineMiddleware.create(
             engine = currentEngine,
             scope = mainScope,
-            trimMemoryAutomatically = true
+            trimMemoryAutomatically = false
         )
         val downloadMiddleware = DownloadMiddleware(
             applicationContext = appContext,
             downloadServiceClass = com.petal.browser.download.PetalMozillaDownloadService::class.java,
             downloadFileUtils = DefaultDownloadFileUtils(appContext),
-            deleteFileFromStorage = { true }
+            // PetalFetchDownloadBridge.deleteDownload owns physical/MediaStore file deletion according
+            // to the user's per-delete choice and sp_delete_download_file; returning true here would
+            // delete files even on "Remove from list only" or clearCompleted(deleteFile = false).
+            deleteFileFromStorage = { false }
         )
         val uploadCleaner = getFileUploadsDirCleaner(appContext)
-        val rcStorage = getRecentlyClosedStorage(appContext)
-        val recentlyClosedMiddleware = RecentlyClosedMiddleware(
-            storage = lazy { rcStorage },
-            maxSavedTabs = 25,
-            scope = mainScope
-        )
+        // Closed tabs are recorded only by PetalRecentlyClosedManager (single store, owns the vault UI
+        // and lock). Mozilla's RecentlyClosedMiddleware was a second, never-read copy and is removed.
 
-        val sp = PreferenceManager.getDefaultSharedPreferences(appContext)
-        val isAcPhase1 = sp.getBoolean("sp_ac_phase1", false)
-        val isAcPhase2 = sp.getBoolean("sp_ac_phase2", false)
-
-        val thumbnailsMiddleware = if (isAcPhase1) {
-            ThumbnailsMiddleware(getThumbnailStorage(appContext))
-        } else {
-            PetalThumbnailsMiddleware()
-        }
-
-        val searchMiddlewares = if (isAcPhase2) {
-            listOf(mozilla.components.feature.search.middleware.SearchMiddleware(appContext))
-        } else {
-            emptyList()
-        }
-
-        val phase4Middlewares = emptyList<mozilla.components.lib.state.Middleware<BrowserState, BrowserAction>>()
+        val thumbnailsMiddleware = PetalThumbnailsMiddleware()
 
         val newStore = BrowserStore(
             initialState = BrowserState(),
@@ -281,18 +323,18 @@ object PetalEngineStore {
                 downloadMiddleware,
                 PromptMiddleware(),
                 FileUploadsDirCleanerMiddleware(uploadCleaner),
+                LastAccessMiddleware(),
                 SessionPrioritizationMiddleware(),
-                recentlyClosedMiddleware,
                 ReaderViewMiddleware(),
                 thumbnailsMiddleware
-            ) + searchMiddlewares + phase4Middlewares + engineMiddleware
+            ) + engineMiddleware
         )
         store = newStore
         try {
-            mozilla.components.support.webextensions.WebExtensionSupport.initialize(
-                runtime = currentEngine,
-                store = newStore
-            )
+            // WebExtensionSupport owns the runtime delegate; PetalWebExtensionWiring puts
+            // PetalWebExtensionDelegate behind it (prompts, popups, tab requests) and routes the
+            // onNewTab/onCloseTab/onSelectTab/onExtensionsLoaded overrides to Petal.
+            PetalWebExtensionWiring.initialize(appContext, currentEngine, newStore)
             Log.i(TAG, "Initialized Mozilla WebExtensionSupport")
         } catch (t: Throwable) {
             Log.w(TAG, "Failed to initialize WebExtensionSupport: ${t.message}")
@@ -308,26 +350,6 @@ object PetalEngineStore {
         return newStore
     }
 
-    @JvmStatic
-    @Synchronized
-    fun getRecentlyClosedStorage(context: Context): RecentlyClosedTabsStorage {
-        recentlyClosedStorage?.let { return it }
-
-        val appContext = context.applicationContext
-        val currentEngine = getEngine(appContext)
-        val crashReporter = object : mozilla.components.concept.base.crash.CrashReporting {
-            override fun submitCaughtException(throwable: Throwable) = kotlinx.coroutines.Job().apply { complete() }
-            override fun recordCrashBreadcrumb(breadcrumb: mozilla.components.concept.base.crash.Breadcrumb) {}
-        }
-        val storage = RecentlyClosedTabsStorage(
-            context = appContext,
-            engine = currentEngine,
-            crashReporting = crashReporter
-        )
-        recentlyClosedStorage = storage
-        Log.i(TAG, "Initialized Mozilla RecentlyClosedTabsStorage")
-        return storage
-    }
 
     @JvmStatic
     @Synchronized
@@ -396,6 +418,20 @@ object PetalEngineStore {
 
     @JvmStatic
     @Synchronized
+    fun getTrackingProtectionUseCases(context: Context): mozilla.components.feature.session.TrackingProtectionUseCases {
+        trackingProtectionUseCases?.let { return it }
+        val appContext = context.applicationContext
+        val useCases = mozilla.components.feature.session.TrackingProtectionUseCases(
+            store = getStore(appContext),
+            engine = getEngine(appContext)
+        )
+        trackingProtectionUseCases = useCases
+        Log.i(TAG, "Initialized Mozilla TrackingProtectionUseCases")
+        return useCases
+    }
+
+    @JvmStatic
+    @Synchronized
     fun getPinnedSiteStorage(context: Context): mozilla.components.feature.top.sites.PinnedSiteStorage {
         pinnedSiteStorage?.let { return it }
         val storage = mozilla.components.feature.top.sites.PinnedSiteStorage(context.applicationContext)
@@ -437,7 +473,9 @@ object PetalEngineStore {
                     telemetrySuffix = null
                 )
                 useCases.addSearchEngine(customEngine)
-            } catch (_: Throwable) {}
+            } catch (t: Throwable) {
+                Log.w(TAG, "Failed to migrate custom search engine", t)
+            }
         }
         sp.edit().putBoolean("sp_search_migrated_v1", true).apply()
     }
@@ -452,7 +490,9 @@ object PetalEngineStore {
                     storage.addPinnedSite(title = shortcut.label, url = shortcut.url)
                 }
                 sp.edit().putBoolean("sp_top_sites_migrated_v1", true).apply()
-            } catch (_: Throwable) {}
+            } catch (t: Throwable) {
+                Log.w(TAG, "Failed to migrate top sites", t)
+            }
         }
     }
 
@@ -466,7 +506,7 @@ object PetalEngineStore {
         val currentStorage = getSessionStorage(appContext)
         val saver = AutoSave(
             store = currentStore,
-            sessionStorage = RestoreGatedStorage(currentStorage),
+            sessionStorage = RestoreGatedStorage(appContext, currentStorage),
             minimumIntervalMs = 2000L,
             applicationScope = mainScope
         )
@@ -492,20 +532,140 @@ object PetalEngineStore {
         Log.i(TAG, "Started Mozilla AutoSave triggers")
     }
 
-    /** Returns true exactly once for a tab whose session was just restored from saved state. */
+    // Returns true exactly once for a tab whose session was just restored from saved state.
     @JvmStatic
     fun consumeRestoredFlag(tabId: String): Boolean = restoredTabIds.remove(tabId)
+
+    // TEMPORARY restore diagnostics (finding #3). Filter logcat with tag PetalRestoreDbg.
+    const val RESTORE_DEBUG = true
+    @JvmStatic
+    fun dbg(msg: String) { if (RESTORE_DEBUG) Log.i("PetalRestoreDbg", msg) }
+
+    // tabId -> "the state read from disk holds more than one history entry". Set when a saved tab is
+    // put into the store, independent of which code path later creates its engine session, so Back
+    // can trust restored history even if materializeTabSession was not the creator.
+    private val diskBackHint: MutableMap<String, Boolean> = ConcurrentHashMap()
+
+    // Records, from the engine state restored from disk, whether Back should be available.
+    @JvmStatic
+    fun noteDiskState(tabId: String, state: mozilla.components.concept.engine.EngineSessionState?) {
+        if (state == null) { dbg("disk[$tabId] engineState=null"); return }
+        val hasHistory = try {
+            val jsonMethod = state.javaClass.methods.firstOrNull { it.name == "toJSON" && it.parameterCount == 0 }
+            if (jsonMethod != null) {
+                jsonMethod.isAccessible = true
+                val json = jsonMethod.invoke(state) as? org.json.JSONObject
+                if (json != null) historyHasBack(json) else true
+            } else {
+                true
+            }
+        } catch (t: Throwable) { true }
+        diskBackHint[tabId] = hasHistory
+        dbg("disk[$tabId] engineState present, backHint=$hasHistory")
+    }
+
+    // True once for a tab whose disk state had back history; consumed by bindTab.
+    @JvmStatic
+    fun consumeDiskBackHint(tabId: String): Boolean = diskBackHint.remove(tabId) == true
+
+    @JvmStatic
+    fun historyHasBack(json: org.json.JSONObject): Boolean = PetalSessionRules.historyHasBack(json)
 
     /**
      * Never persists before the saved session has been restored into the store. SessionStorage.save()
      * DELETES the session file when the store holds no tabs, and an empty store before restore means
      * "not restored yet", not "the user closed every tab".
      */
-    private class RestoreGatedStorage(private val delegate: SessionStorage) : AutoSave.Storage {
-        override fun save(state: BrowserState): Boolean {
-            if (!state.restoreComplete) return false
-            return delegate.save(state)
+    private class RestoreGatedStorage(
+        private val context: Context,
+        private val delegate: SessionStorage
+    ) : AutoSave.Storage {
+        override fun save(state: BrowserState): Boolean = writeSession(context, delegate, state)
+    }
+
+    @JvmStatic
+    fun isEphemeralTabId(id: String): Boolean = PetalSessionRules.isEphemeralTabId(id)
+
+    @Volatile private var lastPersistedSelectedId: String? = null
+    @Volatile var blockWritesUntilRestart: Boolean = false
+
+    private const val SESSION_FILE = "mozilla_components_session_storage_gecko.json"
+    private const val SESSION_BACKUP_FILE = "mozilla_components_session_storage_gecko.json.bak"
+    private const val BACKUP_MIN_INTERVAL_MS = 60_000L
+    private val sessionWriteLock = Any()
+
+    /**
+     * The single place session state is written to disk. AutoSave and the onStop flush both go
+     * through here, serialized by [sessionWriteLock], so writes can never interleave. Before
+     * overwriting, the previous file is kept as a rolling backup if (and only if) it parses.
+     */
+    @JvmStatic
+    fun writeSession(context: Context, storage: SessionStorage, state: BrowserState): Boolean {
+        if (!state.restoreComplete || blockWritesUntilRestart) return false
+        synchronized(sessionWriteLock) {
+            if (blockWritesUntilRestart) return false
+            val toWrite = PetalSessionRules.withoutEphemeralTabs(state, lastPersistedSelectedId)
+            toWrite.selectedTabId?.let { lastPersistedSelectedId = it }
+            try { rollBackupLocked(context) } catch (t: Throwable) {
+                Log.w(TAG, "Session backup skipped: ${t.message}")
+            }
+            return storage.save(toWrite)
         }
+    }
+
+    private fun rollBackupLocked(context: Context) {
+        val dir = context.applicationContext.filesDir
+        val main = java.io.File(dir, SESSION_FILE)
+        val bak = java.io.File(dir, SESSION_BACKUP_FILE)
+        if (!main.exists() || main.length() < 2L) return
+        if (bak.exists() && System.currentTimeMillis() - bak.lastModified() < BACKUP_MIN_INTERVAL_MS) return
+        // Only a file that still parses is a "last good" session.
+        org.json.JSONObject(main.readText())
+        main.copyTo(bak, overwrite = true)
+    }
+
+    // Replaces the session file with [text] (must be a JSON object). Locked, atomic, resets the backup.
+    @JvmStatic
+    fun replaceSessionFile(context: Context, text: String): Boolean = synchronized(sessionWriteLock) {
+        try {
+            org.json.JSONObject(text)
+            val dir = context.applicationContext.filesDir
+            val tmp = java.io.File(dir, "$SESSION_FILE.tmp")
+            tmp.writeText(text, Charsets.UTF_8)
+            if (!tmp.renameTo(java.io.File(dir, SESSION_FILE))) {
+                java.io.File(dir, SESSION_FILE).writeText(text, Charsets.UTF_8)
+                tmp.delete()
+            }
+            java.io.File(dir, SESSION_BACKUP_FILE).delete() // stale after an import
+            true
+        } catch (t: Throwable) {
+            Log.w(TAG, "Refused to replace session file: ${t.message}")
+            false
+        }
+    }
+
+    // Deletes the session file AND its rolling backup (privacy: a cleared session must not come back).
+    @JvmStatic
+    fun deleteSessionFiles(context: Context) = synchronized(sessionWriteLock) {
+        val dir = context.applicationContext.filesDir
+        java.io.File(dir, SESSION_FILE).delete()
+        java.io.File(dir, SESSION_BACKUP_FILE).delete()
+        java.io.File(dir, "$SESSION_FILE.tmp").delete()
+    }
+
+    // If the main session file is missing/corrupt, swaps in the rolling backup so the next restore can read it. Returns true if the backup was put in place.
+    @JvmStatic
+    fun recoverSessionFromBackup(context: Context): Boolean = synchronized(sessionWriteLock) {
+        val dir = context.applicationContext.filesDir
+        val main = java.io.File(dir, SESSION_FILE)
+        val bak = java.io.File(dir, SESSION_BACKUP_FILE)
+        if (!bak.exists() || bak.length() < 2L) return false
+        return try {
+            org.json.JSONObject(bak.readText())
+            bak.copyTo(main, overwrite = true)
+            Log.w(TAG, "Session file unreadable; restored from rolling backup")
+            true
+        } catch (t: Throwable) { false }
     }
 
     @JvmStatic
@@ -530,6 +690,20 @@ object PetalEngineStore {
         return storage
     }
 
+    // The single DefaultAddonUpdater (periodic WorkManager update checks, one job per extension). PetalExtensionManager registers every installed extension with it.
+    @JvmStatic
+    @Synchronized
+    fun getAddonUpdater(context: Context): mozilla.components.feature.addons.update.DefaultAddonUpdater {
+        addonUpdater?.let { return it }
+        val appContext = context.applicationContext
+        val updater = mozilla.components.feature.addons.update.DefaultAddonUpdater(
+            applicationContext = appContext,
+            store = getStore(appContext)
+        )
+        addonUpdater = updater
+        return updater
+    }
+
     @JvmStatic
     @Synchronized
     fun getAddonManager(context: Context): mozilla.components.feature.addons.AddonManager {
@@ -542,10 +716,7 @@ object PetalEngineStore {
             context = appContext,
             client = client
         )
-        val updater = mozilla.components.feature.addons.update.DefaultAddonUpdater(
-            applicationContext = appContext,
-            store = currentStore
-        )
+        val updater = getAddonUpdater(appContext)
         val manager = mozilla.components.feature.addons.AddonManager(
             store = currentStore,
             runtime = currentEngine,
@@ -562,15 +733,13 @@ object PetalEngineStore {
         store?.dispatch(action)
     }
 
-    /** Marks the BrowserStore restore phase complete after Petal's tab metadata has been restored. */
+    // Marks the BrowserStore restore phase complete after Petal's tab metadata has been restored.
     @JvmStatic
     fun markRestoreComplete(context: Context) {
         getStore(context).dispatch(mozilla.components.browser.state.action.RestoreCompleteAction)
     }
 
-    /**
-     * Creates an [mozilla.components.concept.engine.EngineView] using [GeckoEngine].
-     */
+    // Creates an [mozilla.components.concept.engine.EngineView] using [GeckoEngine].
     @JvmStatic
     fun createEngineView(context: Context): mozilla.components.concept.engine.EngineView {
         return getEngine(context).createView(context)
@@ -610,9 +779,6 @@ object PetalEngineStore {
                 url = url,
                 private = isIncognito,
                 title = title
-            ),
-            engineState = mozilla.components.browser.state.state.EngineState(
-                engineSession = session
             )
         )
 
@@ -624,8 +790,36 @@ object PetalEngineStore {
                 skipLoading = false
             )
         )
-        return Pair(tabState, session)
+        return Pair(tabState.copy(engineState = tabState.engineState.copy(engineSession = session)), session)
     }
+
+    /**
+     * Adds a tab WITHOUT an engine session (lazy, like Fenix's background and restored tabs). The
+     * session is created by [materializeTabSession] the first time the tab is selected, so a tab
+     * opened in the background costs no Gecko process memory and does not start loading until
+     * the user opens it.
+     */
+    @JvmStatic
+    fun createLazyTab(
+        context: Context,
+        tabId: String,
+        url: String,
+        title: String = "",
+        isIncognito: Boolean = false
+    ) {
+        val tabState = mozilla.components.browser.state.state.TabSessionState(
+            id = tabId,
+            content = mozilla.components.browser.state.state.ContentState(
+                url = url,
+                private = isIncognito,
+                title = title
+            )
+        )
+        getStore(context).dispatch(
+            mozilla.components.browser.state.action.TabListAction.AddTabAction(tabState, select = false)
+        )
+    }
+
 
     /**
      * Prepares or retrieves an [EngineSession] for the specified tab, linking it to [BrowserStore].
@@ -658,6 +852,7 @@ object PetalEngineStore {
                 val skipLoading = if (state != null) {
                     try {
                         val restored = newSession.restoreState(state)
+                        dbg("materialize[$tabId] restoreState=$restored")
                         if (restored) restoredTabIds.add(tabId)
                         restored
                     } catch (t: Throwable) {
@@ -674,12 +869,26 @@ object PetalEngineStore {
                         skipLoading = skipLoading
                     )
                 )
+                val reloadRestored = skipLoading && PreferenceManager.getDefaultSharedPreferences(context)
+                    .getBoolean(com.petal.browser.browser.PetalSessionRestoreManager.PREF_RELOAD_TABS, false)
+                if (reloadRestored) {
+                    try {
+                        newSession.reload()
+                    } catch (t: Throwable) {
+                        Log.w(TAG, "Failed to reload restored session", t)
+                    }
+                }
                 newSession
             }
             if (select) {
                 st.dispatch(mozilla.components.browser.state.action.TabListAction.SelectTabAction(tabId))
             }
-            val updatedTab = st.state.tabs.firstOrNull { it.id == tabId } ?: existingTab
+            val latest = st.state.tabs.firstOrNull { it.id == tabId } ?: existingTab
+            val updatedTab = if (latest.engineState.engineSession == null) {
+                latest.copy(engineState = latest.engineState.copy(engineSession = session))
+            } else {
+                latest
+            }
             return Pair(updatedTab, session)
         }
 
@@ -694,7 +903,7 @@ object PetalEngineStore {
         )
     }
 
-    /** Registers the prepared EngineSession supplied by an Android Components window request. */
+    // Registers the prepared EngineSession supplied by an Android Components window request.
     @JvmStatic
     fun adoptPreparedSession(
         context: Context,
@@ -711,8 +920,7 @@ object PetalEngineStore {
                 url = url,
                 private = isIncognito,
                 title = title
-            ),
-            engineState = mozilla.components.browser.state.state.EngineState(engineSession = session)
+            )
         )
         val st = getStore(context)
         st.dispatch(
@@ -725,12 +933,10 @@ object PetalEngineStore {
                 skipLoading = true
             )
         )
-        return tabState
+        return tabState.copy(engineState = tabState.engineState.copy(engineSession = session))
     }
 
-    /**
-     * Removes a tab from [BrowserStore].
-     */
+    // Removes a tab from [BrowserStore].
     @JvmStatic
     fun removeTab(context: Context, tabId: String) {
         getStore(context).dispatch(
@@ -746,20 +952,21 @@ object PetalEngineStore {
         )
     }
 
-    /** Removes the given tabs from [BrowserStore] (ids that are not in the store are ignored). */
+    // Removes the given tabs from [BrowserStore] (ids that are not in the store are ignored).
     @JvmStatic
     fun removeTabs(context: Context, tabIds: Collection<String>) {
+        if (tabIds.isEmpty()) return
         val st = getStore(context)
+        val existingSet = st.state.tabs.map { it.id }.toHashSet()
         for (id in tabIds) {
-            if (st.state.tabs.any { it.id == id }) {
+            if (id in existingSet) {
                 st.dispatch(mozilla.components.browser.state.action.TabListAction.RemoveTabAction(id))
             }
         }
+        com.petal.browser.browser.PetalTabMetadataStore.removeAll(context, tabIds)
     }
 
-    /**
-     * Selects a tab in [BrowserStore].
-     */
+    // Selects a tab in [BrowserStore].
     @JvmStatic
     fun selectTab(context: Context, tabId: String) {
         getStore(context).dispatch(
@@ -767,9 +974,7 @@ object PetalEngineStore {
         )
     }
 
-    /**
-     * Updates back/forward navigation state in [BrowserStore].
-     */
+    // Updates back/forward navigation state in [BrowserStore].
     @JvmStatic
     fun updateNavigationState(context: Context, tabId: String, canGoBack: Boolean, canGoForward: Boolean) {
         val st = getStore(context)
@@ -781,9 +986,7 @@ object PetalEngineStore {
         )
     }
 
-    /**
-     * Updates URL and title in [BrowserStore].
-     */
+    // Updates URL and title in [BrowserStore].
     @JvmStatic
     fun updateUrlAndTitle(context: Context, tabId: String, url: String, title: String) {
         if (url.startsWith("moz-extension://") && (url.contains("bootstrap.html") || url.contains("token="))) {
@@ -798,9 +1001,7 @@ object PetalEngineStore {
         )
     }
 
-    /**
-     * Updates progress in [BrowserStore].
-     */
+    // Updates progress in [BrowserStore].
     @JvmStatic
     fun updateProgress(context: Context, tabId: String, progress: Int) {
         val st = getStore(context)
@@ -809,9 +1010,7 @@ object PetalEngineStore {
         )
     }
 
-    /**
-     * Updates loading state in [BrowserStore].
-     */
+    // Updates loading state in [BrowserStore].
     @JvmStatic
     fun updateLoadingState(context: Context, tabId: String, loading: Boolean) {
         val st = getStore(context)
@@ -820,9 +1019,7 @@ object PetalEngineStore {
         )
     }
 
-    /**
-     * Toggles Reader Mode for the tab in [BrowserStore].
-     */
+    // Toggles Reader Mode for the tab in [BrowserStore].
     @JvmStatic
     fun toggleReaderMode(context: Context, tabId: String, active: Boolean) {
         val st = getStore(context)
@@ -831,7 +1028,7 @@ object PetalEngineStore {
         )
     }
 
-    /** Clears the official BrowserStore find-in-page result state for a tab. */
+    // Clears the official BrowserStore find-in-page result state for a tab.
     @JvmStatic
     fun clearFindResults(context: Context, tabId: String) {
         getStore(context).dispatch(
@@ -848,6 +1045,14 @@ object PetalEngineStore {
         getStore(context).dispatch(
             mozilla.components.browser.state.action.MediaSessionAction.ActivatedMediaSessionAction(tabId, controller)
         )
+        if (com.petal.browser.browser.PetalTabMetadataStore.isMuted(tabId)) {
+            try {
+                controller.muteAudio(true)
+            } catch (t: Throwable) {
+                Log.w(TAG, "Failed to mute activated media session", t)
+            }
+            updateMediaMuted(context, tabId, true)
+        }
     }
 
     @JvmStatic
@@ -922,7 +1127,7 @@ object PetalEngineStore {
         )
     }
 
-    /** Registers a completed offline archive in the official BrowserStore download history. */
+    // Registers a completed offline archive in the official BrowserStore download history.
     @JvmStatic
     fun addOfflineArchive(context: Context, url: String, filePath: String, title: String?) {
         val file = java.io.File(filePath)
@@ -942,21 +1147,21 @@ object PetalEngineStore {
         )
     }
 
-    /**
-     * Propagates OS Low Memory / Trim Memory events to Mozilla Components [TrimMemoryMiddleware].
-     */
+    // Propagates OS Low Memory / Trim Memory events to Mozilla Components [TrimMemoryMiddleware].
     @JvmStatic
     fun onLowMemory(context: Context, level: Int) {
+        // Single trim path (EngineMiddleware's trimMemoryAutomatically is off). UI_HIDDEN is
+        // "app in background", not memory pressure, so it must not unlink background sessions.
+        if (!PetalTabSuspender.isRealPressure(level)) return
         try {
+            PetalTabSuspender.suspendUnderPressure(context, level)
             getStore(context).dispatch(
                 mozilla.components.browser.state.action.SystemAction.LowMemoryAction(level)
             )
         } catch (_: Throwable) {}
     }
 
-    /**
-     * Propagates application pause lifecycle event to BrowserStore for background form data capture.
-     */
+    // Propagates application pause lifecycle event to BrowserStore for background form data capture.
     @JvmStatic
     fun onAppPause(context: Context) {
         try {
@@ -966,9 +1171,7 @@ object PetalEngineStore {
         } catch (_: Throwable) {}
     }
 
-    /**
-     * Propagates application resume lifecycle event to BrowserStore.
-     */
+    // Propagates application resume lifecycle event to BrowserStore.
     @JvmStatic
     fun onAppResume(context: Context) {
         try {

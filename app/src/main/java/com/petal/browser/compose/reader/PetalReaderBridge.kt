@@ -1,6 +1,5 @@
 /*
  * PetalReaderBridge.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Modern bridge and native readability extraction engine for Petal Reader Mode.
  * Supports native GeckoView Reader Mode (about:reader) as well as offline
  * DOM-based article extraction for the native Material 3 Expressive reader view.
@@ -101,24 +100,34 @@ object PetalReaderBridge {
     @JvmStatic
     fun extractArticle(controller: AlbumController?, callback: (ReaderArticleData?) -> Unit) {
         val url = controller?.url
-        if (controller == null || url.isNullOrBlank() || url.startsWith("about:") || url.startsWith("petal://")) {
-            callback(null)
+        val context = (controller as? View)?.context
+        val session = (controller as? com.petal.browser.browser.PetalTabViewController)?.getGeckoSession()
+        extractArticle(context, session, url, controller?.title, callback)
+    }
+
+    @JvmStatic
+    fun extractArticle(
+        context: Context?,
+        session: org.mozilla.geckoview.GeckoSession?,
+        url: String?,
+        pageTitle: String?,
+        callback: (ReaderArticleData?) -> Unit
+    ) {
+        if (session == null || url.isNullOrBlank() || url.startsWith("about:") || url.startsWith("petal://")) {
+            mainHandler.post { callback(null) }
             return
         }
 
-        val pageTitle = controller.title ?: "Article"
         val domain = PetalAndroidUtils.domain(url) ?: ""
-
         pendingCallbacks[url] = callback
 
-        val context = (controller as? View)?.context
         val useMozillaReadability = if (context != null) {
             PreferenceManager.getDefaultSharedPreferences(context).getBoolean("sp_mozilla_readability", true)
         } else {
             true
         }
 
-        // Robust Readability extractor (Mozilla Readability principles):
+        // solid Readability extractor (Mozilla Readability principles):
         // Stage 1 extracts OpenGraph/Twitter/Schema.org metadata (title, author, lead image).
         // Stage 2 clones candidate nodes, strips noise (scripts, styles, ads, nav, sidebars),
         // and collects structured paragraphs, headings, blockquotes, and lists.
@@ -179,18 +188,9 @@ object PetalReaderBridge {
                     }
 
                     var bodyText = cleanBlocks.length > 0 ? cleanBlocks.join('\n\n') : (clone.innerText || '');
-                    var art = { title: title, author: author, lead: leadImg, text: bodyText };
-
-                    if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
-                        chrome.runtime.sendMessage({
-                            type: 'READER_ARTICLE_DATA',
-                            article: art,
-                            pageUrl: window.location.href
-                        }).catch(function() {});
-                    }
-                    window.postMessage({ type: 'PETAL_EXTRACT_ARTICLE', article: art }, '*');
+                    return JSON.stringify({ title: title, author: author, lead: leadImg, text: bodyText });
                 } catch(e) {
-                    console.error('Petal Mozilla Readability error:', e);
+                    return '';
                 }
             })();
             """.trimIndent()
@@ -203,46 +203,47 @@ object PetalReaderBridge {
                     var by = (document.querySelector('[rel="author"], .author, .byline, [itemprop="author"], .article-author') ? document.querySelector('[rel="author"], .author, .byline, [itemprop="author"], .article-author').innerText.trim() : '') || '';
                     var img = document.querySelector('article img, [itemprop="image"], meta[property="og:image"]');
                     var lead = img ? (img.src || img.content || '') : '';
-                    
+
                     var paragraphs = Array.from(el.querySelectorAll('p'))
                         .map(function(p) { return p.innerText.trim(); })
                         .filter(function(text) { return text.length > 20; });
-                    
-                    var bodyText = paragraphs.length > 0 ? paragraphs.join('\n\n') : (el.innerText || '');
-                    var art = { title: t, author: by, lead: lead, text: bodyText };
 
-                    if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
-                        chrome.runtime.sendMessage({
-                            type: 'READER_ARTICLE_DATA',
-                            article: art,
-                            pageUrl: window.location.href
-                        }).catch(function() {});
-                    }
-                    window.postMessage({ type: 'PETAL_EXTRACT_ARTICLE', article: art }, '*');
+                    var bodyText = paragraphs.length > 0 ? paragraphs.join('\n\n') : (el.innerText || '');
+                    return JSON.stringify({ title: t, author: by, lead: lead, text: bodyText });
                 } catch(e) {
-                    console.error('Reader extraction error:', e);
+                    return '';
                 }
             })();
             """.trimIndent()
         }
 
-        when (controller) {
-            is com.petal.browser.browser.PetalTabViewController -> controller.evaluateJavascript(extractScript)
+        com.petal.browser.extensions.PetalBuiltInExtensionManager.evaluateJavascript(session, extractScript) { rawJson ->
+            val cb = pendingCallbacks.remove(url) ?: return@evaluateJavascript
+            val parsed = rawJson?.takeIf { it.isNotBlank() && it != "null" }?.let { raw ->
+                runCatching {
+                    val obj = org.json.JSONObject(raw)
+                    val contentText = obj.optString("text", "")
+                    if (contentText.isBlank()) null else ReaderArticleData(
+                        title = obj.optString("title", "").ifBlank { pageTitle ?: "Article" },
+                        author = obj.optString("author", ""),
+                        domain = domain,
+                        leadImageUrl = obj.optString("lead", ""),
+                        contentText = contentText
+                    )
+                }.getOrNull()
+            }
+            mainHandler.post { cb(parsed) }
         }
 
-        // 1200ms fallback timeout: if WebExtension did not respond, construct a fallback article from page title
         mainHandler.postDelayed({
             val timedOutCb = pendingCallbacks.remove(url)
             if (timedOutCb != null) {
-                // Return null so MainActivity triggers native Firefox about:reader?url=... fallback
                 timedOutCb(null)
             }
-        }, 1200L)
+        }, 2000L)
     }
 
-    /**
-     * Toggles native GeckoView Reader View (about:reader?url=...) on a PetalTabViewController instance.
-     */
+    // Toggles native GeckoView Reader View (about:reader?url=...) on a PetalTabViewController instance.
     @JvmStatic
     fun toggleNativeGeckoReader(controller: AlbumController?, active: Boolean) {
         when (controller) {
@@ -275,15 +276,12 @@ object PetalReaderBridge {
 
                 val context = LocalContext.current
                 val sp = remember { PreferenceManager.getDefaultSharedPreferences(context) }
-                val fontName = sp.getString("sp_app_font", "GS_FLEX") ?: "GS_FLEX"
                 val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                 val paletteId = sp.getString("sp_palette_id", com.petal.browser.ui.theme.defaultPaletteId) ?: com.petal.browser.ui.theme.defaultPaletteId
                 val isAmoled = sp.getBoolean("sp_amoled", false)
                 val dynamicColor = sp.getBoolean("useDynamicColor", com.petal.browser.ui.theme.isDynamicColorSupported)
 
-                val appFont = remember(fontName) {
-                    com.petal.browser.ui.theme.AppFont.fromName(fontName)
-                }
+                val fontState = com.petal.browser.ui.theme.rememberFontState()
                 val colorStyle = remember(styleName) {
                     try { com.petal.browser.ui.theme.ColorStyle.valueOf(styleName) } catch (e: Exception) { com.petal.browser.ui.theme.ColorStyle.TONAL_SPOT }
                 }
@@ -291,7 +289,7 @@ object PetalReaderBridge {
                 PetalExpressiveTheme(
                     dynamicColor = dynamicColor,
                     useAmoled = isAmoled,
-                    appFont = appFont,
+                    fontState = fontState,
                     colorStyle = colorStyle,
                     paletteId = paletteId
                 ) {

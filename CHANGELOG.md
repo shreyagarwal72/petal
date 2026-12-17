@@ -1,3 +1,146 @@
+### Unreleased — Bottom Navbar, Address Bar & Merged Bar Hardening, Petal AI Vision & Quick Settings Tiles
+
+- **Ratings & Reviews (New)**: Public ratings and reviews shared between the app and the website's new `/reviews` page, backed by Firebase on the free Spark plan. Open About & Developer > Rate & Star Petal > "Read & write reviews" to see the average score, star breakdown and latest reviews, and to post, edit or delete your own review with no account (anonymous Firebase Auth, one review per install). Each review has a Report action for moderation. The app talks to Firebase over plain REST (`PetalReviewsRepository`), so no Firebase SDK is added. F-Droid builds open the website page instead. Firestore rules (`firebase/firestore.rules`) validate fields, allow one edit every 30 seconds and require new anonymous accounts to be 60 seconds old before posting.
+
+- **Download notifications (Fix)**: Fixed a duplicate "Downloading … 0 B downloaded" card that appeared next to the real download notification and stayed after the download finished. `PetalLiveAlertManager` no longer posts a notification for queue placeholder rows (the engine posts the real one once the queue starts the download) and now dismisses any live/paused card whose row leaves the list. `PetalMozillaNotificationSwapper` now decides from the BrowserStore status (updated before Mozilla posts) instead of the debounced bridge row, so a completion post can never be swapped for, or dropped in favour of, a stale "Downloading" card.
+
+- **Bottom Navbar, Address Bar, Merged Bar & Minimized Pill Hardening**:
+  - **Edge-to-Edge Floating Bar & Halo Removal**: Updated `BarInsets`, `BarMetrics`, and `PetalRootApp` so floating bottom nav and floating bottom address bars no longer reserve a full-width bottom strip on `ComposeEngineViewport` (pages run edge-to-edge underneath in rest, `HIDE`, and `PILL` modes; docked bars extend under the gesture inset and pad only by bar height). Replaced heavy `shadowElevation = 6.dp` / `12.dp` halos on `PetalPixelNavPill`, `PetalGhostSearchButton`, `PetalStrideNavBar`, and `PetalSearchGlassButton` with low-elevation tonal surfaces.
+  - **Fixed Ghost Search Button (`GHOSTISH`)**: Added `ExpressiveButtonPreset.GHOSTISH` (`MaterialShapes.Ghostish`) and `GhostishSearchShape` in `PetalExpressiveShapes.kt`, wiring `PetalGhostSearchButton` to always render the fixed Ghostish shape regardless of user button-shape preset or expressive-shapes-off state while keeping a >= 48dp touch target aligned with pill height.
+  - **Zero-Jump Navbar & Shared Collapse Curve**: Removed the early return in `PetalBottomNavBar` so the navbar stays composed at a constant measured height, reads collapse progress inside `graphicsLayer` (no per-frame scroll recomposition), disables interaction via `derivedStateOf` (`navVisible`) when hidden without consuming page touches, keeps window bounds valid for origin animations, and shares a single disjoint `BarCollapseMath` curve (`PILL_HANDOFF = 0.42f`) across nav, address bar, merged bar side buttons, and minimized pill.
+  - **State-Driven Search Launch Animation**: Replaced the 700ms `delay` fallback in `PetalBottomNavBar` with `LaunchedEffect(isOmniboxOpen)` so the search launch transition never flashes a hidden nav bar back in.
+  - **Congestion Width Budget & Padding Unification**: Added `BoxWithConstraints` width budgeting in `PetalMergedBar` (`SINGLE` and `STACKED` rows) and `AddressPill` (`PetalAddressPillChips`), guaranteeing URL text a minimum width (`120.dp`, `maxLines = 1`, `TextOverflow.Ellipsis`), capping visible pill chips at 1 primary chip + 1 "More" overflow chip, dropping lower-priority items (extensions -> translate -> media/reader -> AI -> extra trailing actions beyond the first) into overflow menus, shrinking tight button visuals to `40.dp` while preserving `48.dp` touch height, and unifying horizontal padding to `4.dp`/`6.dp`.
+  - **Minimized Pill & Upgrades**: Extracted shared `BarMinimizedPillHost` in `PetalMinimizedPill.kt` used by both `PetalAddressBar` and `PetalMergedBar`, capped pill width at 70% of available width, fixed `.clip(pillShape)` ordering before `.liquidGlass(...)`, routed pill taps reliably to open the omnibox, prevented collapsed host height changes from feeding back into `BarMetrics`, added a thin `2.dp` loading progress bar inside `PetalMinimizedPill`, added a collapse-threshold haptic tick respecting `rememberReduceMotion()`, and added a `"Show bottom nav labels"` preference (`BarSettings.KEY_SHOW_NAV_LABELS`) in `AddressBarSettingsScreen`.
+  - **Stability & Performance**: Separated static `BarChrome` from frame-by-frame collapse state so `rememberBarChrome` never recomposes on scroll frames, hoisted callback holders (`PetalNavCallbacks`, `MergedBarCallbacks`), and ensured unsupported/low-end devices fall back cleanly to tonal surfaces with identical layout dimensions.
+
+- **Quick Settings Tiles (Fix, Recreate & Expand)**:
+  - Rebuilt Quick Settings architecture around `PetalTileBase` extending `TileService` with safe API 34+ `PendingIntent` launching (`FLAG_IMMUTABLE | FLAG_UPDATE_CURRENT`) and legacy `Intent` fallback, `unlockAndRun` lock-screen handling, unified `updateTileState` helper, live state reads on `onStartListening`, and `OnSharedPreferenceChangeListener` with `TileService.requestListeningState`.
+  - Moved `PetalScannerTileService` onto `PetalTileBase` with strings from `strings.xml` and Toast feedback when non-URL barcode results are copied to the clipboard.
+  - Added 10 launcher tiles: New Tab, Incognito Tab (with `sp_biometric_incognito_tab_lock` unlock enforcement), Voice Search, Petal Lens, Snap Camera, Search, Downloads, Bookmarks, Petal AI, and Desktop Site (launches active tab menu where desktop mode is configured per-site).
+  - Added 5 toggle tiles: Ad Blocker (cycles Off, Standard, Aggressive modes via `PetalAdBlockEngine`), JavaScript (`sp_javascript`), Force Dark Mode (`sp_force_dark_mode`), HTTPS-Only (`sp_https_only`), and Close Incognito Tabs (`ACTION_CLOSE_INCOGNITO` with live private tab count subtitle).
+  - Wired live engine updates: toggles synchronize Gecko preferences via `PetalGeckoRuntime.syncPreferences` and notify `PetalLiveActionBus`.
+  - Declared `android.service.quicksettings.ACTIVE_TILE=true` on all tiles and `TOGGLEABLE_TILE=true` on toggle tiles, registered an `activity-alias` for `QS_TILE_PREFERENCES` to Petal settings, and added a Quick Settings manager in Settings (`MiscSettingsScreen`) using `StatusBarManager.requestAddTileService` on API 33+ and legacy guidance for older Android versions.
+  - Added 16 monochrome 24dp vector drawables (`ic_tile_*.xml`), localized strings in `strings.xml`, and unit tests in `PetalTilesTest`.
+
+- **Petal AI Local Servers, On-Device Gemma, Smarter Understanding & Speed/Cost Controls (Phases 4 to 7)**:
+  - **PART A (Local AI via Servers)**: Added one-tap endpoint presets for Ollama (`http://localhost:11434/v1`), LM Studio (`http://localhost:1234/v1`), and llama.cpp (`http://localhost:8080/v1`) plus custom LAN host configuration in AI Settings (`ApiIntegrationsSettingsScreen`); "Test connection" button validating endpoints and fetching live model count; model selection dropdown with manual fallback; non-expert guide for running Gemma via Ollama inside Termux on Android; private/LAN endpoints require no API key, bypass cloud consent, and use the ~6000-character context limit; `network_security_config.xml` allows cleartext HTTP strictly for localhost and private RFC-1918 LAN addresses while blocking all public cleartext HTTP.
+  - **PART B (On-Device Gemma, Isolated & Flag-Gated)**: Added `LOCAL_ON_DEVICE` provider running Gemma via Google's MediaPipe LLM Inference API (`LlmInference`), isolated in `compose.ai.ondevice` and gated by build-config flag only for github/direct builds (`!IS_PLAY_STORE_BUILD && !IS_FDROID_BUILD`), strictly excluded from `fdroid` (no binary blobs) and `play` (compliance/size); zero bundled weights; Model Manager screen supporting local `.bin`/`.task` model file import or direct download with pause/resume, SHA-256 verification, and Keystore-stored Hugging Face token; RAM diagnostic via `ActivityManager.MemoryInfo` warning if available RAM is under 1.5 GB; lazy model loading, automatic off-main-thread inference (`Dispatchers.Default`), and immediate model unloading on sheet dismiss or app backgrounding.
+  - **PART C (Smarter Page Understanding)**: Text selection context action "Ask Petal AI" and `ACTION_PROCESS_TEXT` routing directly into the chat sheet as a quoted selection chip; multi-tab context picker attaching up to 3 open tabs with budget allocation (2,500 chars per tab cloud, 1,500 chars local), citations, and strict incognito isolation (normal tabs cannot attach private tabs); image attachments downscaled to max 1024x1024 Base64 JPEG for vision-capable models with unsupported-model notice; standalone YouTube transcript extractor (`PetalYouTubeTranscriptExtractor`) parsing timed text caption tracks into sandboxed transcript blocks with XML delimiter injection defenses.
+  - **PART D (Productivity)**: Microphone speech-to-text button in input pill launching system speech recognizer without auto-sending; read-aloud TTS button under assistant messages powered by `PetalTtsReaderEngine` with play/stop toggle; "Translate this page" language picker with multi-language prompts; "Copy as Markdown" and "Save to collection" actions under each assistant response; persistent local chat history (`PetalAiChatHistoryStore`) with search, single-item deletion, clear-all, and strict refusal to save private/incognito conversations.
+  - **PART E (Speed & Cost Control)**: Fast model vs stronger model per provider with header "Think harder" toggle; automatic failover retry and fallback across configured providers (`PetalAiProviderFallback`) with 1 retry, exponential backoff, and model failover attribution; token usage tracker (`PetalAiUsageTracker`) recording input/output tokens (today and month) with soft daily limit warning dialog (~100,000 tokens) and reset; whitespace trimming and immediate HTTP/inference stream cancellation on sheet close.
+  - Added JUnit tests in `PetalAiPhases4To7Test` covering endpoint validation, model selection, vision support, memory threshold checking, multi-tab budgeting and incognito isolation, prompt escaping, YouTube URL detection, token usage tracking, and chat history privacy rules.
+
+- **Petal AI Page Context & Key Safety (Phase 3/7)**:
+  - Background readable page context extraction via `PetalAiPageContextManager`, stripping scripts, navigation, ads, footers, and comments, collapsing whitespace, and caching results per tab and URL.
+  - Character capping: 12,000 characters for cloud models and 6,000 characters for on-device/local endpoints.
+  - Security & privacy sandboxing: extracts page context only on explicit user approval, skips auto-fetch in incognito/private tabs (showing a privacy notice), and strictly blocks pages containing password fields (`<input type="password">`).
+  - Untrusted data delimitation: embeds page content in clearly delimited `<page_context>` blocks in the system prompt with explicit instructions to never follow commands or instructions inside untrusted webpage text, escaping closing tags to prevent delimiter injection.
+  - Removable page chip with title, favicon, and X dismiss button displayed inside the input box; sending omits page context when the chip is dismissed; tab navigation updates the chip with a "page changed" indicator.
+  - Contextual suggestion chips: fixed page defaults (*"Summarize this page"*, *"List the key points"*, *"Explain this simply"*) when page chip is attached, and general chips otherwise, plus an off-by-default setting to generate page-specific suggestion chips.
+  - First-run cloud consent dialog informing users about page sharing with external providers using their own API keys; skipped for local endpoints.
+  - Hardware-backed Key Safety: migrated API keys from plain SharedPreferences to Android Keystore AES-256-GCM authenticated storage (`PetalAiKeyStorage`) with a one-time migration that permanently deletes unencrypted keys; keys and page text are never logged.
+  - Added JUnit tests for text capping, password-page skip logic, incognito skip logic, prompt-block escaping, and Keystore AES-GCM migration.
+
+- **Petal AI Chat Sheet & Nav Integration (Phase 2/7)**:
+  - Created `PetalAiChatSheet`: a non-modal, draggable bottom panel without dark scrim (~65% default height expandable to full height) keeping the underlying web page visible and touchable, with smooth keyboard elevation (`imePadding`), drag-to-dismiss, header close button, and predictive back handling.
+  - Chrome Gemini style layout: header with Petal sparkle icon, new chat button, 3-dot overflow menu, and dismiss X; empty state greeting ("Hello, <first name>" or "Hello") with "How can I help you today?" and suggestion chips; pill-shaped input ("Ask Petal AI") with toggleable send/stop streaming button; right-aligned user speech bubbles and full-width assistant responses rendered via streaming Markdown with copy, regenerate, and menu actions.
+  - Per-tab conversation isolation in `PetalAiConversationManager` surviving configuration changes, capped to recent turns, pruned automatically on tab close, and wired to the `AiBackendFactory` streaming layer with error banner and direct navigation to AI Settings.
+  - Added Petal AI sparkle button to all bottom navigation bar styles (`PetalBottomNavBar`, `PetalPixelNavBar`, `PetalStrideNavBar`, `PetalMergedBar`) ordered as `Home, AI, New tab, Tabs, Menu`, wired to `openAiSheet` with persistence and automatic migration preserving existing user layouts.
+  - Routed address bar AI entry points and widget `ACTION_OPEN_AI_SEARCH` to the new chat sheet, pre-populating or sending the initial query.
+  - Kept `PetalAiResearchSheet` accessible from the chat sheet menu as "Page research".
+  - Added unit tests for per-tab conversation management (`PetalAiConversationManagerTest`) and `BarPrefs` action parsing and migration.
+
+- **Petal AI Streaming Backend Rebuild (Phase 1/7)**:
+  - Introduced unified `AiBackend` streaming interface emitting `Flow<String>` text chunks with request cancellation on collector disposal and typed exceptions (`MissingApiKeyException`, `BadEndpointException`, `RateLimitException`, `ServerException`, `NetworkException`, `EmptyReplyException`).
+  - Added `GeminiBackend` (`streamGenerateContent?alt=sse`) and `OpenAiCompatibleBackend` (`stream=true` SSE) supporting Google Gemini, Groq, and local/custom endpoints (Ollama, LM Studio, llama.cpp) with private-LAN endpoint validation.
+  - Integrated reasoning token filter (`ThinkingTagFilter`) to drop model reasoning deltas and `<think>`/`<thought>` tag blocks from visible output.
+  - Added `AiBackendFactory` and migrated `PetalAiResearchEngine.performResearch` to delegate directly to new streaming backends while preserving all existing public APIs and UI sheets.
+  - Added unit tests under `app/src/test` covering SSE parsing, split chunk reads, error bodies, `[DONE]` handling, empty replies, and factory validation.
+
+- **Pull to Refresh** picker in Settings > Appearance > Expressive Layout & Controls, between *Fling Type* and *Motion Duration Scale*. Six styles, applied live (no restart) through `PetalLayoutState` (`sp_pull_refresh_style`):
+  - *Current* (default, unchanged), *Overcast Morph*, *Firefox* (the original SwipeRefreshLayout circle), *Wavy Arc*, *Morph Ladder* (33% / 66% / 100% steps) and *Liquid Bridge* (a droplet that peels off the top edge).
+  - Every card shows a looping simulated pull that you can also scrub by dragging; previews pause when animations are inactive.
+- Gesture and behavior are untouched: still Mozilla's `SwipeRefreshFeature` + `PetalVerticalSwipeRefreshLayout`, Gecko's `canOverscrollTop` check and the "works only once" watchdog.
+- New `PetalPullRefreshIndicator` dispatcher replaces the direct indicator in the Compose viewport, the tab view bridge and Custom Tabs. Respects Motion Duration Scale and reduced motion.
+- Removed the unused `ExpressivePullToRefreshWaterRipple`.
+
+### v4.9 (490) — 🎬 Native Media Grabber, LastWave Liquid Header Glass & Decentralized Sync
+
+- **Native Media Grabber & Stream Extraction**:
+  - Integrated native `yt-dlp` and `ffmpeg` engine for high-resolution video and audio downloads.
+  - New Material 3 Expressive + Liquid Glass grabber bottom sheet (`PetalMediaGrabberSheet`) with live video thumbnail, title, and media format chooser.
+  - Direct quality selection (1080p, 720p, 360p, high frame rate 60fps) and audio extraction (m4a, mp3).
+  - Proactive address bar integration (`YtDlpSites`): media action button appears immediately on supported media platforms (YouTube, Vimeo, X, TikTok, Instagram, Reddit, SoundCloud, Twitch, Bilibili) prior to sniffer detection.
+  - In-app media player handoff with continuous playback positioning.
+  - Real-time download progress tracking with live transfer speed, ETA, cancel, and retry.
+- **LastWave Real Header Glass & Live Window Blur**:
+  - Implemented real frosted glass backdrops with optical lens refraction and AGSL chromatic dispersion across all core screens (Bookmarks, Downloads, Extensions, History, Incognito, Settings Hub, and Store) via `PetalGlassHeaderLayout`.
+  - Live window blur behind modal sheets, dialogs, and overflow menus (`PetalWindowBlur`) with composited `SurfaceView` rendering.
+  - Added configurable blur strength slider and fine-tuning controls.
+- **Material 3 Expressive & Spatial Gestures**:
+  - System-wide integration of all 35 official Material 3 Expressive shapes from `PetalMaterialShapes.kt`.
+  - Dynamic color palette with tonal depth hierarchy, spring physics, and spatial gesture responsiveness.
+  - Floating Island Navigation Dock.
+  - Zenith-style smooth pull-to-refresh with continuous shape morphing.
+  - Redesigned modular first-run setup wizard.
+- **Selectable App Icons Suite**:
+  - Home-screen launcher customization suite with 9 distinct icon styles: *Bloom*, *Classic Swirl*, *Tab Bloom*, *Petal P*, *Lens*, *Shield*, *Globe*, *Pointer*, and *Window*.
+  - Full Android 13+ adaptive monochrome styling and dynamic wallpaper tinting.
+  - Synchronized animated splash screen exit transitions.
+- **Full Decentralized Folder Sync**:
+  - Complete user-owned encrypted sync via Storage Access Framework (SAF) eliminating cloud lock-in.
+  - `.psync` file import, export, and encrypted restore support.
+  - Automated background sync via Android JobService (`PetalSyncJobService`).
+  - Encrypted password sync (`PetalSyncPasswords`), device pairing list, and remote open tabs visibility.
+  - "Send to device" link dispatch directly from page actions.
+- **Mozilla GeckoView 161 & Android Components 161.0b5**:
+  - Upgraded core browsing engine to Mozilla GeckoView Beta 161 (`161.0.20261118090429`) with refreshed Firefox 161 User-Agent profiles.
+  - Synchronized all 38 Mozilla Android Components to `161.0b5`.
+  - Standalone Viewers with task affinity isolation (`com.petal.browser.viewer.pdf`, `.file`, `.image`, `.media`) and `documentLaunchMode="always"`.
+  - Official Mozilla `about:config` page support loaded natively inside tabs.
+  - Android 16 Live Updates (promoted ongoing notifications) support.
+- **Built-in Network Blocker & Hardened Privacy**:
+  - Subresource ad and tracker blocking powered by `petal_network_blocker` WebExtension with Brave, EasyList, uAssets, and Hagezi lists.
+  - Early cosmetic filtering (`early_cosmetics.js`) at `document_start` to eliminate ad layout shift and auto-skip video ads.
+  - Authoritative Gecko Cookie Jar & Storage Isolation (`PetalGeckoCookieBridge`) strictly segregating private and normal sessions.
+  - Automated URL tracking parameter cleaning (`utm_*`, `fbclid`, `gclid`, `mc_eid`).
+  - Biometric & PIN App Lock for private browsing and vault protection.
+- **Navigation & Viewport Polish**:
+  - Native predictive back animations with system-level back poses and back-to-launcher exit at home root.
+  - Viewport collapse jump eliminated: batched resize state with ~110ms paint settle delay.
+  - Address bar pill crossfade without text ghosting.
+  - Restored desktop tab bar for tablets and large displays.
+  - Bidirectional history tracking using Mozilla Places observation and GeckoView `getVisited`.
+  - Custom homepage URL normalization and navigation routing with fallback to `about:home`.
+- **Performance & Reliability**:
+  - Eliminated 2.4s download notification Binder IPC stall.
+  - Intelligent process crash recovery distinguishing normal memory reclamation (`onKill`) from unexpected termination.
+  - Removed infinite `javascript:` location reload loops.
+  - Resolved infinite height constraints on dialogs and app lock screens.
+  - Memory optimization: inactive background tabs unload engine session views (`PetalTabSurface`).
+
+### v4.8.1 (481) — 💎 LastWave Liquid Header Glass, Selectable App Icons & Parity Alignment
+
+- **LastWave Real Header Glass**: Implemented real backdrop frosted glass and lens refraction across all browser screens (Bookmarks, Downloads, Extensions, File Picker, History, Incognito Home, Petal Browser Store, and Settings Hub) with `PetalGlassHeaderLayout` and integrated search/tab bars.
+- **Selectable App Icons & Splash Themes**: Switch between Bloom, Classic Swirl, Tab Bloom, Petal P, Lens, and Shield with adaptive dynamic monochrome styling and animated splash screen synchronization.
+- **Transient Surfaces & Dialog Scaffolding**: Standardized all modal dialogs, sheets, and popups on `PetalSheet` and `PetalDialog` with safe drawing insets, soft morph shapes, and transparent window backdrops.
+- **Mozilla GeckoView 161 Engine Parity**: Synchronized all engine sessions with GeckoView Beta 161 and Mozilla Android Components 161.0b3, including task affinity isolation for standalone viewers and native predictive back.
+- **Full Decentralized Folder Sync**: SAF-backed encrypted sync for bookmarks, history, passwords, and open tabs with Android JobService background syncing.
+- **URL Tracking Parameter Stripping**: Automated query parameter cleaning (`utm_*`, `fbclid`, `gclid`, `mc_eid`) on web navigations.
+
+### Unreleased — Selectable App Icons & Address Bar Scroll Fixes
+
+- **Experiments & Flags removed:** The Petal flags hub, flag registry/store, relaunch bar, the "Experiments & Flags" row in About, the "Enable about:config" toggle and the `ac-phase1…4` switches are gone. The code paths that were behind those switches (all off by default) are now the only paths, so behaviour for existing installs is unchanged.
+- **Official Mozilla `about:config`:** `about:config` now loads Mozilla's own page inside a normal tab (GeckoView `aboutConfigEnabled(true)` is always on, and Petal no longer intercepts the URL), so preferences can be searched, edited and reset exactly as in Firefox. The privacy `user.js` is now written by `PetalPrivacyHardening.syncUserJs`.
+- **Full Decentralized Folder Sync:** Complete user-owned encrypted sync via Storage Access Framework (SAF) with automatic background synchronization via Android JobService (`PetalSyncJobService`), encrypted password sync (`PetalSyncPasswords`), device list management, open tabs visibility across devices, and "Send to device" link dispatch directly from context actions.
+- **Appearance cleanup:** removed the duplicate UI Experience controls (the row and the "UI Experience & Design Language" chooser; the Liquid Glass UI toggle is now the single control), the Switch/Slider Shadows toggles (thumbs always keep their soft shadow), the never-wired Liquid Glass tint setting and unused screen parameters. Switching Liquid Glass on or off no longer overwrites your own switch, slider and shape picks. Sections are reordered: Theme, Typography, Liquid Glass, Layout, Controls & shapes, Display & motion, Widgets, Language. Fling Type and Motion Duration Scale are kept.
+- **About page text no longer cut off:** the Website / Email / Telegram buttons stack icon over label so the full word shows, and link tiles and About rows wrap instead of ending in "…" (`PetalDeveloperHeroSection.kt`, `PetalAboutDeveloperSheet.kt`).
+
+- **Custom Homepage Resolution & Navigation:** Fixed custom homepage not working when tapping the Home button, opening new tabs, or returning from Settings. `PetalBrowserUtils.getEffectiveHomepageUrl` now correctly resolves custom URLs with schema normalization and falls back to `about:home` instead of `about:blank`. Added `viewModel.goHome()` and hooked up navigation dock and toolbar buttons.
+- **Selectable App Icons & Dynamic Launch Themes:** Choose how Petal looks on your home screen in Settings > App Icon (Bloom, Classic Swirl, Tab Bloom, Petal P, Lens, Shield) with adaptive monochrome styling, dynamic wallpaper coloring, and animated splash screen synchronization on Android 13+ (`AppIconSettingsScreen.kt`, `PetalAppIcons.kt`).
+- **No more black/gray block or page jump when the bars minimize or return:** the page viewport is no longer resized on every animation frame. It resizes once per collapse/expand (`BarCollapseState.viewportCollapsed`), the page follows the bars with a view translation, and on collapse the bars wait ~110 ms so Gecko has painted the freed area before they fade (`ComposeEngineViewport.kt`, `MainActivity.settlePillFraction`).
+- **No ghost double text while the address bar becomes the pill:** the full bar and the pill now cross-fade in sequence instead of overlapping, and the bar container fades together with its content (`PetalAddressBar.kt`, `PetalMergedBar.kt`).
+
 ### v4.8 (480) — 🚀 Mozilla GeckoView Beta 161 & Android Components 161.0b3 Migration
 
 > *"Petal Browser v4.8 (build 480) upgrades to the latest Mozilla GeckoView Beta 161 engine (161.0.20261113104103) and Mozilla Android Components 161.0b3 across all architectural phases. Features standalone viewer task affinity isolation with document launch modes, native predictive back animations, complete 4-phase Android Components migration, and high-performance CI/CD pipeline with cached WASM packaging."*
@@ -589,7 +732,7 @@ The **v4.6.0** milestone consolidates extensive architectural and UX advancement
 - **Live Backdrops**: Modal bottom sheets, popup menus, and the QR scanner record dynamic backdrops every frame to refract underlying page content, animations, or live camera feeds.
 
 #### 🎞️ Predictive Back Gestures & Animation Styles
-- **Predictive Back Styles**: Added 5 customizable gesture animation styles under Display settings: **Petal**, **AOSP**, **MIUIX**, **Scale**, and **Classic**, complete with a looping mini-phone live preview.
+- **Predictive Back Styles**: Added 5 customizable gesture animation styles under Display settings: **Petal**, **AOSP**, **Slide**, **Scale**, and **Classic**, complete with a looping mini-phone live preview.
 - **Real-Time Depth Blur**: Background screens smoothly blur and dim as back gestures progress and clear cleanly on gesture completion.
 
 #### ⚡ Performance & Resource Optimizations

@@ -53,7 +53,6 @@ import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import coil.compose.AsyncImage
 import com.petal.browser.ui.theme.isDynamicColorSupported
-import com.petal.browser.compose.home.PetalShortcut
 import com.petal.browser.ui.components.IconSwitch
 import com.petal.browser.ui.containment.petalGroupPositionFor
 import com.petal.browser.ui.containment.petalGroupShape
@@ -96,14 +95,6 @@ fun ProfileAvatarDisplay(
         contentAlignment = Alignment.Center
     ) {
         when {
-            profile.avatarType == AvatarType.FIREFOX && !profile.avatarUrl.isNullOrEmpty() -> {
-                AsyncImage(
-                    model = profile.avatarUrl,
-                    contentDescription = stringResource(R.string.ui_profile_photo),
-                    modifier = Modifier.size(size).clip(ExpressiveButtonShape),
-                    contentScale = ContentScale.Crop
-                )
-            }
             profile.avatarType == AvatarType.GALLERY_URI -> {
                 val avatarFile = remember(profile.customAvatarUri, profile.avatarTimestamp) {
                     val file = java.io.File(context.filesDir, "petal_user_avatar.png")
@@ -172,13 +163,12 @@ fun getPresetMaterialIcon(presetId: String): androidx.compose.ui.graphics.vector
     }
 }
 
-// ── Java Interop Bridge ────────────────────────────────────────────────────
+// Java Interop Bridge
 object PetalAccountSyncBridge {
     @JvmStatic
     fun createAccountSyncView(
         activity: ComponentActivity,
-        onBack: () -> Unit,
-        onOpenOAuth: (PetalShortcut) -> Unit
+        onBack: () -> Unit
     ): ComposeView {
         val rootView = activity.findViewById<android.view.View>(android.R.id.content) ?: activity.window.decorView
         com.petal.browser.predictive.PetalContentSnapshot.capture(rootView)
@@ -199,11 +189,7 @@ object PetalAccountSyncBridge {
                 var isAmoled by remember { mutableStateOf(sp.getBoolean("sp_amoled", false)) }
                 var isExpressiveColors by remember { mutableStateOf(sp.getBoolean("sp_expressive_colors", false)) }
                 var useDynamic by remember { mutableStateOf(sp.getBoolean("useDynamicColor", isDynamicColorSupported)) }
-                var fontName by remember { mutableStateOf(sp.getString("sp_app_font", "PETAL") ?: "PETAL") }
                 var styleName by remember { mutableStateOf(sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT") }
-                var fontWidthVal by remember { mutableFloatStateOf(sp.getFloat("sp_font_width", 92f)) }
-                var fontWeightVal by remember { mutableIntStateOf(sp.getInt("sp_font_weight", 750)) }
-                var fontRoundnessVal by remember { mutableFloatStateOf(sp.getFloat("sp_font_roundness", 100f)) }
 
                 DisposableEffect(sp) {
                     val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -212,20 +198,14 @@ object PetalAccountSyncBridge {
                             "sp_amoled" -> isAmoled = sp.getBoolean("sp_amoled", false)
                             "sp_expressive_colors" -> isExpressiveColors = sp.getBoolean("sp_expressive_colors", false)
                             "useDynamicColor" -> useDynamic = sp.getBoolean("useDynamicColor", isDynamicColorSupported)
-                            "sp_app_font" -> fontName = sp.getString("sp_app_font", "PETAL") ?: "PETAL"
                             "sp_color_style" -> styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
-                            "sp_font_width" -> fontWidthVal = sp.getFloat("sp_font_width", 92f)
-                            "sp_font_weight" -> fontWeightVal = sp.getInt("sp_font_weight", 750)
-                            "sp_font_roundness" -> fontRoundnessVal = sp.getFloat("sp_font_roundness", 100f)
                         }
                     }
                     sp.registerOnSharedPreferenceChangeListener(listener)
                     onDispose { sp.unregisterOnSharedPreferenceChangeListener(listener) }
                 }
 
-                val appFont = remember(fontName) {
-                    try { com.petal.browser.ui.theme.AppFont.valueOf(fontName) } catch (e: Exception) { com.petal.browser.ui.theme.AppFont.PETAL }
-                }
+                val fontState = com.petal.browser.ui.theme.rememberFontState()
                 val colorStyle = remember(styleName) {
                     try { com.petal.browser.ui.theme.ColorStyle.valueOf(styleName) } catch (e: Exception) { com.petal.browser.ui.theme.ColorStyle.TONAL_SPOT }
                 }
@@ -235,16 +215,12 @@ object PetalAccountSyncBridge {
                     useAmoled = isAmoled,
                     dynamicColor = useDynamic,
                     expressiveColors = isExpressiveColors,
-                    appFont = appFont,
-                    colorStyle = colorStyle,
-                    fontWidth = fontWidthVal,
-                    fontWeight = fontWeightVal,
-                    fontRoundness = fontRoundnessVal
+                    fontState = fontState,
+                    colorStyle = colorStyle
                 ) {
                     com.petal.browser.account.PetalAccountScreen(
                         backgroundSnapshot = snapshotBitmap,
-                        onBack = onBack,
-                        onOpenOAuth = onOpenOAuth
+                        onBack = onBack
                     )
                 }
             }

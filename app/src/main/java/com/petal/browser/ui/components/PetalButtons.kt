@@ -38,9 +38,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.petal.browser.ui.theme.PetalText
 import androidx.preference.PreferenceManager
 import com.petal.browser.haptics.PetalHapticEngine
 import com.petal.browser.ui.containment.isLiquidGlassEnabled
@@ -49,9 +49,7 @@ import com.petal.browser.ui.containment.petalGroupSurfaceColor
 import com.petal.browser.ui.glass.LocalPetalGlassRevision
 import com.petal.browser.ui.glass.LocalPetalGlassWallpaper
 
-/**
- * Visual styling variants for [PetalLiquidButton].
- */
+// Visual styling variants for [PetalLiquidButton].
 enum class PetalButtonVariant {
     Filled,
     Tonal,
@@ -96,7 +94,6 @@ fun PetalLiquidButton(
 
     val handleClick = {
         if (enabled) {
-            try { hapticEngine?.play(PetalHapticEngine.Pattern.TICK, 0.35f) } catch (_: Exception) {}
             onClick()
         }
     }
@@ -162,7 +159,7 @@ fun PetalLiquidButton(
         ) {
             CompositionLocalProvider(
                 LocalContentColor provides (if (enabled) contentColor else contentColor.copy(alpha = 0.38f)),
-                LocalTextStyle provides MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
+                LocalTextStyle provides PetalText.button
             ) {
                 content()
             }
@@ -219,9 +216,7 @@ fun PetalLiquidButton(
     }
 }
 
-/**
- * Compact circular liquid-glass icon button for toolbars, floating navigation, and quick controls.
- */
+// Compact circular liquid-glass icon button for toolbars, floating navigation, and quick controls.
 @Composable
 fun PetalLiquidIconButton(
     onClick: () -> Unit,
@@ -248,7 +243,6 @@ fun PetalLiquidIconButton(
 
     val handleClick = {
         if (enabled) {
-            try { hapticEngine?.play(PetalHapticEngine.Pattern.TICK, 0.35f) } catch (_: Exception) {}
             onClick()
         }
     }

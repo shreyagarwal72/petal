@@ -53,7 +53,7 @@ internal object PetalWidgetDrawables {
     @DrawableRes
     fun fill(radiusDp: Int): Int = FILLS[indexOf(radiusDp)]
 
-    /** An outline ring; [strokeDp] is clamped to 1..4. */
+    // An outline ring; [strokeDp] is clamped to 1..4.
     @DrawableRes
     fun ring(radiusDp: Int, strokeDp: Int): Int = RINGS[indexOf(radiusDp)][strokeDp.coerceIn(1, 4) - 1]
 }

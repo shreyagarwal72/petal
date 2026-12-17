@@ -76,10 +76,7 @@ class PetalVideoPlayerOverlayBridge(
             return false
         }
 
-        /**
-         * Launches the standalone Petal Video/Audio Player (ExoPlayer + PetalVideoPlayerOverlay)
-         * or enters floating Picture-in-Picture directly if [startInPip] is true.
-         */
+        // Launches the standalone Petal Video/Audio Player (ExoPlayer + PetalVideoPlayerOverlay) or enters floating Picture-in-Picture directly if [startInPip] is true.
         @JvmStatic
         @JvmOverloads
         fun launchPreviewPlayer(
@@ -116,7 +113,7 @@ class PetalVideoPlayerOverlayBridge(
         detachOverlay()
 
         // Respect Native Video Player setting (sp_native_video_player).
-        // If disabled, user prefers the website's own player/controls seamlessly.
+        // If disabled, user prefers the website's own player/controls smoothly.
         val sp = PreferenceManager.getDefaultSharedPreferences(activity)
         val nativePlayerEnabled = sp.getBoolean("sp_native_video_player", false)
         if (!nativePlayerEnabled) {
@@ -142,15 +139,12 @@ class PetalVideoPlayerOverlayBridge(
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindowOrReleasedFromPool)
             setContent {
                 val hostView = this
-                val fontName = sp.getString("sp_app_font", "PETAL") ?: "PETAL"
+                val fontState = com.petal.browser.ui.theme.rememberFontState()
                 val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
                 val paletteId = sp.getString("sp_palette_id", defaultPaletteId) ?: defaultPaletteId
                 val isAmoled = sp.getBoolean("sp_amoled", false)
                 val dynamicColor = sp.getBoolean("useDynamicColor", isDynamicColorSupported)
 
-                val appFont = androidx.compose.runtime.remember(fontName) {
-                    AppFont.fromName(fontName)
-                }
                 val colorStyle = androidx.compose.runtime.remember(styleName) {
                     try { ColorStyle.valueOf(styleName) } catch (e: Exception) { ColorStyle.TONAL_SPOT }
                 }
@@ -161,7 +155,7 @@ class PetalVideoPlayerOverlayBridge(
                     PetalExpressiveTheme(
                         dynamicColor = dynamicColor,
                         useAmoled = isAmoled,
-                        appFont = appFont,
+                        fontState = fontState,
                         colorStyle = colorStyle,
                         paletteId = paletteId,
                     ) {
@@ -237,7 +231,16 @@ class PetalVideoPlayerOverlayBridge(
 
                             // 2. Query DOM for HTML5 <video> src or currentSrc
                             val queryScript = "(function() { var v = document.querySelector('video'); return v ? (v.currentSrc || v.src || '') : ''; })()"
-                            when (currentTab) {
+                            if (act != null) {
+                                act.evaluateJavascriptInActiveTab(queryScript) { domSrc ->
+                                    val finalUrl = when {
+                                        !domSrc.isNullOrBlank() && !domSrc.startsWith("blob:") && !domSrc.startsWith("ERROR:") -> domSrc
+                                        !streamCandidate.isNullOrBlank() -> streamCandidate
+                                        else -> pageUrl
+                                    }
+                                    PetalCastManager.castMedia(activity, finalUrl, title)
+                                }
+                            } else when (currentTab) {
                                 is PetalTabViewController -> {
                                     currentTab.evaluateJavascript(queryScript) { domSrc ->
                                         val finalUrl = when {

@@ -1,5 +1,8 @@
 package com.petal.browser.customtabs
 
+import com.petal.browser.ui.components.PetalSpring
+import com.petal.browser.ui.theme.PetalText
+
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -51,7 +54,8 @@ import com.petal.browser.compose.composable.PetalRefreshBarState
 import mozilla.components.feature.customtabs.createCustomTabConfigFromIntent
 import mozilla.components.feature.customtabs.getConfiguredColorSchemeParams
 import mozilla.components.feature.customtabs.getToolbarBackgroundColor
-import com.petal.browser.compose.composable.RefreshBarLoadingIndicatorLazy
+import com.petal.browser.ui.components.PetalPullRefreshIndicator
+import com.petal.browser.ui.components.PetalPullRefreshNativeTheme
 import com.petal.browser.ui.containment.isLiquidGlassEnabled
 import com.petal.browser.ui.containment.liquidGlassChrome
 import com.petal.browser.ui.containment.petalGroupSurfaceColor
@@ -64,7 +68,6 @@ import com.petal.browser.view.PetalToast
 
 /**
  * PetalCustomTabActivity
- * ─────────────────────────────────────────────────────────────────────────
  * Standalone Activity handling incoming Custom Tabs [Intent.ACTION_VIEW] intents,
  * implemented to Mozilla Firefox Fenix (`feature-customtabs`) specification with
  * full Material 3 Expressive UI and live Liquid Glass support.
@@ -110,6 +113,9 @@ class PetalCustomTabActivity : ComponentActivity() {
         com.petal.browser.unit.PetalAndroidUtils.initTheme(this)
 
         parseCustomTabsIntentExtras(intent)
+        if (isIncognitoCustomTab) {
+            com.petal.browser.compose.incognito.PetalIncognitoSessionManager.enableIncognitoSecurity(this)
+        }
 
         val targetUrl = extractUrlFromIntent(intent)
         currentUrlState = targetUrl
@@ -124,13 +130,12 @@ class PetalCustomTabActivity : ComponentActivity() {
 
         setContent {
             val sp = remember { PreferenceManager.getDefaultSharedPreferences(this@PetalCustomTabActivity) }
-            val fontName = sp.getString("sp_app_font", "PETAL") ?: "PETAL"
             val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
             val paletteId = sp.getString("sp_palette_id", defaultPaletteId) ?: defaultPaletteId
             val isAmoled = sp.getBoolean("sp_amoled", false)
             val dynamicColor = sp.getBoolean("useDynamicColor", isDynamicColorSupported)
 
-            val appFont = remember(fontName) { AppFont.fromName(fontName) }
+            val fontState = com.petal.browser.ui.theme.rememberFontState()
             val colorStyle = remember(styleName) {
                 try { ColorStyle.valueOf(styleName) } catch (_: Exception) { ColorStyle.TONAL_SPOT }
             }
@@ -138,7 +143,7 @@ class PetalCustomTabActivity : ComponentActivity() {
             PetalExpressiveTheme(
                 dynamicColor = dynamicColor,
                 useAmoled = isAmoled,
-                appFont = appFont,
+                fontState = fontState,
                 colorStyle = colorStyle,
                 paletteId = paletteId
             ) {
@@ -183,17 +188,17 @@ class PetalCustomTabActivity : ComponentActivity() {
                                     val sessionPair = com.petal.browser.engine.gecko.PetalEngineStore.createTabSession(
                                         context = ctx,
                                         tabId = tabId,
-                                        url = targetUrl.ifBlank { "about:blank" },
+                                        url = "about:blank",
                                         title = "",
                                         isIncognito = isIncognitoCustomTab,
-                                        select = true
+                                        select = false
                                     )
                                     val surface = PetalTabViewController(ctx).also { sfc ->
                                         customTabId = tabId
+                                        refreshState.nativeLayout = sfc
                                         sfc.bindTab(sessionPair.first)
                                         sfc.attachLifecycle(this@PetalCustomTabActivity)
                                         sfc.activate()
-                                        com.petal.browser.engine.gecko.PetalEngineStore.selectTab(ctx, tabId)
                                         sfc.onBrowserStateChanged = { state ->
                                             currentUrlState = state.url
                                             currentTitleState = state.title
@@ -233,7 +238,8 @@ class PetalCustomTabActivity : ComponentActivity() {
                             modifier = Modifier.fillMaxSize()
                         )
 
-                        RefreshBarLoadingIndicatorLazy(
+                        PetalPullRefreshNativeTheme(refreshState.nativeLayout)
+                        PetalPullRefreshIndicator(
                             isRefreshing = refreshState.isRefreshing,
                             pullProgressProvider = { refreshState.pullProgress },
                             modifier = Modifier.align(Alignment.TopCenter)
@@ -247,8 +253,35 @@ class PetalCustomTabActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        val wasIncognito = isIncognitoCustomTab
         parseCustomTabsIntentExtras(intent)
+        if (isIncognitoCustomTab) {
+            com.petal.browser.compose.incognito.PetalIncognitoSessionManager.enableIncognitoSecurity(this)
+        } else {
+            com.petal.browser.compose.incognito.PetalIncognitoSessionManager.disableIncognitoSecurity(this)
+        }
         val targetUrl = extractUrlFromIntent(intent)
+        if (wasIncognito != isIncognitoCustomTab && tabSurface != null) {
+            val prevId = customTabId
+            tabSurface?.destroy()
+            if (prevId != null) {
+                com.petal.browser.engine.gecko.PetalEngineStore.removeTab(this, prevId)
+            }
+            val newTabId = "tab_custom_${System.currentTimeMillis()}"
+            customTabId = newTabId
+            val pair = com.petal.browser.engine.gecko.PetalEngineStore.createTabSession(
+                context = this,
+                tabId = newTabId,
+                url = targetUrl.ifBlank { "about:blank" },
+                title = "",
+                isIncognito = isIncognitoCustomTab,
+                select = false
+            )
+            tabSurface?.let {
+                it.bindTab(pair.first)
+                it.activate()
+            }
+        }
         if (targetUrl.isNotBlank() && !targetUrl.equals("about:blank", ignoreCase = true)) {
             currentUrlState = targetUrl
             isSecureState = targetUrl.startsWith("https://", ignoreCase = true)
@@ -258,6 +291,9 @@ class PetalCustomTabActivity : ComponentActivity() {
 
     override fun onResume() {
         com.petal.browser.engine.gecko.PetalGeckoRuntime.setForegroundActivity(this)
+        if (isIncognitoCustomTab) {
+            com.petal.browser.compose.incognito.PetalIncognitoSessionManager.enableIncognitoSecurity(this)
+        }
         super.onResume()
         updateCurrentUrlAndTitle()
     }
@@ -291,29 +327,17 @@ class PetalCustomTabActivity : ComponentActivity() {
                 || intent.getBooleanExtra("org.mozilla.fenix.EXTRA_IS_PRIVATE", false)
                 || intent.getBooleanExtra("com.google.android.apps.chrome.EXTRA_OPEN_NEW_INCOGNITO_TAB", false)
 
-            if (com.petal.browser.flags.PetalFlagsRegistry.isAcPhase4Enabled()) {
-                try {
-                    val config = createCustomTabConfigFromIntent(intent, resources)
-                    config.closeButtonIcon?.let { customCloseButtonBitmap = it }
-                    val params = config.getConfiguredColorSchemeParams(
-                        resources.configuration.uiMode,
-                        null
-                    )
-                    params?.getToolbarBackgroundColor(false)?.let {
-                        customToolbarColor = Color(it)
-                    }
-                } catch (_: Throwable) {}
-            }
-
-            if (customToolbarColor == null && intent.hasExtra(CustomTabsIntent.EXTRA_TOOLBAR_COLOR)) {
+            customToolbarColor = if (intent.hasExtra(CustomTabsIntent.EXTRA_TOOLBAR_COLOR)) {
                 val colorInt = intent.getIntExtra(CustomTabsIntent.EXTRA_TOOLBAR_COLOR, 0)
-                if (colorInt != 0) {
-                    customToolbarColor = Color(colorInt)
-                }
+                if (colorInt != 0) Color(colorInt) else null
+            } else {
+                null
             }
-            if (customCloseButtonBitmap == null && intent.hasExtra(CustomTabsIntent.EXTRA_CLOSE_BUTTON_ICON)) {
+            customCloseButtonBitmap = if (intent.hasExtra(CustomTabsIntent.EXTRA_CLOSE_BUTTON_ICON)) {
                 @Suppress("DEPRECATION")
-                customCloseButtonBitmap = intent.getParcelableExtra<Bitmap>(CustomTabsIntent.EXTRA_CLOSE_BUTTON_ICON)
+                intent.getParcelableExtra<Bitmap>(CustomTabsIntent.EXTRA_CLOSE_BUTTON_ICON)
+            } else {
+                null
             }
         } catch (_: Throwable) {}
     }
@@ -325,8 +349,7 @@ class PetalCustomTabActivity : ComponentActivity() {
             val uriStr = dataUri.toString()
             if (uriStr.isNotBlank()) return uriStr
         }
-        val extraUrl = intent.getStringExtra(CustomTabsIntent.EXTRA_SESSION)
-            ?: intent.getStringExtra(Intent.EXTRA_TEXT)
+        val extraUrl = intent.getStringExtra(Intent.EXTRA_TEXT)
             ?: intent.getStringExtra("url")
         return extraUrl?.takeIf { it.isNotBlank() } ?: "about:blank"
     }
@@ -371,6 +394,10 @@ class PetalCustomTabActivity : ComponentActivity() {
 
         val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(urlToOpen)).apply {
             component = ComponentName(this@PetalCustomTabActivity, MainActivity::class.java)
+            putExtra("petal_force_full_browser", true)
+            if (isIncognitoCustomTab) {
+                putExtra("com.petal.browser.extra.OPEN_PRIVATE_TAB", true)
+            }
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         startActivity(browserIntent)
@@ -473,7 +500,7 @@ private fun CustomTabTopBar(
                         .padding(horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // ── Left: Navigation Close Button ──────────────────────
+                    // Left: Navigation Close Button
                     IconButton(
                         onClick = onClose,
                         modifier = Modifier.size(42.dp)
@@ -496,7 +523,7 @@ private fun CustomTabTopBar(
 
                     Spacer(Modifier.width(4.dp))
 
-                    // ── Center: Title & Domain Column (Full flexible width) ──
+                    // Center: Title & Domain Column (Full flexible width)
                     Column(
                         modifier = Modifier
                             .weight(1f)
@@ -511,7 +538,7 @@ private fun CustomTabTopBar(
 
                         Text(
                             text = displayTitle,
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                            style = PetalText.sheetTitle,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -539,7 +566,7 @@ private fun CustomTabTopBar(
                             }
                             Text(
                                 text = displayHost,
-                                style = MaterialTheme.typography.labelSmall,
+                                style = PetalText.caption,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -549,7 +576,7 @@ private fun CustomTabTopBar(
 
                     Spacer(Modifier.width(4.dp))
 
-                    // ── Right: Compact "Open in Petal Browser" Action ─────────
+                    // Right: Compact "Open in Petal Browser" Action
                     FilledTonalIconButton(
                         onClick = onOpenInPetal,
                         shape = ExpressiveButtonShape,
@@ -564,10 +591,10 @@ private fun CustomTabTopBar(
 
                     Spacer(Modifier.width(4.dp))
 
-                    // ── Overflow Action Menu ────────────────────────────────
+                    // Overflow Action Menu
                     val menuRotation by animateFloatAsState(
                         targetValue = if (menuExpanded) 180f else 0f,
-                        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
+                        animationSpec = PetalSpring.calm(),
                         label = "cct_menu_rot"
                     )
 
@@ -667,17 +694,17 @@ private fun CustomTabTopBar(
                     }
                 }
 
-                // ── Integrated Browser-style Smooth Loading Bar ────────────
+                // Integrated Browser-style Smooth Loading Bar
                 val animatedProgress by animateFloatAsState(
                     targetValue = (progress.coerceIn(0, 100)) / 100f,
-                    animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                    animationSpec = PetalSpring.calm(),
                     label = "cctProgress"
                 )
 
                 AnimatedVisibility(
                     visible = progress in 1..99,
-                    enter = fadeIn(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)),
-                    exit = fadeOut(animationSpec = spring(stiffness = Spring.StiffnessMediumLow))
+                    enter = fadeIn(animationSpec = PetalSpring.calm()),
+                    exit = fadeOut(animationSpec = PetalSpring.calm())
                 ) {
                     LinearProgressIndicator(
                         progress = { animatedProgress },

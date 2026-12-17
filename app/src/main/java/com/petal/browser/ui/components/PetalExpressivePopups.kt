@@ -35,6 +35,7 @@ import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
+import com.petal.browser.ui.theme.PetalText
 
 /**
  * Shared popup/dialog language for Petal.
@@ -65,6 +66,7 @@ fun PetalExpressiveDialog(
     shape: Shape = PetalExpressivePopupDefaults.dialogShape,
     containerColor: Color = PetalExpressivePopupDefaults.dialogContainerColor,
     properties: DialogProperties = DialogProperties(usePlatformDefaultWidth = false),
+    scrollable: Boolean = true,
     content: @Composable ColumnScope.() -> Unit
 ) {
     com.petal.browser.ui.containment.PetalDialog(
@@ -73,6 +75,7 @@ fun PetalExpressiveDialog(
         shape = shape,
         containerColor = containerColor,
         properties = properties,
+        scrollable = scrollable,
         content = content,
     )
 }
@@ -112,14 +115,13 @@ fun PetalExpressiveAlertDialog(
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
+                style = PetalText.dialogTitle,
                 color = MaterialTheme.colorScheme.onSurface
             )
             if (!message.isNullOrBlank()) {
                 Text(
                     text = message,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = PetalText.dialogBody,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -142,7 +144,7 @@ fun PetalExpressiveAlertDialog(
                         .weight(1f)
                         .heightIn(min = 48.dp)
                 ) {
-                    Text(dismissText, fontWeight = FontWeight.SemiBold)
+                    Text(dismissText, style = PetalText.button)
                 }
             }
 
@@ -168,7 +170,7 @@ fun PetalExpressiveAlertDialog(
                     .weight(1f)
                     .heightIn(min = 48.dp)
             ) {
-                Text(confirmText, fontWeight = FontWeight.Bold)
+                Text(confirmText, style = PetalText.button)
             }
         }
     }
@@ -199,9 +201,7 @@ fun PetalExpressiveMenuItem(
     )
 }
 
-/**
- * Material 3 Expressive Text Input Prompt Dialog (JavaScript prompt()).
- */
+// Material 3 Expressive Text Input Prompt Dialog (JavaScript prompt()).
 @Composable
 fun PetalExpressiveTextPromptDialog(
     title: String,
@@ -216,14 +216,13 @@ fun PetalExpressiveTextPromptDialog(
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
+                style = PetalText.dialogTitle,
                 color = MaterialTheme.colorScheme.onSurface
             )
             if (!message.isNullOrBlank()) {
                 Text(
                     text = message,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = PetalText.dialogBody,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -258,7 +257,7 @@ fun PetalExpressiveTextPromptDialog(
                         .weight(1f)
                         .heightIn(min = 48.dp)
                 ) {
-                    Text(stringResource(R.string.ui_cancel), fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.ui_cancel), style = PetalText.button)
                 }
 
                 Button(
@@ -272,7 +271,7 @@ fun PetalExpressiveTextPromptDialog(
                         .weight(1f)
                         .heightIn(min = 48.dp)
                 ) {
-                    Text(stringResource(R.string.ui_ok), fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.ui_ok), style = PetalText.button)
                 }
             }
         }
@@ -280,7 +279,7 @@ fun PetalExpressiveTextPromptDialog(
 }
 
 
-/** One row of a web page <select> / menu list, flattened for the expressive picker. */
+// One row of a web page <select> / menu list, flattened for the expressive picker.
 data class PetalChoiceOption(
     val id: String,
     val label: String,
@@ -364,11 +363,8 @@ fun PetalExpressiveChoiceDialog(
                 if (!title.isNullOrBlank()) {
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        style = PetalText.sheetTitle,
                         color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 24.dp, vertical = 8.dp)
@@ -387,7 +383,7 @@ fun PetalExpressiveChoiceDialog(
                         .fillMaxWidth()
                         .heightIn(max = 420.dp)
                 ) {
-                    items(count = options.size, key = { options[it].id.ifEmpty { "${options[it].label}_$it" } }) { index ->
+                    items(count = options.size, key = { index -> "${index}_${options[index].id.ifEmpty { options[index].label }}" }) { index ->
                         val opt = options[index]
                         when {
                             opt.isSeparator -> HorizontalDivider(
@@ -397,8 +393,7 @@ fun PetalExpressiveChoiceDialog(
                             )
                             opt.isHeader -> Text(
                                 text = opt.label,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
+                                style = PetalText.sectionHeader,
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp)
                             )
@@ -410,8 +405,6 @@ fun PetalExpressiveChoiceDialog(
                                         .heightIn(min = 52.dp)
                                         .clickable(enabled = !opt.disabled) {
                                             try {
-                                                com.petal.browser.haptics.PetalHapticEngine.getInstance(context)
-                                                    .playIfEnabled(context, com.petal.browser.haptics.PetalHapticEngine.Pattern.CLICK, 0.7f)
                                             } catch (_: Exception) {}
 
                                             if (multiple) {
@@ -431,8 +424,9 @@ fun PetalExpressiveChoiceDialog(
                                 ) {
                                     Text(
                                         text = opt.label,
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal,
+                                        style = PetalText.listItemTitle.copy(
+                                            fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal
+                                        ),
                                         color = if (opt.disabled) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
                                                 else MaterialTheme.colorScheme.onSurface,
                                         modifier = Modifier.weight(1f)
@@ -484,7 +478,7 @@ fun PetalExpressiveChoiceDialog(
                                 .weight(1f)
                                 .heightIn(min = 48.dp)
                         ) {
-                            Text(stringResource(R.string.ui_cancel), fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.ui_cancel), style = PetalText.button)
                         }
 
                         Button(
@@ -494,7 +488,7 @@ fun PetalExpressiveChoiceDialog(
                                 .weight(1f)
                                 .heightIn(min = 48.dp)
                         ) {
-                            Text(stringResource(R.string.ui_ok), fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.ui_ok), style = PetalText.button)
                         }
                     }
                 }
@@ -524,7 +518,7 @@ private val PetalColorPresets = listOf(
     0xFF757575.toInt(), 0xFF000000.toInt(), 0xFFFFFFFF.toInt()
 )
 
-/** Material 3 Expressive colour picker for <input type="color">. */
+// Material 3 Expressive colour picker for <input type="color">.
 @Composable
 fun PetalExpressiveColorDialog(
     title: String?,
@@ -549,8 +543,7 @@ fun PetalExpressiveColorDialog(
     PetalExpressiveDialog(onDismissRequest = onDismiss) {
         Text(
             text = if (title.isNullOrBlank()) "Pick a colour" else title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
+            style = PetalText.dialogTitle,
             color = MaterialTheme.colorScheme.onSurface
         )
         Box(
@@ -585,7 +578,7 @@ fun PetalExpressiveColorDialog(
         }
         listOf(Triple("R", r, 0), Triple("G", g, 1), Triple("B", b, 2)).forEach { (label, value, idx) ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, modifier = Modifier.width(24.dp))
+                Text(label, style = PetalText.rowTitle, modifier = Modifier.width(24.dp))
                 PetalSlider(
                     value = value,
                     onValueChange = {
@@ -595,7 +588,7 @@ fun PetalExpressiveColorDialog(
                     valueRange = 0f..255f,
                     modifier = Modifier.weight(1f)
                 )
-                Text(value.toInt().toString(), style = MaterialTheme.typography.labelMedium, modifier = Modifier.width(36.dp))
+                Text(value.toInt().toString(), style = PetalText.value, modifier = Modifier.width(36.dp))
             }
         }
         TextField(
@@ -636,7 +629,7 @@ fun PetalExpressiveColorDialog(
                     .weight(1f)
                     .heightIn(min = 48.dp)
             ) {
-                Text(stringResource(R.string.ui_cancel), fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.ui_cancel), style = PetalText.button)
             }
 
             Button(
@@ -650,7 +643,7 @@ fun PetalExpressiveColorDialog(
                     .weight(1f)
                     .heightIn(min = 48.dp)
             ) {
-                Text(stringResource(R.string.ui_ok), fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.ui_ok), style = PetalText.button)
             }
         }
     }
@@ -682,10 +675,7 @@ private fun petalParseTime(mode: String, v: String?): java.time.LocalTime? {
     } catch (_: Throwable) { null }
 }
 
-/**
- * Material 3 Expressive date / time / month / week / datetime-local picker.
- * mode: "date", "month", "week", "time", "datetime-local".
- */
+// Material 3 Expressive date / time / month / week / datetime-local picker. mode: "date", "month", "week", "time", "datetime-local".
 @Composable
 fun PetalExpressiveDateTimeDialog(
     title: String?,
@@ -753,10 +743,10 @@ fun PetalExpressiveDateTimeDialog(
                     onClick = { if (goesToTime) step = 1 else onConfirm(result()) },
                     modifier = Modifier.heightIn(min = 48.dp),
                     shape = RoundedCornerShape(16.dp)
-                ) { Text(if (goesToTime) "Next" else stringResource(R.string.ui_ok), fontWeight = FontWeight.Bold) }
+                ) { Text(if (goesToTime) "Next" else stringResource(R.string.ui_ok), style = PetalText.button) }
             },
             dismissButton = {
-                TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.ui_cancel)) }
+                TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.ui_cancel), style = PetalText.button) }
             }
         ) {
             DatePicker(state = dateState, showModeToggle = false)
@@ -765,8 +755,7 @@ fun PetalExpressiveDateTimeDialog(
         PetalExpressiveDialog(onDismissRequest = onDismiss) {
             Text(
                 text = if (title.isNullOrBlank()) "Select time" else title,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
+                style = PetalText.dialogTitle,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -789,7 +778,7 @@ fun PetalExpressiveDateTimeDialog(
                             .weight(1f)
                             .heightIn(min = 48.dp)
                     ) {
-                        Text("Back", fontWeight = FontWeight.SemiBold)
+                        Text("Back", style = PetalText.button)
                     }
                 }
                 Button(
@@ -803,7 +792,7 @@ fun PetalExpressiveDateTimeDialog(
                         .weight(1f)
                         .heightIn(min = 48.dp)
                 ) {
-                    Text(stringResource(R.string.ui_cancel), fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.ui_cancel), style = PetalText.button)
                 }
                 Button(
                     onClick = { onConfirm(result()) },
@@ -816,16 +805,14 @@ fun PetalExpressiveDateTimeDialog(
                         .weight(1f)
                         .heightIn(min = 48.dp)
                 ) {
-                    Text(stringResource(R.string.ui_ok), fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.ui_ok), style = PetalText.button)
                 }
             }
         }
     }
 }
 
-/**
- * Material 3 Expressive Authentication Prompt Dialog (HTTP Basic / Digest Auth).
- */
+// Material 3 Expressive Authentication Prompt Dialog (HTTP Basic / Digest Auth).
 @Composable
 fun PetalExpressiveAuthPromptDialog(
     title: String,
@@ -842,14 +829,13 @@ fun PetalExpressiveAuthPromptDialog(
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
+                style = PetalText.dialogTitle,
                 color = MaterialTheme.colorScheme.onSurface
             )
             if (!message.isNullOrBlank()) {
                 Text(
                     text = message,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = PetalText.dialogBody,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -903,7 +889,7 @@ fun PetalExpressiveAuthPromptDialog(
                         .weight(1f)
                         .heightIn(min = 48.dp)
                 ) {
-                    Text(stringResource(R.string.ui_cancel), fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.ui_cancel), style = PetalText.button)
                 }
 
                 Button(
@@ -917,16 +903,14 @@ fun PetalExpressiveAuthPromptDialog(
                         .weight(1f)
                         .heightIn(min = 48.dp)
                 ) {
-                    Text(stringResource(R.string.ui_sign_in), fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.ui_sign_in), style = PetalText.button)
                 }
             }
         }
     }
 }
 
-/**
- * Java Interop Bridge to render pure Material 3 Expressive Prompts directly from GeckoView.
- */
+// Java Interop Bridge to render pure Material 3 Expressive Prompts directly from GeckoView.
 object PetalExpressivePromptBridge {
 
     @JvmStatic
@@ -936,7 +920,11 @@ object PetalExpressivePromptBridge {
         message: String?,
         onConfirm: Runnable
     ) {
-        val activity = findActivity(context) ?: return
+        val activity = findActivity(context) ?: run { onConfirm.run(); return }
+        val resolved = java.util.concurrent.atomic.AtomicBoolean(false)
+        fun finishAlert() {
+            if (resolved.compareAndSet(false, true)) onConfirm.run()
+        }
         var dialog: androidx.appcompat.app.AlertDialog? = null
         val composeView = androidx.compose.ui.platform.ComposeView(activity).apply {
             setViewTreeLifecycleOwner(activity)
@@ -948,14 +936,14 @@ object PetalExpressivePromptBridge {
                     PetalExpressiveAlertDialog(
                         onDismissRequest = {
                             try { dialog?.dismiss() } catch (_: Exception) {}
-                            onConfirm.run()
+                            finishAlert()
                         },
                         title = title,
                         message = message,
                         confirmText = stringResource(R.string.ui_ok),
                         onConfirm = {
                             try { dialog?.dismiss() } catch (_: Exception) {}
-                            onConfirm.run()
+                            finishAlert()
                         },
                         dismissText = null
                     )
@@ -965,10 +953,15 @@ object PetalExpressivePromptBridge {
         val builder = com.petal.browser.ui.components.PetalAlertDialogBuilder(activity)
             .setView(composeView)
             .setCancelable(true)
-            .setOnCancelListener { onConfirm.run() }
-        dialog = builder.create().apply {
-            window?.setBackgroundDrawableResource(android.R.color.transparent)
-            show()
+            .setOnCancelListener { finishAlert() }
+            .setOnDismissListener { finishAlert() }
+        try {
+            dialog = builder.create().apply {
+                window?.setBackgroundDrawableResource(android.R.color.transparent)
+                show()
+            }
+        } catch (_: Exception) {
+            finishAlert()
         }
     }
 
@@ -980,7 +973,11 @@ object PetalExpressivePromptBridge {
         onConfirm: Runnable,
         onCancel: Runnable
     ) {
-        val activity = findActivity(context) ?: return
+        val activity = findActivity(context) ?: run { onCancel.run(); return }
+        val resolved = java.util.concurrent.atomic.AtomicBoolean(false)
+        fun completeOnce(action: Runnable) {
+            if (resolved.compareAndSet(false, true)) action.run()
+        }
         var dialog: androidx.appcompat.app.AlertDialog? = null
         val composeView = androidx.compose.ui.platform.ComposeView(activity).apply {
             setViewTreeLifecycleOwner(activity)
@@ -992,19 +989,19 @@ object PetalExpressivePromptBridge {
                     PetalExpressiveAlertDialog(
                         onDismissRequest = {
                             try { dialog?.dismiss() } catch (_: Exception) {}
-                            onCancel.run()
+                            completeOnce(onCancel)
                         },
                         title = title,
                         message = message,
                         confirmText = stringResource(R.string.ui_ok),
                         onConfirm = {
                             try { dialog?.dismiss() } catch (_: Exception) {}
-                            onConfirm.run()
+                            completeOnce(onConfirm)
                         },
                         dismissText = stringResource(R.string.ui_cancel),
                         onDismiss = {
                             try { dialog?.dismiss() } catch (_: Exception) {}
-                            onCancel.run()
+                            completeOnce(onCancel)
                         }
                     )
                 }
@@ -1013,10 +1010,15 @@ object PetalExpressivePromptBridge {
         val builder = com.petal.browser.ui.components.PetalAlertDialogBuilder(activity)
             .setView(composeView)
             .setCancelable(true)
-            .setOnCancelListener { onCancel.run() }
-        dialog = builder.create().apply {
-            window?.setBackgroundDrawableResource(android.R.color.transparent)
-            show()
+            .setOnCancelListener { completeOnce(onCancel) }
+            .setOnDismissListener { completeOnce(onCancel) }
+        try {
+            dialog = builder.create().apply {
+                window?.setBackgroundDrawableResource(android.R.color.transparent)
+                show()
+            }
+        } catch (_: Exception) {
+            completeOnce(onCancel)
         }
     }
 
@@ -1090,7 +1092,8 @@ object PetalExpressivePromptBridge {
         onConfirm: java.util.function.Consumer<String>,
         onCancel: Runnable
     ) {
-        val activity = findActivity(context) ?: return
+        val activity = findActivity(context) ?: run { onCancel.run(); return }
+        val resolved = java.util.concurrent.atomic.AtomicBoolean(false)
         var dialog: androidx.appcompat.app.AlertDialog? = null
         val composeView = androidx.compose.ui.platform.ComposeView(activity).apply {
             setViewTreeLifecycleOwner(activity)
@@ -1104,12 +1107,16 @@ object PetalExpressivePromptBridge {
                         message = message,
                         defaultValue = defaultValue ?: "",
                         onConfirm = { value ->
-                            try { dialog?.dismiss() } catch (_: Exception) {}
-                            onConfirm.accept(value)
+                            if (resolved.compareAndSet(false, true)) {
+                                try { dialog?.dismiss() } catch (_: Exception) {}
+                                onConfirm.accept(value)
+                            }
                         },
                         onDismiss = {
-                            try { dialog?.dismiss() } catch (_: Exception) {}
-                            onCancel.run()
+                            if (resolved.compareAndSet(false, true)) {
+                                try { dialog?.dismiss() } catch (_: Exception) {}
+                                onCancel.run()
+                            }
                         }
                     )
                 }
@@ -1118,10 +1125,15 @@ object PetalExpressivePromptBridge {
         val builder = com.petal.browser.ui.components.PetalAlertDialogBuilder(activity)
             .setView(composeView)
             .setCancelable(true)
-            .setOnCancelListener { onCancel.run() }
-        dialog = builder.create().apply {
-            window?.setBackgroundDrawableResource(android.R.color.transparent)
-            show()
+            .setOnCancelListener { if (resolved.compareAndSet(false, true)) onCancel.run() }
+            .setOnDismissListener { if (resolved.compareAndSet(false, true)) onCancel.run() }
+        try {
+            dialog = builder.create().apply {
+                window?.setBackgroundDrawableResource(android.R.color.transparent)
+                show()
+            }
+        } catch (_: Exception) {
+            if (resolved.compareAndSet(false, true)) onCancel.run()
         }
     }
 
@@ -1135,7 +1147,8 @@ object PetalExpressivePromptBridge {
         onConfirm: java.util.function.BiConsumer<String, String>,
         onCancel: Runnable
     ) {
-        val activity = findActivity(context) ?: return
+        val activity = findActivity(context) ?: run { onCancel.run(); return }
+        val resolved = java.util.concurrent.atomic.AtomicBoolean(false)
         var dialog: androidx.appcompat.app.AlertDialog? = null
         val composeView = androidx.compose.ui.platform.ComposeView(activity).apply {
             setViewTreeLifecycleOwner(activity)
@@ -1150,12 +1163,16 @@ object PetalExpressivePromptBridge {
                         isPasswordOnly = isPasswordOnly,
                         initialUsername = initialUsername ?: "",
                         onConfirm = { user, pass ->
-                            try { dialog?.dismiss() } catch (_: Exception) {}
-                            onConfirm.accept(user, pass)
+                            if (resolved.compareAndSet(false, true)) {
+                                try { dialog?.dismiss() } catch (_: Exception) {}
+                                onConfirm.accept(user, pass)
+                            }
                         },
                         onDismiss = {
-                            try { dialog?.dismiss() } catch (_: Exception) {}
-                            onCancel.run()
+                            if (resolved.compareAndSet(false, true)) {
+                                try { dialog?.dismiss() } catch (_: Exception) {}
+                                onCancel.run()
+                            }
                         }
                     )
                 }
@@ -1164,10 +1181,15 @@ object PetalExpressivePromptBridge {
         val builder = com.petal.browser.ui.components.PetalAlertDialogBuilder(activity)
             .setView(composeView)
             .setCancelable(true)
-            .setOnCancelListener { onCancel.run() }
-        dialog = builder.create().apply {
-            window?.setBackgroundDrawableResource(android.R.color.transparent)
-            show()
+            .setOnCancelListener { if (resolved.compareAndSet(false, true)) onCancel.run() }
+            .setOnDismissListener { if (resolved.compareAndSet(false, true)) onCancel.run() }
+        try {
+            dialog = builder.create().apply {
+                window?.setBackgroundDrawableResource(android.R.color.transparent)
+                show()
+            }
+        } catch (_: Exception) {
+            if (resolved.compareAndSet(false, true)) onCancel.run()
         }
     }
 
@@ -1183,6 +1205,7 @@ object PetalExpressivePromptBridge {
     ) {
         val activity = findActivity(context) ?: run { onCancel.run(); return }
         var dialog: com.google.android.material.bottomsheet.BottomSheetDialog? = null
+        var unbindBlur: (() -> Unit)? = null
         var finished = false
         val composeView = androidx.compose.ui.platform.ComposeView(activity).apply {
             setViewTreeLifecycleOwner(activity)
@@ -1228,7 +1251,18 @@ object PetalExpressivePromptBridge {
                     onCancel.run()
                 }
             }
+            setOnShowListener {
+                // Live blur behind the sheet; keeps the sheet's own dim when blur is off.
+                window?.let { w ->
+                    unbindBlur?.invoke()
+                    unbindBlur = com.petal.browser.ui.blur.bindPetalWindowBlur(
+                        activity, w, com.petal.browser.ui.blur.PetalBlurSurface.SHEETS, fallbackDim = null
+                    )
+                }
+            }
             setOnDismissListener {
+                unbindBlur?.invoke()
+                unbindBlur = null
                 if (!finished) {
                     finished = true
                     onCancel.run()
@@ -1267,6 +1301,19 @@ object PetalExpressivePromptBridge {
             .setOnCancelListener { complete { onCancel.run() } }
             .create().apply {
                 window?.setBackgroundDrawableResource(android.R.color.transparent)
+                var unbindBlur: (() -> Unit)? = null
+                setOnShowListener {
+                    window?.let { w ->
+                        unbindBlur?.invoke()
+                        unbindBlur = com.petal.browser.ui.blur.bindPetalWindowBlur(
+                            activity, w, com.petal.browser.ui.blur.PetalBlurSurface.DIALOGS, fallbackDim = null
+                        )
+                    }
+                }
+                setOnDismissListener {
+                    unbindBlur?.invoke()
+                    unbindBlur = null
+                }
                 show()
             }
     }

@@ -7,7 +7,6 @@ import com.petal.browser.engine.gecko.PetalEngineStore
 
 /**
  * PetalCustomTabsService
- * ─────────────────────────────────────────────────────────────────────────
  * Bound service extending Mozilla Android Components [AbstractCustomTabsService].
  * Enables external third-party apps to discover Petal as an official Custom Tabs provider,
  * establish warm sessions, and speculatively warm up GeckoView.
@@ -18,6 +17,6 @@ class PetalCustomTabsService : AbstractCustomTabsService() {
     }
 
     override val customTabsServiceStore: CustomTabsServiceStore by lazy {
-        CustomTabsServiceStore()
+        PetalEngineStore.getCustomTabsServiceStore()
     }
 }

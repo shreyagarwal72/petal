@@ -1,5 +1,7 @@
 package com.petal.browser.ui.theme
 
+import com.petal.browser.ui.components.PetalSpring
+
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -13,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,6 +47,7 @@ import androidx.graphics.shapes.RoundedPolygon
 import androidx.graphics.shapes.toPath
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.min
+import androidx.compose.material3.Icon
 
 // ============================================================================
 // Petal expressive shape engine.
@@ -57,14 +59,14 @@ import kotlin.math.min
 //   * an "amount" setting decides how many surfaces get expressive shapes
 // ============================================================================
 
-/** How many surfaces use expressive shapes. Same three modes as the keyboard app. */
+// How many surfaces use expressive shapes. Same three modes as the keyboard app.
 enum class ExpressiveShapeAmount { FULL, ACCENTS, NONE;
     companion object {
         fun fromId(id: String?): ExpressiveShapeAmount = entries.firstOrNull { it.name == id } ?: FULL
     }
 }
 
-/** Shapes that can be used for buttons. All of them come straight from MaterialShapes. */
+// Shapes that can be used for buttons. All of them come straight from MaterialShapes.
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 enum class ExpressiveButtonPreset(val id: String, val title: String) {
     COOKIE_12("COOKIE_12", "Cookie"),
@@ -75,7 +77,8 @@ enum class ExpressiveButtonPreset(val id: String, val title: String) {
     SOFT_BURST("SOFT_BURST", "Soft burst"),
     PUFFY("PUFFY", "Puffy"),
     PILL("PILL", "Pill"),
-    CIRCLE("CIRCLE", "Circle");
+    CIRCLE("CIRCLE", "Circle"),
+    GHOSTISH("GHOSTISH", "Ghostish");
 
     val polygon: RoundedPolygon
         get() = when (this) {
@@ -88,29 +91,30 @@ enum class ExpressiveButtonPreset(val id: String, val title: String) {
             PUFFY -> androidx.compose.material3.MaterialShapes.Puffy
             PILL -> androidx.compose.material3.MaterialShapes.Pill
             CIRCLE -> androidx.compose.material3.MaterialShapes.Circle
+            GHOSTISH -> androidx.compose.material3.MaterialShapes.Ghostish
         }
 
     companion object {
         fun fromId(id: String?): ExpressiveButtonPreset = entries.firstOrNull { it.id == id } ?: COOKIE_12
 
-        /** Shapes cycled through for neighbouring buttons so a row never looks stamped. */
+        // Shapes cycled through for neighbouring buttons so a row never looks stamped.
         val variety = listOf(COOKIE_12, SUNNY, FLOWER, COOKIE_9, CLOVER_4, SOFT_BURST)
     }
 }
 
-/** SharedPreferences keys for the shape system. */
+// SharedPreferences keys for the shape system.
 object PetalShapePrefs {
     const val KEY_BUTTON_PRESET = "sp_button_shape_preset"
     const val KEY_SHAPE_AMOUNT = "sp_shape_amount"
 }
 
-/** Live, snapshot-backed settings. PetalTheme keeps these in sync with the preferences. */
+// Live, snapshot-backed settings. PetalTheme keeps these in sync with the preferences.
 object PetalShapeState {
     var preset by mutableStateOf(ExpressiveButtonPreset.COOKIE_12)
     var amount by mutableStateOf(ExpressiveShapeAmount.FULL)
     var enabled by mutableStateOf(true)
 
-    /** The preset buttons should currently use, honouring "no shapes" and the master switch. */
+    // The preset buttons should currently use, honouring "no shapes" and the master switch.
     val effectivePreset: ExpressiveButtonPreset
         get() = if (!enabled || amount == ExpressiveShapeAmount.NONE) ExpressiveButtonPreset.CIRCLE else preset
 }
@@ -127,7 +131,7 @@ private fun unitPath(preset: ExpressiveButtonPreset): android.graphics.Path =
         android.graphics.Path().also { preset.polygon.normalized().toPath(it) }
     }
 
-/** Writes [preset] into [path], scaled to a circle of [radius] centred on ([cx], [cy]). */
+// Writes [preset] into [path], scaled to a circle of [radius] centred on ([cx], [cy]).
 fun buildExpressivePath(
     preset: ExpressiveButtonPreset,
     cx: Float,
@@ -161,10 +165,7 @@ val ExpressiveShadowShape: Shape = object : Shape {
     }
 }
 
-/**
- * Returns a convex shadow shape if [this] shape is an expressive concave shape,
- * avoiding SkBaseShadowTessellator::computeConcaveShadow ANRs on Android HWUI.
- */
+// Returns a convex shadow shape if [this] shape is an expressive concave shape, avoiding SkBaseShadowTessellator::computeConcaveShadow ANRs on Android HWUI.
 fun Shape.toSafeShadowShape(): Shape = when (this) {
     ExpressiveButtonShape, ExpressiveAccentShape -> ExpressiveShadowShape
     is ExpressiveShape -> ExpressiveShadowShape
@@ -172,13 +173,16 @@ fun Shape.toSafeShadowShape(): Shape = when (this) {
     else -> ExpressiveShadowShape
 }
 
-/** A fixed expressive shape for clip / background / Surface. */
+// A fixed expressive shape for clip / background / Surface.
 class ExpressiveShape(private val preset: ExpressiveButtonPreset) : Shape {
     val shadowShape: Shape get() = ExpressiveShadowShape
 
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline =
         buildOutline(preset, size)
 }
+
+// Fixed ghost-shaped outline used by [com.petal.browser.ui.components.PetalGhostSearchButton].
+val GhostishSearchShape: Shape = ExpressiveShape(ExpressiveButtonPreset.GHOSTISH)
 
 private fun buildOutline(preset: ExpressiveButtonPreset, size: Size): Outline {
     val minSide = min(size.width, size.height)
@@ -207,7 +211,7 @@ object ExpressiveButtonShape : Shape {
         buildOutline(PetalShapeState.effectivePreset, size)
 }
 
-/** Shape for the main accent buttons (header, FAB-like): ignores "accents only" but honours "none". */
+// Shape for the main accent buttons (header, FAB-like): ignores "accents only" but honours "none".
 object ExpressiveAccentShape : Shape {
     val shadowShape: Shape get() = ExpressiveShadowShape
 
@@ -238,10 +242,7 @@ fun Modifier.expressiveBackground(
 // Buttons
 // ----------------------------------------------------------------------------
 
-/**
- * The Petal version of the keyboard's CookieButton: an expressive shape that squashes and turns
- * on press, then springs back.
- */
+// The Petal version of the keyboard's CookieButton: an expressive shape that squashes and turns on press, then springs back.
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ExpressiveShapeButton(
@@ -258,12 +259,12 @@ fun ExpressiveShapeButton(
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
         if (pressed) 0.86f else 1f,
-        spring(dampingRatio = 0.45f, stiffness = 600f),
+        PetalSpring.quick(),
         label = "expressiveButtonScale",
     )
     val rot by animateFloatAsState(
         if (pressed) 25f else 0f,
-        spring(dampingRatio = 0.6f, stiffness = 300f),
+        PetalSpring.quick(),
         label = "expressiveButtonRotation",
     )
     val shapePreset = preset ?: PetalShapeState.effectivePreset
@@ -289,7 +290,7 @@ fun ExpressiveShapeButton(
     )
 }
 
-/** Icon inside an [ExpressiveShapeButton]. */
+// Icon inside an [ExpressiveShapeButton].
 @Composable
 fun ExpressiveIconButton(
     icon: ImageVector,

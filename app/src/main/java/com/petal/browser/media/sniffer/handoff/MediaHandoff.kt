@@ -62,15 +62,15 @@ data class MediaHandoff(
     val origin: String? = null,
     val headers: Map<String, String> = emptyMap()
 ) {
-    /** True if this handoff represents a live stream (duration unknown or Infinity). */
+    // True if this handoff represents a live stream (duration unknown or Infinity).
     val isLiveStream: Boolean
         get() = durationMs == null || durationMs <= 0L
 
-    /** Playback position as seconds (for logging / display). */
+    // Playback position as seconds (for logging / display).
     val currentPositionSeconds: Float
         get() = currentPositionMs / 1000f
 
-    /** Duration as seconds, or null for live streams. */
+    // Duration as seconds, or null for live streams.
     val durationSeconds: Float?
         get() = durationMs?.let { it / 1000f }
 }

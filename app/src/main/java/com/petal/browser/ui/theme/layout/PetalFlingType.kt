@@ -1,8 +1,6 @@
 package com.petal.browser.ui.theme.layout
 
-/**
- * Fling velocity and physics decay styles ported from ImageToolbox.
- */
+// Fling velocity and physics decay styles ported from ImageToolbox.
 enum class PetalFlingType(val key: String, val title: String, val subtitle: String) {
     DEFAULT("DEFAULT", "Android Native", "Standard platform physics decay curve"),
     SMOOTH("SMOOTH", "Smooth", "Gentle deceleration with soft momentum roll-off"),

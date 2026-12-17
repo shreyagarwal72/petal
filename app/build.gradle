@@ -10,7 +10,7 @@ def releaseKeyPassword = providers.gradleProperty("RELEASE_KEY_PASSWORD").orNull
 
 android {
 
-    compileSdk 36
+    compileSdk 37
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -25,8 +25,8 @@ android {
         applicationId "com.petal.browser"
         minSdkVersion 26
         targetSdkVersion 36
-        versionCode 480
-        versionName "4.8"
+        versionCode 490
+        versionName "4.9"
         multiDexEnabled true
         vectorDrawables.useSupportLibrary = true
         resConfigs "ar", "b+hi+Latn", "b+sr+Latn", "cs", "de", "el", "es", "et", "fa", "fr", "he", "hi", "hu", "id", "it", "ja", "nl", "pl", "pt", "ro", "ru", "sr", "sv", "tr", "uk", "vi", "zh", "zh-rTW"
@@ -35,43 +35,13 @@ android {
                 abiFilters 'arm64-v8a'
             }
         }
-    }
-
-    flavorDimensions = ["distribution"]
-    productFlavors {
-        github {
-            dimension "distribution"
-            buildConfigField "boolean", "IS_PLAY_STORE_BUILD", "false"
-            buildConfigField "boolean", "IS_FDROID_BUILD", "false"
-            buildConfigField "String", "DISTRIBUTION_CHANNEL", "\"github\""
-        }
-        play {
-            dimension "distribution"
-            buildConfigField "boolean", "IS_PLAY_STORE_BUILD", "true"
-            buildConfigField "boolean", "IS_FDROID_BUILD", "false"
-            buildConfigField "String", "DISTRIBUTION_CHANNEL", "\"play\""
-        }
-        fdroid {
-            dimension "distribution"
-            buildConfigField "boolean", "IS_PLAY_STORE_BUILD", "false"
-            buildConfigField "boolean", "IS_FDROID_BUILD", "true"
-            buildConfigField "String", "DISTRIBUTION_CHANNEL", "\"fdroid\""
-        }
-    }
-
-    sourceSets {
-        github {
-            java.srcDirs += ['src/ads/java', 'src/noPlay/java']
-            kotlin.srcDirs += ['src/ads/java', 'src/noPlay/java']
-        }
-        play {
-            java.srcDirs += ['src/ads/java', 'src/play/java']
-            kotlin.srcDirs += ['src/ads/java', 'src/play/java']
-        }
-        fdroid {
-            java.srcDirs += ['src/noAds/java', 'src/noPlay/java']
-            kotlin.srcDirs += ['src/noAds/java', 'src/noPlay/java']
-        }
+        buildConfigField "boolean", "ENABLE_ACCESSIBILITY_ISLAND", "false"
+        buildConfigField "boolean", "IS_PLAY_STORE_BUILD", "false"
+        buildConfigField "boolean", "IS_FDROID_BUILD", "false"
+        buildConfigField "String", "DISTRIBUTION_CHANNEL", "\"release\""
+        // Ratings & reviews (Firebase, free Spark plan). Public web values; Firestore rules protect data.
+        buildConfigField "String", "FIREBASE_API_KEY", "\"${project.findProperty('PETAL_FIREBASE_API_KEY') ?: ''}\""
+        buildConfigField "String", "FIREBASE_PROJECT_ID", "\"${project.findProperty('PETAL_FIREBASE_PROJECT_ID') ?: ''}\""
     }
 
     def isBundleTask = gradle.startParameter.taskNames.any { it.toLowerCase().contains('bundle') }
@@ -148,6 +118,11 @@ android {
         checkReleaseBuilds false
         disable 'MissingTranslation'
     }
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+        }
+    }
     namespace 'com.petal.browser'
 
     // youtubedl-android (Chaquopy/Python) unzips libpython.zip.so from disk at runtime via
@@ -160,11 +135,7 @@ android {
         jniLibs {
             useLegacyPackaging true
             pickFirsts += ['**/libxul.so', '**/libc++_shared.so', '**/libmozglue.so']
-            // These are ZIP archives (Python interpreter, ffmpeg, aria2c binaries bundled by
-            // youtubedl-android), not ELF shared objects — named .so only so useLegacyPackaging
-            // extracts them to disk for the library's own ZipFile/RandomAccessFile access.
-            // Excluding them from stripping prevents llvm-strip from failing on non-ELF input.
-            keepDebugSymbols += ['**/libaria2c.zip.so', '**/libffmpeg.zip.so', '**/libpython.zip.so']
+            keepDebugSymbols += ['**/libffmpeg.zip.so', '**/libpython.zip.so']
         }
         resources {
             pickFirsts += ['META-INF/DEPENDENCIES', 'META-INF/LICENSE*', 'META-INF/NOTICE*']
@@ -194,26 +165,22 @@ configurations.all {
     exclude group: 'org.mozilla.geckoview', module: 'geckoview-omni'
     exclude group: 'org.mozilla.geckoview', module: 'geckoview-beta-omni'
     resolutionStrategy {
-        force 'org.mozilla.geckoview:geckoview-beta:161.0.20261113104103'
-        force 'org.jetbrains.kotlin:kotlin-stdlib:2.4.0'
-        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.4.0'
-        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.4.0'
-        force 'org.jetbrains.kotlin:kotlin-stdlib-common:2.4.0'
-        force 'org.jetbrains.kotlin:kotlin-reflect:2.4.0'
+        force 'org.mozilla.geckoview:geckoview-beta:161.0.20261118090429'
+        force 'org.jetbrains.kotlin:kotlin-stdlib:2.4.21'
+        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.4.21'
+        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.4.21'
+        force 'org.jetbrains.kotlin:kotlin-stdlib-common:2.4.21'
+        force 'org.jetbrains.kotlin:kotlin-reflect:2.4.21'
         // Dagger/Hilt (>= 2.57) no longer shades kotlin-metadata-jvm. Its bundled reader tops out at
-        // Kotlin metadata 2.3.0. This was forced to 2.4.0 to match Mozilla Components 155's metadata
-        // version. UNVERIFIED for Components 156 — if 156 ships newer Kotlin metadata than 2.4.0,
-        // this force may need bumping too, or this whole block may become unnecessary if Hilt's
-        // bundled reader has since been updated. Check the build error here first if compilation fails.
-        force 'org.jetbrains.kotlin:kotlin-metadata-jvm:2.4.0'
+        // Kotlin metadata 2.3.0. Forced to match Mozilla Components and Kotlin compiler metadata.
+        force 'org.jetbrains.kotlin:kotlin-metadata-jvm:2.4.21'
     }
 }
 
 dependencies {
     implementation 'com.google.android.material:material:1.14.0'
     implementation 'androidx.preference:preference:1.2.1'
-    githubImplementation 'com.google.android.gms:play-services-ads:25.5.0'
-    playImplementation 'com.google.android.gms:play-services-ads:25.5.0'
+    implementation 'androidx.work:work-runtime-ktx:2.10.0'
     implementation 'androidx.fragment:fragment:1.9.1'
     implementation 'androidx.media:media:1.8.0'
     implementation 'androidx.webkit:webkit:1.18.0'
@@ -242,7 +209,9 @@ dependencies {
     implementation 'androidx.profileinstaller:profileinstaller:1.4.1'
     implementation 'androidx.activity:activity-ktx:1.13.0'
     implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.11.0'
+    implementation 'androidx.lifecycle:lifecycle-process:2.11.0'
     implementation 'androidx.savedstate:savedstate-ktx:1.5.0'
+    implementation 'androidx.exifinterface:exifinterface:1.4.0'
 
     // Compose Dependencies
     implementation platform('androidx.compose:compose-bom:2026.09.00')
@@ -263,10 +232,18 @@ dependencies {
     implementation 'androidx.browser:browser:1.10.0'
     implementation 'androidx.navigation:navigation-compose:2.10.2'
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    // Persistent download queue
+    implementation 'androidx.room:room-runtime:2.7.2'
+    implementation 'androidx.room:room-ktx:2.7.2'
+    ksp 'androidx.room:room-compiler:2.7.2'
+    // Native yt-dlp (Python via Chaquopy-style bundle) + ffmpeg for merging. Resolved from Maven Central.
+    implementation 'io.github.junkfood02.youtubedl-android:library:0.18.1'
+    implementation 'io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1'
     implementation 'io.coil-kt:coil-compose:2.7.0'
     implementation 'io.coil-kt:coil-gif:2.7.0'
     // Real liquid glass (backdrop blur + lens refraction + specular rim); same library SimpMusic uses
     implementation 'io.github.kyant0:backdrop:2.0.1'
+
     // Pure-Java barcode/QR decoding for the FOSS Snap Photo scanner.
     implementation 'com.google.zxing:core:3.5.4'
 
@@ -279,6 +256,13 @@ dependencies {
     // replaces the old WebView-cookie account sync)
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0'
 
+    // Unit tests (JVM)
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+    // Existing tests import org.mockito.kotlin but no mockito dependency was declared anywhere.
+    testImplementation 'org.mockito.kotlin:mockito-kotlin:5.4.0'
+    testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0'
+
     // Legacy Google Sign-In (play-services-auth). Deprecated by Google in favor of
     // Credential Manager, but kept as the active sign-in path here as a workaround for a
     // known, still-open Credential Manager / Play Services bug ("[16] Account reauth
@@ -286,9 +270,11 @@ dependencies {
     // see https://github.com/android/identity-samples/issues/90) that some devices hit
     // even with fully correct OAuth configuration.
 
-    // Google Play In-App Updates (Play flavor only: FOSS/GitHub builds have zero Play dependencies)
-    playImplementation 'com.google.android.play:app-update:2.1.0'
-    playImplementation 'com.google.android.play:app-update-ktx:2.1.0'
+    // Google Play In-App Updates & Reviews
+    implementation 'com.google.android.play:app-update:2.1.0'
+    implementation 'com.google.android.play:app-update-ktx:2.1.0'
+    implementation 'com.google.android.play:review:2.0.2'
+    implementation 'com.google.android.play:review-ktx:2.0.2'
 
     // AndroidX Biometric for hardware biometric & device credential lock
     implementation 'androidx.biometric:biometric:1.2.0-alpha05'
@@ -296,78 +282,68 @@ dependencies {
 
     // Google ML Kit On-Device Recognition APIs
 
-    // yt-dlp (via youtubedl-android) — powers Petal Social Downloader for YouTube,
-    // Instagram, TikTok, Twitter/X, Facebook, Reddit, and 1800+ more platforms.
-    implementation 'io.github.junkfood02.youtubedl-android:library:0.18.1'
-    implementation 'io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1'
-    implementation 'io.github.junkfood02.youtubedl-android:aria2c:0.18.1'
-
-    // Mozilla GeckoView & Android Components (161.0b3 / GeckoView Beta 161)
-    implementation 'org.mozilla.geckoview:geckoview-beta:161.0.20261113104103'
-    implementation('org.mozilla.components:browser-engine-gecko:161.0b3') {
+    // Mozilla GeckoView & Android Components (161.0b5 / GeckoView Beta 161)
+    implementation 'org.mozilla.geckoview:geckoview-beta:161.0.20261118090429'
+    implementation('org.mozilla.components:browser-engine-gecko:161.0b5') {
         exclude group: 'org.mozilla.geckoview', module: 'geckoview-omni'
         exclude group: 'org.mozilla.geckoview', module: 'geckoview-beta-omni'
     }
-    implementation 'org.mozilla.components:concept-engine:161.0b3'
-    implementation 'org.mozilla.components:concept-toolbar:161.0b3'
-    implementation 'org.mozilla.components:browser-errorpages:161.0b3'
-    implementation 'org.mozilla.components:browser-state:161.0b3'
-    implementation 'org.mozilla.components:browser-session-storage:161.0b3'
-    implementation 'org.mozilla.components:lib-state:161.0b3'
-    implementation 'org.mozilla.components:support-base:161.0b3'
-    implementation 'org.mozilla.components:support-utils:161.0b3'
+    implementation 'org.mozilla.components:concept-engine:161.0b5'
+    implementation 'org.mozilla.components:concept-toolbar:161.0b5'
+    implementation 'org.mozilla.components:browser-errorpages:161.0b5'
+    implementation 'org.mozilla.components:browser-state:161.0b5'
+    implementation 'org.mozilla.components:browser-session-storage:161.0b5'
+    implementation 'org.mozilla.components:lib-state:161.0b5'
+    implementation 'org.mozilla.components:support-base:161.0b5'
+    implementation 'org.mozilla.components:support-utils:161.0b5'
 
-    // Android Components Features (161.0b3)
-    implementation 'org.mozilla.components:feature-session:161.0b3'
+    // Android Components Features (161.0b5)
+    implementation 'org.mozilla.components:feature-session:161.0b5'
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.2.0'
-    implementation 'org.mozilla.components:feature-prompts:161.0b3'
-    implementation 'org.mozilla.components:feature-sitepermissions:161.0b3'
-    implementation 'org.mozilla.components:feature-tabs:161.0b3'
-    implementation 'org.mozilla.components:feature-downloads:161.0b3'
-    implementation 'org.mozilla.components:feature-recentlyclosed:161.0b3'
-    implementation 'org.mozilla.components:feature-webcompat:161.0b3'
-    implementation 'org.mozilla.components:feature-media:161.0b3'
-    implementation 'org.mozilla.components:feature-webnotifications:161.0b3'
+    implementation 'org.mozilla.components:feature-prompts:161.0b5'
+    implementation 'org.mozilla.components:feature-sitepermissions:161.0b5'
+    implementation 'org.mozilla.components:feature-tabs:161.0b5'
+    implementation 'org.mozilla.components:feature-downloads:161.0b5'
+    implementation 'org.mozilla.components:feature-recentlyclosed:161.0b5'
+    implementation 'org.mozilla.components:feature-webcompat:161.0b5'
+    implementation 'org.mozilla.components:feature-media:161.0b5'
+    implementation 'org.mozilla.components:feature-webnotifications:161.0b5'
 
-    // Android Components Phase 2: Web Platform Features (161.0b3)
-    implementation 'org.mozilla.components:feature-addons:161.0b3'
-    implementation 'org.mozilla.components:support-webextensions:161.0b3'
-    implementation 'org.mozilla.components:feature-customtabs:161.0b3'
-    implementation 'org.mozilla.components:feature-pwa:161.0b3'
-    implementation 'org.mozilla.components:feature-contextmenu:161.0b3'
-    implementation 'org.mozilla.components:feature-readerview:161.0b3'
+    // Android Components Phase 2: Web Platform Features (161.0b5)
+    implementation 'org.mozilla.components:feature-addons:161.0b5'
+    implementation 'org.mozilla.components:support-webextensions:161.0b5'
+    implementation 'org.mozilla.components:feature-customtabs:161.0b5'
+    implementation 'org.mozilla.components:feature-pwa:161.0b5'
+    implementation 'org.mozilla.components:feature-contextmenu:161.0b5'
+    implementation 'org.mozilla.components:feature-readerview:161.0b5'
 
-    // Android Components Phase 3: Omnibox & Assets (161.0b3)
-    implementation 'org.mozilla.components:feature-search:161.0b3'
-    implementation 'org.mozilla.components:feature-top-sites:161.0b3'
-    implementation 'org.mozilla.components:browser-icons:161.0b3'
-    implementation 'org.mozilla.components:browser-thumbnails:161.0b3'
-    implementation 'org.mozilla.components:lib-publicsuffixlist:161.0b3'
-    implementation 'org.mozilla.components:feature-app-links:161.0b3'
+    // Android Components Phase 3: Omnibox & Assets (161.0b5)
+    implementation 'org.mozilla.components:feature-search:161.0b5'
+    implementation 'org.mozilla.components:feature-top-sites:161.0b5'
+    implementation 'org.mozilla.components:browser-icons:161.0b5'
+    implementation 'org.mozilla.components:browser-thumbnails:161.0b5'
+    implementation 'org.mozilla.components:lib-publicsuffixlist:161.0b5'
+    implementation 'org.mozilla.components:feature-app-links:161.0b5'
 
-    // Firefox Account + Firefox Sync (official Mozilla Android Components 161.0b3)
-    implementation 'org.mozilla.components:service-firefox-accounts:161.0b3'
-    implementation 'org.mozilla.components:concept-sync:161.0b3'
-    implementation 'org.mozilla.components:concept-storage:161.0b3'
-    implementation 'org.mozilla.components:browser-storage-sync:161.0b3'
-    implementation 'org.mozilla.components:feature-syncedtabs:161.0b3'
-    implementation 'org.mozilla.components:service-sync-logins:161.0b3'
-    implementation 'org.mozilla.components:lib-dataprotect:161.0b3'
+    // Local storage components (bookmarks/history Places database and the password store).
+    // Account sign-in libraries are not used: sync goes through a folder the user owns.
+    implementation 'org.mozilla.components:concept-sync:161.0b5'
+    implementation 'org.mozilla.components:concept-storage:161.0b5'
+    implementation 'org.mozilla.components:browser-storage-sync:161.0b5'
+    implementation 'org.mozilla.components:service-sync-logins:161.0b5'
+    implementation 'org.mozilla.components:lib-dataprotect:161.0b5'
 
     // Dagger Hilt Dependency Injection
     implementation 'com.google.dagger:hilt-android:2.60.1'
     ksp 'com.google.dagger:hilt-compiler:2.60.1'
     implementation 'androidx.hilt:hilt-navigation-compose:1.4.0'
 
-    // Shizuku API & Provider for direct APK installation without root
-    implementation 'dev.rikka.shizuku:api:13.1.5'
-    implementation 'dev.rikka.shizuku:provider:13.1.5'
 }
 
 tasks.register('checkGeckoViewVariants') {
     description = 'Verifies that only a single GeckoView engine variant resolves to prevent APK conflicts.'
     doLast {
-        ['githubReleaseRuntimeClasspath', 'playReleaseRuntimeClasspath'].each { configName ->
+        ['releaseRuntimeClasspath'].each { configName ->
             def config = configurations.findByName(configName)
             if (config != null && config.canBeResolved) {
                 def gvVariants = config.resolvedConfiguration.resolvedArtifacts.findAll {

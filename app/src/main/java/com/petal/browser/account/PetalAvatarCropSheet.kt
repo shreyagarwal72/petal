@@ -1,6 +1,7 @@
 package com.petal.browser.account
 
 import android.graphics.Bitmap
+import com.petal.browser.ui.theme.PetalText
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.net.Uri
@@ -102,9 +103,7 @@ fun PetalAvatarCropSheet(
             ) {
                 Text(
                     text = stringResource(R.string.ui_crop_profile_picture),
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
-                    ),
+                    style = PetalText.sheetTitle,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 IconButton(onClick = onDismiss) {
@@ -189,7 +188,6 @@ fun PetalAvatarCropSheet(
                 ) {
                     IconButton(onClick = {
                         rotationAngle = (rotationAngle + 90f) % 360f
-                        PetalHapticEngine.getInstance(context).playTick(context)
                     }) {
                         Icon(Icons.Rounded.RotateRight, contentDescription = stringResource(R.string.ui_rotate))
                     }
@@ -198,7 +196,6 @@ fun PetalAvatarCropSheet(
                         scale = 1f
                         offset = Offset.Zero
                         rotationAngle = 0f
-                        PetalHapticEngine.getInstance(context).playTick(context)
                     }) {
                         Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.ui_reset))
                     }
@@ -227,7 +224,6 @@ fun PetalAvatarCropSheet(
                         } else {
                             PetalUserProfileManager.saveCroppedAvatar(context, cropped)
                         }
-                        PetalHapticEngine.getInstance(context).playClick(context)
                         onAvatarCropped()
                     },
                     modifier = Modifier
@@ -239,9 +235,7 @@ fun PetalAvatarCropSheet(
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = stringResource(R.string.ui_save_profile_picture),
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
-                        )
+                        style = PetalText.button
                     )
                 }
             }
@@ -249,10 +243,7 @@ fun PetalAvatarCropSheet(
     }
 }
 
-/**
- * Accurate bitmap crop calculation taking into account user pan offset, scale zoom, rotation angle,
- * and preview canvas coordinate mapping.
- */
+// Accurate bitmap crop calculation taking into account user pan offset, scale zoom, rotation angle, and preview canvas coordinate mapping.
 private fun cropBitmap(
     source: Bitmap,
     scale: Float,

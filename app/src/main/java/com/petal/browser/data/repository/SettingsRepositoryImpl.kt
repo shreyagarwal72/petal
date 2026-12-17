@@ -1,12 +1,19 @@
 package com.petal.browser.data.repository
 
+import com.petal.browser.download.DownloadPrefs
 import android.app.Application
 import android.content.SharedPreferences
 import androidx.preference.PreferenceManager
 import com.petal.browser.predictive.PetalPredictiveJunction
 import com.petal.browser.ui.theme.AppFont
 import com.petal.browser.ui.theme.ColorStyle
+import com.petal.browser.ui.theme.CustomFontSettings
+import com.petal.browser.ui.theme.FontAccentMode
+import com.petal.browser.ui.theme.FontAxes
+import com.petal.browser.ui.theme.FontState
+import com.petal.browser.ui.theme.FontTier
 import com.petal.browser.ui.theme.GSFlexPreset
+import com.petal.browser.ui.theme.PetalFontPrefs
 import com.petal.browser.ui.theme.ThemeConfig
 import com.petal.browser.ui.theme.defaultPaletteId
 import com.petal.browser.ui.theme.isDynamicColorSupported
@@ -25,17 +32,20 @@ class SettingsRepositoryImpl @Inject constructor(
 
     private val sp: SharedPreferences = PreferenceManager.getDefaultSharedPreferences(application)
 
-    init {
-        sp.registerOnSharedPreferenceChangeListener { _, key ->
-            if (key != null && (key.startsWith("sp_liquid_glass") || key == "useDynamicColor" || key == "sp_palette_id" || key == "sp_color_style" || key == "sp_amoled" || key == "sp_theme_config")) {
-                com.petal.browser.widget.glance.PetalSearchGlanceWidgetUpdater.refresh(application)
-            }
+    // Held strongly: SharedPreferences only keeps weak references to its listeners.
+    private val glancePrefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == null || key.startsWith("sp_liquid_glass") || key == "useDynamicColor" || key == "sp_palette_id" || key == "sp_color_style" || key == "sp_amoled" || key == "sp_theme_config" || PetalFontPrefs.isFontKey(key)) {
+            com.petal.browser.widget.glance.PetalSearchGlanceWidgetUpdater.refresh(application)
         }
+    }
+
+    init {
+        sp.registerOnSharedPreferenceChangeListener(glancePrefsListener)
     }
 
     private fun <T> preferenceFlow(key: String, getter: () -> T): Flow<T> = callbackFlow {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, changedKey ->
-            if (changedKey == key) {
+            if (changedKey == null || changedKey == key) {
                 trySend(getter())
             }
         }
@@ -45,7 +55,7 @@ class SettingsRepositoryImpl @Inject constructor(
 
     private fun <T> preferenceFlow(keys: Set<String>, getter: () -> T): Flow<T> = callbackFlow {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, changedKey ->
-            if (changedKey != null && keys.contains(changedKey)) {
+            if (changedKey == null || keys.contains(changedKey)) {
                 trySend(getter())
             }
         }
@@ -53,36 +63,39 @@ class SettingsRepositoryImpl @Inject constructor(
         awaitClose { sp.unregisterOnSharedPreferenceChangeListener(listener) }
     }.onStart { emit(getter()) }.distinctUntilChanged()
 
-    // ── Appearance & Theming ──────────────────────────────────────────────────
-    override val appFont: Flow<AppFont> = preferenceFlow("sp_app_font") {
-        AppFont.fromName(sp.getString("sp_app_font", "PETAL"))
+    // Appearance & Theming
+    override val fontState: Flow<FontState> = preferenceFlow(PetalFontPrefs.ALL_FONT_KEYS) {
+        PetalFontPrefs.load(sp, application)
     }
 
-    override val fontWidth: Flow<Float> = preferenceFlow("sp_font_width") {
-        sp.getFloat("sp_font_width", 92f)
+    override val appFont: Flow<AppFont> = preferenceFlow(PetalFontPrefs.KEY_APP_FONT) {
+        AppFont.fromName(sp.getString(PetalFontPrefs.KEY_APP_FONT, AppFont.PETAL.name))
     }
 
-    override val fontWeight: Flow<Float> = preferenceFlow("sp_font_weight") {
-        sp.getInt("sp_font_weight", 750).toFloat()
-    }
-
-    override val fontRoundness: Flow<Float> = preferenceFlow("sp_font_roundness") {
-        sp.getFloat("sp_font_roundness", 100f)
-    }
-
-    override val gsFlexPreset: Flow<GSFlexPreset> = preferenceFlow("sp_gs_flex_preset") {
-        GSFlexPreset.fromName(sp.getString("sp_gs_flex_preset", GSFlexPreset.PETAL_SIGNATURE.name))
+    override val gsFlexPreset: Flow<GSFlexPreset> = preferenceFlow(PetalFontPrefs.KEY_GS_PRESET) {
+        GSFlexPreset.fromName(sp.getString(PetalFontPrefs.KEY_GS_PRESET, GSFlexPreset.PETAL_SIGNATURE.name))
     }
 
     override val gsFlexSettings: Flow<com.petal.browser.ui.theme.GSFlexSettings> = preferenceFlow(
-        setOf(
-            "sp_gs_flex_preset",
-            "sp_gs_d_weight", "sp_gs_d_width", "sp_gs_d_opsz", "sp_gs_d_grade", "sp_gs_d_slant", "sp_gs_d_roundness",
-            "sp_gs_h_weight", "sp_gs_h_width", "sp_gs_h_opsz", "sp_gs_h_grade", "sp_gs_h_slant", "sp_gs_h_roundness",
-            "sp_gs_b_weight", "sp_gs_b_width", "sp_gs_b_opsz", "sp_gs_b_grade", "sp_gs_b_slant", "sp_gs_b_roundness"
-        )
+        PetalFontPrefs.ALL_FONT_KEYS
     ) {
-        com.petal.browser.ui.theme.loadGSFlexSettings(sp)
+        PetalFontPrefs.loadGSFlexSettings(sp)
+    }
+
+    override val nunitoWeight: Flow<Int> = preferenceFlow(PetalFontPrefs.KEY_NUNITO_WEIGHT) {
+        PetalFontPrefs.load(sp, application).nunitoWeight
+    }
+
+    override val customFontSettings: Flow<CustomFontSettings> = preferenceFlow(PetalFontPrefs.ALL_FONT_KEYS) {
+        PetalFontPrefs.loadCustomFontSettings(sp)
+    }
+
+    override val fontAccentMode: Flow<FontAccentMode> = preferenceFlow(PetalFontPrefs.KEY_FONT_ACCENT) {
+        FontAccentMode.fromName(sp.getString(PetalFontPrefs.KEY_FONT_ACCENT, FontAccentMode.OFF.name))
+    }
+
+    override val readerFollowsAppFont: Flow<Boolean> = preferenceFlow(PetalFontPrefs.KEY_READER_FOLLOWS_APP_FONT) {
+        sp.getBoolean(PetalFontPrefs.KEY_READER_FOLLOWS_APP_FONT, false)
     }
 
     override val colorStyle: Flow<ColorStyle> = preferenceFlow("sp_color_style") {
@@ -143,16 +156,20 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.getString("sp_custom_font_name", "No font file selected") ?: "No font file selected"
     }
 
+    override val launchStyle: Flow<String> = preferenceFlow(com.petal.browser.compose.splash.PetalSplashState.PREF_LAUNCH_STYLE) {
+        com.petal.browser.compose.splash.PetalSplashState.resolveLaunchStyle(sp)
+    }
+
     override val launchRippleEnabled: Flow<Boolean> = preferenceFlow("sp_launch_ripple_enabled") {
         sp.getBoolean("sp_launch_ripple_enabled", true)
     }
 
-    override val motionBlurEnabled: Flow<Boolean> = preferenceFlow("sp_motion_blur_enabled") {
-        sp.getBoolean("sp_motion_blur_enabled", false)
+    override val motionBlurEnabled: Flow<Boolean> = preferenceFlow(setOf("sp_motion_blur_enabled", "motion_blur")) {
+        sp.getBoolean("sp_motion_blur_enabled", sp.getBoolean("motion_blur", false))
     }
 
-    override val motionBlurScale: Flow<Float> = preferenceFlow("sp_motion_blur_scale") {
-        sp.getFloat("sp_motion_blur_scale", 1.0f)
+    override val motionBlurScale: Flow<Float> = preferenceFlow(setOf("sp_motion_blur_scale", "motion_blur_scale")) {
+        sp.getFloat("sp_motion_blur_scale", sp.getFloat("motion_blur_scale", 1.0f))
     }
 
     override val liquidGlassUnlocked: Flow<Boolean> = preferenceFlow("sp_liquid_glass_unlocked") {
@@ -179,32 +196,25 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.getFloat("sp_liquid_glass_refraction_width", 1.0f)
     }
 
-    override val liquidGlassTint: Flow<String> = preferenceFlow("sp_liquid_glass_tint") {
-        sp.getString("sp_liquid_glass_tint", "FROSTED") ?: "FROSTED"
-    }
-
     override val liquidGlassContainments: Flow<Boolean> = preferenceFlow("sp_liquid_glass_containments") {
         sp.getBoolean("sp_liquid_glass_containments", true)
     }
 
     override val liquidGlassBottomNav: Flow<Boolean> = preferenceFlow("sp_liquid_glass_bottom_nav") {
-        sp.getBoolean("sp_liquid_glass_bottom_nav", true)
+        com.petal.browser.ui.glass.GeckoGlassBackend.isBottomNavGlassEnabled(sp, application)
     }
 
     override val liquidGlassAddressBar: Flow<Boolean> = preferenceFlow("sp_liquid_glass_address_bar") {
-        sp.getBoolean("sp_liquid_glass_address_bar", true)
+        com.petal.browser.ui.glass.GeckoGlassBackend.isAddressBarGlassEnabled(sp, application)
     }
 
     override val liquidGlassOverflowBlurBg: Flow<Boolean> = preferenceFlow("sp_overflow_menu_blur_bg") {
         sp.getBoolean("sp_overflow_menu_blur_bg", true)
     }
 
-    override val liquidGlassWidgets: Flow<Boolean> = preferenceFlow("sp_liquid_glass_widgets") {
-        sp.getBoolean("sp_liquid_glass_widgets", true)
-    }
-
     override val liquidGlassBgMode: Flow<String> = preferenceFlow("sp_liquid_glass_bg_mode") {
-        sp.getString("sp_liquid_glass_bg_mode", "STRIDE") ?: "STRIDE"
+        val mode = sp.getString("sp_liquid_glass_bg_mode", "BLOOM_GLASS") ?: "BLOOM_GLASS"
+        if (mode == "STRIDE" || mode == "MORPHING") "BLOOM_GLASS" else mode
     }
 
     override val liquidGlassBgImageUri: Flow<String> = preferenceFlow("sp_liquid_glass_bg_image_uri") {
@@ -219,7 +229,7 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.getFloat("sp_liquid_glass_bg_blur", 16f)
     }
 
-    // ── Search & Homepage ─────────────────────────────────────────────────────
+    // Search & Homepage
     override val searchEngineIndex: Flow<String> = preferenceFlow("sp_search_engine") {
         sp.getString("sp_search_engine", "0") ?: "0"
     }
@@ -256,21 +266,27 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.getBoolean("sp_show_search_engine_selector_in_omnibox", true)
     }
 
-    // ── Privacy & Security ────────────────────────────────────────────────────
-    override val adBlockEnabled: Flow<Boolean> = preferenceFlow("sp_ad_block") {
-        sp.getBoolean("sp_ad_block", true)
+    // Privacy & Security
+    override val adBlockEnabled: Flow<Boolean> = preferenceFlow(setOf("sp_ad_block", "profileStandard_adBlock")) {
+        sp.getBoolean("sp_ad_block", sp.getBoolean("profileStandard_adBlock", true))
     }
 
-    override val blockThirdPartyCookies: Flow<Boolean> = preferenceFlow("sp_block_third_party_cookies") {
-        sp.getBoolean("sp_block_third_party_cookies", false)
+    override val blockThirdPartyCookies: Flow<Boolean> = preferenceFlow(setOf("sp_block_third_party_cookies", "profileStandard_cookiesThirdParty")) {
+        if (sp.contains("sp_block_third_party_cookies")) {
+            sp.getBoolean("sp_block_third_party_cookies", false)
+        } else if (sp.contains("profileStandard_cookiesThirdParty")) {
+            !sp.getBoolean("profileStandard_cookiesThirdParty", true)
+        } else {
+            false
+        }
     }
 
-    override val totalCookieProtection: Flow<Boolean> = preferenceFlow("sp_total_cookie_protection") {
-        sp.getBoolean("sp_total_cookie_protection", true)
+    override val totalCookieProtection: Flow<Boolean> = preferenceFlow(setOf("sp_total_cookie_protection", "sp_cookies_isolate")) {
+        sp.getBoolean("sp_total_cookie_protection", sp.getBoolean("sp_cookies_isolate", true))
     }
 
-    override val cookieBannerAutoReject: Flow<Boolean> = preferenceFlow("sp_cookie_banner_auto_reject") {
-        sp.getBoolean("sp_cookie_banner_auto_reject", true)
+    override val cookieBannerAutoReject: Flow<Boolean> = preferenceFlow(setOf("sp_cookie_banner_auto_reject", "petal_builtin_consent_manager")) {
+        sp.getBoolean("sp_cookie_banner_auto_reject", sp.getBoolean("petal_builtin_consent_manager", true))
     }
 
     override val etpStrict: Flow<Boolean> = preferenceFlow("sp_etp_strict") {
@@ -285,20 +301,16 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.getBoolean("sp_session_partitioning", true)
     }
 
-    override val torPrivateWindow: Flow<Boolean> = preferenceFlow("sp_tor_private_window") {
-        sp.getBoolean("sp_tor_private_window", false)
+    override val fingerprintProtection: Flow<Boolean> = preferenceFlow(setOf("sp_fingerprint_protection", "profileStandard_fingerPrintProtection")) {
+        sp.getBoolean("sp_fingerprint_protection", sp.getBoolean("profileStandard_fingerPrintProtection", false))
     }
 
-    override val fingerprintProtection: Flow<Boolean> = preferenceFlow("sp_fingerprint_protection") {
-        sp.getBoolean("sp_fingerprint_protection", false)
+    override val webrtcProtection: Flow<Boolean> = preferenceFlow(setOf("sp_webrtc_protection", "profileStandard_webrtcProtection")) {
+        sp.getBoolean("sp_webrtc_protection", sp.getBoolean("profileStandard_webrtcProtection", true))
     }
 
-    override val webrtcProtection: Flow<Boolean> = preferenceFlow("sp_webrtc_protection") {
-        sp.getBoolean("sp_webrtc_protection", true)
-    }
-
-    override val dntGpc: Flow<Boolean> = preferenceFlow("sp_dnt_gpc") {
-        sp.getBoolean("sp_dnt_gpc", true)
+    override val dntGpc: Flow<Boolean> = preferenceFlow(setOf("sp_dnt_gpc", "profileStandard_dnt")) {
+        sp.getBoolean("sp_dnt_gpc", sp.getBoolean("profileStandard_dnt", true))
     }
 
     override val trimReferrers: Flow<Boolean> = preferenceFlow("sp_trim_referrers") {
@@ -309,16 +321,16 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.getBoolean("sp_webauthn_enabled", true)
     }
 
-    override val httpsOnly: Flow<Boolean> = preferenceFlow("sp_https_only") {
-        sp.getBoolean("sp_https_only", false)
+    override val httpsOnly: Flow<Boolean> = preferenceFlow(setOf("sp_https_only", "profileStandard_httpsOnly")) {
+        sp.getBoolean("sp_https_only", sp.getBoolean("profileStandard_httpsOnly", false))
     }
 
-    override val javaScriptEnabled: Flow<Boolean> = preferenceFlow("sp_javascript") {
-        sp.getBoolean("sp_javascript", true)
+    override val javaScriptEnabled: Flow<Boolean> = preferenceFlow(setOf("sp_javascript", "profileStandard_javascript")) {
+        sp.getBoolean("sp_javascript", sp.getBoolean("profileStandard_javascript", true))
     }
 
-    override val blockPopups: Flow<Boolean> = preferenceFlow("sp_block_popups") {
-        sp.getBoolean("sp_block_popups", true)
+    override val blockPopups: Flow<Boolean> = preferenceFlow(setOf("sp_block_popups", "profileStandard_javascriptPopUp")) {
+        sp.getBoolean("sp_block_popups", sp.getBoolean("profileStandard_javascriptPopUp", true))
     }
 
     override val openRedirectsInBackground: Flow<Boolean> = preferenceFlow("sp_open_redirects_in_background") {
@@ -326,10 +338,10 @@ class SettingsRepositoryImpl @Inject constructor(
     }
 
     override val privacyProfile: Flow<String> = preferenceFlow("sp_privacy_profile") {
-        sp.getString("sp_privacy_profile", "HARDENED") ?: "HARDENED"
+        sp.getString("sp_privacy_profile", "STANDARD") ?: "STANDARD"
     }
 
-    override val webglEnabled: Flow<Boolean> = preferenceFlow("sp_webgl_enabled") {
+    override val webglEnabled: Flow<Boolean> = preferenceFlow(setOf("sp_webgl_enabled", "sp_webgl_disabled")) {
         sp.getBoolean("sp_webgl_enabled", !sp.getBoolean("sp_webgl_disabled", false))
     }
 
@@ -337,8 +349,8 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.getString("sp_private_dns_mode", "OFF") ?: "OFF"
     }
 
-    override val customDohUrl: Flow<String> = preferenceFlow("sp_custom_doh_url") {
-        sp.getString("sp_custom_doh_url", "") ?: ""
+    override val customDohUrl: Flow<String> = preferenceFlow(setOf("sp_custom_doh_url", "sp_private_dns_custom_url")) {
+        sp.getString("sp_custom_doh_url", sp.getString("sp_private_dns_custom_url", "")) ?: ""
     }
 
     override val nextDnsProfileId: Flow<String> = preferenceFlow("sp_nextdns_profile_id") {
@@ -361,7 +373,15 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.getBoolean("sp_login_autofill_enabled", true)
     }
 
-    // ── Accessibility & Display ───────────────────────────────────────────────
+    override val fetchShortcutFavicons: Flow<Boolean> = preferenceFlow("sp_fetch_shortcut_favicons") {
+        sp.getBoolean("sp_fetch_shortcut_favicons", true)
+    }
+
+    override val clearOnExit: Flow<Boolean> = preferenceFlow(setOf("sp_clear_quit", "sp_clear_on_exit")) {
+        sp.getBoolean("sp_clear_quit", false) || sp.getBoolean("sp_clear_on_exit", false)
+    }
+
+    // Accessibility & Display
     override val immersiveFullScreen: Flow<Boolean> = preferenceFlow("sp_immersive_fullscreen") {
         sp.getBoolean("sp_immersive_fullscreen", false)
     }
@@ -425,10 +445,10 @@ class SettingsRepositoryImpl @Inject constructor(
     }
 
     override val addressBarHeight: Flow<String> = preferenceFlow("sp_address_bar_height") {
-        sp.getString("sp_address_bar_height", "COMPACT") ?: "COMPACT"
+        com.petal.browser.ui.components.AddressBarHeight.fromPref(sp.getString("sp_address_bar_height", null)).pref
     }
 
-    override val addressBarAction: Flow<String> = preferenceFlow("sp_address_bar_action") {
+    override val addressBarAction: Flow<String> = preferenceFlow(setOf("sp_address_bar_action", "sp_ai_search_address_bar")) {
         sp.getString("sp_address_bar_action", if (sp.getBoolean("sp_ai_search_address_bar", true)) "AI" else "NONE") ?: "AI"
     }
 
@@ -452,7 +472,51 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.getString(com.petal.browser.ui.components.BarPrefs.KEY_BAR_COLLAPSE_STYLE, com.petal.browser.ui.components.BarPrefs.COLLAPSE_PILL) ?: com.petal.browser.ui.components.BarPrefs.COLLAPSE_PILL
     }
 
-    // ── Experimental & Miscellaneous ──────────────────────────────────────────
+    override val hideBarsOnScroll: Flow<Boolean> = preferenceFlow(com.petal.browser.ui.components.BarPrefs.KEY_HIDE_BARS_ON_SCROLL) {
+        sp.getBoolean(com.petal.browser.ui.components.BarPrefs.KEY_HIDE_BARS_ON_SCROLL, true)
+    }
+
+    override val addressBarExtensionChips: Flow<Boolean> = preferenceFlow(com.petal.browser.ui.components.BarPrefs.KEY_EXTENSION_CHIPS) {
+        sp.getBoolean(com.petal.browser.ui.components.BarPrefs.KEY_EXTENSION_CHIPS, true)
+    }
+
+    override val showNavLabels: Flow<Boolean> = preferenceFlow(com.petal.browser.ui.components.BarSettings.KEY_SHOW_NAV_LABELS) {
+        sp.getBoolean(com.petal.browser.ui.components.BarSettings.KEY_SHOW_NAV_LABELS, true)
+    }
+
+    override val urlDisplayMode: Flow<String> = preferenceFlow(com.petal.browser.ui.components.BarPrefs.KEY_URL_DISPLAY_MODE) {
+        com.petal.browser.ui.components.UrlDisplayMode.fromPref(sp.getString(com.petal.browser.ui.components.BarPrefs.KEY_URL_DISPLAY_MODE, null)).pref
+    }
+
+    override val barProgressStyle: Flow<String> = preferenceFlow(com.petal.browser.ui.components.BarPrefs.KEY_PROGRESS_STYLE) {
+        com.petal.browser.ui.components.BarProgressStyle.fromPref(sp.getString(com.petal.browser.ui.components.BarPrefs.KEY_PROGRESS_STYLE, null)).pref
+    }
+
+    override val classicOuterAction: Flow<String> = preferenceFlow(com.petal.browser.ui.components.BarPrefs.KEY_CLASSIC_OUTER_ACTION) {
+        com.petal.browser.ui.components.ClassicOuterAction.fromPref(sp.getString(com.petal.browser.ui.components.BarPrefs.KEY_CLASSIC_OUTER_ACTION, null)).pref
+    }
+
+    override val classicShowReload: Flow<Boolean> = preferenceFlow(com.petal.browser.ui.components.BarPrefs.KEY_CLASSIC_SHOW_RELOAD) {
+        sp.getBoolean(com.petal.browser.ui.components.BarPrefs.KEY_CLASSIC_SHOW_RELOAD, true)
+    }
+
+    override val navSearchStyle: Flow<String> = preferenceFlow(com.petal.browser.ui.components.BarPrefs.KEY_NAV_SEARCH_STYLE) {
+        com.petal.browser.ui.components.NavSearchButtonStyle.fromPref(sp.getString(com.petal.browser.ui.components.BarPrefs.KEY_NAV_SEARCH_STYLE, null)).pref
+    }
+
+    override val navSwipeTabs: Flow<Boolean> = preferenceFlow(com.petal.browser.ui.components.BarPrefs.KEY_NAV_SWIPE_TABS) {
+        sp.getBoolean(com.petal.browser.ui.components.BarPrefs.KEY_NAV_SWIPE_TABS, true)
+    }
+
+    override val navShowOnPages: Flow<Boolean> = preferenceFlow(com.petal.browser.ui.components.BarPrefs.KEY_NAV_SHOW_ON_PAGES) {
+        sp.getBoolean(com.petal.browser.ui.components.BarPrefs.KEY_NAV_SHOW_ON_PAGES, true)
+    }
+
+    override val navMidSlot: Flow<String> = preferenceFlow(com.petal.browser.ui.components.BarPrefs.KEY_NAV_MID_SLOT) {
+        com.petal.browser.ui.components.NavMidSlot.fromPref(sp.getString(com.petal.browser.ui.components.BarPrefs.KEY_NAV_MID_SLOT, null)).pref
+    }
+
+    // Miscellaneous
     override val appLanguage: Flow<String> = preferenceFlow("sp_app_language") {
         sp.getString("sp_app_language", "system") ?: "system"
     }
@@ -489,6 +553,10 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.getBoolean("sp_custom_tabs_etp", true)
     }
 
+    override val newMainMenuBeta: Flow<Boolean> = preferenceFlow("sp_new_main_menu_beta") {
+        sp.getBoolean("sp_new_main_menu_beta", false)
+    }
+
     override val checkUpdateOnLaunch: Flow<Boolean> = preferenceFlow("sp_check_update_on_launch") {
         sp.getBoolean("sp_check_update_on_launch", true)
     }
@@ -499,6 +567,43 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override val downloadManagerMode: Flow<String> = preferenceFlow(com.petal.browser.unit.ExternalDownloadManagerHelper.PREF_DOWNLOAD_MANAGER_MODE) {
         sp.getString(com.petal.browser.unit.ExternalDownloadManagerHelper.PREF_DOWNLOAD_MANAGER_MODE, com.petal.browser.unit.ExternalDownloadManagerHelper.MODE_IN_APP) ?: com.petal.browser.unit.ExternalDownloadManagerHelper.MODE_IN_APP
+    }
+
+    override val parallelDownloads: Flow<Boolean> = preferenceFlow(DownloadPrefs.KEY_PARALLEL_ENABLED) {
+        sp.getBoolean(DownloadPrefs.KEY_PARALLEL_ENABLED, true)
+    }
+
+    override val parallelConnections: Flow<Int> = preferenceFlow(DownloadPrefs.KEY_PARALLEL_CONNECTIONS) {
+        runCatching { sp.getInt(DownloadPrefs.KEY_PARALLEL_CONNECTIONS, 4) }.getOrDefault(4).coerceIn(2, 8)
+    }
+
+    override val smartDownloadRouting: Flow<Boolean> = preferenceFlow(DownloadPrefs.KEY_SMART_ROUTING) {
+        sp.getBoolean(DownloadPrefs.KEY_SMART_ROUTING, false)
+    }
+
+    override val maxConcurrentDownloads: Flow<Int> = preferenceFlow(DownloadPrefs.KEY_MAX_CONCURRENT) {
+        runCatching { sp.getInt(DownloadPrefs.KEY_MAX_CONCURRENT, DownloadPrefs.DEFAULT_MAX_CONCURRENT) }
+            .getOrDefault(DownloadPrefs.DEFAULT_MAX_CONCURRENT).coerceIn(1, DownloadPrefs.MAX_CONCURRENT_LIMIT)
+    }
+
+    override val wifiOnlyDownloads: Flow<Boolean> = preferenceFlow(DownloadPrefs.KEY_WIFI_ONLY) {
+        sp.getBoolean(DownloadPrefs.KEY_WIFI_ONLY, false)
+    }
+
+    override val downloadSpeedLimitKBps: Flow<Int> = preferenceFlow(DownloadPrefs.KEY_SPEED_LIMIT_KBPS) {
+        runCatching { sp.getInt(DownloadPrefs.KEY_SPEED_LIMIT_KBPS, 0) }.getOrDefault(0).coerceAtLeast(0)
+    }
+
+    override val verifyDownloadChecksums: Flow<Boolean> = preferenceFlow(DownloadPrefs.KEY_VERIFY_CHECKSUM) {
+        sp.getBoolean(DownloadPrefs.KEY_VERIFY_CHECKSUM, true)
+    }
+
+    override val postDownloadActionsJson: Flow<String> = preferenceFlow(DownloadPrefs.KEY_POST_ACTIONS) {
+        sp.getString(DownloadPrefs.KEY_POST_ACTIONS, "") ?: ""
+    }
+
+    override val offerClipboardImport: Flow<Boolean> = preferenceFlow(DownloadPrefs.KEY_OFFER_CLIPBOARD) {
+        sp.getBoolean(DownloadPrefs.KEY_OFFER_CLIPBOARD, false)
     }
 
     override val confirmDownloadDelete: Flow<Boolean> = preferenceFlow("sp_confirm_download_delete") {
@@ -517,32 +622,7 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.getBoolean("sp_live_updates", true)
     }
 
-    // ── Petal NowBar & Live Actions ──────────────────────────────
-    override val islandMode: Flow<String> = preferenceFlow("sp_island_mode") {
-        sp.getString("sp_island_mode", "AUTO") ?: "AUTO"
-    }
-
-    override val islandAnimationStyle: Flow<String> = preferenceFlow("sp_island_anim_style") {
-        sp.getString("sp_island_anim_style", "EXPRESSIVE") ?: "EXPRESSIVE"
-    }
-
-    override val islandAnimationSpeed: Flow<String> = preferenceFlow("sp_island_anim_speed") {
-        sp.getString("sp_island_anim_speed", "DEFAULT") ?: "DEFAULT"
-    }
-
-    override val islandAnimationBounce: Flow<String> = preferenceFlow("sp_island_anim_bounce") {
-        sp.getString("sp_island_anim_bounce", "NORMAL") ?: "NORMAL"
-    }
-
-    override val islandWavyProgress: Flow<Boolean> = preferenceFlow("sp_island_wavy_progress") {
-        sp.getBoolean("sp_island_wavy_progress", true)
-    }
-
-    override val islandOverlay: Flow<Boolean> = preferenceFlow("sp_island_overlay") {
-        sp.getBoolean("sp_island_overlay", false)
-    }
-
-    // ── Apple Duo (BETA) Animation ───────────────────────────────────────────
+    // Apple Duo (BETA) Animation
     override val appleDuoEnabled: Flow<Boolean> = preferenceFlow(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_ENABLED) {
         sp.getBoolean(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_ENABLED, false)
     }
@@ -575,32 +655,57 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.getFloat(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_DARKENING, 0.015f)
     }
 
-    // ── Setters ───────────────────────────────────────────────────────────────
+    // Setters
     override suspend fun setAppFont(font: AppFont) {
-        sp.edit().putString("sp_app_font", font.name).apply()
-        com.petal.browser.ui.theme.PetalThemePrefs.bump()
-    }
-
-    override suspend fun setFontWidth(width: Float) {
-        sp.edit().putFloat("sp_font_width", width).apply()
-    }
-
-    override suspend fun setFontWeight(weight: Float) {
-        sp.edit().putInt("sp_font_weight", weight.toInt()).apply()
-    }
-
-    override suspend fun setFontRoundness(roundness: Float) {
-        sp.edit().putFloat("sp_font_roundness", roundness).apply()
+        PetalFontPrefs.setAppFont(sp, font)
     }
 
     override suspend fun setGsFlexPreset(preset: GSFlexPreset) {
-        sp.edit().putString("sp_gs_flex_preset", preset.name).apply()
-        com.petal.browser.ui.theme.PetalThemePrefs.bump()
+        PetalFontPrefs.setGsFlexPreset(sp, preset)
     }
 
     override suspend fun setGsFlexSettings(settings: com.petal.browser.ui.theme.GSFlexSettings) {
-        com.petal.browser.ui.theme.saveGSFlexSettings(sp, settings)
-        com.petal.browser.ui.theme.PetalThemePrefs.bump()
+        PetalFontPrefs.setGsFlexSettings(sp, settings)
+    }
+
+    override suspend fun setGsFlexAxis(tier: FontTier, axis: FontAxes.Axis, value: Float) {
+        PetalFontPrefs.setGsFlexAxis(sp, tier, axis, value)
+    }
+
+    override suspend fun setAllGsFlexAxes(axis: FontAxes.Axis, value: Float) {
+        PetalFontPrefs.setAllGsFlexAxes(sp, axis, value)
+    }
+
+    override suspend fun resetGsFlexToPreset(preset: GSFlexPreset) {
+        PetalFontPrefs.resetGsFlexToPreset(sp, preset)
+    }
+
+    override suspend fun setNunitoWeight(weight: Int) {
+        PetalFontPrefs.setNunitoWeight(sp, weight)
+    }
+
+    override suspend fun setCustomFontAxis(tier: FontTier, axis: FontAxes.Axis, value: Float) {
+        PetalFontPrefs.setCustomFontAxis(sp, tier, axis, value)
+    }
+
+    override suspend fun setAllCustomFontAxes(axis: FontAxes.Axis, value: Float) {
+        PetalFontPrefs.setAllCustomFontAxes(sp, axis, value)
+    }
+
+    override suspend fun setCustomFontSettings(settings: CustomFontSettings) {
+        PetalFontPrefs.setCustomFontSettings(sp, settings)
+    }
+
+    override suspend fun setFontAccentMode(mode: FontAccentMode) {
+        PetalFontPrefs.setFontAccentMode(sp, mode)
+    }
+
+    override suspend fun setReaderFollowsAppFont(enabled: Boolean) {
+        PetalFontPrefs.setReaderFollowsAppFont(sp, enabled)
+    }
+
+    override suspend fun resetAllFontSettings() {
+        PetalFontPrefs.resetAll(sp)
     }
 
     override suspend fun setColorStyle(style: ColorStyle) {
@@ -660,6 +765,11 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.edit().putString("sp_custom_font_name", name).apply()
     }
 
+    override suspend fun setLaunchStyle(style: String) {
+        val normalized = com.petal.browser.compose.splash.PetalSplashState.normalizeLaunchStyle(style)
+        sp.edit().putString(com.petal.browser.compose.splash.PetalSplashState.PREF_LAUNCH_STYLE, normalized).apply()
+    }
+
     override suspend fun setLaunchRippleEnabled(enabled: Boolean) {
         sp.edit().putBoolean("sp_launch_ripple_enabled", enabled).apply()
     }
@@ -688,19 +798,17 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setLiquidGlassSheen(sheen: Float) {
         sp.edit().putFloat("sp_liquid_glass_sheen", sheen).apply()
-        com.petal.browser.widget.glance.PetalSearchGlanceWidgetUpdater.refresh(application)
+        try { com.petal.browser.widget.liquidglass.PetalWallpaperBlurHelper.rebakeAllFromWallpaper(application) } catch (_: Throwable) {}
     }
 
     override suspend fun setLiquidGlassRefraction(strength: Float) {
         sp.edit().putFloat("sp_liquid_glass_refraction", strength.coerceIn(0f, 2f)).apply()
+        try { com.petal.browser.widget.liquidglass.PetalWallpaperBlurHelper.rebakeAllFromWallpaper(application) } catch (_: Throwable) {}
     }
 
     override suspend fun setLiquidGlassRefractionWidth(width: Float) {
         sp.edit().putFloat("sp_liquid_glass_refraction_width", width.coerceIn(0f, 2f)).apply()
-    }
-
-    override suspend fun setLiquidGlassTint(tint: String) {
-        sp.edit().putString("sp_liquid_glass_tint", tint).apply()
+        try { com.petal.browser.widget.liquidglass.PetalWallpaperBlurHelper.rebakeAllFromWallpaper(application) } catch (_: Throwable) {}
     }
 
     override suspend fun setLiquidGlassContainments(enabled: Boolean) {
@@ -717,11 +825,6 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setLiquidGlassOverflowBlurBg(enabled: Boolean) {
         sp.edit().putBoolean("sp_overflow_menu_blur_bg", enabled).apply()
-    }
-
-    override suspend fun setLiquidGlassWidgets(enabled: Boolean) {
-        sp.edit().putBoolean("sp_liquid_glass_widgets", enabled).apply()
-        com.petal.browser.widget.glance.PetalSearchGlanceWidgetUpdater.refresh(application)
     }
 
     override suspend fun setLiquidGlassBgMode(mode: String) {
@@ -767,6 +870,7 @@ class SettingsRepositoryImpl @Inject constructor(
             .putBoolean("sp_force_dark_mode", enabled)
             .putBoolean("petal_builtin_dark_webpages", enabled)
             .apply()
+        com.petal.browser.engine.gecko.PetalGeckoRuntime.syncPreferences(sp)
     }
 
     override suspend fun setEnableLiveSuggestions(enabled: Boolean) {
@@ -818,10 +922,6 @@ class SettingsRepositoryImpl @Inject constructor(
     override suspend fun setSessionPartitioning(enabled: Boolean) {
         sp.edit().putBoolean("sp_session_partitioning", enabled).apply()
         com.petal.browser.engine.gecko.PetalGeckoRuntime.syncPreferences(sp)
-    }
-
-    override suspend fun setTorPrivateWindow(enabled: Boolean) {
-        sp.edit().putBoolean("sp_tor_private_window", enabled).apply()
     }
 
     override suspend fun setFingerprintProtection(enabled: Boolean) {
@@ -921,6 +1021,62 @@ class SettingsRepositoryImpl @Inject constructor(
         com.petal.browser.engine.gecko.PetalGeckoRuntime.syncPreferences(sp)
     }
 
+    override suspend fun setFetchShortcutFavicons(enabled: Boolean) {
+        sp.edit().putBoolean("sp_fetch_shortcut_favicons", enabled).apply()
+    }
+
+    override suspend fun setClearOnExit(enabled: Boolean) {
+        sp.edit()
+            .putBoolean("sp_clear_quit", enabled)
+            .putBoolean("sp_clear_on_exit", enabled)
+            .apply()
+    }
+
+    override suspend fun setCrossSiteTracking(strict: Boolean) {
+        sp.edit()
+            .putBoolean("sp_etp_strict", strict)
+            .putBoolean("sp_total_cookie_protection", true)
+            .putBoolean("sp_block_third_party_cookies", strict)
+            .putBoolean("sp_session_partitioning", true)
+            .putBoolean("sp_bounce_tracking", strict)
+            .apply()
+        com.petal.browser.engine.gecko.PetalGeckoRuntime.syncPreferences(sp)
+    }
+
+    override suspend fun resetPrivacyToRecommended() {
+        sp.edit()
+            .putString("sp_privacy_profile", "HARDENED")
+            .putBoolean("sp_ad_block", true)
+            .putBoolean("sp_block_third_party_cookies", false)
+            .putBoolean("sp_total_cookie_protection", true)
+            .putBoolean("sp_cookie_banner_auto_reject", true)
+            .putBoolean("sp_etp_strict", false)
+            .putBoolean("sp_biometric_incognito_tab_lock", false)
+            .putBoolean("sp_session_partitioning", true)
+            .putBoolean("sp_fingerprint_protection", false)
+            .putBoolean("sp_webrtc_protection", true)
+            .putBoolean("sp_dnt_gpc", true)
+            .putBoolean("sp_trim_referrers", true)
+            .putBoolean("sp_webauthn_enabled", true)
+            .putBoolean("sp_https_only", false)
+            .putBoolean("sp_javascript", true)
+            .putBoolean("sp_block_popups", true)
+            .putBoolean("sp_webgl_enabled", true)
+            .putBoolean("sp_webgl_disabled", false)
+            .putBoolean("sp_bounce_tracking", false)
+            .putBoolean("sp_canvas_letterboxing", false)
+            .putBoolean("sp_drm", true)
+            .putBoolean("sp_login_autofill_enabled", true)
+            .putBoolean("sp_fetch_shortcut_favicons", true)
+            .putString("sp_private_dns_mode", "OFF")
+            .putString("sp_custom_doh_url", "")
+            .putString("sp_nextdns_profile_id", "")
+            .putBoolean("sp_clear_quit", false)
+            .putBoolean("sp_clear_on_exit", false)
+            .apply()
+        com.petal.browser.engine.gecko.PetalGeckoRuntime.syncPreferences(sp)
+    }
+
     override suspend fun setImmersiveFullScreen(enabled: Boolean) {
         sp.edit().putBoolean("sp_immersive_fullscreen", enabled).apply()
     }
@@ -1012,6 +1168,50 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.edit().putString(com.petal.browser.ui.components.BarPrefs.KEY_BAR_COLLAPSE_STYLE, style).apply()
     }
 
+    override suspend fun setHideBarsOnScroll(enabled: Boolean) {
+        sp.edit().putBoolean(com.petal.browser.ui.components.BarPrefs.KEY_HIDE_BARS_ON_SCROLL, enabled).apply()
+    }
+
+    override suspend fun setAddressBarExtensionChips(enabled: Boolean) {
+        sp.edit().putBoolean(com.petal.browser.ui.components.BarPrefs.KEY_EXTENSION_CHIPS, enabled).apply()
+    }
+
+    override suspend fun setShowNavLabels(enabled: Boolean) {
+        sp.edit().putBoolean(com.petal.browser.ui.components.BarSettings.KEY_SHOW_NAV_LABELS, enabled).apply()
+    }
+
+    override suspend fun setUrlDisplayMode(mode: String) {
+        sp.edit().putString(com.petal.browser.ui.components.BarPrefs.KEY_URL_DISPLAY_MODE, mode).apply()
+    }
+
+    override suspend fun setBarProgressStyle(style: String) {
+        sp.edit().putString(com.petal.browser.ui.components.BarPrefs.KEY_PROGRESS_STYLE, style).apply()
+    }
+
+    override suspend fun setClassicOuterAction(action: String) {
+        sp.edit().putString(com.petal.browser.ui.components.BarPrefs.KEY_CLASSIC_OUTER_ACTION, action).apply()
+    }
+
+    override suspend fun setClassicShowReload(enabled: Boolean) {
+        sp.edit().putBoolean(com.petal.browser.ui.components.BarPrefs.KEY_CLASSIC_SHOW_RELOAD, enabled).apply()
+    }
+
+    override suspend fun setNavSearchStyle(style: String) {
+        sp.edit().putString(com.petal.browser.ui.components.BarPrefs.KEY_NAV_SEARCH_STYLE, style).apply()
+    }
+
+    override suspend fun setNavSwipeTabs(enabled: Boolean) {
+        sp.edit().putBoolean(com.petal.browser.ui.components.BarPrefs.KEY_NAV_SWIPE_TABS, enabled).apply()
+    }
+
+    override suspend fun setNavShowOnPages(enabled: Boolean) {
+        sp.edit().putBoolean(com.petal.browser.ui.components.BarPrefs.KEY_NAV_SHOW_ON_PAGES, enabled).apply()
+    }
+
+    override suspend fun setNavMidSlot(slot: String) {
+        sp.edit().putString(com.petal.browser.ui.components.BarPrefs.KEY_NAV_MID_SLOT, slot).apply()
+    }
+
     override suspend fun setAppLanguage(language: String) {
         sp.edit().putString("sp_app_language", language).apply()
     }
@@ -1029,7 +1229,8 @@ class SettingsRepositoryImpl @Inject constructor(
     }
 
     override suspend fun setAppLockPasscode(passcode: String) {
-        sp.edit().putString("sp_app_lock_passcode", passcode).apply()
+        val stored = if (passcode.isBlank()) "" else com.petal.browser.security.BiometricLockManager.hashPasscode(passcode)
+        sp.edit().putString("sp_app_lock_passcode", stored).apply()
     }
 
     override suspend fun setDoubleBackExit(enabled: Boolean) {
@@ -1048,6 +1249,10 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.edit().putBoolean("sp_custom_tabs_etp", enabled).apply()
     }
 
+    override suspend fun setNewMainMenuBeta(enabled: Boolean) {
+        sp.edit().putBoolean("sp_new_main_menu_beta", enabled).apply()
+    }
+
     override suspend fun setCheckUpdateOnLaunch(enabled: Boolean) {
         sp.edit().putBoolean("sp_check_update_on_launch", enabled).apply()
     }
@@ -1058,6 +1263,46 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setDownloadManagerMode(mode: String) {
         sp.edit().putString(com.petal.browser.unit.ExternalDownloadManagerHelper.PREF_DOWNLOAD_MANAGER_MODE, mode).apply()
+    }
+
+    override suspend fun setParallelDownloads(enabled: Boolean) {
+        sp.edit().putBoolean(DownloadPrefs.KEY_PARALLEL_ENABLED, enabled).apply()
+    }
+
+    override suspend fun setParallelConnections(count: Int) {
+        sp.edit().putInt(DownloadPrefs.KEY_PARALLEL_CONNECTIONS, count.coerceIn(2, 8)).apply()
+    }
+
+    override suspend fun setSmartDownloadRouting(enabled: Boolean) {
+        sp.edit().putBoolean(DownloadPrefs.KEY_SMART_ROUTING, enabled).apply()
+    }
+
+    override suspend fun setMaxConcurrentDownloads(count: Int) {
+        sp.edit().putInt(DownloadPrefs.KEY_MAX_CONCURRENT, count.coerceIn(1, DownloadPrefs.MAX_CONCURRENT_LIMIT)).apply()
+        com.petal.browser.download.queue.DownloadQueueManager.settingsChanged(application)
+    }
+
+    override suspend fun setWifiOnlyDownloads(enabled: Boolean) {
+        sp.edit().putBoolean(DownloadPrefs.KEY_WIFI_ONLY, enabled).apply()
+        com.petal.browser.download.queue.DownloadQueueManager.settingsChanged(application)
+    }
+
+    override suspend fun setDownloadSpeedLimitKBps(kbps: Int) {
+        val clamped = kbps.coerceAtLeast(0)
+        sp.edit().putInt(DownloadPrefs.KEY_SPEED_LIMIT_KBPS, clamped).apply()
+        com.petal.browser.download.PetalBandwidthLimiter.setLimitKBps(clamped)
+    }
+
+    override suspend fun setVerifyDownloadChecksums(enabled: Boolean) {
+        sp.edit().putBoolean(DownloadPrefs.KEY_VERIFY_CHECKSUM, enabled).apply()
+    }
+
+    override suspend fun setPostDownloadActionsJson(json: String) {
+        sp.edit().putString(DownloadPrefs.KEY_POST_ACTIONS, json).apply()
+    }
+
+    override suspend fun setOfferClipboardImport(enabled: Boolean) {
+        sp.edit().putBoolean(DownloadPrefs.KEY_OFFER_CLIPBOARD, enabled).apply()
     }
 
     override suspend fun setConfirmDownloadDelete(enabled: Boolean) {
@@ -1074,30 +1319,6 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setLiveUpdates(enabled: Boolean) {
         sp.edit().putBoolean("sp_live_updates", enabled).apply()
-    }
-
-    override suspend fun setIslandMode(mode: String) {
-        sp.edit().putString("sp_island_mode", mode).apply()
-    }
-
-    override suspend fun setIslandAnimationStyle(style: String) {
-        sp.edit().putString("sp_island_anim_style", style).apply()
-    }
-
-    override suspend fun setIslandAnimationSpeed(speed: String) {
-        sp.edit().putString("sp_island_anim_speed", speed).apply()
-    }
-
-    override suspend fun setIslandAnimationBounce(bounce: String) {
-        sp.edit().putString("sp_island_anim_bounce", bounce).apply()
-    }
-
-    override suspend fun setIslandWavyProgress(enabled: Boolean) {
-        sp.edit().putBoolean("sp_island_wavy_progress", enabled).apply()
-    }
-
-    override suspend fun setIslandOverlay(enabled: Boolean) {
-        sp.edit().putBoolean("sp_island_overlay", enabled).apply()
     }
 
     override suspend fun setAppleDuoEnabled(enabled: Boolean) {

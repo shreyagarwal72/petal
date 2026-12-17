@@ -1,6 +1,7 @@
 package com.petal.browser.compose.image
 
 import com.petal.browser.ui.theme.ExpressiveButtonShape
+import com.petal.browser.ui.theme.PetalText
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -122,9 +123,8 @@ fun PetalImageCropDialog(
                     }
                     Text(
                         text = "Crop & Rotate",
+                        style = PetalText.sheetTitle,
                         color = Color.White,
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Bold
                     )
                     IconButton(
                         onClick = {
@@ -162,7 +162,6 @@ fun PetalImageCropDialog(
 
                                     withContext(Dispatchers.Main) {
                                         isSaving = false
-                                        PetalHapticEngine.getInstance(context).playHeavyClick(context)
                                         Toast.makeText(context, "Image saved", Toast.LENGTH_SHORT).show()
                                         onImageSaved(outputFile)
                                     }
@@ -188,43 +187,27 @@ fun PetalImageCropDialog(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // Aspect ratio chips
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        CropAspectRatio.values().forEach { ratio ->
-                            val isSelected = selectedRatio == ratio
-                            FilterChip(
-                                selected = isSelected,
-                                onClick = {
-                                    selectedRatio = ratio
-                                    val r = ratio.ratio
-                                    if (r != null) {
-                                        val curW = cropRight - cropLeft
-                                        val newH = (curW / r).coerceIn(0.1f, 0.8f)
-                                        cropBottom = (cropTop + newH).coerceAtMost(1f)
-                                    }
-                                },
-                                label = { Text(ratio.label) },
-                                shape = RoundedCornerShape(12.dp),
-                                colors = FilterChipDefaults.filterChipColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                                    labelColor = MaterialTheme.colorScheme.onSurface
-                                ),
-                                border = null
-                            )
+                    // Aspect ratio segmented buttons
+                    com.petal.browser.ui.components.PetalChoiceButtonGroup(
+                        options = CropAspectRatio.values().map {
+                            com.petal.browser.ui.components.PetalButtonGroupItem(value = it, label = it.label)
+                        },
+                        selected = selectedRatio,
+                        onSelect = { ratio ->
+                            selectedRatio = ratio
+                            val r = ratio.ratio
+                            if (r != null) {
+                                val curW = cropRight - cropLeft
+                                val newH = (curW / r).coerceIn(0.1f, 0.8f)
+                                cropBottom = (cropTop + newH).coerceAtMost(1f)
+                            }
                         }
-                    }
+                    )
 
                     // Rotate button
                     FilledTonalButton(
                         onClick = {
                             rotationAngle = (rotationAngle + 90f) % 360f
-                            PetalHapticEngine.getInstance(context).playClick(context)
                         },
                         shape = ExpressiveButtonShape,
                         colors = ButtonDefaults.filledTonalButtonColors(

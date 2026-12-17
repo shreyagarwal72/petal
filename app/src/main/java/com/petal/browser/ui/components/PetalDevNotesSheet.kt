@@ -1,6 +1,5 @@
 /*
  * PetalDevNotesSheet.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Offline secure scratchpad for developer notes, CSS snippets, and site notes.
  *
  * Copyright (c) 2026 Petal Browser
@@ -25,9 +24,9 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.petal.browser.ui.theme.PetalText
 import androidx.preference.PreferenceManager
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -70,7 +69,7 @@ fun PetalDevNotesSheet(
             ) {
                 Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(R.string.ui_save_notes), fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.ui_save_notes), style = PetalText.button)
             }
         }
     ) {
@@ -86,8 +85,10 @@ fun PetalDevNotesSheet(
             ) {
                 Text(
                     text = domain.ifEmpty { "Global Notes" },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = PetalText.rowSubtitle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
 
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {

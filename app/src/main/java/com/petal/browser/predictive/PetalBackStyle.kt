@@ -2,7 +2,7 @@
  * MIT License
  * Copyright (c) 2026 Petal Browser
  *
- * Predictive-back style engine. The AOSP / MIUIX / Scale / Classic geometry is ported from
+ * Predictive-back style engine. The AOSP / Slide / Scale / Classic geometry is ported from
  * InstallerX Revived's predictiveback engine (GPL-3.0-only, (C) InstallerX Revived
  * contributors). "Petal" is the animation Petal shipped with before styles existed.
  */
@@ -20,17 +20,17 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** Selectable predictive back animation. [index] is the slider position. */
+// Selectable predictive back animation. [index] is the slider position.
 enum class PetalBackStyle(
     val key: String,
     val index: Int,
-    /** Commit settle length. Ignored by [Petal], which keeps its original spring. */
+    // Commit settle length. Ignored by [Petal], which keeps its original spring.
     val commitDurationMs: Int,
     val commitEasing: Easing,
 ) {
     Petal("petal", 0, 0, FastOutSlowInEasing),
     Aosp("aosp", 1, 450, FastOutExtraSlowIn),
-    Miuix("miuix", 2, 300, CubicBezierEasing(0.2f, 0f, 0f, 1f)),
+    Slide("slide", 2, 300, CubicBezierEasing(0.2f, 0f, 0f, 1f)),
     Scale("scale", 3, 200, FastOutSlowInEasing),
     Classic("classic", 4, 200, CubicBezierEasing(0.2f, 0f, 0f, 1f)),
     ;
@@ -38,12 +38,14 @@ enum class PetalBackStyle(
     val usesSpringCommit: Boolean get() = this == Petal
 
     companion object {
-        fun fromKey(key: String?): PetalBackStyle = entries.firstOrNull { it.key == key } ?: Petal
+        fun fromKey(key: String?): PetalBackStyle = entries.firstOrNull {
+            it.key.equals(key, ignoreCase = true) || (it == Slide && "miuix".equals(key, ignoreCase = true))
+        } ?: Petal
         fun fromIndex(index: Int): PetalBackStyle = entries.firstOrNull { it.index == index } ?: Petal
     }
 }
 
-/** Which way the page leaves in the [PetalBackStyle.Scale] style. */
+// Which way the page leaves in the [PetalBackStyle.Scale] style.
 enum class PetalBackExitDirection(val key: String) {
     FollowGesture("follow_gesture"),
     AlwaysRight("always_right"),
@@ -56,9 +58,9 @@ enum class PetalBackExitDirection(val key: String) {
     }
 }
 
-/** Everything a style needs to place both layers for one frame. */
+// Everything a style needs to place both layers for one frame.
 data class PetalBackInput(
-    /** Gesture progress while the finger is down; the settled progress during commit/cancel. */
+    // Gesture progress while the finger is down; the settled progress during commit/cancel.
     val progress: Float,
     val swipeEdge: Int,
     val touchY: Float,
@@ -68,11 +70,11 @@ data class PetalBackInput(
     val density: Float,
     val blurEnabled: Boolean,
     val committing: Boolean = false,
-    /** Progress at the moment the finger lifted (commit only). */
+    // Progress at the moment the finger lifted (commit only).
     val releaseProgress: Float = 0f,
-    /** Progress units per second at release (commit only). */
+    // Progress units per second at release (commit only).
     val releaseVelocity: Float = 0f,
-    /** Linear 0..1 position inside the commit settle (commit only). */
+    // Linear 0..1 position inside the commit settle (commit only).
     val settleTime: Float = 0f,
     val exitDirection: PetalBackExitDirection = PetalBackExitDirection.AlwaysRight,
 )
@@ -89,13 +91,13 @@ data class PetalBackLayer(
 )
 
 data class PetalBackFrame(
-    /** The screen being dismissed. */
+    // The screen being dismissed.
     val top: PetalBackLayer,
-    /** The screen being revealed. */
+    // The screen being revealed.
     val behind: PetalBackLayer,
-    /** Alpha of the black dim drawn over [behind]. */
+    // Alpha of the black dim drawn over [behind].
     val behindDim: Float,
-    /** Depth-blur radius on [behind], 0 when the blur effect is off. */
+    // Depth-blur radius on [behind], 0 when the blur effect is off.
     val behindBlurDp: Float,
 )
 
@@ -126,12 +128,12 @@ object PetalBackMotion {
     fun frame(style: PetalBackStyle, i: PetalBackInput): PetalBackFrame = when (style) {
         PetalBackStyle.Petal -> petal(i)
         PetalBackStyle.Aosp -> aosp(i)
-        PetalBackStyle.Miuix -> miuix(i)
+        PetalBackStyle.Slide -> slide(i)
         PetalBackStyle.Scale -> scale(i)
         PetalBackStyle.Classic -> classic(i)
     }
 
-    /** Java-friendly: behind-layer values for the live underlay (scale, tx, ty, dim, blurDp). */
+    // Java-friendly: behind-layer values for the live underlay (scale, tx, ty, dim, blurDp).
     @JvmStatic
     fun behindValues(frame: PetalBackFrame): FloatArray = floatArrayOf(
         frame.behind.scale,
@@ -146,15 +148,15 @@ object PetalBackMotion {
     private fun blurFor(i: PetalBackInput, fraction: Float) =
         if (i.blurEnabled) DEPTH_BLUR_DP * fraction.coerceIn(0f, 1f) else 0f
 
-    /** +1 when the page leaves to the right (left-edge swipe), -1 for a right-edge swipe. */
+    // +1 when the page leaves to the right (left-edge swipe), -1 for a right-edge swipe.
     private fun edgeSign(i: PetalBackInput) = if (i.swipeEdge == BackEventCompat.EDGE_RIGHT) -1f else 1f
 
-    /** How far the commit settle has travelled, 0 while the finger is down. */
+    // How far the commit settle has travelled, 0 while the finger is down.
     private fun post(i: PetalBackInput): Float =
         if (!i.committing) 0f
         else ((i.progress - i.releaseProgress) / (1f - i.releaseProgress).coerceAtLeast(0.01f)).coerceIn(0f, 1f)
 
-    /** Scrim that stays full while dragging and fades out as the commit settles. */
+    // Scrim that stays full while dragging and fades out as the commit settles.
     private fun heldScrim(i: PetalBackInput) = if (i.committing) (1f - i.settleTime).coerceIn(0f, 1f) else 1f
 
     // ---------------------------------------------------------------------------------------
@@ -245,7 +247,7 @@ object PetalBackMotion {
     }
 
     private fun aospBounce(i: PetalBackInput): Float {
-        if (!i.committing) return 1f
+        if (!i.committing || i.settleTime >= 1f) return 1f
         val floorKick = if (i.releaseProgress < 0.1f) 120f else 0f
         val kick = (abs(i.releaseVelocity) * 100f * 0.1f * 2f).coerceIn(floorKick, 1000f)
         if (kick <= 0f) return 1f
@@ -253,7 +255,8 @@ object PetalBackMotion {
         val omegaD = omega * sqrt(1f - 0.75f * 0.75f)
         val t = i.settleTime * PetalBackStyle.Aosp.commitDurationMs / 1000f
         val overlay = -(kick / omegaD) * exp(-0.75f * omega * t) * sin(omegaD * t)
-        return ((100f + overlay) / 100f).coerceIn(0.5f, 1f)
+        val settleTaper = (1f - ((i.settleTime - 0.85f) / 0.15f).coerceIn(0f, 1f))
+        return ((100f + overlay * settleTaper) / 100f).coerceIn(0.5f, 1f)
     }
 
     private fun aospYShift(i: PetalBackInput, scale: Float): Float {
@@ -267,12 +270,10 @@ object PetalBackMotion {
     }
 
     // ---------------------------------------------------------------------------------------
-    // MIUIX default: the page slides out with the finger while the page below parallaxes in
-    // from 25% to the side. (InstallerX delegates to miuix's own NavTransitions.MiuixDefault,
-    // whose source is not part of the project, so this follows the same structure that
-    // InstallerX's NoPredictiveBack lower/upper entry maths uses.)
+    // Slide default: the page slides out with the finger while the page below parallaxes in
+    // from 25% to the side.
     // ---------------------------------------------------------------------------------------
-    private fun miuix(i: PetalBackInput): PetalBackFrame {
+    private fun slide(i: PetalBackInput): PetalBackFrame {
         val p = i.progress.coerceIn(0f, 1f)
         val sign = edgeSign(i)
         return PetalBackFrame(

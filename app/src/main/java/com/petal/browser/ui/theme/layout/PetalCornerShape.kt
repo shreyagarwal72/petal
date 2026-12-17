@@ -172,7 +172,7 @@ class PetalCornerShape(
     }
 }
 
-/** Builds a corner shape of this style from per-corner radii, scaled by the live corner multiplier. */
+// Builds a corner shape of this style from per-corner radii, scaled by the live corner multiplier.
 fun PetalShapeType.cornerShape(
     topStart: Dp,
     topEnd: Dp = topStart,
@@ -189,7 +189,7 @@ fun PetalShapeType.cornerShape(
     }
 }
 
-/** A pill (fully rounded) in this style; non-circular styles use a fixed fraction so they stay legible. */
+// A pill (fully rounded) in this style; non-circular styles use a fixed fraction so they stay legible.
 fun PetalShapeType.pillShape(): CornerBasedShape = when (this) {
     PetalShapeType.ROUNDED, PetalShapeType.SQUIRCLE, PetalShapeType.SMOOTH, PetalShapeType.WAVY ->
         RoundedCornerShape(50)

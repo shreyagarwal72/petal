@@ -19,9 +19,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.setViewTreeLifecycleOwner
+import com.petal.browser.ui.theme.PetalText
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.preference.PreferenceManager
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
@@ -122,30 +122,20 @@ fun PetalSearchEngineSheet(
     onConfirm: (Int) -> Unit
 ) {
     if (visible) {
-        val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        ModalBottomSheet(
+        com.petal.browser.ui.containment.PetalSheet(
             onDismissRequest = onDismissRequest,
             sheetState = sheetState,
-            dragHandle = { BottomSheetDefaults.DragHandle() },
-            shape = BottomSheetDefaults.ExpandedShape,
-            containerColor = if (isGlass) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerLow,
-            contentWindowInsets = { WindowInsets.navigationBars }
+            dragHandle = { BottomSheetDefaults.DragHandle() }
         ) {
-            com.petal.browser.ui.glass.PetalGlassContainer(
-                modifier = Modifier.fillMaxWidth(),
-                enabled = isGlass,
-                live = true
-            ) {
-                PetalSearchEngineSheetContent(
-                    initialIndex = initialIndex,
-                    onConfirm = {
-                        onConfirm(it)
-                        onDismissRequest()
-                    },
-                    onCancel = onDismissRequest
-                )
-            }
+            PetalSearchEngineSheetContent(
+                initialIndex = initialIndex,
+                onConfirm = {
+                    onConfirm(it)
+                    onDismissRequest()
+                },
+                onCancel = onDismissRequest
+            )
         }
     }
 }
@@ -201,21 +191,6 @@ object PetalSearchEngineBridge {
                                             .putBoolean("sp_search_engine_chosen", true)
                                             .putBoolean("searchEngineSwitch", false)
                                             .apply()
-                                        if (com.petal.browser.flags.PetalFlagsRegistry.isAcPhase2Enabled()) {
-                                            try {
-                                                val all = allSearchEngines(activity)
-                                                val chosen = all.firstOrNull { it.index == index }
-                                                if (chosen != null) {
-                                                    val useCases = com.petal.browser.engine.gecko.PetalEngineStore.getSearchUseCases(activity)
-                                                    val store = com.petal.browser.engine.gecko.PetalEngineStore.getStore(activity)
-                                                    val mozillaEngines = store.state.search.regionSearchEngines + store.state.search.customSearchEngines
-                                                    val matched = mozillaEngines.firstOrNull { it.name.equals(chosen.name, ignoreCase = true) }
-                                                    if (matched != null) {
-                                                        useCases.selectSearchEngine(matched)
-                                                    }
-                                                }
-                                            } catch (_: Throwable) {}
-                                        }
                                         cleanup()
                                     }
                                 )
@@ -331,7 +306,7 @@ fun PetalSearchEngineSheetContent(
                         ),
                         modifier = Modifier.fillMaxWidth()
                     )
-                    if (error != null) Text(error!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    if (error != null) Text(error!!, color = MaterialTheme.colorScheme.error, style = PetalText.caption)
                 }
             }
         )
@@ -354,8 +329,8 @@ fun PetalSearchEngineSheetContent(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 PetalGroupIconBadge(Icons.Rounded.Search, size = 48.dp)
                 Column {
-                    Text(stringResource(R.string.ui_choose_default_search_engine), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface)
-                    Text(stringResource(R.string.ui_built_in_and_unlimited_custom), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.ui_choose_default_search_engine), style = PetalText.sheetTitle)
+                    Text(stringResource(R.string.ui_built_in_and_unlimited_custom), style = PetalText.rowSubtitle)
                 }
             }
 
@@ -380,8 +355,8 @@ fun PetalSearchEngineSheetContent(
                     onClick = { selectedIndex = engine.index },
                     leading = { PetalGroupIconBadge(badgeIcon, size = 40.dp, iconSize = 20.dp) },
                     content = {
-                        Text(engine.name, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
-                        Text(engine.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(engine.name, style = PetalText.rowTitle, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        Text(engine.description, style = PetalText.rowSubtitle)
                     },
                     trailing = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -410,7 +385,7 @@ fun PetalSearchEngineSheetContent(
             ) {
                 Icon(Icons.Rounded.Add, null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.ui_add_custom_search_engine), fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.ui_add_custom_search_engine), style = PetalText.button)
             }
 
             com.petal.browser.ui.containment.PetalActionRow(

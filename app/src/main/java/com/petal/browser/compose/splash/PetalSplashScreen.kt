@@ -1,6 +1,5 @@
 /*
  * PetalSplashScreen.kt
- * ──────────────────────────────────────────────────────────────────────────
  * High-performance, pure procedural code launch animation for Petal Browser.
  * Inspired by Dolphy's particle stream and Material You background theming:
  * - One-time launch per app process/cold-start.
@@ -13,6 +12,9 @@
  *   as "becoming" the title instead of cutting to it.
  */
 package com.petal.browser.compose.splash
+
+import com.petal.browser.ui.components.PetalSpring
+import com.petal.browser.ui.theme.PetalText
 
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
@@ -35,6 +37,7 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -44,28 +47,53 @@ import kotlinx.coroutines.delay
 import kotlin.random.Random
 
 object PetalSplashState {
-    /**
-     * In-memory process flag ensuring the splash animation plays only once
-     * per cold-start / app process life cycle.
-     */
+    const val PREF_LAUNCH_STYLE = "sp_launch_style"
+    const val PREF_LEGACY_APP_LAUNCH_ANIMATION = "sp_app_launch_animation"
+    const val STYLE_INTRO = "intro"
+    const val STYLE_QUANTUM = "quantum"
+
+    // In-memory process flag ensuring the splash animation plays only once per cold-start / app process life cycle.
     @Volatile
     var hasShownThisSession: Boolean = false
 
-    /**
-     * True while the launch splash is on screen. The bottom nav bar watches this and stays
-     * hidden until the splash is done.
-     */
+    // In-memory process flag ensuring the launch ripple effect triggers at most once per cold-start / app process life cycle.
+    @Volatile
+    var hasTriggeredLaunchRippleThisSession: Boolean = false
+
+    // True while the launch splash is on screen. The bottom nav bar watches this and stays hidden until the splash is done.
     @JvmField
     val splashActive = androidx.compose.runtime.mutableStateOf(false)
 
+    @JvmStatic
+    fun normalizeLaunchStyle(value: String?): String =
+        if (value.equals(STYLE_INTRO, ignoreCase = true)) STYLE_INTRO else STYLE_QUANTUM
+
     /**
-     * True when the Compose launch splash will play after the system launch splash. Same condition
-     * PetalHomeScreen uses to show it; MainActivity reads it to choose how the system splash exits
-     * (dissolve into this screen vs. open up into the home screen).
+     * One-time migration from legacy boolean [PREF_LEGACY_APP_LAUNCH_ANIMATION] to [PREF_LAUNCH_STYLE]:
+     * true -> [STYLE_QUANTUM], false -> [STYLE_INTRO]. Defaults to [STYLE_QUANTUM] on fresh installs.
      */
     @JvmStatic
+    fun migrateLaunchStyleIfNeeded(sp: android.content.SharedPreferences): String {
+        if (sp.contains(PREF_LAUNCH_STYLE)) {
+            return normalizeLaunchStyle(sp.getString(PREF_LAUNCH_STYLE, STYLE_QUANTUM))
+        }
+        val migrated = if (sp.getBoolean(PREF_LEGACY_APP_LAUNCH_ANIMATION, true)) {
+            STYLE_QUANTUM
+        } else {
+            STYLE_INTRO
+        }
+        sp.edit().putString(PREF_LAUNCH_STYLE, migrated).apply()
+        return migrated
+    }
+
+    @JvmStatic
+    fun resolveLaunchStyle(sp: android.content.SharedPreferences): String =
+        migrateLaunchStyleIfNeeded(sp)
+
+    // True only when the selected launch style is Quantum and the splash has not yet shown in this process session.
+    @JvmStatic
     fun shouldPlayLaunchSplash(sp: android.content.SharedPreferences): Boolean =
-        sp.getBoolean("sp_app_launch_animation", true) && !hasShownThisSession
+        resolveLaunchStyle(sp) == STYLE_QUANTUM && !hasShownThisSession
 }
 
 private data class PetalWebGlyph(
@@ -99,11 +127,14 @@ private val webGlyphIcons = listOf(
 fun PetalSplashScreen(
     onSplashComplete: () -> Unit,
     modifier: Modifier = Modifier,
-    durationMs: Long = 900L
+    durationMs: Long = 900L,
+    markSessionShown: Boolean = true
 ) {
     LaunchedEffect(Unit) {
         delay(durationMs)
-        PetalSplashState.hasShownThisSession = true
+        if (markSessionShown) {
+            PetalSplashState.hasShownThisSession = true
+        }
         onSplashComplete()
     }
 
@@ -188,17 +219,17 @@ private fun PetalSplashContent(
     LaunchedEffect(Unit) { entered = true }
     val contentScale by animateFloatAsState(
         targetValue = if (entered) 1f else 0.78f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
+        animationSpec = PetalSpring.calm(),
         label = "splash_scale"
     )
     val titleAlpha by animateFloatAsState(
         targetValue = if (entered) 1f else 0f,
-        animationSpec = tween(durationMillis = 420, delayMillis = 120, easing = LinearOutSlowInEasing),
+        animationSpec = PetalSpring.calm(),
         label = "splash_title_alpha"
     )
     val ambientAlpha by animateFloatAsState(
         targetValue = if (entered) 1f else 0f,
-        animationSpec = tween(durationMillis = 520, easing = LinearOutSlowInEasing),
+        animationSpec = PetalSpring.calm(),
         label = "splash_ambient_alpha"
     )
 
@@ -233,6 +264,13 @@ private fun PetalSplashContent(
 
     val textColor = if (isDark) Color.White else colorScheme.onBackground
     val subtitleColor = if (isDark) Color.White.copy(alpha = 0.72f) else colorScheme.onSurfaceVariant
+    val context = LocalContext.current
+    val titleFontFamily = remember(context) {
+        com.petal.browser.ui.theme.PetalFontHelper.getAppFontFamily(context, weight = 700)
+    }
+    val subtitleFontFamily = remember(context) {
+        com.petal.browser.ui.theme.PetalFontHelper.getAppFontFamily(context, weight = 400)
+    }
 
     BoxWithConstraints(
         modifier = modifier
@@ -286,7 +324,9 @@ private fun PetalSplashContent(
                 fontSize = 44.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 2.sp,
+                fontFamily = titleFontFamily,
                 style = TextStyle(
+                    fontFamily = titleFontFamily,
                     shadow = Shadow(
                         color = accentColor.copy(alpha = if (isDark) 0.85f * pulseGlow else 0.40f * pulseGlow),
                         offset = Offset(0f, 4f),
@@ -300,10 +340,12 @@ private fun PetalSplashContent(
             // Subtitle Tagline
             Text(
                 text = "Personal Window to the Web",
+                fontFamily = subtitleFontFamily,
+                style = PetalText.pageSubtitle.copy(
+                    fontFamily = subtitleFontFamily,
+                    letterSpacing = 0.5.sp
+                ),
                 color = subtitleColor,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium,
-                letterSpacing = 0.5.sp
             )
         }
     }

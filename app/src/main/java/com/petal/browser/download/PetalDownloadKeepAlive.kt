@@ -42,10 +42,7 @@ object PetalDownloadKeepAlive {
 
     private val releaseRunnable = Runnable { releaseNow() }
 
-    /**
-     * Reports how many transfers are currently moving bytes (running or waiting to start).
-     * Cheap to call on every progress tick.
-     */
+    // Reports how many transfers are currently moving bytes (running or waiting to start). Cheap to call on every progress tick.
     @JvmStatic
     @Synchronized
     fun update(context: Context, activeTransfers: Int) {

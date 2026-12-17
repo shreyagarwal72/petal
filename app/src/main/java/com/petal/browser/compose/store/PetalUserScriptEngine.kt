@@ -8,7 +8,6 @@ import java.io.File
 
 /**
  * PetalUserScriptEngine
- * ─────────────────────────────────────────────────────────────────────────
  * Manages user-installed UserScripts (.user.js) with metadata parsing, matching,
  * and isolated execution.
  */
@@ -198,10 +197,7 @@ object PetalUserScriptEngine {
         return if (file.exists()) file.readText(Charsets.UTF_8) else null
     }
 
-    /**
-     * Finds all active custom scripts that match [pageUrl] and are scheduled for [runStage].
-     * [runStage] is one of: "document-start", "document-end", "document-idle"
-     */
+    // Finds all active custom scripts that match [pageUrl] and are scheduled for [runStage]. [runStage] is one of: "document-start", "document-end", "document-idle"
     fun getActiveScriptsForUrl(context: Context, pageUrl: String, runStage: String): List<String> {
         val scripts = getAllCustomScripts(context).filter { it.isEnabled && it.runAt.equals(runStage, ignoreCase = true) }
         val matchingBodies = mutableListOf<String>()

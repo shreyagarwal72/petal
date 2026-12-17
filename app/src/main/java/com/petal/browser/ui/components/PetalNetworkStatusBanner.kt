@@ -1,6 +1,5 @@
 /*
  * PetalNetworkStatusBanner.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Floating horizontal (left-to-right) short-height dialogue for network status alerts:
  * 1. Shows "You are Offline" when internet connectivity is lost.
  * 2. Shows "You are Back Online" when connectivity is restored.
@@ -43,10 +42,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.setViewTreeLifecycleOwner
+import com.petal.browser.ui.theme.PetalText
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.petal.browser.ui.theme.PetalExpressiveTheme
@@ -188,15 +186,12 @@ fun PetalNetworkStatusBanner(
             visible = visible,
             enter = slideInHorizontally(
                 initialOffsetX = { -it },
-                animationSpec = spring(
-                    stiffness = Spring.StiffnessMediumLow,
-                    dampingRatio = Spring.DampingRatioLowBouncy
-                )
-            ) + fadeIn(animationSpec = tween(300)),
+                animationSpec = PetalSpring.calm()
+            ) + fadeIn(animationSpec = PetalSpring.calm()),
             exit = slideOutHorizontally(
                 targetOffsetX = { it },
-                animationSpec = tween(300)
-            ) + fadeOut(animationSpec = tween(250))
+                animationSpec = PetalSpring.calm()
+            ) + fadeOut(animationSpec = PetalSpring.calm())
         ) {
             val isOffline = state == NetworkAlertState.OFFLINE
             val containerColor = if (isOffline) {
@@ -254,10 +249,7 @@ fun PetalNetworkStatusBanner(
 
                     Text(
                         text = if (isOffline) "You are Offline" else "You are Back Online",
-                        style = MaterialTheme.typography.labelLarge.copy(
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 13.sp
-                        ),
+                        style = PetalText.badge,
                         color = contentColor
                     )
 

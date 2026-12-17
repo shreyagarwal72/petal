@@ -1,6 +1,5 @@
 /*
  * PetalProfile.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Multi-profile architecture for Petal Browser (Issue #23).
  * Represents discrete user browsing profiles with isolated preferences,
  * home shortcuts, avatars, and appearance tokens.

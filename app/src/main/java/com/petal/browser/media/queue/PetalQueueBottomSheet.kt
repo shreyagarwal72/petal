@@ -1,6 +1,5 @@
 /*
  * PetalQueueBottomSheet.kt
- * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive Playback Queue Bottom Sheet.
  * Faithfully redesigned with UI/UX, physics, and animations from PixelPlayer:
  *   - Current track highlighting with animated equalizer bars
@@ -14,6 +13,7 @@
 package com.petal.browser.media.queue
 
 import com.petal.browser.ui.theme.ExpressiveButtonShape
+import com.petal.browser.ui.theme.PetalText
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -70,10 +70,8 @@ import com.petal.browser.ui.containment.petalSheenIntensity
 import com.petal.browser.ui.kit.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -93,6 +91,8 @@ import androidx.compose.ui.unit.sp
 import com.petal.browser.haptics.PetalHapticEngine
 import com.petal.browser.media.PetalAudioPalette
 import java.util.Locale
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Icon
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -127,33 +127,22 @@ fun PetalQueueBottomSheet(
     val sheen = petalSheenIntensity("sp_liquid_glass_sheen", default = 0.35f)
     val sheetShape = BottomSheetDefaults.ExpandedShape
 
-    ModalBottomSheet(
+    com.petal.browser.ui.containment.PetalSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        shape = sheetShape,
-        containerColor = if (isGlass) Color.Transparent else audioPalette.surfaceContainerHighest,
-        contentColor = audioPalette.onSurface,
-        dragHandle = { BottomSheetDefaults.DragHandle() },
-        modifier = modifier.fillMaxHeight(0.88f)
+        containerColor = if (isGlass) null else audioPalette.surfaceContainerHighest,
+        blurSurface = com.petal.browser.ui.blur.PetalBlurSurface.MEDIA,
+        fillMaxContentHeight = true,
+        modifier = modifier.fillMaxHeight(0.88f),
     ) {
-        PetalGlassContainer(
-            modifier = Modifier.fillMaxSize(),
-            enabled = isGlass,
-            live = true
-        ) {
-            Surface(
-                shape = sheetShape,
-                color = if (isGlass) petalGroupSurfaceColor() else audioPalette.surfaceContainerHighest,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .liquidGlassChrome(sheetShape, enabled = isGlass, sheenIntensity = sheen)
-            ) {
+androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides audioPalette.onSurface) {
+
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(top = 8.dp)
                 ) {
-            // ── Header: "Up Next", count badge, Add & Clear actions, Dismiss ──
+            // Header: "Up Next", count badge, Add & Clear actions, Dismiss
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -167,8 +156,7 @@ fun PetalQueueBottomSheet(
                 ) {
                     Text(
                         text = "Up Next",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
+                        style = PetalText.sheetTitle,
                         color = audioPalette.onSurface
                     )
                     Surface(
@@ -177,8 +165,7 @@ fun PetalQueueBottomSheet(
                     ) {
                         Text(
                             text = "${queueManager.queue.size}",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.ExtraBold,
+                            style = PetalText.badge,
                             color = audioPalette.seed,
                             modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
                         )
@@ -202,7 +189,6 @@ fun PetalQueueBottomSheet(
                         FilledTonalIconButton(
                             shape = com.petal.browser.ui.theme.ExpressiveButtonShape,
                             onClick = {
-                                PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.4f)
                                 queueManager.clear()
                             },
                             colors = IconButtonDefaults.filledTonalIconButtonColors(
@@ -234,7 +220,7 @@ fun PetalQueueBottomSheet(
                 color = audioPalette.onSurface.copy(alpha = 0.08f)
             )
 
-            // ── Queue List ──
+            // Queue List
             LazyColumn(
                 modifier = Modifier
                     .weight(1f)
@@ -253,7 +239,6 @@ fun PetalQueueBottomSheet(
                             .padding(vertical = 4.dp)
                             .clip(RoundedCornerShape(16.dp))
                             .clickable {
-                                PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.4f)
                                 queueManager.currentIndex = index
                                 onTrackSelected(item)
                             },
@@ -305,17 +290,17 @@ fun PetalQueueBottomSheet(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = item.title,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
+                                    style = PetalText.listItemTitle.copy(
+                                        fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
+                                    ),
                                     color = if (isCurrent) audioPalette.seed else audioPalette.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    maxLines = 2,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = item.artist,
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = PetalText.listItemMeta,
                                     color = audioPalette.onSurfaceVariant,
-                                    maxLines = 1
                                 )
                             }
 
@@ -324,7 +309,6 @@ fun PetalQueueBottomSheet(
                                 FilledTonalIconButton(
                                     shape = com.petal.browser.ui.theme.ExpressiveButtonShape,
                                     onClick = {
-                                        PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.3f)
                                         queueManager.removeItem(index)
                                     },
                                     colors = IconButtonDefaults.filledTonalIconButtonColors(
@@ -343,14 +327,12 @@ fun PetalQueueBottomSheet(
 
             Spacer(Modifier.height(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding().coerceAtLeast(8.dp)))
                 }
-            }
-        }
+            
+}
     }
 }
 
-/**
- * PixelPlayer-grade 3-bar animated equalizer wave icon
- */
+// PixelPlayer-grade 3-bar animated equalizer wave icon
 @Composable
 fun PlayingEqualizerBars(
     tint: Color,

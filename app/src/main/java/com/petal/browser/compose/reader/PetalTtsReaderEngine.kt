@@ -1,6 +1,7 @@
 package com.petal.browser.compose.reader
 
 import android.content.Context
+import com.petal.browser.ui.theme.PetalText
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
@@ -37,7 +38,6 @@ import java.util.Locale
 
 /**
  * PetalTtsReaderEngine
- * ─────────────────────────────────────────────────────────────────────────
  * Native Android TextToSpeech speech synthesizer controller for Reader Mode.
  * Splits article text into sentences, manages speech playback, speed rates,
  * and reports the currently spoken sentence index for live highlighting.
@@ -161,7 +161,6 @@ class PetalTtsReaderEngine(
 
 /**
  * PetalFloatingTtsPlayerBar
- * ─────────────────────────────────────────────────────────────────────────
  * Material 3 Expressive floating playback capsule bar anchored at bottom
  * of Reader Mode with Play/Pause, Skip, Previous, and Speed controls.
  */
@@ -205,8 +204,7 @@ fun PetalFloatingTtsPlayerBar(
                 ) {
                     Text(
                         text = "${engine.speechRate}x",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
+                        style = PetalText.badge,
                     )
                 }
                 com.petal.browser.ui.containment.PetalPopupMenu(
@@ -236,7 +234,6 @@ fun PetalFloatingTtsPlayerBar(
             ) {
                 PetalLiquidIconButton(
                     onClick = {
-                        PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.4f)
                         engine.skipPrevious()
                     },
                     size = 40.dp,
@@ -247,7 +244,6 @@ fun PetalFloatingTtsPlayerBar(
 
                 PetalLiquidIconButton(
                     onClick = {
-                        PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.HEAVY_CLICK, 0.8f)
                         if (engine.isSpeaking) engine.pause() else engine.play()
                     },
                     size = 48.dp,
@@ -263,7 +259,6 @@ fun PetalFloatingTtsPlayerBar(
 
                 PetalLiquidIconButton(
                     onClick = {
-                        PetalHapticEngine.getInstance(context).play(PetalHapticEngine.Pattern.CLICK, 0.4f)
                         engine.skipNext()
                     },
                     size = 40.dp,

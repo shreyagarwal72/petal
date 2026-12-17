@@ -40,9 +40,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.petal.browser.ui.theme.PetalText
 import com.petal.browser.compose.ai.AiProvider
 import com.petal.browser.compose.ai.PetalAiResearchEngine
 import com.petal.browser.compose.ai.ResearchMode
@@ -170,7 +169,7 @@ fun PetalAiResearchSheet(
                 .verticalScroll(scrollState),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // ── Header ──
+            // Header
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -193,13 +192,11 @@ fun PetalAiResearchSheet(
                     Column {
                         Text(
                             text = stringResource(R.string.ui_petal_ai),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            style = PetalText.sheetTitle
                         )
                         Text(
                             text = stringResource(R.string.ui_ai_web_research),
-                            style = MaterialTheme.typography.labelMedium,
+                            style = PetalText.caption,
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
@@ -220,7 +217,7 @@ fun PetalAiResearchSheet(
                 }
             }
 
-            // ── Page context + provider status ──
+            // Page context + provider status
             PetalStatusHeroCard(
                 title = pageTitle.ifBlank { domainName }.take(90),
                 subtitle = domainName,
@@ -235,7 +232,7 @@ fun PetalAiResearchSheet(
                 onActionClick = { showApiKeyConfig = !showApiKeyConfig }
             )
 
-            // ── Model selection ──
+            // Model selection
             PetalSettingsSection(title = "Model", icon = Icons.Rounded.Psychology) {
                 PetalGroup(rowCount = 2) { index, position ->
                     when {
@@ -244,11 +241,10 @@ fun PetalAiResearchSheet(
                             onClick = { providerMenuExpanded = true },
                             leading = { PetalGroupIconBadge(Icons.Rounded.Psychology) },
                             content = {
-                                Text("Provider", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                                Text("Provider", style = PetalText.rowTitle)
                                 Text(
                                     selectedProvider.displayName,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    style = PetalText.rowSubtitle
                                 )
                             },
                             trailing = {
@@ -319,13 +315,10 @@ fun PetalAiResearchSheet(
                                 )
                             },
                             content = {
-                                Text("Model", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                                Text("Model", style = PetalText.rowTitle)
                                 Text(
                                     selectedModel.substringAfterLast("/"),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    style = PetalText.rowSubtitle
                                 )
                             },
                             trailing = {
@@ -353,7 +346,7 @@ fun PetalAiResearchSheet(
                 }
             }
 
-            // ── Inline API key setup ──
+            // Inline API key setup
             AnimatedVisibility(
                 visible = showApiKeyConfig,
                 enter = fadeIn(animationSpec = androidx.compose.material3.MaterialTheme.motionScheme.defaultEffectsSpec()) + expandVertically(animationSpec = androidx.compose.material3.MaterialTheme.motionScheme.defaultSpatialSpec()),
@@ -449,7 +442,7 @@ fun PetalAiResearchSheet(
                 }
             }
 
-            // ── Research mode ──
+            // Research mode
             PetalSettingsSection(title = stringResource(R.string.ui_research_mode), icon = Icons.Rounded.Tune) {
                 PetalGroup(rowCount = modeOptions.size) { index, position ->
                     val option = modeOptions[index]
@@ -466,13 +459,10 @@ fun PetalAiResearchSheet(
                             )
                         },
                         content = {
-                            Text(option.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                            Text(option.title, style = PetalText.rowTitle, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                             Text(
                                 option.subtitle,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
+                                style = PetalText.rowSubtitle
                             )
                         },
                         trailing = { RadioButton(selected = selected, onClick = null) }
@@ -480,7 +470,7 @@ fun PetalAiResearchSheet(
                 }
             }
 
-            // ── Custom question ──
+            // Custom question
             Column {
                 PetalSectionLabel("Ask your own question")
                 val askGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
@@ -533,8 +523,8 @@ fun PetalAiResearchSheet(
                         )
                         AnimatedVisibility(
                             visible = customPromptText.isNotBlank(),
-                            enter = fadeIn() + scaleIn(),
-                            exit = fadeOut() + scaleOut()
+                            enter = fadeIn(animationSpec = PetalSpring.calm()) + scaleIn(animationSpec = PetalSpring.calm()),
+                            exit = fadeOut(animationSpec = PetalSpring.calm()) + scaleOut(animationSpec = PetalSpring.calm())
                         ) {
                             IconButton(onClick = { customPromptText = "" }) {
                                 Icon(
@@ -549,7 +539,7 @@ fun PetalAiResearchSheet(
                 }
             }
 
-            // ── Primary action ──
+            // Primary action
             var modeSplitMenuExpanded by remember { mutableStateOf(false) }
 
             Box(modifier = Modifier.fillMaxWidth()) {
@@ -601,7 +591,7 @@ fun PetalAiResearchSheet(
                 }
             }
 
-            // ── Loading ──
+            // Loading
             AnimatedVisibility(
                 visible = isLoading,
                 enter = fadeIn(animationSpec = androidx.compose.material3.MaterialTheme.motionScheme.defaultEffectsSpec()) + expandVertically(animationSpec = androidx.compose.material3.MaterialTheme.motionScheme.defaultSpatialSpec()),
@@ -621,24 +611,22 @@ fun PetalAiResearchSheet(
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
                                 stringResource(R.string.ui_researching_synthesizing),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold
+                                style = PetalText.cardTitle
                             )
                             Text(
                                 selectedProvider.displayName,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                style = PetalText.cardBody
                             )
                         }
                     }
                 }
             }
 
-            // ── Error ──
+            // Error
             AnimatedVisibility(
                 visible = errorMessage != null,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically()
+                enter = fadeIn(animationSpec = PetalSpring.calm()) + expandVertically(animationSpec = PetalSpring.calm()),
+                exit = fadeOut(animationSpec = PetalSpring.calm()) + shrinkVertically(animationSpec = PetalSpring.calm())
             ) {
                 errorMessage?.let { err ->
                     PetalHeroCard(containerColor = MaterialTheme.colorScheme.errorContainer) {
@@ -677,11 +665,11 @@ fun PetalAiResearchSheet(
                 }
             }
 
-            // ── Result ──
+            // Result
             AnimatedVisibility(
                 visible = responseResult != null,
                 enter = fadeIn(animationSpec = androidx.compose.material3.MaterialTheme.motionScheme.defaultEffectsSpec()) + expandVertically(animationSpec = androidx.compose.material3.MaterialTheme.motionScheme.defaultSpatialSpec()),
-                exit = fadeOut() + shrinkVertically()
+                exit = fadeOut(animationSpec = PetalSpring.calm()) + shrinkVertically(animationSpec = PetalSpring.calm())
             ) {
                 responseResult?.let { response ->
                     PetalHeroCard {
@@ -712,8 +700,7 @@ fun PetalAiResearchSheet(
                                     }
                                     Text(
                                         stringResource(R.string.ui_ai_insights),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold
+                                        style = PetalText.cardTitle
                                     )
                                 }
 
@@ -786,7 +773,7 @@ private fun aiFieldColors(): TextFieldColors {
     )
 }
 
-/** Grouped-container host for form fields so they line up with the other containment rows. */
+// Grouped-container host for form fields so they line up with the other containment rows.
 @Composable
 private fun AiFieldRow(
     position: PetalGroupPosition,
