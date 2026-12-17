@@ -10,6 +10,7 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.ui.draw.rotate
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -355,7 +356,7 @@ fun PrivacySettingsScreenContent(
                                     PetalAdBlockEngine.removeDomainFromWhitelist(context, domain)
                                     whitelistedDomainsState = PetalAdBlockEngine.getWhitelistedDomains()
                                 },
-                                label = { Text(domain, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
+                                label = { Text(domain, maxLines = 1, modifier = Modifier.basicMarquee()) },
                                 trailingIcon = {
                                     Icon(
                                         Icons.Rounded.Close,

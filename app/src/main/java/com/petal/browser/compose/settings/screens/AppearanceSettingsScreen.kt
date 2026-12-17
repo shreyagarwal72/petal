@@ -33,6 +33,7 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.toArgb
@@ -248,8 +249,8 @@ private fun AppearancePreviewCard(headline: String, detail: String, onClick: () 
     ) {
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Column {
-                Text(headline, style = PetalText.cardTitle, color = scheme.onSurface, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                Text(detail, style = PetalText.cardBody, color = scheme.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                Text(headline, style = PetalText.cardTitle, color = scheme.onSurface, maxLines = 1, modifier = Modifier.basicMarquee())
+                Text(detail, style = PetalText.cardBody, color = scheme.onSurfaceVariant, maxLines = 1, modifier = Modifier.basicMarquee())
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf(scheme.primary, scheme.secondary, scheme.tertiary, scheme.primaryContainer, scheme.surfaceContainerHighest)

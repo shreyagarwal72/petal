@@ -1,5 +1,6 @@
 package com.petal.browser.ui.containment
 
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -127,8 +128,7 @@ private fun RowScope.SelectionBarItem(action: SelectionAction) {
             action.label,
             style = PetalText.chip,
             color = textColor.copy(alpha = alpha),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            maxLines = 1, modifier = Modifier.basicMarquee(),
             textAlign = TextAlign.Center,
         )
     }

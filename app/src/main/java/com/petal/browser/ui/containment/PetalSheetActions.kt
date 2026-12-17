@@ -4,6 +4,7 @@ import com.petal.browser.ui.components.PetalSpring
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -211,8 +212,7 @@ fun PetalSheetPill(
             text = text,
             style = PetalText.button,
             color = tone.content(),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            maxLines = 1, modifier = Modifier.basicMarquee(),
         )
     }
 }

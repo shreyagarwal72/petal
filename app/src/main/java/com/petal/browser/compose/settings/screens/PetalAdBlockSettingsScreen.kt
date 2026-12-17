@@ -17,6 +17,7 @@ import com.petal.browser.ui.components.PetalSpring
 
 import android.content.Context
 import androidx.compose.animation.*
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -165,8 +166,7 @@ fun PetalAdBlockSettingsScreen(
                                     Text(
                                         text = domain,
                                         style = PetalText.listItemTitle,
-                                        maxLines = 1,
-                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                        maxLines = 1, modifier = Modifier.basicMarquee()
                                     )
                                     IconButton(
                                         onClick = {
@@ -253,8 +253,7 @@ fun PetalAdBlockSettingsScreen(
                         "Enter the URL of an EasyList, uBlock, or hosts format filter list.",
                         style = PetalText.dialogBody,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        maxLines = 1, modifier = Modifier.basicMarquee()
                     )
                     TextField(
                         value = customListNameInput,
@@ -271,7 +270,7 @@ fun PetalAdBlockSettingsScreen(
                             customListUrlInput = it
                             customListError = null
                         },
-                        label = { Text("List URL", maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
+                        label = { Text("List URL", maxLines = 1, modifier = Modifier.basicMarquee()) },
                         placeholder = { Text("https://example.com/filters.txt") },
                         singleLine = true,
                         isError = customListError != null,

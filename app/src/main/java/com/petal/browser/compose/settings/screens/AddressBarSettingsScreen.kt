@@ -4,6 +4,7 @@ import com.petal.browser.ui.kit.FilterChip
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import com.petal.browser.ui.theme.PetalText
 import android.widget.Toast
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -971,8 +972,7 @@ fun AddressBarSettingsScreen(
                                 text = if (forLeading) "Placed before the URL address pill" else "Placed after the URL address pill",
                                 style = PetalText.pageSubtitle,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                maxLines = 1, modifier = Modifier.basicMarquee()
                             )
                         }
                     }

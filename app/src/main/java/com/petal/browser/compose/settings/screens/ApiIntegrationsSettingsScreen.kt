@@ -4,6 +4,7 @@ import com.petal.browser.ui.theme.PetalText
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -546,8 +547,7 @@ fun ApiIntegrationsSettingsScreenContent(
                                             Text(
                                                 stringResource(R.string.ui_fetch_models),
                                                 style = PetalText.button,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
+                                                maxLines = 1, modifier = Modifier.basicMarquee()
                                             )
                                         }
                                     }
@@ -589,8 +589,7 @@ fun ApiIntegrationsSettingsScreenContent(
                                         Text(
                                             stringResource(R.string.ui_test_connection),
                                             style = PetalText.button,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
+                                            maxLines = 1, modifier = Modifier.basicMarquee()
                                         )
                                     }
                                 }
@@ -658,7 +657,7 @@ fun ApiIntegrationsSettingsScreenContent(
                                                     selectedModel = model
                                                     PetalAiResearchEngine.setSelectedModel(context, selectedProvider, model)
                                                 },
-                                                label = { Text(model, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                                label = { Text(model, maxLines = 1, modifier = Modifier.basicMarquee()) },
                                             )
                                         }
                                     }

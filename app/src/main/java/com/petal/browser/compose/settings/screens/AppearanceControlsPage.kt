@@ -34,6 +34,7 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.toArgb
@@ -115,15 +116,13 @@ fun AppearanceControlsPage(
                     text = "Solid Icons",
                     style = PetalText.rowTitle,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    maxLines = 1, modifier = Modifier.basicMarquee()
                 )
                 Text(
                     text = "Use filled rounded icons instead of outlined",
                     style = PetalText.rowSubtitle,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    maxLines = 1, modifier = Modifier.basicMarquee()
                 )
             },
             trailing = {
