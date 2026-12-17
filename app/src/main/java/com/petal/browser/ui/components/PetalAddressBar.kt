@@ -15,6 +15,7 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.*
 import androidx.compose.ui.layout.onSizeChanged
+import kotlinx.coroutines.flow.filter
 import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
 import androidx.compose.runtime.*
@@ -104,6 +105,30 @@ fun PetalAddressBar(
         derivedStateOf { chrome.currentVisuals().barVisible }
     }
 
+    // BarMetrics ignores size reports while the bars are minimized, so a bar whose height changed
+    // meanwhile (rotation, font scale, height setting) would leave stale page padding. When the bar
+    // settles back open, push its own measured full height once. A top bar under the desktop tab
+    // strip is left to the strip's container, which reports the combined height.
+    LaunchedEffect(resolvedIsBottom, isPreview, suppressStatusBarTopInset) {
+        if (isPreview || (!resolvedIsBottom && suppressStatusBarTopInset)) return@LaunchedEffect
+        snapshotFlow { BarCollapseState.collapsedFraction <= 0f }
+            .filter { it }
+            .collect {
+                val h = fullBarHeightPx
+                if (h > 0) {
+                    if (resolvedIsBottom) BarMetrics.reportBottomAddress(h) else BarMetrics.reportTop(h)
+                }
+            }
+    }
+
+
+    val handlers = ClassicBarHandlers(
+        onBack = onBackClick, onReload = onReloadClick, onStop = onStopClick, onHardRefresh = onHardRefresh,
+        onShare = onShareClick, onNewTab = onNewTabClick, onBookmarks = onBookmarksClick,
+        onFindInPage = onFindInPageClick, onDownloads = onDownloadsClick, onHistory = onHistoryClick,
+        onCustomize = onCustomizeClick
+    )
+
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -115,26 +140,34 @@ fun PetalAddressBar(
             },
         contentAlignment = Alignment.Center
     ) {
-        if (barVisible) {
+        // The bar stays composed while minimized so its state survives and a scroll flip never
+        // pays a full remount. When it is not visible it is laid out at zero size instead, so it
+        // cannot swallow touches meant for the page, and fullBarHeightPx keeps its last real value.
+        run {
             Surface(
                 shape = containerShape,
                 color = chrome.containerColor,
                 tonalElevation = chrome.staticElevation,
                 shadowElevation = chrome.staticElevation,
                 modifier = Modifier
+                    .then(if (barVisible) Modifier else Modifier.size(0.dp))
                     .fillMaxWidth()
                     .onSizeChanged { if (it.height > 0) fullBarHeightPx = it.height }
                     .then(
                         if (resolvedIsBottom) {
                             if (isFloatingBar) {
-                                Modifier.padding(start = 12.dp, end = 12.dp, bottom = if (hasBottomNav) 6.dp else 4.dp)
+                                Modifier.padding(
+                                    start = BarDimens.FloatingSideMargin,
+                                    end = BarDimens.FloatingSideMargin,
+                                    bottom = if (hasBottomNav) BarDimens.FloatingBottomGapWithNav else BarDimens.FloatingBottomGap
+                                )
                             } else {
                                 Modifier.padding(horizontal = 0.dp, vertical = 0.dp)
                             }
                         } else {
                             Modifier.padding(
-                                start = 12.dp,
-                                end = 12.dp,
+                                start = BarDimens.FloatingSideMargin,
+                                end = BarDimens.FloatingSideMargin,
                                 // The status bar gap sits OUTSIDE the glass, so the glass is just the bar.
                                 top = statusBarTopInset + addressBarHeight.verticalMarginDp.dp,
                                 bottom = addressBarHeight.verticalMarginDp.dp
@@ -172,47 +205,26 @@ fun PetalAddressBar(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(
-                            top = 2.dp,
-                            bottom = if (resolvedIsBottom && !hasBottomNav && !isPreview) navBarBottomInset + 4.dp else 2.dp
+                            top = BarDimens.ContentTopPadding,
+                            bottom = if (resolvedIsBottom && !hasBottomNav && !isPreview) navBarBottomInset + BarDimens.DockedBottomExtra else BarDimens.ContentBottomPadding
                         )
                 ) {
                     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                        val isTightBar = maxWidth < 360.dp
-                        val btnWidth = if (isTightBar) 40.dp else 48.dp
+                        val isTightBar = maxWidth < BarDimens.TightBarWidth
+                        val btnWidth = if (isTightBar) BarDimens.ButtonWidthTight else BarDimens.ButtonWidth
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(addressBarHeight.barDp.dp)
-                                .padding(horizontal = 4.dp),
+                                .padding(horizontal = BarDimens.RowHorizontalPadding),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             // Far left: Back. Long-press opens this tab's back/forward history popup (or History when at root).
-                            val backDesc = stringResource(R.string.bar_back)
-                            BarIconButton(
-                                icon = Icons.Rounded.ArrowBack,
-                                contentDescription = backDesc,
-                                enabled = canGoBack,
-                                visualWidth = btnWidth,
-                                allowLongClickWhenDisabled = true,
-                                onClick = onBackClick,
-                                onLongClick = {
-                                    com.petal.browser.haptics.PetalHapticEngine.getInstance(context).thresholdCrossed(context)
-                                    if (canGoBack) {
-                                        com.petal.browser.browser.PetalTabHistoryState.requestOpen()
-                                    } else {
-                                        onHistoryClick()
-                                    }
-                                },
-                                modifier = Modifier.graphicsLayer {
-                                    val v = chrome.currentVisuals()
-                                    alpha = v.sideButtonAlpha
-                                    scaleX = v.sideButtonScale
-                                    scaleY = v.sideButtonScale
-                                    translationX = v.leftButtonOffsetDp.dp.toPx()
-                                }
-                            )
+                            ClassicBarLayout.leading().forEach { button ->
+                                ClassicBarButtonView(button, btnWidth, chrome, trailing = false, canGoBack = canGoBack, isLoading = isLoading, handlers = handlers)
+                            }
 
-                            Spacer(modifier = Modifier.width(2.dp))
+                            Spacer(modifier = Modifier.width(BarDimens.ItemGap))
 
                             // Center: AddressPill
                             AddressPill(
@@ -238,52 +250,12 @@ fun PetalAddressBar(
                                 modifier = Modifier.weight(1f)
                             )
 
-                            Spacer(modifier = Modifier.width(2.dp))
+                            Spacer(modifier = Modifier.width(BarDimens.ItemGap))
 
-                            // Reload/Stop button (toggleable in Address Bar settings)
-                            if (settings.classicShowReload) {
-                                val reloadDesc = stringResource(if (isLoading) R.string.bar_stop_loading else R.string.bar_reload)
-                                BarIconButton(
-                                    icon = if (isLoading) Icons.Rounded.Close else Icons.Rounded.Refresh,
-                                    contentDescription = reloadDesc,
-                                    visualWidth = btnWidth,
-                                    onClick = if (isLoading) onStopClick else onReloadClick,
-                                    onLongClick = if (isLoading) null else onHardRefresh,
-                                    modifier = Modifier.graphicsLayer {
-                                        val v = chrome.currentVisuals()
-                                        alpha = v.sideButtonAlpha
-                                        scaleX = v.sideButtonScale
-                                        scaleY = v.sideButtonScale
-                                        translationX = v.rightButtonOffsetDp.dp.toPx()
-                                    }
-                                )
+                            // Reload/Stop (toggleable in Address Bar settings) and the customizable outer action.
+                            ClassicBarLayout.trailing(settings.classicShowReload, settings.classicOuterAction, isLoading).forEach { button ->
+                                ClassicBarButtonView(button, btnWidth, chrome, trailing = true, canGoBack = canGoBack, isLoading = isLoading, handlers = handlers)
                             }
-
-                            // Customizable Far-Right Utility Action (Share, New Tab, Bookmarks, Find, Downloads)
-                            val (outerIcon, outerDesc, outerClick) = when (settings.classicOuterAction) {
-                                ClassicOuterAction.SHARE -> Triple(Icons.Rounded.Share, stringResource(R.string.bar_share), onShareClick)
-                                ClassicOuterAction.NEW_TAB -> Triple(Icons.Rounded.Add, stringResource(R.string.bar_new_tab), onNewTabClick)
-                                ClassicOuterAction.BOOKMARKS -> Triple(Icons.Rounded.Bookmarks, stringResource(R.string.bar_bookmark), onBookmarksClick)
-                                ClassicOuterAction.FIND_IN_PAGE -> Triple(Icons.Rounded.FindInPage, stringResource(R.string.bar_find_in_page), onFindInPageClick)
-                                ClassicOuterAction.DOWNLOADS -> Triple(Icons.Rounded.Download, stringResource(R.string.bar_downloads), onDownloadsClick)
-                            }
-                            BarIconButton(
-                                icon = outerIcon,
-                                contentDescription = outerDesc,
-                                visualWidth = btnWidth,
-                                onClick = outerClick,
-                                onLongClick = {
-                                    com.petal.browser.haptics.PetalHapticEngine.getInstance(context).thresholdCrossed(context)
-                                    onCustomizeClick()
-                                },
-                                modifier = Modifier.graphicsLayer {
-                                    val v = chrome.currentVisuals()
-                                    alpha = v.sideButtonAlpha
-                                    scaleX = v.sideButtonScale
-                                    scaleY = v.sideButtonScale
-                                    translationX = v.rightButtonOffsetDp.dp.toPx()
-                                }
-                            )
                         }
                     }
                 }
@@ -300,6 +272,86 @@ fun PetalAddressBar(
                 BarCollapseState.requestExpand()
                 onAddressClick()
             }
+        )
+    }
+}
+
+/** The click targets the classic bar's buttons can fire, bundled so the button view stays small. */
+@Stable
+private class ClassicBarHandlers(
+    val onBack: () -> Unit,
+    val onReload: () -> Unit,
+    val onStop: () -> Unit,
+    val onHardRefresh: () -> Unit,
+    val onShare: () -> Unit,
+    val onNewTab: () -> Unit,
+    val onBookmarks: () -> Unit,
+    val onFindInPage: () -> Unit,
+    val onDownloads: () -> Unit,
+    val onHistory: () -> Unit,
+    val onCustomize: () -> Unit
+)
+
+/** Renders one [ClassicBarButton], wiring the click behaviour that belongs to its [BarAction]. */
+@Composable
+private fun ClassicBarButtonView(
+    button: ClassicBarButton,
+    btnWidth: androidx.compose.ui.unit.Dp,
+    chrome: BarChrome,
+    trailing: Boolean,
+    canGoBack: Boolean,
+    isLoading: Boolean,
+    handlers: ClassicBarHandlers
+) {
+    val context = LocalContext.current
+    val haptic = { com.petal.browser.haptics.PetalHapticEngine.getInstance(context).thresholdCrossed(context) }
+    val label = stringResource(button.labelRes)
+    val sideModifier = Modifier.graphicsLayer {
+        val v = chrome.currentVisuals()
+        alpha = v.sideButtonAlpha
+        scaleX = v.sideButtonScale
+        scaleY = v.sideButtonScale
+        translationX = (if (trailing) v.rightButtonOffsetDp else v.leftButtonOffsetDp).dp.toPx()
+    }
+    when (button.action) {
+        BarAction.BACK -> BarIconButton(
+            icon = button.icon,
+            contentDescription = label,
+            enabled = canGoBack,
+            visualWidth = btnWidth,
+            allowLongClickWhenDisabled = true,
+            onClick = handlers.onBack,
+            onLongClick = {
+                haptic()
+                if (canGoBack) com.petal.browser.browser.PetalTabHistoryState.requestOpen() else handlers.onHistory()
+            },
+            modifier = sideModifier
+        )
+        BarAction.RELOAD -> BarIconButton(
+            icon = button.icon,
+            contentDescription = label,
+            visualWidth = btnWidth,
+            onClick = if (isLoading) handlers.onStop else handlers.onReload,
+            onLongClick = if (isLoading) null else handlers.onHardRefresh,
+            modifier = sideModifier
+        )
+        else -> BarIconButton(
+            icon = button.icon,
+            contentDescription = label,
+            visualWidth = btnWidth,
+            onClick = when (button.action) {
+                BarAction.SHARE -> handlers.onShare
+                BarAction.NEW_TAB -> handlers.onNewTab
+                BarAction.BOOKMARK -> handlers.onBookmarks
+                BarAction.FIND_IN_PAGE -> handlers.onFindInPage
+                BarAction.DOWNLOADS -> handlers.onDownloads
+                else -> ({})
+            },
+            onLongClick = {
+                haptic()
+                handlers.onCustomize()
+            },
+            modifier = sideModifier
         )
     }
 }

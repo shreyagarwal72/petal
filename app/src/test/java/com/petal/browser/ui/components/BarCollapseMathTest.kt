@@ -51,20 +51,19 @@ class BarCollapseMathTest {
         assertFalse(justBelow.navVisible)
     }
 
-    @Test fun viewportSettleOnlyActiveInLegacyPaddingMode() {
+    @Test fun viewportSettle_startsOnResizeRequest_andEndsOnLayoutPlusScrollEnd() {
         try {
-            BarCollapseState.legacyPaddingViewport = false
-            BarCollapseState.updateCollapsed(false)
-            BarCollapseState.beginViewportCollapse()
+            BarCollapseState.settleTracker.reset()
             assertFalse(BarCollapseState.isViewportSettling())
 
-            BarCollapseState.legacyPaddingViewport = true
-            BarCollapseState.updateCollapsed(false)
-            BarCollapseState.beginViewportCollapse()
+            BarCollapseState.onViewportResizeRequested()
             assertTrue(BarCollapseState.isViewportSettling())
+
+            BarCollapseState.onViewportLayoutApplied()
+            BarCollapseState.onGeckoScrollEnd()
+            assertFalse(BarCollapseState.isViewportSettling())
         } finally {
-            BarCollapseState.legacyPaddingViewport = false
-            BarCollapseState.updateCollapsed(false)
+            BarCollapseState.settleTracker.reset()
         }
     }
 
@@ -78,5 +77,36 @@ class BarCollapseMathTest {
         assertTrue(decider.isFlingCandidate())
         now += BarScrollDecider.FLING_WINDOW_MS + 10L
         assertFalse(decider.isFlingCandidate())
+    }
+
+    @Test fun pill_barAndPillNeverOverlap_acrossWholeRange() {
+        var f = 0f
+        while (f <= 1f) {
+            val v = BarCollapseMath.compute(BarCollapseStyle.PILL, f, isBottom = false)
+            assertFalse("bar and pill both visible at $f", v.barVisible && v.showPill)
+            assertTrue("alpha out of range at $f", v.fullBarAlpha in 0f..1f && v.pillAlpha in 0f..1f)
+            f += 0.01f
+        }
+    }
+
+    @Test fun pill_alphasAreMonotonic() {
+        var prevBar = 1f
+        var prevPill = 0f
+        var f = 0f
+        while (f <= 1f) {
+            val v = BarCollapseMath.compute(BarCollapseStyle.PILL, f, isBottom = true)
+            assertTrue(v.fullBarAlpha <= prevBar + 1e-6f)
+            assertTrue(v.pillAlpha >= prevPill - 1e-6f)
+            prevBar = v.fullBarAlpha
+            prevPill = v.pillAlpha
+            f += 0.01f
+        }
+    }
+
+    @Test fun pill_translationDirectionFollowsBarEdge() {
+        val top = BarCollapseMath.compute(BarCollapseStyle.PILL, 0.3f, isBottom = false)
+        val bottom = BarCollapseMath.compute(BarCollapseStyle.PILL, 0.3f, isBottom = true)
+        assertTrue(top.fullBarTranslationDp < 0f)
+        assertTrue(bottom.fullBarTranslationDp > 0f)
     }
 }

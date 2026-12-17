@@ -139,38 +139,12 @@ fun AddressPill(
     val searchHint = stringResource(R.string.bar_search_or_type_url)
     val urlDisplayMode = settings.urlDisplayMode
     val colors = MaterialTheme.colorScheme
-    val formattedUrl: AnnotatedString = if (urlParts == null) {
-        buildAnnotatedString {
-            withStyle(SpanStyle(color = colors.onSurfaceVariant, fontWeight = FontWeight.Normal)) {
-                append(searchHint)
-            }
-        }
-    } else {
-        val muted = SpanStyle(color = colors.onSurfaceVariant.copy(alpha = 0.7f), fontWeight = FontWeight.Normal)
-        buildAnnotatedString {
-            // Text before an '@' is login info, never the domain: keep it muted (shown in FULL mode only).
-            if (urlDisplayMode == UrlDisplayMode.FULL && urlParts.userInfo.isNotEmpty()) {
-                withStyle(muted) { append(urlParts.userInfo) }
-            }
-            // Only the real host is bold. Punycode hosts stay in their raw xn-- form and are tinted.
-            withStyle(
-                SpanStyle(
-                    color = if (isPunycode) colors.error else colors.onSurface,
-                    fontWeight = FontWeight.SemiBold
-                )
-            ) { append(urlParts.host) }
-            if (urlDisplayMode == UrlDisplayMode.FULL && urlParts.rest.isNotEmpty()) {
-                withStyle(muted) { append(urlParts.rest) }
-            }
-        }
-    }
+    val formattedUrl: AnnotatedString = buildPillUrlText(urlParts, urlDisplayMode, colors, searchHint, isPunycode)
 
-    var dragAccumulator by remember { mutableFloatStateOf(0f) }
     // Gesture lambdas are read through updated state so pointerInput never captures a stale one.
     val currentSwipePrev by rememberUpdatedState(onSwipePrevTab)
     val currentSwipeNext by rememberUpdatedState(onSwipeNextTab)
     val currentSwipeUp by rememberUpdatedState(onSwipeUp)
-    var verticalAccumulator by remember { mutableFloatStateOf(0f) }
     val currentAddressClick by rememberUpdatedState(onAddressClick)
 
     // Where this pill is on screen, so the omnibox page can grow out of it / collapse back into it.
@@ -199,43 +173,11 @@ fun AddressPill(
             .onGloballyPositioned { pillBounds[0] = it.boundsInWindow() }
             .clip(urlBoxShape)
             .background(urlBoxBackground)
-            .pointerInput(Unit) {
-                // Swipe up (at least 48dp, mostly vertical) opens the tab switcher.
-                detectVerticalDragGestures(
-                    onDragStart = { verticalAccumulator = 0f },
-                    onDragEnd = {
-                        if (verticalAccumulator < -48.dp.toPx()) {
-                            com.petal.browser.haptics.PetalHapticEngine.getInstance(context).thresholdCrossed(context)
-                            currentSwipeUp()
-                        }
-                        verticalAccumulator = 0f
-                    },
-                    onDragCancel = { verticalAccumulator = 0f },
-                    onVerticalDrag = { _, dragAmount -> verticalAccumulator += dragAmount }
-                )
-            }
-            .pointerInput(isSwipeTabsEnabled) {
-                if (!isSwipeTabsEnabled) return@pointerInput
-                detectHorizontalDragGestures(
-                    onDragStart = { dragAccumulator = 0f },
-                    onDragEnd = {
-                        val threshold = 90.dp.toPx()
-                        if (dragAccumulator > threshold) {
-                            com.petal.browser.haptics.PetalHapticEngine.getInstance(context).thresholdCrossed(context)
-                            currentSwipePrev()
-                        } else if (dragAccumulator < -threshold) {
-                            com.petal.browser.haptics.PetalHapticEngine.getInstance(context).thresholdCrossed(context)
-                            currentSwipeNext()
-                        }
-                        dragAccumulator = 0f
-                    },
-                    onDragCancel = { dragAccumulator = 0f },
-                    onHorizontalDrag = { _, dragAmount ->
-                        dragAccumulator += dragAmount
-                    }
-                )
-            }
-            .combinedClickable(
+            .addressPillGestures(
+                swipeTabsEnabled = isSwipeTabsEnabled,
+                onSwipeUp = currentSwipeUp,
+                onSwipePrevTab = currentSwipePrev,
+                onSwipeNextTab = currentSwipeNext,
                 onClick = { markOrigin(); currentAddressClick() },
                 onLongClick = {
                     if (isQuickActionsEnabled && !isBlankOrSearch) {
@@ -260,8 +202,8 @@ fun AddressPill(
 
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 val isTightPill = maxWidth < 260.dp
-                val faviconSlotWidth = if (isTightPill) 40.dp else 48.dp
-                val chipSlotWidth = if (maxWidth < 300.dp) 40.dp else 44.dp
+                val faviconSlotWidth = AddressPillLayout.faviconSlotWidth(maxWidth)
+                val chipSlotWidth = AddressPillLayout.chipSlotWidth(maxWidth)
                 val moreSlotWidth = 40.dp
 
                 val hasActiveSensors = try {
@@ -271,15 +213,7 @@ fun AddressPill(
                     false
                 }
 
-                val securityWidth = when {
-                    urlDisplayMode == UrlDisplayMode.DOMAIN_ONLY -> when {
-                        isHttp || isPunycode -> 20.dp
-                        else -> 0.dp
-                    }
-                    isHttp -> if (isPunycode) 88.dp else 72.dp
-                    isHttps -> if (isPunycode) 34.dp else 18.dp
-                    else -> 0.dp
-                }
+                val securityWidth = AddressPillLayout.securityWidth(urlDisplayMode, isHttp, isHttps, isPunycode)
                 val sensorWidth = if (hasActiveSensors) 10.dp else 0.dp
                 val leftFixedWidth = faviconSlotWidth + securityWidth + sensorWidth + 8.dp
                 val minUrlWidth = minOf(120.dp, (maxWidth - leftFixedWidth).coerceAtLeast(48.dp))

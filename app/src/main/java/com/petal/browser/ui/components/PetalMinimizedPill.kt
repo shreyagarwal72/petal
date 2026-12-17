@@ -28,6 +28,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -114,7 +115,7 @@ fun PetalMinimizedPill(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val pillShape = RoundedCornerShape(20.dp)
+    val pillShape = RoundedCornerShape(BarDimens.PillCornerRadius)
     val isGlass = isLiquidGlass && !isIncognito && !isPreview
     val resolvedGlassBar = if (isPreview) null else (glassBar ?: rememberGlassBar(if (isGlass) glassSource else null))
     val baseGlassColor = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -130,14 +131,16 @@ fun PetalMinimizedPill(
         else -> MaterialTheme.colorScheme.surfaceContainerHigh
     }
 
+    val expandLabel = stringResource(R.string.bar_expand_toolbar)
     val currentOnExpand by rememberUpdatedState(onExpand)
     val currentOnPillClick by rememberUpdatedState(onPillClick ?: onExpand)
     val pillBounds = remember { arrayOfNulls<androidx.compose.ui.geometry.Rect>(1) }
-    val pillRadiusPx = with(LocalDensity.current) { 20.dp.toPx() }
+    val pillRadiusPx = with(LocalDensity.current) { BarDimens.PillCornerRadius.toPx() }
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
+    val reduceMotion = remember(context) { com.petal.browser.motion.MotionGate.isReduceMotion(context) }
     val pressScale by animateFloatAsState(
-        targetValue = if (isPressed) 0.94f else 1f,
+        targetValue = if (isPressed && !reduceMotion) 0.94f else 1f,
         animationSpec = PetalSpring.quick(),
         label = "pill_press_scale"
     )
@@ -146,10 +149,10 @@ fun PetalMinimizedPill(
         modifier = modifier
             .fillMaxWidth()
             .padding(
-                start = 16.dp,
-                end = 16.dp,
-                top = if (!isBottom) statusBarTopInset + 6.dp else 4.dp,
-                bottom = if (isBottom) navBarBottomInset + 8.dp else 4.dp
+                start = BarDimens.PillSideMargin,
+                end = BarDimens.PillSideMargin,
+                top = if (!isBottom) statusBarTopInset + BarDimens.PillTopGap else BarDimens.PillVerticalGap,
+                bottom = if (isBottom) navBarBottomInset + BarDimens.PillBottomGap else BarDimens.PillVerticalGap
             ),
         contentAlignment = Alignment.Center
     ) {
@@ -158,16 +161,19 @@ fun PetalMinimizedPill(
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .height(48.dp)
+                .height(BarDimens.PillTouchTarget)
                 .wrapContentWidth()
                 .onGloballyPositioned { pillBounds[0] = it.boundsInWindow() }
-                .clip(RoundedCornerShape(24.dp))
+                .clip(RoundedCornerShape(BarDimens.PillTouchCornerRadius))
                 .pointerInput(Unit) {
                     var dragAccum = 0f
                     detectVerticalDragGestures(
                         onDragStart = { dragAccum = 0f },
                         onDragEnd = {
-                            if (Math.abs(dragAccum) > 10.dp.toPx()) {
+                            // Only the direction the toolbar grows back from expands it: a top pill on a
+                            // swipe down, a bottom pill on a swipe up. The other way is a stray drag.
+                            val expandSign = if (isBottom) -1f else 1f
+                            if (dragAccum * expandSign > BarDimens.PillExpandDrag.toPx()) {
                                 com.petal.browser.haptics.PetalHapticEngine.getInstance(context).thresholdCrossed(context)
                                 currentOnExpand()
                             }
@@ -181,7 +187,9 @@ fun PetalMinimizedPill(
                 }
                 .clickable(
                     interactionSource = interactionSource,
-                    indication = ripple(bounded = true)
+                    indication = ripple(bounded = true),
+                    onClickLabel = expandLabel,
+                    role = Role.Button
                 ) {
                     PetalOmniboxOrigin.mark(pillBounds[0], pillRadiusPx)
                     currentOnPillClick()
@@ -193,7 +201,7 @@ fun PetalMinimizedPill(
                 tonalElevation = if (isGlass) 0.dp else 2.dp,
                 shadowElevation = if (isGlass) 0.dp else 2.dp,
                 modifier = Modifier
-                    .height(40.dp)
+                    .height(BarDimens.PillHeight)
                     .widthIn(max = maxPillWidth)
                     .wrapContentWidth()
                     .graphicsLayer {

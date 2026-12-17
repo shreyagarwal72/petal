@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.preference.PreferenceManager
 import com.petal.browser.motion.MotionGate
 import com.petal.browser.ui.glass.LocalPetalGlassRevision
+import com.petal.browser.ui.glass.LocalPetalGlassWallpaper
 import com.petal.browser.ui.glass.LocalPetalGlassSource
 import com.petal.browser.ui.glass.rememberGlassBar
 import com.petal.browser.ui.theme.IncognitoSurfaceContainer
@@ -61,6 +62,21 @@ class BarChrome(
     val staticElevation: Dp
         get() = if (isLiquidGlass) 0.dp else if (isBottom) 1.dp else 2.dp
 }
+
+/**
+ * Whether the bar should draw as liquid glass (transparent container + glass modifier).
+ *
+ * Glass needs something real to show: a live [GlassBar] over the page, or (when there is no page
+ * source, e.g. on the home screen) a ready wallpaper to frost. With neither, the container used to
+ * go transparent over the bare window background, which is the black strip behind the bars. In that
+ * case the bar falls back to its solid tonal container instead.
+ */
+fun isGlassActive(
+    wantsLiquidGlass: Boolean,
+    hasGlassBar: Boolean,
+    hasGlassSource: Boolean,
+    wallpaperReady: Boolean
+): Boolean = wantsLiquidGlass && (hasGlassBar || (!hasGlassSource && wallpaperReady))
 
 // Container shape shared by both bars.
 fun barContainerShape(height: AddressBarHeight, isBottom: Boolean, isFloating: Boolean): RoundedCornerShape =
@@ -107,8 +123,17 @@ fun rememberBarChrome(
     else (ambient ?: activity?.findViewById<android.view.View>(com.petal.browser.R.id.gecko_engine_content))
     val activeGlassSource = if (wantsLiquidGlass) glassSource else null
     val glassBar = rememberGlassBar(activeGlassSource)
-    val pillGlassBar = rememberGlassBar(activeGlassSource)
-    val isLiquidGlass = wantsLiquidGlass && (glassBar != null || glassSource == null)
+    // The minimized pill needs its own recorder only when PILL collapse is on. Recording a second
+    // backdrop that is never drawn doubled the glass cost of every bar.
+    val needsPillGlass = !isPreview && settings.collapseStyle == BarCollapseStyle.PILL
+    val pillGlassBar = rememberGlassBar(if (needsPillGlass) activeGlassSource else null)
+    val wallpaperReady = LocalPetalGlassWallpaper.current?.ready == true
+    val isLiquidGlass = isGlassActive(
+        wantsLiquidGlass = wantsLiquidGlass,
+        hasGlassBar = glassBar != null,
+        hasGlassSource = glassSource != null,
+        wallpaperReady = wallpaperReady
+    )
 
     val surface = if (isIncognito) IncognitoSurfaceContainer else MaterialTheme.colorScheme.surfaceContainerHigh
     val containerColor = if (isLiquidGlass) Color.Transparent else surface
@@ -120,7 +145,12 @@ fun rememberBarChrome(
         if (isPreview) ({ 0f }) else ({ BarCollapseState.collapsedFraction })
     }
 
-    return BarChrome(
+    return remember(
+        height, isBottom, isFloating, isPreview, effectiveStyle, settings.collapseStyle,
+        isLiquidGlass, glassBar, pillGlassBar, surface, containerColor,
+        statusTop, navBottom, activeGlassSource, collapsedFractionProvider
+    ) {
+        BarChrome(
         height = height,
         isBottom = isBottom,
         isFloating = isFloating,
@@ -137,5 +167,6 @@ fun rememberBarChrome(
         navBarBottomInset = navBottom,
         glassSource = activeGlassSource,
         collapsedFractionProvider = collapsedFractionProvider
-    )
+        )
+    }
 }

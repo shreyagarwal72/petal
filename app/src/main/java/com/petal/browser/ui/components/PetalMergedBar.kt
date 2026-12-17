@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import kotlinx.coroutines.flow.filter
 import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
 import androidx.compose.ui.layout.boundsInWindow
@@ -190,6 +191,21 @@ fun PetalMergedBar(
         derivedStateOf { chrome.currentVisuals().barVisible }
     }
 
+    // See PetalAddressBar: BarMetrics ignores size reports while minimized, so push the bar's own
+    // measured height once when it settles back open. A top bar under the desktop tab strip is left
+    // to the strip's container.
+    LaunchedEffect(resolvedIsBottom, isPreview, suppressStatusBarTopInset) {
+        if (isPreview || (!resolvedIsBottom && suppressStatusBarTopInset)) return@LaunchedEffect
+        snapshotFlow { BarCollapseState.collapsedFraction <= 0f }
+            .filter { it }
+            .collect {
+                val h = fullBarHeightPx
+                if (h > 0) {
+                    if (resolvedIsBottom) BarMetrics.reportBottomAddress(h) else BarMetrics.reportTop(h)
+                }
+            }
+    }
+
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -200,31 +216,34 @@ fun PetalMergedBar(
             },
         contentAlignment = Alignment.Center
     ) {
-        if (barVisible) {
+        // Stays composed while minimized (state survives, no remount per scroll flip); laid out at
+        // zero size when not visible so it cannot swallow touches meant for the page.
+        run {
             Surface(
                 shape = containerShape,
                 color = chrome.containerColor,
                 tonalElevation = chrome.staticElevation,
                 shadowElevation = chrome.staticElevation,
                 modifier = Modifier
+                    .then(if (barVisible) Modifier else Modifier.size(0.dp))
                     .fillMaxWidth()
                     .onSizeChanged { if (it.height > 0) fullBarHeightPx = it.height }
                     .then(
                         if (resolvedIsBottom) {
                             if (isFloatingBar) {
                                 Modifier.padding(
-                                    start = 12.dp,
-                                    end = 12.dp,
-                                    top = 2.dp,
-                                    bottom = if (!isPreview) navBarBottomInset + 8.dp else 4.dp
+                                    start = BarDimens.FloatingSideMargin,
+                                    end = BarDimens.FloatingSideMargin,
+                                    top = BarDimens.ContentTopPadding,
+                                    bottom = if (!isPreview) navBarBottomInset + BarDimens.FloatingBottomInsetGap else BarDimens.FloatingBottomGap
                                 )
                             } else {
                                 Modifier.padding(horizontal = 0.dp, vertical = 0.dp)
                             }
                         } else {
                             Modifier.padding(
-                                start = 12.dp,
-                                end = 12.dp,
+                                start = BarDimens.FloatingSideMargin,
+                                end = BarDimens.FloatingSideMargin,
                                 // The status bar gap sits OUTSIDE the glass, so the glass is just the bar.
                                 top = statusBarTopInset + addressBarHeight.verticalMarginDp.dp,
                                 bottom = addressBarHeight.verticalMarginDp.dp
