@@ -30,17 +30,17 @@
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-gecko.svg"><img src="docs/readme/light/badge-gecko.svg" alt="GeckoView 161" height="26"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-m3e.svg"><img src="docs/readme/light/badge-m3e.svg" alt="Material 3 Expressive" height="26"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-extensions.svg"><img src="docs/readme/light/badge-extensions.svg" alt="Add-ons Ready" height="26"></picture>
+  <img src="docs/readme/m3-badges/android.svg" alt="Android 8.0+" height="30">
+  <a href="https://kotlinlang.org/"><img src="docs/readme/m3-badges/kotlin.svg" alt="Kotlin and Jetpack Compose" height="30"></a>
+  <a href="LICENSE.md"><img src="docs/readme/m3-badges/licencegplv3.svg" alt="GPL-3.0 licence" height="30"></a>
   <br>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-android.svg"><img src="docs/readme/light/badge-android.svg" alt="Android 8.0+" height="26"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-kotlin.svg"><img src="docs/readme/light/badge-kotlin.svg" alt="Kotlin 2.4 + Compose" height="26"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-gpl.svg"><img src="docs/readme/light/badge-gpl.svg" alt="GPL-3.0" height="26"></picture>
+  <a href="https://mozilla.github.io/geckoview/"><img src="docs/readme/m3-badges/geckoview.svg" alt="GeckoView 161" height="30"></a>
+  <a href="https://m3.material.io/"><img src="docs/readme/m3-badges/m3e.svg" alt="Material 3 Expressive" height="30"></a>
+  <a href="https://addons.mozilla.org/android/"><img src="docs/readme/m3-badges/addons.svg" alt="Firefox add-ons ready" height="30"></a>
   <br>
-  <a href="https://play.google.com/store/apps/details?id=com.petal.browser"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-playstore.svg"><img src="docs/readme/light/badge-playstore.svg" alt="Google Play" height="26"></picture></a>
-  <a href="https://my-petal-browser.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-website.svg"><img src="docs/readme/light/badge-website.svg" alt="Petal Web" height="26"></picture></a>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-prs.svg"><img src="docs/readme/light/badge-prs.svg" alt="PRs Welcome" height="26"></picture>
+  <a href="https://play.google.com/store/apps/details?id=com.petal.browser"><img src="docs/readme/m3-badges/playstore.svg" alt="Google Play" height="30"></a>
+  <a href="https://my-petal-browser.vercel.app/"><img src="docs/readme/m3-badges/website.svg" alt="Petal website" height="30"></a>
+  <a href="https://github.com/shreyagarwal72/petal/pulls"><img src="docs/readme/m3-badges/prs.svg" alt="Pull requests welcome" height="30"></a>
 </p>
 
 <br>
@@ -323,6 +323,7 @@ Petal shares its Material 3 Expressive design language with these apps and sites
 - **[Hagezi](https://github.com/hagezi/dns-blocklists)** and **[uBlock Origin uAssets](https://github.com/uBlockOrigin/uAssets)** for the filter lists. Their licences are in `site/assets/licenses/`.
 - **[Shizuku](https://github.com/RikkaApps/Shizuku)** by RikkaApps for the optional privileged API.
 - **[Material 3 Expressive](https://m3.material.io/)** for the design language.
+- **[m3-Markdown-Badges](https://github.com/ziadOUA/m3-Markdown-Badges)** by ziadOUA (GPL-3.0) for the Material You badge style, as used by [Zenith](https://github.com/1372Slash/Zenith).
 
 ## <img src="docs/readme/shape-1.svg" height="26" align="top"> License
 
