@@ -17,6 +17,7 @@ Key facts:
 - [Changelog](https://my-petal-browser.vercel.app/changelog): every release, newest first
 - [Ratings & reviews](https://my-petal-browser.vercel.app/reviews): public user reviews
 - [Privacy Policy](https://my-petal-browser.vercel.app/privacy): what is and isn't collected
+- [Collaborations](https://my-petal-browser.vercel.app/collab): Spectra, Switcher 5G, Ever Haptics, Torrays and other projects built alongside Petal
 - [Support](https://my-petal-browser.vercel.app/support): bug reports, feature requests, Telegram community
 - [Architecture](https://my-petal-browser.vercel.app/architecture): GeckoView pipeline and app structure
 - [Design system](https://my-petal-browser.vercel.app/design): Material 3 Expressive rules

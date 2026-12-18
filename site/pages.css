@@ -147,3 +147,8 @@
 .rv-more-wrap{text-align:center}
 .rv-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;pointer-events:none;background:var(--inverse-surface);color:var(--inverse-on-surface);padding:12px 20px;border-radius:999px;font-weight:600;z-index:100;transition:transform .3s var(--ease),opacity .3s}
 .rv-toast.is-on{transform:translate(-50%,0);opacity:1}
+
+.tile-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.tile-actions .btn { margin-top: 0; }
+.tile .eyebrow { margin: 0; opacity: .8; }
+.prose section > .cards-grid { margin-top: 16px; margin-bottom: 0; }

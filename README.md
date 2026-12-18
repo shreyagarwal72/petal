@@ -300,7 +300,7 @@ Bug reports, ideas and pull requests are welcome, especially for browsing reliab
 
 ## <img src="docs/readme/shape-3.svg" height="26" align="top"> Collaborators &amp; Family Projects
 
-Petal shares its Material 3 Expressive design language with these apps and sites.
+Petal shares its Material 3 Expressive design language with these apps and sites. See the full [Collaborations page](https://my-petal-browser.vercel.app/collab) on the website.
 
 - **[Spectra](https://github.com/shreyagarwal72/spectra)**: my own custom Control Center for Android.
 - **[Switcher 5G](https://github.com/shreyagarwal72/switcher5G)**: my own Android app, built in the same Petal style.
