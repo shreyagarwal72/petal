@@ -298,6 +298,22 @@ Bug reports, ideas and pull requests are welcome, especially for browsing reliab
   </picture>
 </p>
 
+## <img src="docs/readme/shape-3.svg" height="26" align="top"> Collaborators &amp; Family Projects
+
+Petal shares its Material 3 Expressive design language with these apps and sites.
+
+- **[Spectra](https://github.com/shreyagarwal72/spectra)**: my own custom Control Center for Android.
+- **[Switcher 5G](https://github.com/shreyagarwal72/switcher5G)**: my own Android app, built in the same Petal style.
+- **[Ever Haptics](https://github.com/hari161008/Ever-Haptics)** by [hari161008](https://github.com/hari161008): system-wide haptic feedback for taps, scrolling, charging and alerts, built in collaboration with Petal.
+- **[Torrays](https://torrays.vercel.app/)**: an open-source, ad-free search aggregator with a Petal theme.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/divider-dark.svg">
+    <img src="docs/readme/divider-light.svg" alt="" width="100%">
+  </picture>
+</p>
+
 ## <img src="docs/readme/shape-9.svg" height="26" align="top"> Credits
 
 - **[Mozilla GeckoView](https://mozilla.github.io/geckoview/)** and Mozilla Android Components for the engine and browser components.
