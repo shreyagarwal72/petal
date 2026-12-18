@@ -195,7 +195,7 @@ jobs:
             -storepass "$KEYSTORE_STORE_PASS" \
             -alias "$KEYSTORE_ALIAS" >/dev/null
 
-          ./gradlew :app:assembleDebug -PfastBuild \
+          ./gradlew :app:assembleRelease \
             --build-cache --parallel \
             --stacktrace
           find app/build/outputs/apk/ -name "*.apk" -exec cp {} raw_apks/ \;
