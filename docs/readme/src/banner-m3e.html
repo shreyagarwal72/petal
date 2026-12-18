@@ -1,0 +1,67 @@
+<!DOCTYPE html><html data-palette="petal"><head><meta charset="utf-8">
+<link rel="stylesheet" href="styles.css">
+<style>
+@font-face{font-family:'GSF';src:url(gsf.ttf);font-weight:1 1000;font-stretch:25% 151%}
+html,body{margin:0;padding:0;background:transparent}
+#b{position:relative;width:1200px;height:420px;border-radius:44px;overflow:hidden;background:var(--bg);font-family:'GSF',sans-serif;color:var(--on-surface)}
+svg.deco{position:absolute;inset:0;width:1200px;height:420px}
+.icon{position:absolute;left:56px;top:32px;width:92px;height:92px;border-radius:30px;box-shadow:0 8px 24px oklch(0 0 0/.22)}
+h1{position:absolute;left:50px;top:124px;margin:0;font-size:172px;line-height:1;font-weight:900;color:var(--primary);
+ font-variation-settings:'wdth' 116,'ROND' 100,'opsz' 144;letter-spacing:-2px}
+.tag{position:absolute;left:58px;top:312px;font-size:23px;font-weight:550;font-variation-settings:'wdth' 100;color:var(--on-surface)}
+.chips{position:absolute;left:56px;top:352px;display:flex;gap:10px}
+.chip{height:40px;padding:0 20px;border-radius:20px;display:flex;align-items:center;font-size:17px;font-weight:700;font-variation-settings:'wdth' 108}
+.c1{background:var(--primary-container);color:var(--on-primary-container)}
+.c2{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.c3{background:var(--secondary-container);color:var(--on-secondary-container)}
+.c4{background:var(--surface-highest);color:var(--on-surface)}
+.group{position:absolute;left:742px;top:62px;width:410px;display:flex;flex-direction:column;gap:4px}
+.card{height:92px;display:flex;align-items:center;gap:16px;padding:0 20px 0 18px;background:var(--surface-high);box-shadow:0 10px 28px oklch(0 0 0/.16);border-radius:12px}
+.card:first-child{border-radius:40px 40px 12px 12px}
+.card:last-child{border-radius:12px 12px 40px 40px}
+.badge{position:relative;width:60px;height:60px;flex:none}
+.badge>svg{position:absolute;left:0;top:0;width:60px;height:60px}
+.badge .g{position:absolute;inset:0;display:grid;place-items:center}
+.txt{flex:1;min-width:0}
+.t{font-size:23px;font-weight:700;font-variation-settings:'wdth' 108;color:var(--on-surface);line-height:1.15}
+.s{font-size:16px;font-weight:450;color:var(--on-surface-variant);margin-top:3px}
+.sw{width:64px;height:38px;border-radius:19px;background:var(--primary);position:relative;flex:none}
+.sw::after{content:"";position:absolute;right:5px;top:5px;width:28px;height:28px;border-radius:50%;background:var(--on-primary)}
+.sw.off{background:var(--surface-highest);box-shadow:inset 0 0 0 2px var(--outline)}
+.sw.off::after{right:auto;left:6px;top:9px;width:20px;height:20px;background:var(--outline)}
+.sw.t2{background:var(--tertiary)}.sw.t2::after{background:var(--surface-high)}
+.sw.t3{background:var(--secondary)}
+</style></head>
+<body><div id="b">
+<svg class="deco" id="deco" viewBox="0 0 1200 420"></svg>
+<img class="icon" src="app-icon.png">
+<h1>Petal</h1>
+<div class="tag">Open-source Android browser · Material 3 Expressive</div>
+<div class="chips"><span class="chip c1">GeckoView 161</span><span class="chip c2">Ad-free</span><span class="chip c3">Firefox add-ons</span><span class="chip c4">GPL-3.0</span></div>
+<div class="group">
+ <div class="card"><div class="badge"><svg viewBox="-1 -1 2 2" data-shape="cookie9" data-fill="primary-container"></svg><div class="g"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--on-primary-container)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div></div><div class="txt"><div class="t">Built-in shield</div><div class="s">Ads &amp; trackers blocked</div></div><div class="sw"></div></div>
+ <div class="card"><div class="badge"><svg viewBox="-1 -1 2 2" data-shape="flowerb" data-fill="tertiary-container"></svg><div class="g"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--on-tertiary-container)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M8 6V4h8v2"/></svg></div></div><div class="txt"><div class="t">Tab workspaces</div><div class="s">Folders · pinned · Glance</div></div><div class="sw t2"></div></div>
+ <div class="card"><div class="badge"><svg viewBox="-1 -1 2 2" data-shape="sunny" data-fill="secondary-container"></svg><div class="g"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--on-secondary-container)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg></div></div><div class="txt"><div class="t">M3 Expressive</div><div class="s">35 shapes · Liquid Glass</div></div><div class="sw t3"></div></div>
+</div></div>
+<script>
+// Smooth M3E-style shapes from polar functions
+function shape(kind,n,a,rot){let pts=[];const N=240;for(let i=0;i<N;i++){const t=i/N*Math.PI*2;let r;
+ if(kind==='cookie')r=1-a*(0.5-0.5*Math.cos(n*t));
+ else if(kind==='flower')r=(1-a)+a*Math.cos(n*t);
+ else if(kind==='sunny')r=1-a*(0.5-0.5*Math.cos(n*t))*(0.5+0.5*Math.cos(n*t));
+ else r=1;
+ const x=r*Math.cos(t+rot),y=r*Math.sin(t+rot);pts.push([x,y])}
+ return 'M'+pts.map(p=>p[0].toFixed(4)+','+p[1].toFixed(4)).join('L')+'Z'}
+const defs={cookie9:()=>shape('cookie',9,0.16,0),flower:()=>shape('flower',7,0.26,0.2),flowerb:()=>shape('flower',6,0.13,0.3),sunny:()=>shape('cookie',12,0.12,0),clover:()=>shape('flower',5,0.3,0)};
+document.querySelectorAll('svg[data-shape]').forEach(s=>{s.innerHTML=`<path d="${defs[s.dataset.shape]()}" fill="var(--${s.dataset.fill})"/>`});
+// decorative background shapes
+const d=document.getElementById('deco');
+function put(k,cx,cy,r,rot,fill,op){return `<g transform="translate(${cx} ${cy}) rotate(${rot}) scale(${r})"><path d="${defs[k]()}" fill="var(--${fill})" opacity="${op}"/></g>`}
+d.innerHTML=
+ put('cookie9',-30,470,260,10,'primary-container',.55)+
+ put('flower',590,40,150,0,'tertiary-container',.45)+
+ put('clover',1160,70,150,20,'primary-container',.9)+
+ put('sunny',1180,380,120,0,'tertiary-container',.8)+
+ put('cookie9',660,400,70,0,'secondary-container',.9)+
+ put('flower',1105,200,42,30,'secondary-container',.9);
+</script></body></html>
