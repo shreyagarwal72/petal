@@ -196,6 +196,10 @@ jobs:
             -alias "$KEYSTORE_ALIAS" >/dev/null
 
           ./gradlew :app:assembleRelease \
+            -Pandroid.injected.signing.store.file="$KEYSTORE_PATH" \
+            -Pandroid.injected.signing.store.password="$KEYSTORE_STORE_PASS" \
+            -Pandroid.injected.signing.key.alias="$KEYSTORE_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEYSTORE_KEY_PASS" \
             --build-cache --parallel \
             --stacktrace
           find app/build/outputs/apk/ -name "*.apk" -exec cp {} raw_apks/ \;
