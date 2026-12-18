@@ -53,9 +53,11 @@ Petal is an open-source Android browser built on Mozilla's GeckoView engine and 
 <br>
 
 <p align="center">
-  <video src="https://github.com/shreyagarwal72/petal/raw/main/site/assets/petal-showcase.mp4" controls muted playsinline width="100%">
-    <a href="https://github.com/shreyagarwal72/petal/raw/main/site/assets/petal-showcase.mp4">Watch the Petal showcase video</a>
-  </video>
+  <a href="https://github.com/shreyagarwal72/petal/blob/main/site/assets/petal-showcase.mp4">
+    <img src="docs/readme/showcase-preview.gif" alt="Petal Material 3 Expressive showcase (click to watch the full video)" width="100%">
+  </a>
+  <br>
+  <sub><a href="https://github.com/shreyagarwal72/petal/blob/main/site/assets/petal-showcase.mp4">▶ Watch the full video</a></sub>
 </p>
 
 <br>
