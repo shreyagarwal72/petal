@@ -1,3 +1,9 @@
+### v4.9
+
+- Fixed known bugs and crashes
+- Fixed black bar issues
+- Increased stability
+
 ### Unreleased — Bottom Navbar, Address Bar & Merged Bar Hardening, Petal AI Vision & Quick Settings Tiles
 
 - **Ratings & Reviews (New)**: Public ratings and reviews shared between the app and the website's new `/reviews` page, backed by Firebase on the free Spark plan. Open About & Developer > Rate & Star Petal > "Read & write reviews" to see the average score, star breakdown and latest reviews, and to post, edit or delete your own review with no account (anonymous Firebase Auth, one review per install). Each review has a Report action for moderation. The app talks to Firebase over plain REST (`PetalReviewsRepository`), so no Firebase SDK is added. F-Droid builds open the website page instead. Firestore rules (`firebase/firestore.rules`) validate fields, allow one edit every 30 seconds and require new anonymous accounts to be 60 seconds old before posting.

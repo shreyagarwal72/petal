@@ -264,7 +264,24 @@ jobs:
         uses: actions/upload-artifact@v6
         continue-on-error: true
         with:
-          name: petal-browser-debug-arm64
+          name: petal-browser-debug-apks
           path: raw_apks/*.apk
           retention-days: 3
+
+      - name: Publish Debug APKs to GitHub Release
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG_NAME="${GITHUB_REF_NAME}"
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            TAG_NAME="v4.9"
+          fi
+          if ! gh release view "$TAG_NAME" > /dev/null 2>&1; then
+            gh release create "$TAG_NAME" --title "Petal $TAG_NAME" --notes "Fixed known bugs and crashes, fixed black bar issues, and increased stability."
+          fi
+          for asset in raw_apks/*.apk; do
+            [ -f "$asset" ] && gh release upload "$TAG_NAME" "$asset" --clobber
+          done
 
